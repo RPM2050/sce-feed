@@ -1,0 +1,487 @@
+{
+ "format": "sce-feed/1",
+ "seller": "Sweeney Creek Equipment",
+ "location": "Florence, Montana",
+ "inventory": [
+  {
+   "item": "25-034",
+   "title": "2010 Ford E350 Cutaway Cab & Chassis – No Box – Ready for Flatbed/Service Body",
+   "price": 3500,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "2010 Ford E350 cutaway, cab and chassis only – the box has been removed. Ready for a flatbed, dump, service body or custom build.\n\nMontana title in hand.",
+   "specs": {},
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-034-01-ae9fef8f.jpg",
+     "w": 870,
+     "h": 1160
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-034-02-cb62c9ea.jpg",
+     "w": 870,
+     "h": 1160
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-034-03-2a3e4413.jpg",
+     "w": 870,
+     "h": 1160
+    }
+   ]
+  },
+  {
+   "item": "26-011",
+   "title": "GIYI GY-K302 Mini Excavator Quick Hitch – New/Unused (2026)",
+   "price": 250,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "2026 GIYI GY-K302 quick hitch for a mini excavator. Unused.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-027",
+   "title": "GIYI ML45 32\" Mini Skid Steer Forestry Mulcher – New, Unused 2026",
+   "price": 2280,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "Attachment",
+   "family": null,
+   "description": "New, unused 2026 GIYI ML45 forestry mulcher for mini skid steers. Assembled.\n\n- 32\" working width\n- 156 Nm max torque, 2,200–3,000 rpm\n- Hydraulic flow 40–130 L/min (about 10.5–34 GPM)\n- Working pressure 10–30 MPa (about 1,450–4,350 psi)\n- Built July 2026, S/N on plate\n\nFits mini skid steer loaders. Off-season price.",
+   "specs": {},
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-027-01-d177bcfc.jpg",
+     "w": 884,
+     "h": 1160
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-027-02-6943fd2f.jpg",
+     "w": 870,
+     "h": 1160
+    }
+   ]
+  },
+  {
+   "item": "26-031",
+   "title": "Western Red Cedar 1x6 Boards, 14'–20' Lengths – Lumber Unit",
+   "price": 250,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "Other",
+   "family": null,
+   "description": "Unit of 1x6 Western Red Cedar boards, 14' to 20' lengths.\n\nGood for siding, fencing, trim or projects.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-032",
+   "title": "Western Red Cedar 1x6 Boards, 14'–20' Lengths – Lumber Unit",
+   "price": 250,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "Other",
+   "family": null,
+   "description": "Unit of 1x6 Western Red Cedar boards, 14' to 20' lengths.\n\nGood for siding, fencing, trim or projects.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-033",
+   "title": "LandHonor MPF-11-2000G Pallet Forks & Frame – Mini Skid Steer",
+   "price": 400,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "LandHonor MPF-11-2000G pallet forks and frame for mini skid steers.\n\nFits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-034",
+   "title": "LandHonor MPF-11-2000G Pallet Forks & Frame – Mini Skid Steer",
+   "price": 400,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "LandHonor MPF-11-2000G pallet forks and frame for mini skid steers.\n\nMove pallets, lumber and materials with your mini skid.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-035",
+   "title": "LandHonor MPF-11-2000G Pallet Forks & Frame – Mini Skid Steer",
+   "price": 400,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "LandHonor MPF-11-2000G pallet forks and frame for mini skid steers.\n\nMove pallets, lumber and materials with your mini skid.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-036",
+   "title": "LandHonor MPF-11-2000G Pallet Fork Frame & Forks for Mini Skid Steer",
+   "price": 400,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "LandHonor MPF-11-2000G pallet forks and frame for mini skid steers.\n\nMove pallets, lumber and materials with your mini skid.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-037",
+   "title": "Mini Skid Steer Concrete Bucket / Chute Hopper – Quick-Attach",
+   "price": 300,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "Concrete bucket / chute-hopper attachment for mini skid steers, quick-attach.\n\nPour concrete right where you need it – footings, posts, forms.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-041",
+   "title": "2026 Future FT-GC42S off-road electric golf cart (6-seat)",
+   "price": 7000,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "Cart / trike",
+   "family": "cart-gc42s",
+   "description": "",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-042",
+   "title": "2026 Future FT-323TZ mini skid steer loader",
+   "price": 4000,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "Mini skid",
+   "family": "skid-ft323tz",
+   "description": "",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-044",
+   "title": "SDLanch Mini Excavator Auger w/ 2 Bits – 2026, Unused",
+   "price": 600,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "Unused 2026 SDLanch auger for mini hydraulic excavators. Comes with 2 bits.\n\nGreat for fence posts, footings and planting.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-046",
+   "title": "SDLOOL SL-GC22S Off-Road Golf Cart – 2026, Red, Unused",
+   "price": 6000,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": "cart-gc22s",
+   "description": "Unused red 2026 SDLOOL SL-GC22S off-road golf cart.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-047",
+   "title": "SDLOOL SL-GC22S Off-Road Golf Cart – Red, New 2026 Unused",
+   "price": 6000,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": "cart-gc22s",
+   "description": "Unused red 2026 SDLOOL SL-GC22S off-road golf cart.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-049",
+   "title": "6' Snow Pusher with Pull-Back Edge – Sized for Compact Skid Steers",
+   "price": 1200,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "6 ft snow pusher for compact skid steers – the right size for smaller machines where an 8–10 ft pusher is too big. Pull-back edge so you can drag snow away from doors, walls and garage fronts.\n\nGreat for driveways, shop aprons and tight lots.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-067",
+   "title": "Ground Protection Mats – 15 pcs, 42\"x94\" x 1/2\", 240 PSI, Unused",
+   "price": 1400,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "Bundle of 15 unused ground protection mats. Each mat 42\" x 94\", 1/2\" thick, rated 240 PSI.\n\nGood for equipment access over lawns, mud and soft ground, job sites and driveways.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-068",
+   "title": "Ground Protection Mats – 15 pcs, 42\"x94\" x 1/2\", 240 PSI, Unused",
+   "price": 1400,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "Bundle of 15 unused ground protection mats. Each mat 42\" x 94\", 1/2\" thick, rated 240 PSI.\n\nGood for equipment access over lawns, mud and soft ground, job sites and driveways.",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-069",
+   "title": "Ground protection mats – 15 pcs, IR, unused, 42\"x94\" x 0.5\", 240 PSI",
+   "price": 1400,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "",
+   "specs": {},
+   "photos": []
+  },
+  {
+   "item": "26-070",
+   "title": "Ground Protection Mats – 15 pcs, 42\"x94\" x 1/2\", 240 PSI, Unused",
+   "price": 1400,
+   "currency": "USD",
+   "availability": "in_stock",
+   "category": "",
+   "family": null,
+   "description": "Bundle of 15 unused ground protection mats. Each mat 42\" x 94\", 1/2\" thick, rated 240 PSI.\n\nGood for equipment access over lawns, mud and soft ground, job sites and driveways.",
+   "specs": {},
+   "photos": []
+  }
+ ],
+ "sourcing": [
+  {
+   "family": "cart-gc42s",
+   "name": "6-seat electric golf cart (GC42S)",
+   "kind": "cart",
+   "fuel": "",
+   "engineNote": "",
+   "newest": false,
+   "available": true,
+   "units": 26,
+   "windowDays": 14
+  },
+  {
+   "family": "cart-gc22s",
+   "name": "4-seat electric golf cart (GC22S)",
+   "kind": "cart",
+   "fuel": "",
+   "engineNote": "",
+   "newest": false,
+   "available": true,
+   "units": 4,
+   "windowDays": 14
+  },
+  {
+   "family": "cart-sdlanch6",
+   "name": "SDLanch 6-seat golf cart (HQ100 / HQ80)",
+   "kind": "cart",
+   "fuel": "",
+   "engineNote": "",
+   "newest": false,
+   "available": true,
+   "units": 13,
+   "windowDays": 14
+  },
+  {
+   "family": "cart-ir-mini",
+   "name": "IR mini golf cart (IRGC40)",
+   "kind": "cart",
+   "fuel": "",
+   "engineNote": "",
+   "newest": false,
+   "available": false,
+   "units": 0,
+   "windowDays": 14
+  },
+  {
+   "family": "cart-3wheel",
+   "name": "3-wheel electric cart / trike",
+   "kind": "cart",
+   "fuel": "",
+   "engineNote": "",
+   "newest": false,
+   "available": true,
+   "units": 9,
+   "windowDays": 14
+  },
+  {
+   "family": "skid-ssl60",
+   "name": "Gas tracked mini skid (SSL60 / SDLL60)",
+   "kind": "mini-skid",
+   "fuel": "gas",
+   "engineNote": "",
+   "newest": false,
+   "available": true,
+   "units": 7,
+   "windowDays": 14
+  },
+  {
+   "family": "skid-ll1200",
+   "name": "Diesel tracked mini skid (LL1200)",
+   "kind": "mini-skid",
+   "fuel": "diesel",
+   "engineNote": "engine per unit",
+   "newest": false,
+   "available": true,
+   "units": 5,
+   "windowDays": 14
+  },
+  {
+   "family": "skid-ssl1200",
+   "name": "SDLANCH SSL1200 / SSL1500 diesel mini skid",
+   "kind": "mini-skid",
+   "fuel": "diesel",
+   "engineNote": "Kubota or Yanmar per unit",
+   "newest": false,
+   "available": false,
+   "units": 0,
+   "windowDays": 14
+  },
+  {
+   "family": "skid-sl1050k",
+   "name": "SDLOOL SL-1050K / SL-V1000 diesel mini skid",
+   "kind": "mini-skid",
+   "fuel": "diesel",
+   "engineNote": "engine per unit",
+   "newest": true,
+   "available": true,
+   "units": 4,
+   "windowDays": 14
+  },
+  {
+   "family": "skid-ft323tz",
+   "name": "Wheeled gas mini skid (FT-323TZ)",
+   "kind": "mini-skid",
+   "fuel": "gas",
+   "engineNote": "",
+   "newest": false,
+   "available": false,
+   "units": 0,
+   "windowDays": 14
+  },
+  {
+   "family": "skid-ysrt14",
+   "name": "AGT YSRT14 gas mini skid",
+   "kind": "mini-skid",
+   "fuel": "gas",
+   "engineNote": "",
+   "newest": false,
+   "available": true,
+   "units": 2,
+   "windowDays": 14
+  },
+  {
+   "family": "skid-mrt14",
+   "name": "AGT MX-MRT14 mini skid",
+   "kind": "mini-skid",
+   "fuel": "gas",
+   "engineNote": "",
+   "newest": false,
+   "available": true,
+   "units": 1,
+   "windowDays": 14
+  },
+  {
+   "family": "skid-crt23",
+   "name": "AGT MX-CRT23 23 hp mini skid",
+   "kind": "mini-skid",
+   "fuel": "gas",
+   "engineNote": "",
+   "newest": false,
+   "available": true,
+   "units": 4,
+   "windowDays": 14
+  },
+  {
+   "family": "skid-drxd14",
+   "name": "DRX-D14 mini skid",
+   "kind": "mini-skid",
+   "fuel": "",
+   "engineNote": "",
+   "newest": false,
+   "available": true,
+   "units": 2,
+   "windowDays": 14
+  },
+  {
+   "family": "skid-t460",
+   "name": "Budget gas mini skid (T460 class)",
+   "kind": "mini-skid",
+   "fuel": "gas",
+   "engineNote": "",
+   "newest": false,
+   "available": false,
+   "units": 0,
+   "windowDays": 14
+  },
+  {
+   "family": "dumper-cdw25",
+   "name": "Crawler dumper (CDW25 / CD25)",
+   "kind": "dumper",
+   "fuel": "",
+   "engineNote": "",
+   "newest": false,
+   "available": true,
+   "units": 2,
+   "windowDays": 14
+  },
+  {
+   "family": "mx-mx20r",
+   "name": "CFG MX20R 1.2 t mini excavator",
+   "kind": "mini-ex",
+   "fuel": "gas",
+   "engineNote": "",
+   "newest": false,
+   "available": true,
+   "units": 2,
+   "windowDays": 14
+  },
+  {
+   "family": "mx-nt20",
+   "name": "CFG NT20R / NT20Z mini excavator",
+   "kind": "mini-ex",
+   "fuel": "gas",
+   "engineNote": "",
+   "newest": false,
+   "available": true,
+   "units": 2,
+   "windowDays": 14
+  },
+  {
+   "family": "mx-sdee22",
+   "name": "SDEE22 mini excavator",
+   "kind": "mini-ex",
+   "fuel": "",
+   "engineNote": "engine per unit",
+   "newest": false,
+   "available": false,
+   "units": 0,
+   "windowDays": 14
+  }
+ ],
+ "generated": "2026-12-08T16:09:07Z",
+ "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
+}
