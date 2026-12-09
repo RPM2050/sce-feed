@@ -227,7 +227,7 @@
    "title": "Ground Protection Mats – 15 pcs, 42\"x94\" x 1/2\", 240 PSI, Unused",
    "price": 1400,
    "currency": "USD",
-   "availability": "in_stock",
+   "availability": "pending",
    "category": "",
    "family": null,
    "description": "Bundle of 15 unused ground protection mats. Each mat 42\" x 94\", 1/2\" thick, rated 240 PSI.\n\nGood for equipment access over lawns, mud and soft ground, job sites and driveways.",
@@ -280,7 +280,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 26,
+   "units": 32,
    "windowDays": 14
   },
   {
@@ -302,7 +302,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 13,
+   "units": 12,
    "windowDays": 14
   },
   {
@@ -324,7 +324,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 9,
+   "units": 12,
    "windowDays": 14
   },
   {
@@ -335,7 +335,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 7,
+   "units": 11,
    "windowDays": 14
   },
   {
@@ -346,7 +346,7 @@
    "engineNote": "engine per unit",
    "newest": false,
    "available": true,
-   "units": 5,
+   "units": 9,
    "windowDays": 14
   },
   {
@@ -445,7 +445,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 2,
+   "units": 4,
    "windowDays": 14
   },
   {
@@ -456,7 +456,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 2,
+   "units": 4,
    "windowDays": 14
   },
   {
@@ -467,7 +467,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 2,
+   "units": 4,
    "windowDays": 14
   },
   {
@@ -477,11 +477,11 @@
    "fuel": "",
    "engineNote": "engine per unit",
    "newest": false,
-   "available": false,
-   "units": 0,
+   "available": true,
+   "units": 4,
    "windowDays": 14
   }
  ],
- "generated": "2026-12-08T16:09:07Z",
+ "generated": "2026-12-09T00:15:48Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
