@@ -84,7 +84,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 <script>
 "use strict";
 /* ===== Settings (owner-approved values only) ===== */
-const CONTACT={ phone:"", text:"", email:"" };            // fill in when Rob approves the public contact – buttons appear automatically
+const CONTACT={ phone:"406-646-6225", text:"+14066466225", email:"rob@montanabeds.com" };   // Square "SCE" location contact (Rob Dec 10 14:07: get the site up)
 const HIDE={                                              // RPM items NOT shown yet, with the reason (G-SCE-20261210-01/-03, research pack §1)
   "26-042":"IHC – needs Brent's written authorization","26-041":"IHC – needs Brent's written authorization",
   "26-033":"IHC – needs Brent's written authorization","26-034":"IHC – needs Brent's written authorization","26-035":"IHC – needs Brent's written authorization",
@@ -92,6 +92,7 @@ const HIDE={                                              // RPM items NOT shown
   "26-031":"Lumber – Sweeney Creek Timber","26-032":"Lumber – Sweeney Creek Timber" };
 const SOURCE_OK=["skid-sl1050k","skid-ssl60","cart-gc42s","skid-ll1200"]; // families Rob has owned or inspected (research pack §2)
 const CAT=i=>/^cart-/.test(i.family||"")||/golf cart/i.test(i.title)?"Property Carts":/mat/i.test(i.title)?"Ground Mats":/E350|truck/i.test(i.title)?"Trucks":/skid/i.test(i.family||"")&&!/attach/i.test(i.category||"")?"Mini Skid Steers":"Attachments";
+const ILL=(t,c)=>/plow|pusher/i.test(t)?"plow":c==="Property Carts"?"cart":c==="Ground Mats"?"mats":c==="Trucks"?"truck":c==="Mini Skid Steers"?"skid":"attach";   // labeled sample illustrations until real photos are added
 const SRC_CAT=f=>/^cart-/.test(f.family)?"Property Carts":"Mini Skid Steers";
 /* ===== ===== */
 const $=id=>document.getElementById(id);
@@ -112,15 +113,15 @@ function tabs(){ const cats=["All",...new Set(groups.map(g=>g.cat).concat(fams.m
   $("tabs").innerHTML=cats.map(c=>'<button type="button" data-c="'+esc(c)+'" aria-pressed="'+(c===cat)+'">'+esc(c)+'</button>').join(""); }
 function draw(){ const G=groups.filter(g=>cat==="All"||g.cat===cat), F=fams.filter(f=>cat==="All"||SRC_CAT(f)===cat);
   $("stock").innerHTML=G.length?G.map((g,k)=>{ const p=g.main.photos&&g.main.photos[0];
-    return '<button type="button" class="card" data-g="'+groups.indexOf(g)+'"><div class="ph"'+(p?' style="background-image:url(\''+esc(p.url)+'\')"':'')+'>'+(p?'':'Photos on request')+'</div><div class="cb"><h3>'+esc(g.title)+'</h3><span class="muted">'+esc(g.cat)+'</span>'+
+    return '<button type="button" class="card" data-g="'+groups.indexOf(g)+'"><div class="ph" style="background-image:url(\''+esc(p?p.url:'img/'+ILL(g.title,g.cat)+'.svg')+'\')"></div><div class="cb"><h3>'+esc(g.title)+'</h3><span class="muted">'+esc(g.cat)+'</span>'+
       '<div class="row"><span class="price">'+money(g.main.price)+(/mat/i.test(g.title)?' <span class="muted">/ bundle</span>':'')+'</span>'+
       (g.inStock?'<span class="pill in">'+(g.inStock>1?g.inStock+' in stock':'In stock')+'</span>':'')+(g.pending?'<span class="pill pend">'+(g.pending>1?g.pending+' sale pending':'Sale pending')+'</span>':'')+'</div></div></button>'; }).join(""):'<p class="empty">Nothing in this category right now – ask us to find one.</p>';
-  $("source").innerHTML=F.length?F.map(f=>'<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="cb"><h3>'+esc(clean(f.name))+'</h3><span class="muted">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span>'+
+  $("source").innerHTML=F.length?F.map(f=>'<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph" style="background-image:url(\'img/'+(/^cart-/.test(f.family)?'cart':'skid')+'.svg\')"></div><div class="cb"><h3>'+esc(clean(f.name))+'</h3><span class="muted">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span>'+
       '<div class="row"><span class="pill src">Available to source</span><span class="muted">Quote on request</span></div></div></button>').join(""):'<p class="empty">Ask us – we source most compact equipment.</p>';
   $("find-contact").innerHTML=contactHtml("Equipment request – Sweeney Creek Equipment"); }
 function open(g){ const i=g.main, ph=g.items.flatMap(x=>x.photos||[]), specs=Object.entries(i.specs||{});
   $("dlg-t").textContent=g.title;
-  $("dlg-b").innerHTML=(ph.length?'<div class="gal">'+ph.map(p=>'<img src="'+esc(p.url)+'" alt="'+esc(g.title)+'" loading="lazy">').join("")+'</div>':'<p class="muted">More photos on request.</p>')+
+  $("dlg-b").innerHTML=(ph.length?'<div class="gal">'+ph.map(p=>'<img src="'+esc(p.url)+'" alt="'+esc(g.title)+'" loading="lazy">').join("")+'</div>':'<img src="img/'+ILL(g.title,g.cat)+'.svg" alt="Illustration" style="width:100%;max-width:420px;border-radius:8px"><p class="muted">Illustration only – text or call for current photos of this unit.</p>')+
     '<p class="price" style="margin:0">'+money(i.price)+'</p><p class="muted" style="margin-top:2px">'+(g.inStock?g.inStock+' in stock':'')+(g.pending?(g.inStock?' · ':'')+g.pending+' sale pending':'')+' · Item '+esc(g.items.map(x=>x.item).join(", "))+'</p>'+
     (i.description?'<p class="desc">'+esc(clean(i.description))+'</p>':'')+
     (specs.length?'<table>'+specs.map(([k,v])=>'<tr><td class="muted">'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join("")+'</table>':'')+
