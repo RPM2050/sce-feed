@@ -223,18 +223,6 @@
    "photos": []
   },
   {
-   "item": "26-068",
-   "title": "Ground Protection Mats – 15 pcs, 42\"x94\" x 1/2\", 240 PSI, Unused",
-   "price": 1400,
-   "currency": "USD",
-   "availability": "in_stock",
-   "category": "",
-   "family": null,
-   "description": "Bundle of 15 unused ground protection mats. Each mat 42\" x 94\", 1/2\" thick, rated 240 PSI.\n\nGood for equipment access over lawns, mud and soft ground, job sites and driveways.",
-   "specs": {},
-   "photos": []
-  },
-  {
    "item": "26-069",
    "title": "Ground protection mats – 15 pcs, IR, unused, 42\"x94\" x 0.5\", 240 PSI",
    "price": 1400,
@@ -470,6 +458,6 @@
    "windowDays": 14
   }
  ],
- "generated": "",
+ "generated": "2026-12-10T21:08:51Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
