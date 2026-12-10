@@ -4,143 +4,175 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sweeney Creek Equipment – Florence, Montana</title>
-<meta name="description" content="Mini skid steers, property carts, attachments and ground protection mats. Highway 93 at Sweeney Creek Loop, Florence, Montana.">
+<meta name="description" content="Compact equipment, property carts, attachments and site supplies in Montana's Bitterroot Valley. Highway 93 at Sweeney Creek Loop, Florence, MT.">
 <style>
-:root{--k:#0B0B0B;--k2:#161616;--y:#F2C200;--w:#F7F5EF;--m:#A7A39A;--line:#2A2A2A;--g:#3DBE7A}
-*{box-sizing:border-box}
-body{margin:0;background:var(--k);color:var(--w);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--k:#0B0B0B;--k2:#151515;--y:#F2C200;--w:#F7F5EF;--m:#A7A39A;--line:#2A2A2A;--iv:#F4EFE6;--ink:#1B1B1B;--g:#2E9E62}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--k);color:var(--w);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--y)}
-header{border-bottom:3px solid var(--y);background:#000}
-.bar{max-width:1180px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.wrap{max-width:1200px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.92);border-bottom:3px solid var(--y)}
+.bar{display:flex;align-items:center;gap:18px;padding:10px 18px;flex-wrap:wrap}
 .logo{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--w)}
-.logo b{font:italic 800 30px/1 Georgia,serif;letter-spacing:.02em}
-.logo span{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
-.where{margin-left:auto;color:var(--y);font-weight:700;font-size:14px;letter-spacing:.04em}
-.hero{max-width:1180px;margin:0 auto;padding:34px 18px 10px}
-.hero h1{margin:0 0 6px;font-size:clamp(26px,4vw,40px);line-height:1.15}
-.hero p{margin:0;color:var(--m);max-width:760px}
-.tag{color:var(--y);font-style:italic;font-weight:700}
-nav.tabs{max-width:1180px;margin:18px auto 0;padding:0 18px;display:flex;gap:8px;flex-wrap:wrap}
-nav.tabs button{background:var(--k2);color:var(--w);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:600 14px system-ui;cursor:pointer;min-height:40px}
-nav.tabs button[aria-pressed="true"]{background:var(--y);color:#000;border-color:var(--y)}
-main{max-width:1180px;margin:0 auto;padding:14px 18px 40px}
-h2{font-size:20px;margin:26px 0 10px;border-left:4px solid var(--y);padding-left:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.card{background:var(--k2);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;color:inherit;font:inherit;padding:0}
-.card:focus-visible{outline:3px solid var(--y)}
-.ph{aspect-ratio:4/3;background:#222 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--m);font-size:13px;text-align:center;padding:10px}
-.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.cb h3{margin:0;font-size:16px;line-height:1.3}
-.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
-.price{font-size:20px;font-weight:800;color:var(--y)}
-.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--m)}
-.pill.in{color:var(--g);border-color:rgba(61,190,122,.5)}
-.pill.pend{color:#E8A33C;border-color:rgba(232,163,60,.5)}
-.pill.src{color:var(--y);border-color:rgba(242,194,0,.5)}
-.muted{color:var(--m);font-size:14px}
-.cta{background:var(--y);color:#000;border:0;border-radius:8px;padding:12px 16px;font:700 15px system-ui;cursor:pointer;text-decoration:none;display:inline-block;min-height:44px}
-.cta.ghost{background:none;color:var(--y);border:1px solid var(--y)}
-.box{background:var(--k2);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-footer{background:#000;border-top:3px solid var(--y);padding:18px;text-align:center}
-footer .sce{font:italic 800 22px Georgia,serif}
-footer .loc{color:var(--y);font-weight:700}
-dialog{max-width:760px;width:calc(100% - 24px);background:var(--k2);color:var(--w);border:1px solid var(--line);border-radius:12px;padding:0}
-dialog::backdrop{background:rgba(0,0,0,.7)}
-.dh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
-.dh h3{margin:0;font-size:18px}
-.x{background:none;border:0;color:var(--w);font-size:28px;cursor:pointer;min-width:44px;min-height:44px}
-.db{padding:14px 16px 18px}
-.gal{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
-.gal img{height:220px;border-radius:8px;flex:0 0 auto}
-.desc{white-space:pre-line}
+.logo b{font:italic 800 32px/1 Georgia,serif}.logo span{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+nav.top{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}nav.top a{color:var(--w);text-decoration:none;font-weight:600;font-size:14px}nav.top a:hover{color:var(--y)}
+.where{color:var(--y);font-weight:700;font-size:13px;letter-spacing:.04em}
+.hero{position:relative;min-height:min(78vh,620px);display:flex;align-items:flex-end;background:#0b0b0b url(img/hero.svg) center bottom/cover no-repeat}
+.hero .wrap{padding-bottom:64px;padding-top:90px;width:100%}
+.hero h1{margin:0 0 8px;font-size:clamp(32px,5.4vw,60px);line-height:1.05;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.hero h1 i{color:var(--y)}
+.hero p{margin:0 0 20px;font-size:clamp(17px,2vw,21px);max-width:640px;color:#EDE9E0;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.cta{background:var(--y);color:#000;border:0;border-radius:8px;padding:13px 20px;font:700 16px system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:48px}
+.cta.ghost{background:rgba(0,0,0,.35);color:var(--w);border:2px solid var(--w)}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:-34px;position:relative;z-index:2}
+.cat{background:var(--k2);border:1px solid var(--line);border-top:3px solid var(--y);border-radius:10px;padding:14px 16px;color:var(--w);cursor:pointer;text-align:left;font:inherit}
+.cat b{display:block;font-size:17px}.cat span{color:var(--m);font-size:13px}
+.ivory{background:var(--iv);color:var(--ink)}
+section.blk{padding:46px 0}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;line-height:1.2}
+.kick{color:#8a6d00;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px;margin:0 0 4px}
+.dark .kick{color:var(--y)}
+.lead{margin:0 0 18px;color:#555;max-width:760px}.dark .lead{color:var(--m)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px}
+.tabs button{background:#fff;color:var(--ink);border:1px solid #cfc6b4;border-radius:999px;padding:8px 14px;font:600 14px system-ui;cursor:pointer;min-height:40px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--y);border-color:var(--ink)}
+.grid,.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #ddd3c1;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;color:var(--ink);font:inherit;padding:0}
+.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.12)}.card:focus-visible{outline:3px solid var(--y)}
+.ph{aspect-ratio:4/3;background:#1d1d1d center/cover no-repeat;position:relative}
+.lbl{position:absolute;left:8px;top:8px;font:700 11px system-ui;border-radius:999px;padding:3px 9px}
+.lbl.in{background:var(--g);color:#fff}.lbl.src{background:var(--y);color:#000}.lbl.pend{background:#E8A33C;color:#000}
+.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.cb h3{margin:0;font-size:16px;line-height:1.3}.cat2{color:#7a7366;font-size:13px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.price{font-size:21px;font-weight:800}.muted{color:#7a7366;font-size:14px}
+.feat .card{background:var(--k2);color:var(--w);border-color:var(--line)}.feat .cat2{color:var(--m)}.feat .price{color:var(--y)}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
+.box{background:var(--k2);border:1px solid var(--line);border-radius:12px;padding:20px}
+.ivory .box{background:#fff;border-color:#ddd3c1}
 .contact{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.note{font-size:13px;color:var(--m);margin-top:10px}
-.empty{color:var(--m)}
-@media (max-width:640px){.where{margin-left:0;width:100%}.two{grid-template-columns:1fr}.gal img{height:170px}}
+.ivory .cta.ghost,dialog .cta.ghost{color:var(--ink);border-color:var(--ink);background:none}
+footer{background:#000;border-top:3px solid var(--y);padding:24px 0;text-align:center}
+footer .sce{font:italic 800 24px Georgia,serif}footer .loc{color:var(--y);font-weight:700}
+dialog{max-width:780px;width:calc(100% - 24px);background:#fff;color:var(--ink);border:0;border-radius:14px;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e5ddcd}.dh h3{margin:0;font-size:18px}
+.x{background:none;border:0;font-size:30px;cursor:pointer;min-width:44px;min-height:44px;color:var(--ink)}
+.db{padding:14px 16px 18px}.gal{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}.gal img{height:230px;border-radius:8px;flex:0 0 auto}
+.desc{white-space:pre-line}.note{font-size:13px;color:#7a7366;margin-top:10px}.empty{color:#7a7366}
+@media (max-width:860px){.cats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}nav.top{display:none}.where{margin-left:auto}}
+@media (max-width:520px){.gal img{height:170px}}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="logo" href="./"><b>SCE</b><span>Sweeney Creek Equipment</span></a><span class="where">Highway 93 • Florence, MT</span></div></header>
-<section class="hero">
-  <h1>Built for Montana. <span class="tag">Ready for Work.</span></h1>
-  <p>Mini skid steers, property carts, attachments and ground protection mats – checked over and ready to go. Can't find it here? We source the right machine for you.</p>
-</section>
-<nav class="tabs" id="tabs" aria-label="Categories"></nav>
-<main>
-  <h2>In stock</h2>
-  <div class="grid" id="stock"><p class="empty">Loading…</p></div>
-  <h2>Available to source</h2>
-  <p class="muted">Machines we've owned or worked on and can usually find within about two weeks. Ask for a quote – no obligation, and nothing is bought until you say go.</p>
-  <div class="grid" id="source"></div>
-  <h2>Find me equipment</h2>
-  <div class="two">
-    <div class="box"><p style="margin-top:0">Tell us the machine, attachment or budget you're after. We'll look, give you a straight answer and a delivered price before anything is purchased.</p><div class="contact" id="find-contact"></div></div>
-    <div class="box"><b>Visiting?</b><p class="muted" style="margin-bottom:0">Highway 93 at Sweeney Creek Loop, Florence, Montana. Please message before heading our way to confirm availability. Local pickup; freight quoted on request.</p></div>
-  </div>
-</main>
-<footer><div class="sce">SCE · Sweeney Creek Equipment</div><div class="loc">Highway 93 • Florence, MT</div><div class="muted" id="upd"></div></footer>
+<header><div class="bar" style="max-width:1200px;margin:0 auto"><a class="logo" href="./"><b>SCE</b><span>Sweeney Creek Equipment</span></a>
+<nav class="top" aria-label="Site"><a href="#shop">Equipment</a><a href="#find">Find Me Equipment</a><a href="#about">About</a><a href="#visit">Visit &amp; Contact</a></nav>
+<span class="where">Highway 93 • Florence, MT</span></div></header>
+
+<section class="hero"><div class="wrap">
+  <h1>Built for Montana.<br><i>Ready for Work.</i></h1>
+  <p>Equipment for the land you love and the things you build.</p>
+  <div class="btns"><a class="cta" href="#shop">Shop Equipment</a><a class="cta ghost" href="#find">Find Me Equipment</a></div>
+</div></section>
+
+<div class="wrap"><div class="cats" id="cats"></div></div>
+
+<section class="blk dark"><div class="wrap">
+  <p class="kick">New arrivals</p><h2>Featured equipment</h2>
+  <p class="lead">In stock in Florence, Montana and ready to see.</p>
+  <div class="feat" id="feat"><p class="empty">Loading…</p></div>
+</div></section>
+
+<section class="blk ivory" id="shop"><div class="wrap">
+  <p class="kick">Shop</p><h2>Equipment, carts, attachments &amp; supplies</h2>
+  <p class="lead"><b>In stock</b> means it's here now. <b>Source on request</b> means we've owned or worked on that model and can usually find one within about two weeks – you get a delivered price before anything is purchased.</p>
+  <div class="tabs" id="tabs" role="group" aria-label="Category"></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="blk dark" id="find"><div class="wrap two">
+  <div><p class="kick">Find me equipment</p><h2>Can't find it here? Ask us.</h2>
+    <p class="lead">Tell us the machine, attachment or budget you're after. We'll look, give you a straight answer and a delivered price before anything is purchased.</p>
+    <div class="contact" id="find-contact"></div></div>
+  <div class="box" id="about"><p class="kick">Montana roots. Personal service.</p>
+    <p style="margin-top:0">Sweeney Creek Equipment is a locally owned equipment business in Montana's Bitterroot Valley. We help property owners, contractors and people who enjoy building find practical equipment and attachments for their next project.</p>
+    <p>From compact machinery to property carts and site supplies, our focus is straightforward information, personal service and equipment suited to the job. If we don't have what you're looking for, ask us about sourcing it.</p></div>
+</div></section>
+
+<section class="blk ivory" id="visit"><div class="wrap two">
+  <div><p class="kick">Visit</p><h2>Highway 93 at Sweeney Creek Loop</h2>
+    <p class="lead">Florence, Montana. Pickup and demos by confirmed availability – please message before heading our way. Freight quoted on request.</p></div>
+  <div class="box"><b>Contact</b><div class="contact" id="contact"></div></div>
+</div></section>
+
+<footer><div class="sce">SCE · Sweeney Creek Equipment</div><div class="loc">Highway 93 • Florence, MT</div><div class="muted" id="upd" style="color:#8f8a80"></div></footer>
 <dialog id="dlg" aria-labelledby="dlg-t"><div class="dh"><h3 id="dlg-t"></h3><button class="x" id="dlg-x" aria-label="Close">×</button></div><div class="db" id="dlg-b"></div></dialog>
 <script>
 "use strict";
 /* ===== Settings (owner-approved values only) ===== */
-const CONTACT={ phone:"406-646-6225", text:"+14066466225", email:"rob@montanabeds.com" };   // Square "SCE" location contact (Rob Dec 10 14:07: get the site up)
+const CONTACT={ phone:"406-646-6225", text:"+14066466225", email:"rob@montanabeds.com" };   // Square "SCE" location contact (Rob Dec 10). Switch to sales@sce406.com only after mail routing is verified.
 const HIDE={                                              // RPM items NOT shown yet, with the reason (G-SCE-20261210-01/-03, research pack §1)
   "26-042":"IHC – needs Brent's written authorization","26-041":"IHC – needs Brent's written authorization",
   "26-033":"IHC – needs Brent's written authorization","26-034":"IHC – needs Brent's written authorization","26-035":"IHC – needs Brent's written authorization",
   "26-027":"IHC – lender collateral","26-037":"IHC – needs Brent's written authorization","26-044":"IHC – needs Brent's written authorization",
   "26-031":"Lumber – Sweeney Creek Timber","26-032":"Lumber – Sweeney Creek Timber" };
 const SOURCE_OK=["skid-sl1050k","skid-ssl60","cart-gc42s","skid-ll1200"]; // families Rob has owned or inspected (research pack §2)
-const CAT=i=>/^cart-/.test(i.family||"")||/golf cart/i.test(i.title)?"Property Carts":/mat/i.test(i.title)?"Ground Mats":/E350|truck/i.test(i.title)?"Trucks":/skid/i.test(i.family||"")&&!/attach/i.test(i.category||"")?"Mini Skid Steers":"Attachments";
-const ILL=(t,c)=>/plow|pusher/i.test(t)?"plow":c==="Property Carts"?"cart":c==="Ground Mats"?"mats":c==="Trucks"?"truck":c==="Mini Skid Steers"?"skid":"attach";   // labeled sample illustrations until real photos are added
-const SRC_CAT=f=>/^cart-/.test(f.family)?"Property Carts":"Mini Skid Steers";
+const CATS=[["Compact Equipment","Mini skid steers, loaders & more"],["Property Carts","Ready-to-drive carts"],["Attachments","Hitches, buckets, augers & more"],["Property & Site Supplies","Ground mats, snow pushers & more"]];
+const CAT=i=>/^cart-/.test(i.family||"")||/golf cart/i.test(i.title)?"Property Carts":/protection mat|pusher/i.test(i.title)?"Property & Site Supplies":/E350|truck|cutaway/i.test(i.title)?"Trucks":/skid|excavator|loader/i.test(i.family||"")&&!/attach/i.test(i.category||"")?"Compact Equipment":"Attachments";
+const ILL=(t,c)=>/plow|pusher/i.test(t)?"plow":/mat/i.test(t)?"mats":c==="Property Carts"?"cart":c==="Trucks"?"truck":c==="Compact Equipment"?"skid":"attach";   // labeled sample illustrations until real photos are added
+const SRC_CAT=f=>/^cart-/.test(f.family)?"Property Carts":"Compact Equipment";
 /* ===== ===== */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>typeof n==="number"&&isFinite(n)?"$"+n.toLocaleString("en-US"):"Call for price";
-const clean=t=>String(t||"").replace(/golf cart/ig,"property cart").replace(/\s+–\s+/g," – ");
+const clean=t=>String(t||"").replace(/golf cart/ig,"property cart").replace(/,?\s*listed as item.*$/i,"");
 let groups=[], fams=[], cat="All";
 function contactHtml(subject){ const s=encodeURIComponent(subject), b=[];
   if(CONTACT.text) b.push('<a class="cta" href="sms:'+esc(CONTACT.text)+'?&body='+s+'">Text us</a>');
   if(CONTACT.phone) b.push('<a class="cta ghost" href="tel:'+esc(CONTACT.phone)+'">Call '+esc(CONTACT.phone)+'</a>');
   if(CONTACT.email) b.push('<a class="cta ghost" href="mailto:'+esc(CONTACT.email)+'?subject='+s+'">Email</a>');
-  return b.length?b.join(""):'<span class="muted">Contact details coming soon.</span>'; }
+  return b.join(""); }
 function group(inv){ const m=new Map();
   inv.filter(i=>!HIDE[i.item]).forEach(i=>{ const key=(i.family||(/protection mat/i.test(i.title)?"mats":i.title.replace(/[–-].*$/,"").trim().toLowerCase()))+"|"+i.price; const g=m.get(key)||{key,items:[],cat:CAT(i)}; g.items.push(i); m.set(key,g); });
   return [...m.values()].map(g=>{ const best=g.items.find(i=>i.photos&&i.photos.length)||g.items.find(i=>i.description)||g.items[0];
-    return Object.assign(g,{main:best,title:clean(best.title.replace(/,?\s*listed as item.*$/i,"")),inStock:g.items.filter(i=>i.availability==="in_stock").length,pending:g.items.filter(i=>i.availability==="pending").length}); }); }
-function tabs(){ const cats=["All",...new Set(groups.map(g=>g.cat).concat(fams.map(SRC_CAT)))];
-  $("tabs").innerHTML=cats.map(c=>'<button type="button" data-c="'+esc(c)+'" aria-pressed="'+(c===cat)+'">'+esc(c)+'</button>').join(""); }
+    return Object.assign(g,{main:best,title:clean(best.title),inStock:g.items.filter(i=>i.availability==="in_stock").length,pending:g.items.filter(i=>i.availability==="pending").length}); }); }
+function photo(g){ const p=g.main.photos&&g.main.photos[0]; return p?p.url:"img/"+ILL(g.title,g.cat)+".svg"; }
+function card(g){ const lbl=g.inStock?'<span class="lbl in">'+(g.inStock>1?g.inStock+' in stock':'In stock')+'</span>':g.pending?'<span class="lbl pend">Sale pending</span>':'';
+  return '<button type="button" class="card" data-g="'+groups.indexOf(g)+'"><div class="ph" style="background-image:url(\''+esc(photo(g))+'\')">'+lbl+'</div><div class="cb"><h3>'+esc(g.title)+'</h3><span class="cat2">'+esc(g.cat)+'</span>'+
+    '<div class="row"><span class="price">'+money(g.main.price)+(/mat/i.test(g.title)?' <span class="muted">/ bundle of 15</span>':'')+'</span>'+(g.inStock&&g.pending?'<span class="muted">+ '+g.pending+' pending</span>':'')+'</div></div></button>'; }
+function scard(f){ return '<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph" style="background-image:url(\'img/'+(/^cart-/.test(f.family)?'cart':'skid')+'.svg\')"><span class="lbl src">Source on request</span></div><div class="cb"><h3>'+esc(clean(f.name))+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row"><span class="muted">Quote on request</span></div></div></button>'; }
+function cats(){ const all=groups.map(g=>g.cat).concat(fams.map(SRC_CAT)), list=CATS.concat(all.includes("Trucks")?[["Trucks","Work trucks & chassis"]]:[]);
+  $("cats").innerHTML=list.map(([c,s])=>{ const n=groups.filter(g=>g.cat===c).reduce((a,g)=>a+g.inStock,0), k=fams.filter(f=>SRC_CAT(f)===c).length;
+    return '<button type="button" class="cat" data-jump="'+esc(c)+'"><b>'+esc(c)+'</b><span>'+(n?n+' in stock':'')+(n&&k?' · ':'')+(k?k+' to source':'')+(!n&&!k?esc(s):'')+'</span></button>'; }).join("");
+  $("tabs").innerHTML=["All"].concat(list.map(x=>x[0])).map(c=>'<button type="button" data-c="'+esc(c)+'" aria-pressed="'+(c===cat)+'">'+esc(c)+'</button>').join(""); }
 function draw(){ const G=groups.filter(g=>cat==="All"||g.cat===cat), F=fams.filter(f=>cat==="All"||SRC_CAT(f)===cat);
-  $("stock").innerHTML=G.length?G.map((g,k)=>{ const p=g.main.photos&&g.main.photos[0];
-    return '<button type="button" class="card" data-g="'+groups.indexOf(g)+'"><div class="ph" style="background-image:url(\''+esc(p?p.url:'img/'+ILL(g.title,g.cat)+'.svg')+'\')"></div><div class="cb"><h3>'+esc(g.title)+'</h3><span class="muted">'+esc(g.cat)+'</span>'+
-      '<div class="row"><span class="price">'+money(g.main.price)+(/mat/i.test(g.title)?' <span class="muted">/ bundle</span>':'')+'</span>'+
-      (g.inStock?'<span class="pill in">'+(g.inStock>1?g.inStock+' in stock':'In stock')+'</span>':'')+(g.pending?'<span class="pill pend">'+(g.pending>1?g.pending+' sale pending':'Sale pending')+'</span>':'')+'</div></div></button>'; }).join(""):'<p class="empty">Nothing in this category right now – ask us to find one.</p>';
-  $("source").innerHTML=F.length?F.map(f=>'<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph" style="background-image:url(\'img/'+(/^cart-/.test(f.family)?'cart':'skid')+'.svg\')"></div><div class="cb"><h3>'+esc(clean(f.name))+'</h3><span class="muted">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span>'+
-      '<div class="row"><span class="pill src">Available to source</span><span class="muted">Quote on request</span></div></div></button>').join(""):'<p class="empty">Ask us – we source most compact equipment.</p>';
-  $("find-contact").innerHTML=contactHtml("Equipment request – Sweeney Creek Equipment"); }
-function open(g){ const i=g.main, ph=g.items.flatMap(x=>x.photos||[]), specs=Object.entries(i.specs||{});
+  $("grid").innerHTML=(G.map(card).join("")+F.map(scard).join(""))||'<p class="empty">Nothing in this category right now – ask us to find one.</p>'; }
+function open(g){ const i=g.main, ph=g.items.flatMap(x=>x.photos||[]);
   $("dlg-t").textContent=g.title;
-  $("dlg-b").innerHTML=(ph.length?'<div class="gal">'+ph.map(p=>'<img src="'+esc(p.url)+'" alt="'+esc(g.title)+'" loading="lazy">').join("")+'</div>':'<img src="img/'+ILL(g.title,g.cat)+'.svg" alt="Illustration" style="width:100%;max-width:420px;border-radius:8px"><p class="muted">Illustration only – text or call for current photos of this unit.</p>')+
+  $("dlg-b").innerHTML=(ph.length?'<div class="gal">'+ph.map(p=>'<img src="'+esc(p.url)+'" alt="'+esc(g.title)+'" loading="lazy">').join("")+'</div>':'<img src="'+esc(photo(g))+'" alt="Illustration" style="width:100%;max-width:420px;border-radius:8px"><p class="note">Illustration only – text or call for current photos of this unit.</p>')+
     '<p class="price" style="margin:0">'+money(i.price)+'</p><p class="muted" style="margin-top:2px">'+(g.inStock?g.inStock+' in stock':'')+(g.pending?(g.inStock?' · ':'')+g.pending+' sale pending':'')+' · Item '+esc(g.items.map(x=>x.item).join(", "))+'</p>'+
     (i.description?'<p class="desc">'+esc(clean(i.description))+'</p>':'')+
-    (specs.length?'<table>'+specs.map(([k,v])=>'<tr><td class="muted">'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join("")+'</table>':'')+
     '<div class="contact">'+contactHtml("Interested in "+g.title+" (item "+g.items[0].item+")")+'</div>'+
-    '<p class="note">Local pickup in Florence, MT. Freight quoted on request. Please message before heading our way to confirm availability.</p>';
+    '<p class="note">Pickup and demos in Florence, MT by confirmed availability. Freight quoted on request.</p>';
   $("dlg").showModal(); }
 function openF(f){ $("dlg-t").textContent=clean(f.name);
-  $("dlg-b").innerHTML='<p><span class="pill src">Available to source</span></p><p>We have owned or worked on this model and can usually find one within about two weeks. Tell us what you need and we\'ll give you a delivered price before anything is purchased.</p>'+
+  $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Source on request</span></p><p>We have owned or worked on this model and can usually find one within about two weeks. Tell us what you need and we\'ll give you a delivered price before anything is purchased.</p>'+
     (f.engineNote?'<p class="muted">'+esc(f.engineNote)+'</p>':'')+'<div class="contact">'+contactHtml("Quote request: "+f.name)+'</div>';
   $("dlg").showModal(); }
-document.addEventListener("click",e=>{ const t=e.target.closest("[data-c],[data-g],[data-f]"); if(!t) return;
-  if(t.dataset.c){ cat=t.dataset.c; tabs(); draw(); return; }
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-c],[data-g],[data-f],[data-jump]"); if(!t) return;
+  if(t.dataset.jump){ cat=t.dataset.jump; cats(); draw(); $("shop").scrollIntoView({behavior:"smooth"}); return; }
+  if(t.dataset.c){ cat=t.dataset.c; cats(); draw(); return; }
   if(t.dataset.g) return open(groups[+t.dataset.g]);
   if(t.dataset.f) return openF(fams.find(f=>f.family===t.dataset.f)); });
 $("dlg-x").onclick=()=>$("dlg").close(); $("dlg").addEventListener("click",e=>{ if(e.target===$("dlg")) $("dlg").close(); });
+$("find-contact").innerHTML=contactHtml("Equipment request – Sweeney Creek Equipment"); $("contact").innerHTML=contactHtml("Sweeney Creek Equipment");
 fetch("feed.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
   groups=group(d.inventory||[]); fams=(d.sourcing||[]).filter(f=>f.available&&SOURCE_OK.includes(f.family));
-  tabs(); draw(); if(d.generated) $("upd").textContent="Inventory updated "+new Date(d.generated).toLocaleDateString("en-US",{month:"short",day:"numeric"});
-}).catch(()=>{ $("stock").innerHTML='<p class="empty">Inventory is loading slowly – please refresh in a moment.</p>'; });
+  cats(); draw(); const F=groups.filter(g=>g.inStock).sort((a,b)=>(b.main.photos||[]).length-(a.main.photos||[]).length).slice(0,4);
+  $("feat").innerHTML=F.map(card).join("")||'<p class="empty">New arrivals coming soon.</p>';
+  if(d.generated) $("upd").textContent="Inventory updated "+new Date(d.generated).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+}).catch(()=>{ $("grid").innerHTML='<p class="empty">Inventory is loading slowly – please refresh in a moment.</p>'; });
 </script>
 </body>
 </html>
