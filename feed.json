@@ -34,7 +34,7 @@
   {
    "item": "26-011",
    "title": "GIYI GY-K302 Mini Excavator Quick Hitch – New/Unused (2026)",
-   "price": 250,
+   "price": 200,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
@@ -46,7 +46,7 @@
   {
    "item": "26-027",
    "title": "GIYI ML45 32\" Mini Skid Steer Forestry Mulcher – New, Unused 2026",
-   "price": 2280,
+   "price": 2200,
    "currency": "USD",
    "availability": "in_stock",
    "category": "Attachment",
@@ -127,18 +127,6 @@
    "photos": []
   },
   {
-   "item": "26-036",
-   "title": "LandHonor MPF-11-2000G Pallet Fork Frame & Forks for Mini Skid Steer",
-   "price": 400,
-   "currency": "USD",
-   "availability": "in_stock",
-   "category": "",
-   "family": null,
-   "description": "LandHonor MPF-11-2000G pallet forks and frame for mini skid steers.\n\nMove pallets, lumber and materials with your mini skid.",
-   "specs": {},
-   "photos": []
-  },
-  {
    "item": "26-037",
    "title": "Mini Skid Steer Concrete Bucket / Chute Hopper – Quick-Attach",
    "price": 300,
@@ -153,7 +141,7 @@
   {
    "item": "26-041",
    "title": "2026 Future FT-GC42S off-road electric golf cart (6-seat)",
-   "price": 7000,
+   "price": 6500,
    "currency": "USD",
    "availability": "in_stock",
    "category": "Cart / trike",
@@ -165,7 +153,7 @@
   {
    "item": "26-042",
    "title": "2026 Future FT-323TZ mini skid steer loader",
-   "price": 4000,
+   "price": 3800,
    "currency": "USD",
    "availability": "in_stock",
    "category": "Mini skid",
@@ -180,7 +168,7 @@
    "price": 600,
    "currency": "USD",
    "availability": "in_stock",
-   "category": "",
+   "category": "Attachment",
    "family": null,
    "description": "Unused 2026 SDLanch auger for mini hydraulic excavators. Comes with 2 bits.\n\nGreat for fence posts, footings and planting.",
    "specs": {},
@@ -189,19 +177,19 @@
   {
    "item": "26-046",
    "title": "SDLOOL SL-GC22S Off-Road Golf Cart – 2026, Red, Unused",
-   "price": 6000,
+   "price": 5500,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": "cart-gc22s",
-   "description": "Unused red 2026 SDLOOL SL-GC22S off-road golf cart.",
+   "description": "Red 2026 SDLOOL SL-GC22S off-road golf cart, listed as item 26-046\n- Make/model: SDLOOL SL-GC22S\n- Year: 2026\n- Condition: New\n- Color: Red\n- Type: Off-road golf cart\n- Power: electric\n- Seating: 4 seater\n- Top speed: 27mph\n- Lights/street features: LED lights, turn signals and street features\nSuits landowners, contractors, and equipment owners who need an off-road cart.",
    "specs": {},
    "photos": []
   },
   {
    "item": "26-047",
    "title": "SDLOOL SL-GC22S Off-Road Golf Cart – Red, New 2026 Unused",
-   "price": 6000,
+   "price": 5500,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
@@ -280,7 +268,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 32,
+   "units": 23,
    "windowDays": 14
   },
   {
@@ -290,8 +278,8 @@
    "fuel": "",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 4,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -302,7 +290,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 7,
+   "units": 1,
    "windowDays": 14
   },
   {
@@ -324,7 +312,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 5,
+   "units": 1,
    "windowDays": 14
   },
   {
@@ -335,7 +323,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 9,
+   "units": 2,
    "windowDays": 14
   },
   {
@@ -346,7 +334,7 @@
    "engineNote": "engine per unit",
    "newest": false,
    "available": true,
-   "units": 9,
+   "units": 3,
    "windowDays": 14
   },
   {
@@ -433,8 +421,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
+   "available": true,
+   "units": 2,
    "windowDays": 14
   },
   {
@@ -444,8 +432,8 @@
    "fuel": "",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 2,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -455,8 +443,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 2,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -466,8 +454,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 2,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -477,11 +465,11 @@
    "fuel": "",
    "engineNote": "engine per unit",
    "newest": false,
-   "available": true,
-   "units": 4,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   }
  ],
- "generated": "2026-12-09T03:15:33.091Z",
+ "generated": "",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
