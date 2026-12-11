@@ -61,13 +61,23 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 .x{background:none;border:0;font-size:30px;cursor:pointer;min-width:44px;min-height:44px;color:var(--ink)}
 .db{padding:14px 16px 18px}.gal{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}.gal img{height:230px;border-radius:8px;flex:0 0 auto}
 .desc{white-space:pre-line}.note{font-size:13px;color:#7a7366;margin-top:10px}.empty{color:#7a7366}
-@media (max-width:860px){.cats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}nav.top{display:none}.where{margin-left:auto}}
+@media (max-width:860px){.cats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}nav.top{display:none}.where{display:none}
+ .mbtn{display:inline-flex!important;margin-left:auto}
+ header.open nav.top{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:100%;background:#0b0b0b;border-bottom:3px solid #F2C200;padding:6px 18px 12px;z-index:30}
+ header.open nav.top a{padding:12px 0;font-size:17px;border-bottom:1px solid rgba(255,255,255,.08)}}
+.mbtn{display:none;align-items:center;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:transparent;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+header{position:relative}
+.faq details{border-top:1px solid rgba(0,0,0,.12);padding:4px 0}.faq details:last-child{border-bottom:1px solid rgba(0,0,0,.12)}
+.faq summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:'+';color:#B08A00;font-size:22px;line-height:1}.faq details[open] summary::after{content:'–'}
+.faq summary::-webkit-details-marker{display:none}.faq p{margin:0 0 14px;color:#4a4640;max-width:760px}
 @media (max-width:520px){.gal img{height:170px}}
 </style>
 </head>
 <body>
 <header><div class="bar" style="max-width:1200px;margin:0 auto"><a class="logo" href="./"><b>SCE</b><span>Sweeney Creek Equipment</span></a>
-<nav class="top" aria-label="Site"><a href="#shop">Equipment</a><a href="#find">Find Me Equipment</a><a href="#about">About</a><a href="#visit">Visit &amp; Contact</a></nav>
+<button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="snav">Menu</button>
+<nav class="top" id="snav" aria-label="Site"><a href="#shop">Equipment</a><a href="#find">Find Me Equipment</a><a href="#faq">FAQ</a><a href="#about">About</a><a href="#visit">Visit &amp; Contact</a></nav>
 <span class="where">Highway 93 • Florence, MT</span></div></header>
 
 <section class="hero"><div class="wrap">
@@ -86,7 +96,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 
 <section class="blk ivory" id="shop"><div class="wrap">
   <p class="kick">Shop</p><h2>Equipment, carts, attachments &amp; supplies</h2>
-  <p class="lead"><b>In stock</b> means it's here now. <b>Source on request</b> means we've owned or worked on that model and can usually find one within about two weeks – you get a delivered price before anything is purchased.</p>
+  <p class="lead"><b>In stock</b> means it's here now. <b>Source on request</b> means we've owned or worked on that model and can look for one for you – timing and a delivered price are confirmed with you before anything is purchased.</p>
   <div class="tabs" id="tabs" role="group" aria-label="Category"></div>
   <div class="grid" id="grid"></div>
 </div></section>
@@ -100,6 +110,15 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     <p>From compact machinery to property carts and site supplies, our focus is straightforward information, personal service and equipment suited to the job. If we don't have what you're looking for, ask us about sourcing it.</p></div>
 </div></section>
 
+<section class="blk ivory faq" id="faq"><div class="wrap">
+  <p class="kick">FAQ</p><h2>Good to know</h2>
+  <details><summary>Where are you?</summary><p>Highway 93 at Sweeney Creek Loop, Florence, Montana. Please arrange an appointment before you travel.</p></details>
+  <details><summary>Can I see the equipment?</summary><p>Yes – ask us to confirm it's available and we'll arrange a time to see it.</p></details>
+  <details><summary>Can you find equipment for me?</summary><p>Tell us what you need. Timing and price are confirmed with you individually before anything is purchased.</p></details>
+  <details><summary>Do you deliver?</summary><p>Ask for a quote. Pickup or freight arrangements and any charges are confirmed before you buy.</p></details>
+  <details><summary>Is there a warranty?</summary><p>Ask about the specific item – we'll tell you exactly what written terms, if any, apply. We don't make blanket warranty promises.</p></details>
+  <details><summary>Will parts fit my machine?</summary><p>Send the model, serial number and photos. Fit has to be confirmed before we call it compatible.</p></details>
+</div></section>
 <section class="blk ivory" id="visit"><div class="wrap two">
   <div><p class="kick">Visit</p><h2>Highway 93 at Sweeney Creek Loop</h2>
     <p class="lead">Florence, Montana. Pickup and demos by confirmed availability – please message before heading our way. Freight quoted on request.</p></div>
@@ -157,7 +176,7 @@ function open(g){ const i=g.main, ph=g.items.flatMap(x=>x.photos||[]);
     '<p class="note">Pickup and demos in Florence, MT by confirmed availability. Freight quoted on request.</p>';
   $("dlg").showModal(); }
 function openF(f){ $("dlg-t").textContent=clean(f.name);
-  $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Source on request</span></p><p>We have owned or worked on this model and can usually find one within about two weeks. Tell us what you need and we\'ll give you a delivered price before anything is purchased.</p>'+
+  $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Source on request</span></p><p>We have owned or worked on this model. Tell us what you need – timing and a delivered price are confirmed with you before anything is purchased.</p>'+
     (f.engineNote?'<p class="muted">'+esc(f.engineNote)+'</p>':'')+'<div class="contact">'+contactHtml("Quote request: "+f.name)+'</div>';
   $("dlg").showModal(); }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-c],[data-g],[data-f],[data-jump]"); if(!t) return;
@@ -174,5 +193,6 @@ fetch("feed.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
   if(d.generated) $("upd").textContent="Inventory updated "+new Date(d.generated).toLocaleDateString("en-US",{month:"short",day:"numeric"});
 }).catch(()=>{ $("grid").innerHTML='<p class="empty">Inventory is loading slowly – please refresh in a moment.</p>'; });
 </script>
+<script>(function(){const h=document.querySelector('header'),b=document.getElementById('mbtn');if(!h||!b)return;b.addEventListener('click',()=>{const o=h.classList.toggle('open');b.setAttribute('aria-expanded',String(o));b.textContent=o?'Close':'Menu';});document.querySelectorAll('#snav a').forEach(a=>a.addEventListener('click',()=>{h.classList.remove('open');b.setAttribute('aria-expanded','false');b.textContent='Menu';}));})();</script>
 </body>
 </html>
