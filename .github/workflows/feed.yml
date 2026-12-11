@@ -1,0 +1,22 @@
+name: Refresh website items from RPM
+on:
+  schedule:
+    - cron: "20 15 * * *"   # about 8:20 am Montana (after Pulse's 7:52 run)
+    - cron: "20 0 * * *"    # about 5:20 pm Montana (after Pulse's 4:52 run)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: feed, cancel-in-progress: false }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: pull
+        run: python3 tools/pull_feed.py
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain feed.json)" ]; then
+            git config user.name "sce-feed bot"; git config user.email "actions@users.noreply.github.com"
+            git add feed.json && git commit -m "Feed refresh from RPM: ${{ steps.pull.outputs.result }}" && git push
+          else echo "No change"; fi
