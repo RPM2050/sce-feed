@@ -46,7 +46,7 @@
   {
    "item": "26-027",
    "title": "GIYI ML45 32\" Mini Skid Steer Forestry Mulcher – New, Unused 2026",
-   "price": 2200,
+   "price": 2000,
    "currency": "USD",
    "availability": "in_stock",
    "category": "Attachment",
@@ -141,7 +141,7 @@
   {
    "item": "26-041",
    "title": "2026 Future FT-GC42S off-road electric golf cart (6-seat)",
-   "price": 6500,
+   "price": 6000,
    "currency": "USD",
    "availability": "in_stock",
    "category": "Cart / trike",
@@ -177,7 +177,7 @@
   {
    "item": "26-046",
    "title": "SDLOOL SL-GC22S Off-Road Golf Cart – 2026, Red, Unused",
-   "price": 5500,
+   "price": 5000,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
@@ -189,7 +189,7 @@
   {
    "item": "26-047",
    "title": "SDLOOL SL-GC22S Off-Road Golf Cart – Red, New 2026 Unused",
-   "price": 5500,
+   "price": 5000,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
@@ -201,12 +201,12 @@
   {
    "item": "26-049",
    "title": "6' Snow Pusher with Pull-Back Edge – Sized for Compact Skid Steers",
-   "price": 1200,
+   "price": 1000,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "6 ft snow pusher for compact skid steers – the right size for smaller machines where an 8–10 ft pusher is too big. Pull-back edge so you can drag snow away from doors, walls and garage fronts.\n\nGreat for driveways, shop aprons and tight lots.",
+   "description": "6 ft snow pusher for compact skid steers – the right size for smaller machines where an 8–10 ft pusher is too big. Pull-back edge so you can drag snow away from doors, walls and garage fronts.\n\nGreat for driveways, shop aprons and tight lots.\n\nON SALE: $1,000 (regularly $1,200).",
    "specs": {},
    "photos": []
   },
@@ -458,6 +458,6 @@
    "windowDays": 14
   }
  ],
- "generated": "2026-12-10T21:08:51Z",
+ "generated": "2026-12-11T19:17:41.651Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
