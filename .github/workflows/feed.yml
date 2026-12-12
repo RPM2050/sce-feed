@@ -1,8 +1,7 @@
 name: Refresh website items from RPM
 on:
   schedule:
-    - cron: "20 15 * * *"   # about 8:20 am Montana (after Pulse's 7:52 run)
-    - cron: "20 0 * * *"    # about 5:20 pm Montana (after Pulse's 4:52 run)
+    - cron: "*/10 * * * *"  # every 10 minutes (C-T010): picks up RPM's quick sync after a sale; no change = no commit
   workflow_dispatch: {}
 permissions:
   contents: write
