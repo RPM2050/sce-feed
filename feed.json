@@ -12,7 +12,12 @@
    "category": "",
    "family": null,
    "description": "2010 Ford E-350 Super Duty cutaway, cab and chassis only – the box has been removed. Ready for a flatbed, dump, service body or custom build.\n\n- 5.4L V8 gas, automatic\n- 124,293 miles\n- Remanufactured transmission installed May 2019 at 70,000 miles\n- Tune-up and accessory belt April 2021 at 84,000 miles; differential serviced at 83,845 miles\n- Runs and drives great\n- Single rear wheels, 138\" wheelbase, GVWR 9,600 lb\n- Set up for an 8 ft bed, possibly a 10 ft\n- Montana title in hand",
-   "specs": {},
+   "specs": {
+    "engine": "5.4L V8 gas",
+    "mileage": "124,293",
+    "rear wheels": "Single rear wheels; set up for an 8 ft bed, possibly 10 ft",
+    "running condition": "Runs and drives great; remanufactured transmission installed May 2019 at 70,000 miles"
+   },
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/25-034-01-6c3dbeb3.jpg",
@@ -87,30 +92,6 @@
    ]
   },
   {
-   "item": "26-031",
-   "title": "Western Red Cedar 1x6 Boards, 14'–20' Lengths – Lumber Unit",
-   "price": 250,
-   "currency": "USD",
-   "availability": "in_stock",
-   "category": "Other",
-   "family": null,
-   "description": "Unit of 1x6 Western Red Cedar boards, 14' to 20' lengths.\n\nGood for siding, fencing, trim or projects.",
-   "specs": {},
-   "photos": []
-  },
-  {
-   "item": "26-032",
-   "title": "Western Red Cedar 1x6 Boards, 14'–20' Lengths – Lumber Unit",
-   "price": 250,
-   "currency": "USD",
-   "availability": "in_stock",
-   "category": "Other",
-   "family": null,
-   "description": "Unit of 1x6 Western Red Cedar boards, 14' to 20' lengths.\n\nGood for siding, fencing, trim or projects.",
-   "specs": {},
-   "photos": []
-  },
-  {
    "item": "26-033",
    "title": "LandHonor MPF-11-2000G Pallet Forks & Frame – Mini Skid Steer",
    "price": 400,
@@ -130,7 +111,7 @@
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "LandHonor MPF-11-2000G pallet forks and frame for mini skid steers.\n\nMove pallets, lumber and materials with your mini skid.",
+   "description": "LandHonor MPF-11-2000G pallet forks and frame for mini skid steers.\n\nFits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
    "specs": {},
    "photos": []
   },
@@ -142,7 +123,7 @@
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "LandHonor MPF-11-2000G pallet forks and frame for mini skid steers.\n\nMove pallets, lumber and materials with your mini skid.",
+   "description": "LandHonor MPF-11-2000G pallet forks and frame for mini skid steers.\n\nFits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
    "specs": {},
    "photos": []
   },
@@ -203,7 +184,10 @@
    "category": "",
    "family": "cart-gc22s",
    "description": "Red 2026 SDLOOL SL-GC22S off-road golf cart, listed as item 26-046\n- Make/model: SDLOOL SL-GC22S\n- Year: 2026\n- Condition: New\n- Color: Red\n- Type: Off-road golf cart\n- Power: electric\n- Seating: 4 seater\n- Top speed: 27mph\n- Lights/street features: LED lights, turn signals and street features\nSuits landowners, contractors, and equipment owners who need an off-road cart.",
-   "specs": {},
+   "specs": {
+    "assembly status": "Fully Assembled",
+    "power type (electric or gas)": "Electric"
+   },
    "photos": []
   },
   {
@@ -214,8 +198,13 @@
    "availability": "in_stock",
    "category": "",
    "family": "cart-gc22s",
-   "description": "Unused red 2026 SDLOOL SL-GC22S off-road golf cart.",
-   "specs": {},
+   "description": "Unused red 2026 SDLOOL SL-GC22S off-road golf cart. Fully assembled and ready to go.\n\nElectric, 4-seater.",
+   "specs": {
+    "assembly status": "Fully Assembled",
+    "power type (electric or gas)": "Electric",
+    "seating": "4 seater",
+    "top speed": "27 mph"
+   },
    "photos": []
   },
   {
@@ -224,12 +213,12 @@
    "price": 1000,
    "currency": "USD",
    "availability": "in_stock",
+   "was": 1200,
    "category": "",
    "family": null,
    "description": "6 ft snow pusher for compact skid steers – the right size for smaller machines where an 8–10 ft pusher is too big. Pull-back edge so you can drag snow away from doors, walls and garage fronts.\n\nGreat for driveways, shop aprons and tight lots.\n\nON SALE: $1,000 (regularly $1,200).",
    "specs": {},
-   "photos": [],
-   "was": 1200
+   "photos": []
   },
   {
    "item": "26-067",
@@ -277,7 +266,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 23,
+   "units": 25,
    "windowDays": 14
   },
   {
@@ -287,8 +276,8 @@
    "fuel": "",
    "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
+   "available": true,
+   "units": 3,
    "windowDays": 14
   },
   {
@@ -353,8 +342,8 @@
    "fuel": "diesel",
    "engineNote": "Kubota or Yanmar per unit",
    "newest": false,
-   "available": false,
-   "units": 0,
+   "available": true,
+   "units": 1,
    "windowDays": 14
   },
   {
@@ -375,8 +364,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
+   "available": true,
+   "units": 1,
    "windowDays": 14
   },
   {
@@ -409,7 +398,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 4,
+   "units": 2,
    "windowDays": 14
   },
   {
@@ -431,7 +420,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 2,
+   "units": 4,
    "windowDays": 14
   },
   {
@@ -479,6 +468,6 @@
    "windowDays": 14
   }
  ],
- "generated": "2026-12-11T19:17:41.651Z",
+ "generated": "2026-12-11T22:51:39.158Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
