@@ -266,7 +266,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 25,
+   "units": 43,
    "windowDays": 14
   },
   {
@@ -277,7 +277,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 3,
+   "units": 9,
    "windowDays": 14
   },
   {
@@ -321,7 +321,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 2,
+   "units": 8,
    "windowDays": 14
   },
   {
@@ -375,8 +375,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
+   "available": true,
+   "units": 2,
    "windowDays": 14
   },
   {
@@ -468,6 +468,6 @@
    "windowDays": 14
   }
  ],
- "generated": "2026-12-11T22:51:39.158Z",
+ "generated": "2026-12-12T08:03:33.621Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
