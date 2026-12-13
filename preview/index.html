@@ -168,20 +168,29 @@ header{position:relative}
   .cat{flex:0 0 auto;min-width:132px;padding:8px 11px!important}
   section.blk{padding:26px 0}
 }
+
+/* PREVIEW v3 (ChatGPT homepage direction, via Rob Dec 13 09:36) */
+.pv-ph{color:#fff;font:700 18px system-ui;text-decoration:none;white-space:nowrap}.pv-ct{color:var(--y);border:1.5px solid var(--y);border-radius:8px;padding:7px 14px;font:700 14px system-ui;text-decoration:none;white-space:nowrap}
+.where{color:#E9E5DC}
+@media (min-width:861px){header .bar{flex-wrap:nowrap!important;gap:18px!important}.pv-hero h1{font-size:clamp(40px,4.2vw,56px)!important;line-height:1.05}}
+@media (min-width:861px) and (max-width:1180px){.where{display:none}}
+.pv-chk{list-style:none;margin:0 0 20px;padding:0;color:#E9E5DC;font:500 17px/1.6 system-ui}.pv-chk li::before{content:"✓";color:var(--y);font-weight:800;margin-right:10px}
+.cat{display:flex!important;flex-direction:column}.pv-ico{width:30px;height:30px;fill:none;stroke:var(--y);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
+@media (max-width:860px){.pv-ph,.pv-ct{display:none}.pv-chk{font-size:15px;margin-bottom:14px}.pv-ico{width:24px;height:24px;margin:0 0 2px}}
 </style>
 </head>
 <body>
 <div class="pv-banner" role="note">PREVIEW for Rob – not the live site. Live site: <a href="https://sce406.com/" style="color:#1E2124">sce406.com</a></div>
 <header><div class="bar" style="max-width:1200px;margin:0 auto"><a class="logo pv-logo" href="./" aria-label="Sweeney Creek Equipment – home"><span class="pv-mark" aria-hidden="true">SCE</span><span class="pv-name"><b>SWEENEY CREEK EQUIPMENT</b><small>Built for Montana. Ready for Work.</small></span></a>
 <button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="snav">Menu</button>
-<nav class="top" id="snav" aria-label="Site"><a href="#shop">Equipment</a><a href="#find">Find Me Equipment</a><a href="#faq">FAQ</a><a href="#about">About</a><a href="#visit">Visit &amp; Contact</a></nav>
-<span class="where">Highway 93 • Florence, MT</span></div></header>
+<nav class="top" id="snav" aria-label="Site"><a href="#shop">Equipment</a><a href="#find">Find Me Equipment</a><a href="#faq">FAQ</a><a href="#about">About</a></nav>
+<span class="where">📍 Florence, Montana</span><a class="pv-ph" href="tel:+14066466225">406-646-6225</a><a class="pv-ct" href="#visit">Contact Us</a></div></header>
 
 <main id="home">
 <section class="hero pv-hero"><div class="wrap pv-hw"><div class="pv-ht">
-  <p class="pv-kick">Sweeney Creek Equipment · Florence, Montana</p>
-  <h1>Built for Montana.<br><i>Ready for Work.</i></h1>
-  <p>Work trucks, compact equipment, carts and attachments – in stock on Highway 93 and ready to see in person.</p>
+  <p class="pv-kick">Built for Montana. Ready for Work.</p>
+  <h1>Equipment for your<br><i>next project.</i></h1>
+  <ul class="pv-chk"><li>Buy &amp; sell equipment</li><li>Find or source what you need</li><li>Local, personal service</li></ul>
   <div class="btns"><a class="cta" href="#shop">Shop Equipment</a><a class="cta ghost" href="#find">Find Me Equipment</a></div>
 </div><div class="pv-hph" id="pv-hph" aria-hidden="true"></div></div></section>
 <div class="pv-trust"><div class="wrap"><span>📍 In stock in Florence, MT</span><span>🤝 Pickup &amp; demos by appointment</span><span>🚚 Freight quoted on request</span><span>📞 <a href="tel:+14066466225">406-646-6225</a></span></div></div>
@@ -292,13 +301,20 @@ function openO(o){ $("dlg-t").textContent=o.name;
   $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Order – price quoted</span></p><p>'+esc(o.body)+'</p><p>All our snow pushers have steel cutting edges. Price and timing are confirmed with you before anything is ordered.</p><div class="contact">'+contactHtml("Snow pusher quote: "+o.name)+'</div>';
   $("dlg").showModal(); }
 function scard(f){ return '<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph">'+NOPH+'<span class="lbl src">Source on request</span></div><div class="cb"><h3>'+esc(clean(f.name))+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row"><span class="muted">Quote on request</span></div></div></button>'; }
+const ICO=c=>{ const P={"Mini Skid Steers":'<path d="M3 17h11l3-5h3v5"/><path d="M6 12V7h5l2 5"/><circle cx="6" cy="18" r="2"/><circle cx="13" cy="18" r="2"/>',
+ "Mini Excavators":'<path d="M3 18h10"/><rect x="4" y="12" width="8" height="5" rx="1"/><path d="M12 13l5-6 3 3-2 4"/>',
+ "Attachments":'<path d="M4 8h16l-2 9H6z"/><path d="M6 17l-1 2M10 17v2M14 17v2M18 17l1 2"/>',
+ "Property Carts":'<path d="M5 15h12l2-5H8L6 6H3"/><circle cx="7" cy="18" r="2"/><circle cx="16" cy="18" r="2"/>',
+ "Snow Pushers":'<path d="M3 7h18v9H3z"/><path d="M3 16l-1 2M21 16l1 2M8 11h8"/>',
+ "Trucks":'<path d="M2 15V9h10v6M12 11h5l3 3v1"/><circle cx="6" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>'};
+ return '<svg class="pv-ico" viewBox="0 0 24 24" aria-hidden="true">'+(P[c]||'<path d="M4 7h16v10H4z"/><path d="M4 11h16"/>')+'</svg>'; };
 function catList(){ const all=groups.map(g=>g.cat).concat(fams.map(SRC_CAT)).concat(ORDER.map(o=>o.cat)); return CATS.filter(c=>all.includes(c[0])); }
 function heroPh(){ const el=$("pv-hph"); if(!el) return; const P=groups.filter(g=>g.inStock&&g.main.photos&&g.main.photos.length).slice(0,3);
   el.innerHTML=P.map((g,k)=>'<a class="pv-hp" href="#item/'+esc(g.main.item)+'" tabindex="-1"><img src="'+esc(g.main.photos[0].url)+'" alt="" loading="'+(k?'lazy':'eager')+'"><span>'+esc(g.title)+'</span></a>').join("");
   const h=document.querySelector(".pv-hero"); if(h&&P[0]) h.style.setProperty("--pv-bg",'url("'+P[0].main.photos[0].url.replace(/"/g,"")+'")'); }
 function cats(){ heroPh(); const list=catList();
   $("cats").innerHTML=list.map(([c,s,sl])=>{ const n=groups.filter(g=>g.cat===c).reduce((a,g)=>a+g.inStock,0), k=fams.filter(f=>SRC_CAT(f)===c).length, oc=ORDER.filter(o=>o.cat===c).length;
-    return '<a class="cat" href="#cat/'+sl+'"><b>'+esc(c)+'</b><span>'+(n?n+' in stock':'')+(n&&k?' · ':'')+(k?k+' to source':'')+((n||k)&&oc?' · ':'')+(oc?oc+' to order':'')+(!n&&!k&&!oc?esc(s):'')+'</span></a>'; }).join("");
+    return '<a class="cat" href="#cat/'+sl+'">'+ICO(c)+'<b>'+esc(c)+'</b><span>'+(n?n+' in stock':'')+(n&&k?' · ':'')+(k?k+' to source':'')+((n||k)&&oc?' · ':'')+(oc?oc+' to order':'')+(!n&&!k&&!oc?esc(s):'')+'</span></a>'; }).join("");
   $("tabs").innerHTML='<a href="#shop" aria-current="'+(cat==="All")+'">All</a>'+list.map(([c,,sl])=>'<a href="#cat/'+sl+'" aria-current="'+(c===cat)+'">'+esc(c)+'</a>').join(""); }
 function draw(){ const G=groups.filter(g=>cat==="All"||g.cat===cat), F=fams.filter(f=>cat==="All"||SRC_CAT(f)===cat), O=ORDER.filter(o=>o.cat===cat);
   $("grid").innerHTML=(G.map(card).join("")+F.map(scard).join("")+O.map(ocard).join(""))||'<p class="empty">Nothing in this category right now – ask us to find one.</p>'; }
