@@ -274,7 +274,7 @@ function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
   const status=stock?'<span class="lbl in">In stock</span>':pend?'<span class="lbl pend">Sale pending</span>':'';
   const availTxt=stock?'In stock in Florence, MT'+(same>1?' · '+same+' available':''):pend?'Sale pending – ask if another may be available':'Ask about availability';
   const desc=sale?String(i.description||"").replace(/^\s*ON SALE:.*$/gim,"").trim():i.description;
-  const sp=Object.entries(i.specs||{}).filter(([k,v])=>v!==""&&v!=null);
+  const sp=Object.entries(i.specs||{}).filter(([k,v])=>v!==""&&v!=null).map(([k,v])=>[k,String(v).replace(/\s*\((?:Rob|Claude|RPM)[^)]*\)/g,"").trim()]);   // no internal attribution in public copy (Hub 369)
   const catSlug=SLUG[c];
   box.innerHTML='<div class="crumbs"><a href="#shop">← All equipment</a><span aria-hidden="true">/</span><a href="#cat/'+catSlug+'">'+esc(c)+'</a></div>'+
    '<article class="pg" itemscope><div>'+gallery(i,title)+'</div><div class="pinfo">'+(sale?'<span class="lbl sale" style="position:static;display:inline-block">SALE</span> ':'')+status+

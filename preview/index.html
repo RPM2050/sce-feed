@@ -291,7 +291,7 @@ function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
   const status=stock?'<span class="lbl in">In stock</span>':pend?'<span class="lbl pend">Sale pending</span>':'';
   const availTxt=stock?'In stock in Florence, MT'+(same>1?' · '+same+' available':''):pend?'Sale pending – ask if another may be available':'Ask about availability';
   const desc=sale?String(i.description||"").replace(/^\s*ON SALE:.*$/gim,"").trim():i.description;
-  const sp=Object.entries(i.specs||{}).filter(([k,v])=>v!==""&&v!=null);
+  const sp=Object.entries(i.specs||{}).filter(([k,v])=>v!==""&&v!=null).map(([k,v])=>[k,String(v).replace(/\s*\((?:Rob|Claude|RPM)[^)]*\)/g,"").trim()]);   // no internal attribution in public copy (Hub 369)
   const catSlug=SLUG[c];
   // PREVIEW (Hub 368/369): one screen above the fold – gallery left; title, price, quick specs, VIN, contact right; highlights + full specs below
   // public spec labels: plain words, one per meaning (records can hold the same fact under two names)
