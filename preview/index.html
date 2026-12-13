@@ -134,6 +134,40 @@ header{position:relative}
 .pv-fd{margin-top:10px}.pv-fd summary{cursor:pointer;font-weight:600;color:#2f5d3a;min-height:44px;display:flex;align-items:center}
 @media (max-width:860px){.pv-pg{grid-template-columns:1fr}.pv-below{grid-template-columns:1fr;gap:18px}.pv-below ul{columns:1}.pv-quick{grid-template-columns:1fr 1fr}.pv-name b{font-size:14px}.pv-mark{width:38px;height:38px;font-size:14px}}
 .pv-banner{background:#C9A227;color:#1E2124;text-align:center;font:700 13px system-ui;padding:6px 10px}
+
+/* PREVIEW v2 (Rob Dec 13 09:22 – ChatGPT mobile review): dealership look */
+.pv-hero{background:#15181B;min-height:0;align-items:stretch}
+.pv-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 80% 20%,rgba(201,162,39,.16),transparent 60%)}
+.pv-hw{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:34px;align-items:center;padding-top:40px!important;padding-bottom:44px!important}
+.pv-hero .pv-kick{color:var(--y);font:700 12px/1.4 system-ui;text-shadow:none;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px}
+.pv-hph{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:10px;height:330px}
+.pv-hp{position:relative;border-radius:12px;overflow:hidden;background:#222;display:block;border:1px solid #2f3337}
+.pv-hp img{width:100%;height:100%;object-fit:cover;object-position:center 60%;display:block}
+.pv-hp span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;font:600 12px system-ui;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-trust{background:#0F1113;border-top:1px solid #2a2e33;border-bottom:3px solid var(--y)}
+.pv-trust .wrap{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center;padding-top:11px;padding-bottom:11px;font:600 14px system-ui;color:#E9E5DC}
+.pv-trust a{color:var(--y);text-decoration:none}
+.cats{margin-top:18px!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:8px!important}
+.cat{padding:10px 12px!important;border-top-width:2px!important}.cat b{font-size:15px!important}.cat span{font-size:12px!important}
+.tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:10px 0 14px!important;padding-bottom:2px}.tabs::-webkit-scrollbar{display:none}
+.tabs a{white-space:nowrap;min-height:40px!important;padding:6px 13px!important;font-size:13px!important}
+.cb h3{-webkit-line-clamp:2!important;min-height:2.6em}.price{font-size:20px}
+.ph img{object-position:center 60%}
+@media (max-width:860px){
+  header .bar{padding:6px 14px!important}.pv-mark{width:34px!important;height:34px!important;font-size:13px!important;border-width:1.5px!important}
+  .pv-name b{font-size:13px!important;letter-spacing:.06em!important}.pv-name small{display:none}
+  .mbtn{min-height:40px!important;padding:6px 14px!important}
+  .pv-hero{background:#15181B var(--pv-bg,none) center 55%/cover no-repeat}
+  .pv-hero::before{background:linear-gradient(180deg,rgba(15,17,19,.55),rgba(15,17,19,.92) 70%)}
+  .pv-hw{grid-template-columns:1fr;padding-top:96px!important;padding-bottom:22px!important}.pv-hph{display:none}
+  .pv-hero h1{font-size:34px}.pv-hero p{font-size:16px;margin-bottom:14px}.pv-hero .pv-kick{font-size:11px;margin-bottom:8px}
+  .pv-hero .btns{display:flex;gap:8px}.pv-hero .btns .cta{flex:1;justify-content:center;padding:10px 8px;font-size:15px;min-height:46px}
+  .pv-hero::before{background:linear-gradient(180deg,rgba(15,17,19,.25),rgba(15,17,19,.9) 62%)!important}
+  .pv-trust .wrap{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;gap:18px;font-size:13px;scrollbar-width:none}.pv-trust span{white-space:nowrap}
+  .cats{display:flex!important;overflow-x:auto;scrollbar-width:none;gap:8px!important;margin-top:12px!important}.cats::-webkit-scrollbar{display:none}
+  .cat{flex:0 0 auto;min-width:132px;padding:8px 11px!important}
+  section.blk{padding:26px 0}
+}
 </style>
 </head>
 <body>
@@ -144,11 +178,13 @@ header{position:relative}
 <span class="where">Highway 93 • Florence, MT</span></div></header>
 
 <main id="home">
-<section class="hero"><div class="wrap">
+<section class="hero pv-hero"><div class="wrap pv-hw"><div class="pv-ht">
+  <p class="pv-kick">Sweeney Creek Equipment · Florence, Montana</p>
   <h1>Built for Montana.<br><i>Ready for Work.</i></h1>
-  <p>Equipment for the land you love and the things you build.</p>
+  <p>Work trucks, compact equipment, carts and attachments – in stock on Highway 93 and ready to see in person.</p>
   <div class="btns"><a class="cta" href="#shop">Shop Equipment</a><a class="cta ghost" href="#find">Find Me Equipment</a></div>
-</div></section>
+</div><div class="pv-hph" id="pv-hph" aria-hidden="true"></div></div></section>
+<div class="pv-trust"><div class="wrap"><span>📍 In stock in Florence, MT</span><span>🤝 Pickup &amp; demos by appointment</span><span>🚚 Freight quoted on request</span><span>📞 <a href="tel:+14066466225">406-646-6225</a></span></div></div>
 
 <div class="wrap"><div class="cats" id="cats"></div></div>
 
@@ -257,7 +293,10 @@ function openO(o){ $("dlg-t").textContent=o.name;
   $("dlg").showModal(); }
 function scard(f){ return '<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph">'+NOPH+'<span class="lbl src">Source on request</span></div><div class="cb"><h3>'+esc(clean(f.name))+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row"><span class="muted">Quote on request</span></div></div></button>'; }
 function catList(){ const all=groups.map(g=>g.cat).concat(fams.map(SRC_CAT)).concat(ORDER.map(o=>o.cat)); return CATS.filter(c=>all.includes(c[0])); }
-function cats(){ const list=catList();
+function heroPh(){ const el=$("pv-hph"); if(!el) return; const P=groups.filter(g=>g.inStock&&g.main.photos&&g.main.photos.length).slice(0,3);
+  el.innerHTML=P.map((g,k)=>'<a class="pv-hp" href="#item/'+esc(g.main.item)+'" tabindex="-1"><img src="'+esc(g.main.photos[0].url)+'" alt="" loading="'+(k?'lazy':'eager')+'"><span>'+esc(g.title)+'</span></a>').join("");
+  const h=document.querySelector(".pv-hero"); if(h&&P[0]) h.style.setProperty("--pv-bg",'url("'+P[0].main.photos[0].url.replace(/"/g,"")+'")'); }
+function cats(){ heroPh(); const list=catList();
   $("cats").innerHTML=list.map(([c,s,sl])=>{ const n=groups.filter(g=>g.cat===c).reduce((a,g)=>a+g.inStock,0), k=fams.filter(f=>SRC_CAT(f)===c).length, oc=ORDER.filter(o=>o.cat===c).length;
     return '<a class="cat" href="#cat/'+sl+'"><b>'+esc(c)+'</b><span>'+(n?n+' in stock':'')+(n&&k?' · ':'')+(k?k+' to source':'')+((n||k)&&oc?' · ':'')+(oc?oc+' to order':'')+(!n&&!k&&!oc?esc(s):'')+'</span></a>'; }).join("");
   $("tabs").innerHTML='<a href="#shop" aria-current="'+(cat==="All")+'">All</a>'+list.map(([c,,sl])=>'<a href="#cat/'+sl+'" aria-current="'+(c===cat)+'">'+esc(c)+'</a>').join(""); }
@@ -282,6 +321,9 @@ function gallery(i,title){ const ph=i.photos||[];
 function galIdx(){ const t=$("track"); return t?Math.round(t.scrollLeft/t.clientWidth):0; }
 function galGo(k){ const t=$("track"); if(!t) return; const n=t.children.length; k=Math.max(0,Math.min(n-1,k)); t.scrollTo({left:k*t.clientWidth,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); }
 function galSync(){ const k=galIdx(), c=$("gcount"); if(c) c.textContent=(k+1)+" / "+$("track").children.length; document.querySelectorAll("[data-thumb]").forEach(b=>b.setAttribute("aria-current",String(+b.dataset.thumb===k))); }
+// each fact once: a highlight bullet that only restates a spec value (miles, engine, title …) is left to the spec table
+function hiOnly(desc,specs){ const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9.]+/g," ").trim(), V=specs.map(([k,v])=>norm(v)).filter(v=>v.length>=4);
+  return String(desc).split("\n").filter(l=>{ if(!/^\s*[-•*]/.test(l)) return true; const t=norm(l.replace(/^\s*[-•*]\s*/,"")); return !V.some(v=>t===v||(t.length<=v.length+12&&(v.includes(t)||t.includes(v)))); }).join("\n"); }
 function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
   if(!i){ setMeta("Item not available – "+SITE,META0);
     box.innerHTML='<div class="crumbs"><a href="#shop">← All equipment</a></div><h1>That item isn\'t available</h1><p>It may have sold, or the link is out of date. <a href="#shop">Browse current equipment</a>, or ask us to find one.</p><div class="contact">'+contactHtml("Equipment request – Sweeney Creek Equipment")+'</div>'; return; }
@@ -299,7 +341,7 @@ function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
     return l==="bed length and dimensions"?"Bed":l==="engine and transmission"?"Engine / transmission":l==="runs / drives"?"Runs / drives":l==="running condition"?"Condition":l==="service records"?"Maintenance":l==="title status"?"Title":k.replace(/^./,m=>m.toUpperCase()); };
   const seenL=new Set(), spx=[]; sp.forEach(([k,v])=>{ const L=LBL(k), key=L.toLowerCase(); if(seenL.has(key)) return; seenL.add(key); spx.push([L,v]); });
   if(seenL.has("engine / transmission")){ for(let n=spx.length-1;n>=0;n--) if(spx[n][0].toLowerCase()==="engine") spx.splice(n,1); }
-  sp.length=0; spx.forEach(x=>sp.push(x));
+  sp.length=0; spx.filter(([k,v])=>String(v).length<=48).forEach(x=>sp.push(x));
   const fv=Object.entries(i.vinSpecs||{}).filter(([k,v])=>v), have=new Set(sp.map(([k])=>clean(k).toLowerCase()));
   const extra=fv.filter(([k])=>/^(gvwr|cab|body)$/i.test(k)&&!have.has(k.toLowerCase())).map(([k,v])=>[k==='GVWR'?'GVWR':k,v]);   // only factory facts the record doesn't already cover
   const quick=sp.slice(0,5);
@@ -311,7 +353,7 @@ function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
    (quick.length?'<dl class="pv-quick">'+quick.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(clean(v))+'</dd></div>').join("")+'</dl>':'')+
    (vinOk?'<p class="vinrow pv-vin"><span>VIN</span> <code id="vin-v">'+esc(vin)+'</code> <button type="button" class="vincopy" data-vin="'+esc(vin)+'">Copy VIN</button></p>':'')+
    '<div class="contact">'+contactHtml("Interested in "+title+" (item "+i.item+")")+'</div></div></article>'+
-   '<section class="pv-below">'+(desc?'<div><h2>Highlights</h2>'+fmt(desc)+'</div>':'')+
+   '<section class="pv-below">'+(desc?'<div><h2>Highlights</h2>'+fmt(hiOnly(desc,sp.concat(extra)))+'</div>':'')+
    ((sp.length||extra.length)?'<div><h2>Specifications</h2><table class="specs"><tbody>'+sp.concat(extra).map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(clean(v))+'</td></tr>').join("")+'</tbody></table>'+
      (fv.length?'<details class="pv-fd"><summary>Factory data decoded from the VIN</summary><table class="specs"><tbody>'+fv.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join("")+'</tbody></table></details>':'')+'</div>':'')+
    '</section><p class="note">Pickup and demos in Florence, MT by confirmed availability. Freight quoted on request. Prices and availability are confirmed when you contact us.</p>';
