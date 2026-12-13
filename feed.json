@@ -70,7 +70,20 @@
     "mileage": "155,637",
     "running condition": "Daily work truck; top end rebuilt at about 135,000 miles; no check-engine light (Rob 12/10/26)"
    },
-   "photos": []
+   "photos": [],
+   "vin": "1FDRF3G67FEC16405",
+   "vinSpecs": {
+    "Year": "2015",
+    "Make": "FORD",
+    "Model": "F-350",
+    "Series": "Super Duty",
+    "Body": "Incomplete - Chassis Cab (Single Cab)",
+    "Cab": "Regular",
+    "Drive": "4x2",
+    "Fuel": "Gasoline",
+    "GVWR": "Class 3",
+    "Engine": "6.2L V8"
+   }
   },
   {
    "item": "26-011",

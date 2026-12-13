@@ -15,6 +15,22 @@ def out(k, v):
     gh = os.environ.get("GITHUB_OUTPUT")
     if gh: open(gh, "a").write(f"{k}={v}\n")
     print(f"{k}: {v}")
+
+VPIC = "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/{}?format=json"
+VKEEP = [("ModelYear","Year"),("Make","Make"),("Model","Model"),("Series","Series"),("Trim","Trim"),("BodyClass","Body"),("BodyCabType","Cab"),
+         ("DriveType","Drive"),("FuelTypePrimary","Fuel"),("GVWR","GVWR"),("TransmissionStyle","Transmission")]
+def vin_specs(vin, cache):
+    """M2.92: factory specs decoded from the VIN by NHTSA vPIC (free, public). Cached in vin/cache.json; a failed lookup keeps the cache."""
+    if vin in cache: return cache[vin]
+    try:
+        r = json.loads(urllib.request.urlopen(VPIC.format(vin), timeout=20).read().decode("utf-8"))["Results"][0]
+    except Exception: return None
+    d = {lab: str(r.get(k) or "").strip() for k, lab in VKEEP if str(r.get(k) or "").strip() not in ("", "Not Applicable")}
+    dl, cyl, cfg = str(r.get("DisplacementL") or "").strip(), str(r.get("EngineCylinders") or "").strip(), str(r.get("EngineConfiguration") or "")
+    eng = " ".join(x for x in [(("%.1f" % float(dl)) + "L") if dl.replace(".", "", 1).isdigit() else "", ("V" + cyl) if cyl and cfg.lower().startswith("v") else (cyl + "-cyl" if cyl else "")] if x)
+    if eng: d["Engine"] = eng
+    if d: cache[vin] = d
+    return d or None
 def main(src=None):
     raw = open(src).read() if src else urllib.request.urlopen(URL, timeout=30).read().decode("utf-8")
     rows = list(csv.reader(io.StringIO(raw)))
@@ -37,6 +53,13 @@ def main(src=None):
         if miss and prev.get(it["item"]): ph = prev[it["item"]]       # new photos not published yet – keep what's live
         it["photos"] = ph
         it["description"] = "\n".join(l for l in it.get("description","").split("\n") if not DROP.search(l)).strip()
+    vc = json.load(open("vin/cache.json")) if os.path.exists("vin/cache.json") else {}
+    for it in f["inventory"]:
+        v = str(it.get("vin") or "").upper()
+        if not re.fullmatch(r"[A-HJ-NPR-Z0-9]{17}", v): it.pop("vin", None); continue
+        it["vin"] = v; sp = vin_specs(v, vc)
+        if sp: it["vinSpecs"] = sp
+    if vc: os.makedirs("vin", exist_ok=True); json.dump(vc, open("vin/cache.json", "w"), indent=1)
     f["generated"] = at or cur.get("generated", "")
     f["notes"] = "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
     new = json.dumps(f, indent=1, ensure_ascii=False)

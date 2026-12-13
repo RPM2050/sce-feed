@@ -109,6 +109,9 @@ header{position:relative}
 .pinfo .contact .cta{flex:1 1 auto;justify-content:center;white-space:nowrap}
 .pinfo h2{font-size:19px;margin:24px 0 8px}
 .pinfo ul{margin:6px 0 10px;padding-left:20px}.pinfo p{margin:0 0 10px}
+.vinbox{margin-top:4px}.vinrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.vinrow span{font-weight:600;color:#4a4640}.vinrow code{font:600 16px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;background:#fff;border:1px solid #ddd3c1;border-radius:6px;padding:4px 8px}
+.vincopy{min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid #2f5d3a;background:#fff;color:#2f5d3a;font-weight:600;cursor:pointer}
+.specs caption{caption-side:top;text-align:left;font-size:13px;color:#6b665d;padding:0 0 6px}.vinlinks{margin:12px 0 0;padding-left:18px;line-height:1.9}.vinlinks a{color:#2f5d3a;font-weight:600}
 .specs{width:100%;border-collapse:collapse;font-size:15px;background:#fff;border:1px solid #ddd3c1;border-radius:8px}
 .specs th,.specs td{text-align:left;padding:9px 12px;border-bottom:1px solid #ece4d4;vertical-align:top}.specs th{width:38%;font-weight:600;color:#4a4640}.specs tr:last-child th,.specs tr:last-child td{border-bottom:0}
 @media (max-width:860px){.pg{grid-template-columns:1fr;gap:16px}.thumbs{display:none}.pinfo .price{font-size:28px}.gnav{width:40px;height:40px}}
@@ -201,6 +204,14 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const money=n=>typeof n==="number"&&isFinite(n)?"$"+n.toLocaleString("en-US"):"Call for price";
 const clean=t=>String(t||"").replace(/golf cart/ig,"property cart").replace(/,?\s*listed as item.*$/i,"").replace(/,\s*IR\b(?=,)/g,"");
 let groups=[], fams=[], vis=[], cat="All", loaded=false, homeY=0, lastCat="";
+function vinHtml(i){ const v=String(i.vin||"").toUpperCase(); if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(v)) return "";
+  const sp=Object.entries(i.vinSpecs||{}).filter(([k,x])=>x);
+  return '<h2>Vehicle history &amp; checks</h2><div class="vinbox"><p class="vinrow"><span>VIN</span> <code id="vin-v">'+esc(v)+'</code> <button type="button" class="vincopy" data-vin="'+esc(v)+'">Copy VIN</button></p>'+
+   (sp.length?'<table class="specs"><caption>Factory specs decoded from the VIN by NHTSA</caption><tbody>'+sp.map(([k,x])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(x)+'</td></tr>').join("")+'</tbody></table>':'')+
+   '<ul class="vinlinks"><li><a href="https://www.nhtsa.gov/recalls?vin='+encodeURIComponent(v)+'" target="_blank" rel="noopener">Open recalls – NHTSA (free) ↗</a></li>'+
+   '<li><a href="https://www.nicb.org/vincheck" target="_blank" rel="noopener">Theft &amp; salvage check – NICB VINCheck (free) ↗</a></li>'+
+   '<li><a href="https://www.carfax.com/" target="_blank" rel="noopener">Full history report – CARFAX (paid, from CARFAX) ↗</a></li></ul>'+
+   '<p class="note">Copy the VIN and paste it on each site. These checks are run by those organizations, not by us.</p></div>'; }
 function contactHtml(subject){ const s=encodeURIComponent(subject), b=[];
   if(CONTACT.text) b.push('<a class="cta" href="sms:'+esc(CONTACT.text)+'?&body='+s+'">Text us</a>');
   if(CONTACT.phone) b.push('<a class="cta ghost" href="tel:'+esc(CONTACT.phone)+'">Call '+esc(CONTACT.phone)+'</a>');
@@ -261,9 +272,11 @@ function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
    '<div class="contact">'+contactHtml("Interested in "+title+" (item "+i.item+")")+'</div>'+
    (desc?'<h2>Description</h2>'+fmt(desc):'')+
    (sp.length?'<h2>Specifications</h2><table class="specs"><tbody>'+sp.map(([k,v])=>'<tr><th scope="row">'+esc(clean(k).replace(/^./,m=>m.toUpperCase()))+'</th><td>'+esc(clean(v))+'</td></tr>').join("")+'</tbody></table>':'')+
+   vinHtml(i)+
    '<p class="note">Pickup and demos in Florence, MT by confirmed availability. Freight quoted on request. Prices and availability are confirmed when you contact us.</p></div></article>';
   const first=fmt(desc).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
   setMeta(title+" – "+money(i.price)+" – "+SITE,(title+". "+(typeof i.price==="number"?money(i.price)+". ":"")+(stock?"In stock in Florence, Montana. ":pend?"Sale pending. ":"")+first).slice(0,158).replace(/\s+\S*$/,"")+"…"); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.vincopy'); if(!b) return; const v=b.dataset.vin; const done=()=>{ b.textContent='Copied ✓'; setTimeout(()=>{ b.textContent='Copy VIN'; },1800); }; try{ navigator.clipboard.writeText(v).then(done,()=>{ const r=document.createRange(); r.selectNodeContents(document.getElementById('vin-v')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }); }catch(x){} });
 function show(v){ $("home").hidden=v!=="home"; $("prod").hidden=v!=="prod"; }
 function route(){ const h=decodeURIComponent(location.hash||""), m=h.match(/^#item\/(.+)$/);
   if(m){ if(!$("home").hidden) homeY=window.scrollY; show("prod");
