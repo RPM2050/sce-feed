@@ -189,16 +189,16 @@ const CONTACT={ phone:"406-646-6225", text:"+14066466225", email:"sales@sce406.c
 const HIDE={                                              // RPM items NOT shown yet, with the reason
   // Rob Dec 11 14:22: Brent agreed IHC items may be sold here (IHC is paid separately) – the IHC "needs Brent's authorization" holds were removed.
   "26-031":"Lumber – Sweeney Creek Timber","26-032":"Lumber – Sweeney Creek Timber" };
-const SOURCE_OK=["skid-sl1050k","skid-ssl60","cart-gc42s","skid-ll1200"]; // families Rob has owned or inspected (research pack §2)
-const CATS=[["Mini Excavators","Compact diggers","mini-excavators"],["Mini Skid Steers","Compact loaders","mini-skid-steers"],["Property Carts","Ready-to-drive carts","property-carts"],["Attachments","Hitches, buckets, augers & more","attachments"],["Parts & Upgrades","Parts and upgrades","parts-upgrades"],["Site Supplies","Ground mats, snow pushers & more","site-supplies"],["Trucks","Work trucks & chassis","trucks"]];
+const SOURCE_OK=["skid-sl1050k","skid-ssl60","cart-gc42s","skid-ll1200","snow-pusher"]; // families Rob has owned or inspected (research pack §2)
+const CATS=[["Mini Excavators","Compact diggers","mini-excavators"],["Mini Skid Steers","Compact loaders","mini-skid-steers"],["Property Carts","Ready-to-drive carts","property-carts"],["Attachments","Hitches, buckets, augers & more","attachments"],["Snow Pushers","Steel edge · order to fit","snow-pushers"],["Parts & Upgrades","Parts and upgrades","parts-upgrades"],["Site Supplies","Ground mats & more","site-supplies"],["Trucks","Work trucks & chassis","trucks"]];
 const SLUG=Object.fromEntries(CATS.map(c=>[c[0],c[2]])), BYSLUG=Object.fromEntries(CATS.map(c=>[c[2],c[0]]));
 const ATT=/attach|hitch|auger|bucket|chute|hopper|mulcher|forks|pusher|plow|thumb|breaker|grapple|blade|bit\b/i;
 const CAT=i=>{ const t=i.title||"", f=i.family||"";
-  return /^cart-/.test(f)||/golf cart/i.test(t)?"Property Carts":/protection mat|pusher/i.test(t)?"Site Supplies":/E350|truck|cutaway/i.test(t)?"Trucks":
+  return /^cart-/.test(f)||/golf cart/i.test(t)?"Property Carts":f==="snow-pusher"||/snow ?push|snow ?box|snow ?plow/i.test(t)?"Snow Pushers":/protection mat|pusher/i.test(t)?"Site Supplies":/E350|truck|cutaway/i.test(t)?"Trucks":
    /\b(parts?|upgrade|replacement|battery|tires?)\b/i.test(t)&&!/mini (skid|excavator)\s*(steer)?\s*(loader)?$/i.test(t)?"Parts & Upgrades":
    /^skid-/.test(f)&&!/attach/i.test(i.category||"")&&!ATT.test(t)?"Mini Skid Steers":
    /excavator/i.test(t)&&!ATT.test(t)&&!/attach/i.test(i.category||"")?"Mini Excavators":"Attachments"; };
-const SRC_CAT=f=>/^cart-/.test(f.family)?"Property Carts":"Mini Skid Steers";
+const SRC_CAT=f=>/^cart-/.test(f.family)?"Property Carts":f.family==="snow-pusher"?"Snow Pushers":"Mini Skid Steers";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>typeof n==="number"&&isFinite(n)?"$"+n.toLocaleString("en-US"):"Call for price";
@@ -227,14 +227,23 @@ const wasOf=g=>{ const w=g.main.was, p=g.main.price; return typeof w==="number"&
 function card(g){ const w=wasOf(g); const lbl=w&&(g.inStock||g.pending)?'<span class="lbl sale">SALE'+(g.inStock>1?' · '+g.inStock+' in stock':'')+'</span>':g.inStock?'<span class="lbl in">'+(g.inStock>1?g.inStock+' in stock':'In stock')+'</span>':g.pending?'<span class="lbl pend">Sale pending</span>':'';
   return '<a class="card" href="#item/'+esc(g.main.item)+'"><div class="ph">'+pic(g.main,g.title)+lbl+'</div><div class="cb"><h3>'+esc(g.title)+'</h3><span class="cat2">'+esc(g.cat)+'</span>'+
     '<div class="row"><span class="price">'+money(g.main.price)+(w?'<s class="was">'+money(w)+'</s>':'')+(/mat/i.test(g.title)?' <span class="muted">/ bundle of 15</span>':'')+'</span>'+(g.inStock&&g.pending?'<span class="muted">+ '+g.pending+' pending</span>':'')+'</div></div></a>'; }
+/* Snow pushers to order (C-0163, Rob Dec 12): all steel cutting edges. "Price quoted" until Rob approves a supplier and price – then a card
+   can carry a fixed price/lead time. Card wording can be replaced by ChatGPT's copy; no stock or delivery promises. */
+const ORDER=[{id:"sp-mini",cat:"Snow Pushers",name:"Snow pusher for mini skid steers",sub:"Steel cutting edge · mini-skid mount",body:"Sized for stand-on and compact mini skid steers. Tell us your machine and the width you want."},
+ {id:"sp-skid",cat:"Snow Pushers",name:"Snow pusher for skid steers",sub:"Steel cutting edge · universal quick-attach",body:"Common widths 6, 7, 8 and 10 ft. Tell us your machine so we can match the width and mount."},
+ {id:"sp-pull",cat:"Snow Pushers",name:"Pull-back snow pusher",sub:"Steel cutting edge · back-drag edge",body:"A steel back edge lets you pull snow away from doors, walls and garage fronts before pushing it."}];
+function ocard(o){ return '<button type="button" class="card" data-o="'+esc(o.id)+'"><div class="ph">'+NOPH+'<span class="lbl src">Order – price quoted</span></div><div class="cb"><h3>'+esc(o.name)+'</h3><span class="cat2">'+esc(o.sub)+'</span><div class="row"><span class="muted">Ask for a price</span></div></div></button>'; }
+function openO(o){ $("dlg-t").textContent=o.name;
+  $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Order – price quoted</span></p><p>'+esc(o.body)+'</p><p>All our snow pushers have steel cutting edges. Price and timing are confirmed with you before anything is ordered.</p><div class="contact">'+contactHtml("Snow pusher quote: "+o.name)+'</div>';
+  $("dlg").showModal(); }
 function scard(f){ return '<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph">'+NOPH+'<span class="lbl src">Source on request</span></div><div class="cb"><h3>'+esc(clean(f.name))+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row"><span class="muted">Quote on request</span></div></div></button>'; }
-function catList(){ const all=groups.map(g=>g.cat).concat(fams.map(SRC_CAT)); return CATS.filter(c=>all.includes(c[0])); }
+function catList(){ const all=groups.map(g=>g.cat).concat(fams.map(SRC_CAT)).concat(ORDER.map(o=>o.cat)); return CATS.filter(c=>all.includes(c[0])); }
 function cats(){ const list=catList();
-  $("cats").innerHTML=list.map(([c,s,sl])=>{ const n=groups.filter(g=>g.cat===c).reduce((a,g)=>a+g.inStock,0), k=fams.filter(f=>SRC_CAT(f)===c).length;
-    return '<a class="cat" href="#cat/'+sl+'"><b>'+esc(c)+'</b><span>'+(n?n+' in stock':'')+(n&&k?' · ':'')+(k?k+' to source':'')+(!n&&!k?esc(s):'')+'</span></a>'; }).join("");
+  $("cats").innerHTML=list.map(([c,s,sl])=>{ const n=groups.filter(g=>g.cat===c).reduce((a,g)=>a+g.inStock,0), k=fams.filter(f=>SRC_CAT(f)===c).length, oc=ORDER.filter(o=>o.cat===c).length;
+    return '<a class="cat" href="#cat/'+sl+'"><b>'+esc(c)+'</b><span>'+(n?n+' in stock':'')+(n&&k?' · ':'')+(k?k+' to source':'')+((n||k)&&oc?' · ':'')+(oc?oc+' to order':'')+(!n&&!k&&!oc?esc(s):'')+'</span></a>'; }).join("");
   $("tabs").innerHTML='<a href="#shop" aria-current="'+(cat==="All")+'">All</a>'+list.map(([c,,sl])=>'<a href="#cat/'+sl+'" aria-current="'+(c===cat)+'">'+esc(c)+'</a>').join(""); }
-function draw(){ const G=groups.filter(g=>cat==="All"||g.cat===cat), F=fams.filter(f=>cat==="All"||SRC_CAT(f)===cat);
-  $("grid").innerHTML=(G.map(card).join("")+F.map(scard).join(""))||'<p class="empty">Nothing in this category right now – ask us to find one.</p>'; }
+function draw(){ const G=groups.filter(g=>cat==="All"||g.cat===cat), F=fams.filter(f=>cat==="All"||SRC_CAT(f)===cat), O=ORDER.filter(o=>o.cat===cat);
+  $("grid").innerHTML=(G.map(card).join("")+F.map(scard).join("")+O.map(ocard).join(""))||'<p class="empty">Nothing in this category right now – ask us to find one.</p>'; }
 /* ----- product pages ----- */
 const SITE="Sweeney Creek Equipment";
 const META0=document.querySelector('meta[name="description"]').getAttribute("content"), TITLE0=document.title;
@@ -293,7 +302,8 @@ function openF(f){ $("dlg-t").textContent=clean(f.name);
   $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Source on request</span></p><p>We have owned or worked on this model. Tell us what you need – timing and a delivered price are confirmed with you before anything is purchased.</p>'+
     (f.engineNote?'<p class="muted">'+esc(f.engineNote)+'</p>':'')+'<div class="contact">'+contactHtml("Quote request: "+f.name)+'</div>';
   $("dlg").showModal(); }
-document.addEventListener("click",e=>{ const t=e.target.closest("[data-f],[data-gal],[data-thumb]"); if(!t) return;
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-f],[data-o],[data-gal],[data-thumb]"); if(!t) return;
+  if(t.dataset.o) return openO(ORDER.find(o=>o.id===t.dataset.o));
   if(t.dataset.gal) return galGo(galIdx()+ +t.dataset.gal);
   if(t.dataset.thumb) return galGo(+t.dataset.thumb);
   if(t.dataset.f) return openF(fams.find(f=>f.family===t.dataset.f)); });
