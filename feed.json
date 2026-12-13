@@ -64,13 +64,69 @@
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "2015 Ford F-350 regular cab dually flatbed, on hand and available now for local buyers. Offered as a flatbed work truck for hauling and towing.\n- Year, make, model: 2015 Ford F-350\n- Cab: regular cab\n- Body: flatbed\n- Rear wheels: dually\nSuits contractors, landowners, and equipment owners who need a heavy-duty flatbed for hauling and towing.",
+   "description": "2015 Ford F-350 Super Duty regular cab, dual rear wheels, with a 10 x 8 ft steel flatbed. Great running, dependable work truck – it's been my own daily hauler.\n\n- 6.2L V8 gas, automatic, 2WD\n- 155,637 miles\n- Top end of the engine rebuilt at about 135,000 miles\n- Runs great, no check-engine light\n- Cross Diamond Fabricating flatbed with headache rack, underbody toolbox, D-ring tie-downs, LED lights and receiver hitch\n- Trailer wiring\n- Upgraded touchscreen stereo with Apple CarPlay and Android Auto\n- Factory upfitter switches (AUX 1–4)\n- Cloth interior, clean cab\n- Montana title in hand",
    "specs": {
     "engine": "6.2L V8 gas",
     "mileage": "155,637",
     "running condition": "Daily work truck; top end rebuilt at about 135,000 miles; no check-engine light (Rob 12/10/26)"
    },
-   "photos": [],
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-052-01-77b4817d.jpg",
+     "w": 870,
+     "h": 1160
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-052-02-115f3eb7.jpg",
+     "w": 870,
+     "h": 1160
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-052-03-249e3d45.jpg",
+     "w": 870,
+     "h": 1160
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-052-04-80a8b265.jpg",
+     "w": 870,
+     "h": 1160
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-052-11-7f305b8b.jpg",
+     "w": 1160,
+     "h": 1057
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-052-05-509df280.jpg",
+     "w": 870,
+     "h": 1160
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-052-06-3a9faef7.jpg",
+     "w": 870,
+     "h": 1160
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-052-07-4d350c64.jpg",
+     "w": 870,
+     "h": 1160
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-052-08-973bed91.jpg",
+     "w": 870,
+     "h": 1160
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-052-09-1dee9e4f.jpg",
+     "w": 870,
+     "h": 1160
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/25-052-10-54b86b8a.jpg",
+     "w": 870,
+     "h": 1160
+    }
+   ],
    "vin": "1FDRF3G67FEC16405",
    "vinSpecs": {
     "Year": "2015",
