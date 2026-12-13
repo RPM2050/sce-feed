@@ -75,7 +75,7 @@
     "mileage": "155,637",
     "running condition": "Daily work truck; top end rebuilt at about 135,000 miles; no check-engine light (Rob 12/10/26)",
     "runs / drives": "Runs and drives great",
-    "service records": "Well maintained: top end rebuilt at about 135,000 miles; transmission fully serviced with fresh fluid; rear differential gear oil recently changed",
+    "service records": "Well maintained: top end rebuilt at about 135,000 miles; transmission serviced with fresh fluid; rear differential gear oil recently changed",
     "title status": "Montana title in hand",
     "Runs / drives": "Runs and drives great"
    },
@@ -529,7 +529,7 @@
    "family": "mx-nt20",
    "name": "CFG NT20R / NT20Z mini excavator",
    "kind": "mini-ex",
-   "fuel": "",
+   "fuel": "gas",
    "engineNote": "",
    "newest": false,
    "available": false,
@@ -559,6 +559,6 @@
    "windowDays": 14
   }
  ],
- "generated": "2026-12-13T13:52:11.913Z",
+ "generated": "2026-12-13T14:22:57.850Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
