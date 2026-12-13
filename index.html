@@ -92,9 +92,10 @@ header{position:relative}
 .crumbs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;margin-bottom:14px}.crumbs a{color:var(--ink);font-weight:600;display:inline-flex;align-items:center;min-height:44px}.crumbs span{color:#7a7366}
 .pg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:30px;align-items:start}
 .gal2{position:relative;min-width:0}
-.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#141414;border-radius:12px;aspect-ratio:4/3;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#F5F3ED;border-radius:12px;aspect-ratio:4/3;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .track::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;position:relative}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;position:relative;overflow:hidden;background:#F5F3ED}
+.slide .bk{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(22px) brightness(.92) saturate(.9);transform:scale(1.08)}
 .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .gnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .gnav.p{left:8px}.gnav.n{right:8px}.gcount{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;font:600 12px system-ui;padding:3px 9px;border-radius:999px}
@@ -194,6 +195,7 @@ const CATS=[["Mini Excavators","Compact diggers","mini-excavators"],["Mini Skid 
 const SLUG=Object.fromEntries(CATS.map(c=>[c[0],c[2]])), BYSLUG=Object.fromEntries(CATS.map(c=>[c[2],c[0]]));
 const ATT=/attach|hitch|auger|bucket|chute|hopper|mulcher|forks|pusher|plow|thumb|breaker|grapple|blade|bit\b/i;
 const CAT=i=>{ const t=i.title||"", f=i.family||"";
+  if(i.vin||/\b[EF]-?[1-5]50\b|\bpickup\b|\bdually\b|cab ?(&|and)? ?chassis|cutaway|\btruck\b/i.test(t)) return "Trucks";
   return /^cart-/.test(f)||/golf cart/i.test(t)?"Property Carts":f==="snow-pusher"||/snow ?push|snow ?box|snow ?plow/i.test(t)?"Snow Pushers":/protection mat|pusher/i.test(t)?"Site Supplies":/E350|truck|cutaway/i.test(t)?"Trucks":
    /\b(parts?|upgrade|replacement|battery|tires?)\b/i.test(t)&&!/mini (skid|excavator)\s*(steer)?\s*(loader)?$/i.test(t)?"Parts & Upgrades":
    /^skid-/.test(f)&&!/attach/i.test(i.category||"")&&!ATT.test(t)?"Mini Skid Steers":
@@ -257,7 +259,7 @@ function gallery(i,title){ const ph=i.photos||[];
   if(!ph.length) return '<div class="bigph" role="img" aria-label="Photos coming for '+esc(title)+'">'+NOPH.replace("Photos coming","Photos coming – ask for current pictures")+'</div>';
   const multi=ph.length>1;
   return '<div class="gal2" id="gal"><div class="track" id="track" tabindex="0" role="region" aria-label="Photo gallery, '+ph.length+' photo'+(multi?'s':'')+'">'+
-    ph.map((p,k)=>'<div class="slide"><img src="'+esc(p.url)+'" alt="'+esc(title)+' – photo '+(k+1)+' of '+ph.length+'"'+(k?' loading="lazy"':'')+' width="'+(p.w||800)+'" height="'+(p.h||600)+'"></div>').join("")+'</div>'+
+    ph.map((p,k)=>'<div class="slide"><span class="bk" aria-hidden="true" style="background-image:url(&quot;'+esc(p.url)+'&quot;)"></span><img src="'+esc(p.url)+'" alt="'+esc(title)+' – photo '+(k+1)+' of '+ph.length+'"'+(k?' loading="lazy"':'')+' width="'+(p.w||800)+'" height="'+(p.h||600)+'"></div>').join("")+'</div>'+
     (multi?'<button type="button" class="gnav p" data-gal="-1" aria-label="Previous photo">‹</button><button type="button" class="gnav n" data-gal="1" aria-label="Next photo">›</button><span class="gcount" id="gcount" aria-hidden="true">1 / '+ph.length+'</span>'+
     '<div class="thumbs">'+ph.map((p,k)=>'<button type="button" data-thumb="'+k+'" aria-label="Show photo '+(k+1)+'" aria-current="'+(k===0)+'"><img src="'+esc(p.url)+'" alt="" loading="lazy"></button>').join("")+'</div>':'')+'</div>'; }
 function galIdx(){ const t=$("track"); return t?Math.round(t.scrollLeft/t.clientWidth):0; }
