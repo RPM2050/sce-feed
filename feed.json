@@ -58,6 +58,7 @@
   },
   {
    "item": "25-052",
+   "vin": "1FDRF3G67FEC16405",
    "title": "2015 Ford F-350 Regular Cab Dually – 10 ft Steel Flatbed",
    "price": 15500,
    "currency": "USD",
@@ -66,9 +67,17 @@
    "family": null,
    "description": "2015 Ford F-350 Super Duty regular cab, dual rear wheels, with a 10 x 8 ft steel flatbed. Great running, dependable work truck – it's been my own daily hauler.\n\n- 6.2L V8 gas, automatic, 2WD\n- 155,637 miles\n- Top end of the engine rebuilt at about 135,000 miles\n- Well maintained: transmission fully serviced with fresh fluid, rear differential gear oil recently changed\n- Runs great, no check-engine light\n- Cross Diamond Fabricating flatbed with headache rack, underbody toolbox, D-ring tie-downs, LED lights and receiver hitch\n- Trailer wiring\n- Upgraded touchscreen stereo with Apple CarPlay and Android Auto\n- Factory upfitter switches (AUX 1–4)\n- Cloth interior, clean cab\n- Montana title in hand",
    "specs": {
+    "Mileage": "155,637",
+    "bed length and dimensions": "10 x 8 ft steel flatbed",
+    "drivetrain (4x2 or 4x4)": "4x2 (2WD), dual rear wheels",
     "engine": "6.2L V8 gas",
+    "engine and transmission": "6.2L V8 gas, automatic",
     "mileage": "155,637",
-    "running condition": "Daily work truck; top end rebuilt at about 135,000 miles; no check-engine light (Rob 12/10/26)"
+    "running condition": "Daily work truck; top end rebuilt at about 135,000 miles; no check-engine light (Rob 12/10/26)",
+    "runs / drives": "Runs and drives great",
+    "service records": "Well maintained: top end rebuilt at about 135,000 miles; transmission fully serviced with fresh fluid; rear differential gear oil recently changed",
+    "title status": "Montana title in hand",
+    "Runs / drives": "Runs and drives great"
    },
    "photos": [
     {
@@ -127,7 +136,6 @@
      "h": 1160
     }
    ],
-   "vin": "1FDRF3G67FEC16405",
    "vinSpecs": {
     "Year": "2015",
     "Make": "FORD",
@@ -143,25 +151,25 @@
   },
   {
    "item": "26-011",
-   "title": "GIYI GY-K302 Mini Excavator Quick Hitch – New/Unused (2026)",
+   "title": "2026 GIYI GY-K302 Excavator Quick Hitch – Unused",
    "price": 200,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "2026 GIYI GY-K302 quick hitch for a mini excavator. Unused.",
+   "description": "Unused GIYI GY-K302 quick hitch for mini excavators – swap buckets and attachments faster.",
    "specs": {},
    "photos": []
   },
   {
    "item": "26-027",
-   "title": "GIYI ML45 32\" Mini Skid Steer Forestry Mulcher – New, Unused 2026",
+   "title": "2026 GIYI GY-ML45 32\" Mini Skid Steer Forestry Mulcher – Unused",
    "price": 2000,
    "currency": "USD",
    "availability": "in_stock",
    "category": "Attachment",
    "family": null,
-   "description": "New, unused 2026 GIYI ML45 forestry mulcher for mini skid steers. Assembled.\n\n- 32\" working width\n- 156 Nm max torque, 2,200–3,000 rpm\n- Hydraulic flow 40–130 L/min (about 10.5–34 GPM)\n- Working pressure 10–30 MPa (about 1,450–4,350 psi)\n- Built July 2026, S/N on plate\n\nFits mini skid steer loaders. Off-season price.",
+   "description": "Unused 2026 GIYI GY-ML45 forestry mulcher for mini skid steer loaders, assembled. 32\" working width for clearing brush, saplings and overgrowth.",
    "specs": {},
    "photos": [
     {
@@ -178,97 +186,97 @@
   },
   {
    "item": "26-033",
-   "title": "LandHonor MPF-11-2000G Pallet Forks & Frame – Mini Skid Steer",
+   "title": "LandHonor MPF-11-2000G Pallet Forks & Frame for Mini Skid Steers",
    "price": 400,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "LandHonor MPF-11-2000G pallet forks and frame for mini skid steers.\n\nFits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
+   "description": "LandHonor pallet forks with frame for mini skid steers. Fits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
    "specs": {},
    "photos": []
   },
   {
    "item": "26-034",
-   "title": "LandHonor MPF-11-2000G Pallet Forks & Frame – Mini Skid Steer",
+   "title": "LandHonor MPF-11-2000G Pallet Forks & Frame for Mini Skid Steers",
    "price": 400,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "LandHonor MPF-11-2000G pallet forks and frame for mini skid steers.\n\nFits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
+   "description": "LandHonor pallet forks with frame for mini skid steers. Fits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
    "specs": {},
    "photos": []
   },
   {
    "item": "26-035",
-   "title": "LandHonor MPF-11-2000G Pallet Forks & Frame – Mini Skid Steer",
+   "title": "LandHonor MPF-11-2000G Pallet Forks & Frame for Mini Skid Steers",
    "price": 400,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "LandHonor MPF-11-2000G pallet forks and frame for mini skid steers.\n\nFits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
+   "description": "LandHonor pallet forks with frame for mini skid steers. Fits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
    "specs": {},
    "photos": []
   },
   {
    "item": "26-037",
-   "title": "Mini Skid Steer Concrete Bucket / Chute Hopper – Quick-Attach",
+   "title": "Mini Skid Steer Concrete Bucket / Chute Hopper (Quick-Attach)",
    "price": 300,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "Concrete bucket / chute-hopper attachment for mini skid steers, quick-attach.\n\nPour concrete right where you need it – footings, posts, forms.",
+   "description": "Quick-attach concrete bucket with chute for mini skid steers. Carry and place concrete, gravel or fill right where you need it.",
    "specs": {},
    "photos": []
   },
   {
    "item": "26-041",
-   "title": "2026 Future FT-GC42S off-road electric golf cart (6-seat)",
+   "title": "2026 Future FT-GC42S 6-Seat Off-Road Electric Golf Cart – Unused",
    "price": 6000,
    "currency": "USD",
    "availability": "in_stock",
    "category": "Cart / trike",
    "family": "cart-gc42s",
-   "description": "",
+   "description": "Unused 2026 Future FT-GC42S electric off-road cart with 4+2 seating, in white. Brush guard, windshield, canopy and storage rack. 3.5 kW AC motor on a 60V 100Ah maintenance-free battery pack, rear-wheel drive, hydraulic 4-wheel disc brakes, MacPherson front suspension and 14\" off-road tires on alloy wheels. 9\" multimedia screen with backup camera, headlights, turn signals and horn. 0 hours.",
    "specs": {},
    "photos": []
   },
   {
    "item": "26-042",
-   "title": "2026 Future FT-323TZ mini skid steer loader",
+   "title": "2026 Future FT-323TZ Stand-On Mini Skid Steer – Unused",
    "price": 3800,
    "currency": "USD",
    "availability": "in_stock",
    "category": "Mini skid",
    "family": "skid-ft323tz",
-   "description": "",
+   "description": "Unused 2026 Future FT-323TZ stand-on mini skid steer. 420cc gas engine with hydrostatic drive, auxiliary hydraulics for attachments, 40\" general-purpose bucket, work light and tool box. 18×8.50-8 tires. 0 hours. A compact machine for landscaping, material moving and tight spaces.",
    "specs": {},
    "photos": []
   },
   {
    "item": "26-044",
-   "title": "SDLanch Mini Excavator Auger w/ 2 Bits – 2026, Unused",
+   "title": "SDLanch Mini Excavator Auger with 2 Bits – Unused",
    "price": 600,
    "currency": "USD",
    "availability": "in_stock",
    "category": "Attachment",
    "family": null,
-   "description": "Unused 2026 SDLanch auger for mini hydraulic excavators. Comes with 2 bits.\n\nGreat for fence posts, footings and planting.",
+   "description": "Unused hydraulic auger for mini excavators, with two bits. For fence posts, tree planting and footings.",
    "specs": {},
    "photos": []
   },
   {
    "item": "26-046",
-   "title": "SDLOOL SL-GC22S Off-Road Golf Cart – 2026, Red, Unused",
+   "title": "2026 SDLOOL SL-GC22S Off-Road Golf Cart – Unused, Red",
    "price": 5000,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": "cart-gc22s",
-   "description": "Red 2026 SDLOOL SL-GC22S off-road golf cart, listed as item 26-046\n- Make/model: SDLOOL SL-GC22S\n- Year: 2026\n- Condition: New\n- Color: Red\n- Type: Off-road golf cart\n- Power: electric\n- Seating: 4 seater\n- Top speed: 27mph\n- Lights/street features: LED lights, turn signals and street features\nSuits landowners, contractors, and equipment owners who need an off-road cart.",
+   "description": "Unused 2026 SDLOOL SL-GC22S electric off-road golf cart in red, fully assembled. Four seats.",
    "specs": {
     "assembly status": "Fully Assembled",
     "power type (electric or gas)": "Electric"
@@ -277,13 +285,13 @@
   },
   {
    "item": "26-047",
-   "title": "SDLOOL SL-GC22S Off-Road Golf Cart – Red, New 2026 Unused",
+   "title": "2026 SDLOOL SL-GC22S Off-Road Golf Cart – Unused, Red",
    "price": 5000,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": "cart-gc22s",
-   "description": "Unused red 2026 SDLOOL SL-GC22S off-road golf cart. Fully assembled and ready to go.\n\nElectric, 4-seater.",
+   "description": "Unused 2026 SDLOOL SL-GC22S electric off-road golf cart in red, fully assembled. Four seats.",
    "specs": {
     "assembly status": "Fully Assembled",
     "power type (electric or gas)": "Electric",
@@ -306,25 +314,25 @@
   },
   {
    "item": "26-069",
-   "title": "Ground protection mats – 15 pcs, IR, unused, 42\"x94\" x 0.5\", 240 PSI",
+   "title": "Ground Protection Mats – Bundle of 15, Unused",
    "price": 1400,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "",
+   "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Also sold by the mat.",
    "specs": {},
    "photos": []
   },
   {
    "item": "26-070",
-   "title": "Ground Protection Mats – 15 pcs, 42\"x94\" x 1/2\", 240 PSI, Unused",
+   "title": "Ground Protection Mats – Bundle of 15, Unused",
    "price": 1400,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "Bundle of 15 unused ground protection mats. Each mat 42\" x 94\", 1/2\" thick, rated 240 PSI.\n\nGood for equipment access over lawns, mud and soft ground, job sites and driveways.",
+   "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Also sold by the mat.",
    "specs": {},
    "photos": []
   }
@@ -360,7 +368,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 2,
+   "units": 6,
    "windowDays": 14
   },
   {
@@ -521,7 +529,7 @@
    "family": "mx-nt20",
    "name": "CFG NT20R / NT20Z mini excavator",
    "kind": "mini-ex",
-   "fuel": "gas",
+   "fuel": "",
    "engineNote": "",
    "newest": false,
    "available": false,
@@ -535,11 +543,22 @@
    "fuel": "",
    "engineNote": "engine per unit",
    "newest": false,
+   "available": true,
+   "units": 3,
+   "windowDays": 14
+  },
+  {
+   "family": "snow-pusher",
+   "name": "Steel-edge snow pusher (skid steer / mini skid)",
+   "kind": "attachment",
+   "fuel": "",
+   "engineNote": "",
+   "newest": false,
    "available": false,
    "units": 0,
    "windowDays": 14
   }
  ],
- "generated": "2026-12-13T00:10:08.813Z",
+ "generated": "2026-12-13T13:52:11.913Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
