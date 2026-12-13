@@ -1,3 +1,14 @@
 {
- "1FDRF3G67FEC16405": {"Year": "2015", "Make": "FORD", "Model": "F-350", "Series": "Super Duty", "Body": "Incomplete - Chassis Cab (Single Cab)", "Cab": "Regular", "Drive": "4x2", "Fuel": "Gasoline", "GVWR": "Class 3", "Engine": "6.2L V8"}
+ "1FDRF3G67FEC16405": {
+  "Year": "2015",
+  "Make": "FORD",
+  "Model": "F-350",
+  "Series": "Super Duty",
+  "Body": "Incomplete - Chassis Cab (Single Cab)",
+  "Cab": "Regular",
+  "Drive": "4x2",
+  "Fuel": "Gasoline",
+  "GVWR": "Class 3",
+  "Engine": "6.2L V8"
+ }
 }
