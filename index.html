@@ -332,6 +332,36 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
 </style>
 <style>.retail{white-space:nowrap;display:inline-block}.card .lbl.sale{max-width:calc(100% - 64px);white-space:nowrap;overflow:hidden;text-overflow:clip}@media (min-width:381px) and (max-width:440px){.card .lbl.sale .lt{display:none}}@media (max-width:860px){.card .lbl.sale{font-size:11px;letter-spacing:.02em;padding:5px 8px}.bow{width:48px;height:36px}}.bow{position:absolute;top:4px;right:4px;width:58px;height:44px;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.bow svg{width:100%;height:100%}.ph{position:relative}
 </style>
+<style id="xmas-css">
+/* SCE Homestead Christmas section – deep green, gold, festive red, evergreen + warm lights */
+.xmas{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#1e5a3c 0%,#0f3b2a 55%,#0a2a1e 100%);color:#fff;padding:44px 0 40px;border-top:4px solid #d9b25a;border-bottom:4px solid #d9b25a}
+.xlights{position:absolute;left:0;right:0;top:0;height:26px;background:radial-gradient(circle,#ffe6a3 0 3px,rgba(255,214,120,.55) 4px,transparent 9px) 0 8px/44px 26px repeat-x,linear-gradient(#1b1b1b,#1b1b1b) 0 6px/100% 2px no-repeat;opacity:.95}
+@media (prefers-reduced-motion:no-preference){.xlights{animation:xtw 3.2s ease-in-out infinite alternate}@keyframes xtw{from{opacity:.75}to{opacity:1}}}
+.xbr{position:absolute;top:16px;width:200px;height:110px;opacity:.95}.xbr.l{left:-10px}.xbr.r{right:-10px}
+.xmas .wrap{position:relative;text-align:center}
+.xk{color:#f3d27a;font:700 clamp(15px,2vw,18px) system-ui;margin:22px 0 6px;letter-spacing:.02em}
+.xmas h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,5vw,52px);line-height:1.05;color:#f6e3b0;text-shadow:0 2px 0 #6b4f12}
+.xmas h2 span{display:block}.xrib{display:inline-block!important;margin:10px auto 0;background:linear-gradient(#c8102e,#9b0d22);color:#fff;font:800 clamp(18px,2.6vw,26px)/1 Georgia,serif;letter-spacing:.12em;text-transform:uppercase;padding:10px 26px;border-radius:4px;box-shadow:0 3px 0 #5e0714;text-shadow:none;position:relative}
+.xrib::before,.xrib::after{content:"";position:absolute;top:8px;border:16px solid #7d0a1b;z-index:-1}.xrib::before{left:-22px;border-left-color:transparent}.xrib::after{right:-22px;border-right-color:transparent}
+.xl{max-width:640px;margin:14px auto 22px;color:#e8efe9;font-size:17px}
+.xcards{display:grid;grid-template-columns:repeat(2,minmax(0,380px));justify-content:center;gap:18px}
+.xc{background:#fbf6ea;color:#1d1a14;border:3px solid #d9b25a;border-radius:14px;overflow:hidden;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.xph{display:block;aspect-ratio:4/3;background:#0d2a1f}.xph img{width:100%;height:100%;object-fit:cover;display:block}
+.xdisc{margin:0;padding:5px 8px;font-size:12px;color:#5a5346;background:#f1e8d2;border-bottom:1px solid #e2d4b0}
+.xb{padding:12px 14px 16px}.xb h3{margin:0;font:800 clamp(20px,2.4vw,26px)/1.1 Georgia,serif;color:#16301f}
+.xs{margin:4px 0 6px;color:#4d463a;font-size:15px}.xp{margin:0;font:800 clamp(30px,4vw,44px)/1 Georgia,serif;color:#b3261e}.xr{margin:2px 0 10px;font-style:italic;color:#4d463a}
+.xbtn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;background:#16301f;color:#f6e3b0;border:2px solid #d9b25a;border-radius:10px;font-weight:800;text-decoration:none}
+.xstock{margin:20px 0 4px;font:800 19px system-ui;color:#f6e3b0}.xcta{margin:0;color:#e8efe9}.xcta a{color:#f3d27a;font-weight:800}
+.phnote{margin:0;padding:4px 10px;font-size:12px;color:#6b6457;background:#f3eee4}.feat .phnote{background:#20262b;color:#b9b2a5}
+.mfr{margin:-4px 0 8px;color:#6b6457;font-size:15px}
+.repnote{margin:8px 0 0}
+@media (max-width:560px){.xcards{grid-template-columns:1fr 1fr;gap:10px}.xb{padding:9px 8px 12px}.xs{font-size:13px}.xbtn{min-height:42px;padding:0 10px;font-size:14px}.xbr{width:120px;height:66px}.xmas{padding:34px 0 30px}.xl{font-size:15px}.xdisc{font-size:11px}}
+@media (max-width:340px){.xcards{grid-template-columns:1fr}}
+</style>
+<style>.demo{border:2px solid var(--y);border-radius:12px;padding:12px 14px;margin:8px 0 12px}.demo .dh{font:800 20px system-ui;margin:0 0 4px}.demo .dp{font:800 24px system-ui;margin:0 0 6px}.demo .dp span{font:600 15px system-ui;color:#6b6457}
+</style>
+<style>.opts .opt{display:flex!important;align-items:center;gap:10px;margin:4px 0!important;min-height:48px}.opts .opt img{width:44px;height:44px;object-fit:cover;border-radius:6px}.opts .opt small{display:block;color:#6b6457;font-size:12px}.fulfil{margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:4px 16px}.fulfil label{min-height:40px}.otot{margin:6px 0 0;font-size:17px}
+</style>
 </head>
 <body>
 
@@ -359,6 +389,16 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
 <div class="pv-trust"><div class="wrap"><span>📍 Florence, Montana · Bitterroot Valley</span><span>🤝 Pickup &amp; demos by appointment</span><span>🚚 Freight quoted on request</span><span>📞 <a href="tel:+14066466225">406-646-6225</a></span></div></div>
 
 <div class="wrap"><div class="cats" id="cats"></div></div>
+<section class="xmas" id="xmas" hidden aria-labelledby="xmas-h"><div class="xlights" aria-hidden="true"></div><div class="wrap">
+  <svg class="xbr l" aria-hidden="true" viewBox="0 0 220 120"><g fill="none" stroke-linecap="round"><path d="M0 18C60 20 120 40 210 100" stroke="#2f5a32" stroke-width="7"/><g stroke="#3f7a3f" stroke-width="3"><path d="M30 20l-8 18M30 20l10 16M60 26l-6 20M60 26l14 14M90 36l-4 20M90 36l16 12M120 50l-2 20M120 50l18 10M150 64l0 20M150 64l18 8M180 80l2 18M180 80l16 6"/></g></g><circle cx="72" cy="44" r="7" fill="#b3261e"/><circle cx="84" cy="50" r="6" fill="#c8102e"/><circle cx="138" cy="74" r="6" fill="#d9b25a"/></svg>
+  <svg class="xbr r" aria-hidden="true" viewBox="0 0 220 120"><use href="#none"/><g fill="none" stroke-linecap="round" transform="translate(220 0) scale(-1 1)"><path d="M0 18C60 20 120 40 210 100" stroke="#2f5a32" stroke-width="7"/><g stroke="#3f7a3f" stroke-width="3"><path d="M30 20l-8 18M30 20l10 16M60 26l-6 20M60 26l14 14M90 36l-4 20M90 36l16 12M120 50l-2 20M120 50l18 10M150 64l0 20M150 64l18 8M180 80l2 18M180 80l16 6"/></g><circle cx="72" cy="44" r="7" fill="#b3261e" stroke="none"/><circle cx="138" cy="74" r="6" fill="#d9b25a" stroke="none"/></g></svg>
+  <p class="xk">🎄 Give the Gift of Adventure This Christmas</p>
+  <h2 id="xmas-h"><span>SCE Homestead Carts</span><span class="xrib">Christmas Sale</span></h2>
+  <p class="xl">From morning chores to evening rides with the family, make every day a little more enjoyable.</p>
+  <div class="xcards" id="xmas-cards"></div>
+  <p class="xstock" id="xmas-stock"></p>
+  <p class="xcta">Schedule a test drive in Florence, Montana. <a href="tel:+14066466225">406-646-6225</a> · <a href="sms:+14066466225?&amp;body=I%27d%20like%20to%20schedule%20a%20test%20drive%20of%20an%20SCE%20Homestead%20cart.">Text us</a></p>
+</div></section>
 <section class="blk dark" id="sale-blk" hidden><div class="wrap">
   <p class="kick">Deals</p><h2>On sale now</h2>
   <p class="lead">Marked down – in stock in Florence and ready to go.</p>
@@ -449,17 +489,17 @@ const HIDE={                                              // RPM items NOT shown
   "26-031":"Lumber – Sweeney Creek Timber","26-032":"Lumber – Sweeney Creek Timber",
   "26-053":"GIYI 8-pc mini-ex attachment set – off the website until Rob resolves ownership/disposition (Rob Dec 13 20:13)" };
 const SOURCE_OK=["skid-sl1050k","skid-ssl60","cart-gc42s","skid-ll1200","snow-pusher","skid-t460","skid-crt23","skid-ysrt14","skid-ssl1200"];   // Rob Dec 13 (G-SCE-MINI-1214): six mini skid models as request-to-source cards; prices only once Eng 01 has lot-backed pricing // families Rob has owned or inspected (research pack §2)
-const CATS=[["Mini Skid Steers","Compact loaders","mini-skid-steers"],["Mini Excavators","Ask us to find one","mini-excavators"],["Attachments","Hitches, buckets, augers & more","attachments"],["Property Carts","Ready-to-drive carts","property-carts"],["Trucks","Work trucks & chassis","trucks"],["Site Supplies","Ground mats & more","site-supplies"],["Snow Pushers","Steel edge · order to fit","snow-pushers"],["Parts & Upgrades","Parts and upgrades","parts-upgrades"]];
+const CATS=[["Mini Skid Steers","Compact loaders","mini-skid-steers"],["Mini Excavators","Ask us to find one","mini-excavators"],["Attachments","Hitches, buckets, augers & more","attachments"],["SCE Homestead Carts","Ready-to-drive carts","property-carts"],["Trucks","Work trucks & chassis","trucks"],["Site Supplies","Ground mats & more","site-supplies"],["Snow Pushers","Steel edge · order to fit","snow-pushers"],["Parts & Upgrades","Parts and upgrades","parts-upgrades"]];
 const PRI=c=>{ const k=CATS.findIndex(x=>x[0]===c); return k<0?99:k; };   // Rob 22:36: mini skid steers and mini excavators first
 const SLUG=Object.fromEntries(CATS.map(c=>[c[0],c[2]])), BYSLUG=Object.fromEntries(CATS.map(c=>[c[2],c[0]]));
 const ATT=/attach|hitch|auger|bucket|chute|hopper|mulcher|forks|pusher|plow|thumb|breaker|grapple|blade|bit\b/i;
 const CAT=i=>{ const t=i.title||"", f=i.family||"";
   if(i.vin||/\b[EF]-?[1-5]50\b|\bpickup\b|\bdually\b|cab ?(&|and)? ?chassis|cutaway|\btruck\b/i.test(t)) return "Trucks";
-  return /^cart-/.test(f)||/golf cart/i.test(t)?"Property Carts":f==="snow-pusher"||/snow ?push|snow ?box|snow ?plow/i.test(t)?"Snow Pushers":/protection mat|pusher/i.test(t)?"Site Supplies":/E350|truck|cutaway/i.test(t)?"Trucks":
+  return /^cart-/.test(f)||/golf cart/i.test(t)?"SCE Homestead Carts":f==="snow-pusher"||/snow ?push|snow ?box|snow ?plow/i.test(t)?"Snow Pushers":/protection mat|pusher/i.test(t)?"Site Supplies":/E350|truck|cutaway/i.test(t)?"Trucks":
    /\b(parts?|upgrade|replacement|battery|tires?)\b/i.test(t)&&!/mini (skid|excavator)\s*(steer)?\s*(loader)?$/i.test(t)?"Parts & Upgrades":
    /^skid-/.test(f)&&!/attach/i.test(i.category||"")&&!ATT.test(t)?"Mini Skid Steers":
    /excavator/i.test(t)&&!ATT.test(t)&&!/attach/i.test(i.category||"")?"Mini Excavators":"Attachments"; };
-const SRC_CAT=f=>/^cart-/.test(f.family)?"Property Carts":f.family==="snow-pusher"?"Snow Pushers":f.kind==="mini-ex"||/^mx-/.test(f.family)?"Mini Excavators":f.kind==="attachment"?"Attachments":"Mini Skid Steers";
+const SRC_CAT=f=>/^cart-/.test(f.family)?"SCE Homestead Carts":f.family==="snow-pusher"?"Snow Pushers":f.kind==="mini-ex"||/^mx-/.test(f.family)?"Mini Excavators":f.kind==="attachment"?"Attachments":"Mini Skid Steers";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>typeof n==="number"&&isFinite(n)?"$"+n.toLocaleString("en-US"):"Call for price";
@@ -480,7 +520,26 @@ function contactHtml(subject){ const s=encodeURIComponent(subject), b=[];
   return '<div class="ubs">'+b.join("")+'</div>'; }
 /* Rob 22:36: Request Availability / Request a Quote – message is pre-filled with the item number and title */
 const ADDONS=["Speaker box","Light bar","Lithium battery upgrade","Cover"];
-function addonHtml(i){ if(CAT(i)!=="Property Carts") return '';
+/* Priced cart options (G-SCE-CART-1214). Data from RPM: feed.addons[family] = [{id,name,photo,price,status:'in_stock'|'order'|'unavailable',
+   verified, ship:{cost,etaDays}, install:{enabled,price,readyDays}}]. Only verified, priced, available options show; install only when enabled.
+   Until RPM sends verified options the interim "Ask about add-ons" boxes show (Rob 09:51). Nothing here charges a card. */
+let ADDON_DATA={};
+function optHtml(i){ const L=(ADDON_DATA[i.family]||[]).filter(o=>o.verified&&typeof o.price==="number"&&o.status!=="unavailable"); if(!L.length) return null;
+  return '<fieldset class="addons opts" data-base="'+i.price+'" data-item="'+esc(i.item)+'"><legend>Add options</legend>'+L.map(o=>
+    '<label class="opt"><input type="checkbox" class="opt-x" data-id="'+esc(o.id)+'" data-name="'+esc(o.name)+'" data-price="'+o.price+'" data-ship="'+(o.ship&&o.ship.cost||0)+'" data-eta="'+(o.ship&&o.ship.etaDays||'')+'" data-inst="'+(o.install&&o.install.enabled?o.install.price:'')+'" data-ready="'+(o.install&&o.install.enabled?o.install.readyDays:'')+'">'+
+    (o.photo?'<img src="'+esc(o.photo)+'" alt="" loading="lazy">':'')+'<span><b>'+esc(o.name)+'</b> '+money(o.price)+'<small>'+(o.status==="in_stock"?'In stock':'Ships in about '+(o.ship&&o.ship.etaDays||'?')+' days')+'</small></span></label>').join('')+
+    '<div class="fulfil"><label><input type="radio" name="ful" value="pickup" checked> Pick up with the cart</label><label><input type="radio" name="ful" value="ship"> Ship separately</label>'+
+    '<label class="inst" hidden><input type="radio" name="ful" value="install"> Installed – wait for the completed build</label></div>'+
+    '<p class="otot">Order total: <b id="otot">'+money(i.price)+'</b></p><p class="note" id="onote">The cart is ready now – options never delay it unless you choose an installed build.</p></fieldset>'; }
+function optUpdate(){ const fs=document.querySelector(".opts"); if(!fs) return; const X=[...fs.querySelectorAll(".opt-x:checked")], ful=(fs.querySelector('input[name=ful]:checked')||{}).value;
+  const canInst=X.length&&X.every(x=>x.dataset.inst!==""); fs.querySelector(".inst").hidden=!canInst; if(!canInst&&ful==="install") fs.querySelector('input[value=pickup]').checked=true;
+  const f=(fs.querySelector('input[name=ful]:checked')||{}).value; let t=+fs.dataset.base, eta=0, ready=0;
+  X.forEach(x=>{ t+=+x.dataset.price; if(f==="ship"){ t+=+x.dataset.ship; eta=Math.max(eta,+x.dataset.eta||0);} if(f==="install"){ t+=+x.dataset.inst; ready=Math.max(ready,+x.dataset.ready||0);} });
+  $("otot").textContent=money(t); $("onote").textContent=f==="ship"?"Options ship separately"+(eta?" in about "+eta+" days":"")+" – shipping included above. The cart is ready now.":f==="install"?"Installed build ready in about "+ready+" days – we confirm the date before you pay.":"The cart is ready now – options never delay it unless you choose an installed build.";
+  const sel=X.map(x=>x.dataset.name).join(", "), extra=X.length?" Options: "+sel+" ("+(f==="ship"?"ship separately":f==="install"?"installed build":"pickup with cart")+"), quoted total "+money(t)+".":"";
+  document.querySelectorAll(".reqs a[data-msg]").forEach(a=>{ const m=a.dataset.msg+extra; a.href=CONTACT.text?'sms:'+CONTACT.text+'?&body='+encodeURIComponent(m):'mailto:'+CONTACT.email+'?subject='+encodeURIComponent(m); }); }
+document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".opts")) optUpdate(); });
+function addonHtml(i){ if(CAT(i)!=="SCE Homestead Carts") return ''; const o=optHtml(i); if(o) return o;
   return '<fieldset class="addons"><legend>Ask about add-ons</legend>'+ADDONS.map(a=>'<label><input type="checkbox" class="addon" value="'+esc(a)+'"> '+esc(a)+'</label>').join('')+'<p class="note">Add-on prices quoted on request.</p></fieldset>'; }
 document.addEventListener("change",e=>{ if(!e.target.classList||!e.target.classList.contains("addon")) return;
   const sel=[...document.querySelectorAll(".addon:checked")].map(x=>x.value); const extra=sel.length?" Add-ons I'm interested in: "+sel.join(", ")+".":"";
@@ -494,13 +553,17 @@ function vidHtml(i){ const v=VID[i.family]; return v?'<div class="pvid"><h2>Vide
 function group(inv){ const m=new Map();
   inv.filter(i=>!HIDE[i.item]).forEach(i=>{ const key=(i.family||(/protection mat/i.test(i.title)?"mats":i.title.replace(/[–-].*$/,"").trim().toLowerCase()))+"|"+i.price; const g=m.get(key)||{key,items:[],cat:CAT(i)}; g.items.push(i); m.set(key,g); });
   return [...m.values()].map(g=>{ const best=g.items.find(i=>i.photos&&i.photos.length)||g.items.find(i=>i.description)||g.items[0];
-    return Object.assign(g,{main:best,title:clean(best.title),inStock:g.items.filter(i=>i.availability==="in_stock").length,pending:g.items.filter(i=>i.availability==="pending").length,coming:g.items.filter(i=>i.availability==="coming_soon").length}); }); }
+    return Object.assign(g,{main:best,title:dispTitle(best),inStock:g.items.filter(i=>i.availability==="in_stock").length,pending:g.items.filter(i=>i.availability==="pending").length,coming:g.items.filter(i=>i.availability==="coming_soon").length}); }); }
 const NOPH='<div class="nophoto"><b>SCE</b><span>Photos coming</span></div>';
 const SM=u=>String(u).replace(/(^|\/)photos\/([^/]+\.jpg)$/,"$1photos/sm/$2");   // Eng 02 perf: 640 px copies (tools/make_thumbs.py); onerror falls back to the full photo
 const SMI=u=>'src="'+esc(SM(u))+'" data-full="'+esc(u)+'" onerror="if(this.dataset.full&&this.src!==this.dataset.full)this.src=this.dataset.full"';
 /* Rob Dec 13 20:09 (C-0204/C-0205): these units share one photo set of the same model – label it, until each cart's own photos arrive */
 const REP={"26-046":1,"26-047":1};
-const repTag=i=>REP[i.item]?'<span class="exm">Representative photo – same model</span>':'';
+/* SCE Homestead Carts (Rob Dec 14 09:51): our product-line names; manufacturer + model kept under the title and in specs */
+const HOME={"cart-gc22s":{name:"SCE Homestead 4",seats:4,img:"promo/homestead4.jpg",mfr:"SDLOOL SL-GC22S"},"cart-gc42s":{name:"SCE Homestead 6",seats:6,img:"promo/homestead6.jpg",mfr:"Future FT-GC42S"}};
+const dispTitle=i=>HOME[i.family]?HOME[i.family].name:clean(i.title);
+const repTag=i=>'';   // Rob 09:51: no overlay on the photo – disclosure sits beneath it (phNote)
+const phNote=i=>REP[i.item]?'<p class="phnote">Photo of the same model</p>':'';
 function pic(i,t){ const p=i.photos&&i.photos[0]; return p?'<img '+SMI(p.url)+' alt="'+esc(t)+'" loading="lazy" decoding="async" width="'+(p.w||800)+'" height="'+(p.h||600)+'">'+repTag(i):NOPH; }
 const promoOf=it=>it&&(it.promo||it.promoType)?String(it.promo||it.promoType):"";
 /* Rob Dec 14 (C-T015): a regular price that is a comparable retail value, not a former price of this unit, shows as "Retail",
@@ -508,9 +571,21 @@ const promoOf=it=>it&&(it.promo||it.promoType)?String(it.promo||it.promoType):""
 /* Rob Dec 14 09:39: promo cards look uniform – same label, both comparisons shown as "Retail $X" (no strikethrough) */
 const wasTxt=(it,w)=>w?((it&&(it.wasBasis==="retail"||promoOf(it)))?'<span class="retail">Retail '+money(w)+'</span>':'<s class="was" aria-label="Regular price">'+money(w)+'</s>'):'';
 const wasOf=g=>{ const w=g.main.was, p=g.main.price; return typeof w==="number"&&typeof p==="number"&&w>p?w:null; };   // regular price before a sale (RPM js/147)
-function card(g){ const w=wasOf(g); const bow=promoOf(g.main)?'<span class="bow" aria-hidden="true"><svg viewBox="0 0 64 48"><path d="M32 22C22 6 4 6 6 18s20 8 26 4zM32 22c10-16 28-16 26-4s-20 8-26 4z" fill="#c8102e" stroke="#7a0a1c" stroke-width="2"/><path d="M29 24l-8 22 7-5 4 7 2-24zM35 24l8 22-7-5-4 7-2-24z" fill="#b00d27" stroke="#7a0a1c" stroke-width="2"/><circle cx="32" cy="22" r="6" fill="#e0193b" stroke="#7a0a1c" stroke-width="2"/></svg></span>':'';
+/* Christmas promotion (Rob Dec 14 09:51 copy). Prices, retail and quantities come from RPM; bow is added to the promo photo only –
+   product galleries keep the untouched photos, and the note under each photo says so. */
+function xmas(X){ const P=["cart-gc22s","cart-gc42s"]; X=X.slice().sort((a,b)=>P.indexOf(a.main.family)-P.indexOf(b.main.family));
+  const total=X.reduce((n,g)=>n+g.inStock,0), W=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"];
+  $("xmas-cards").innerHTML=X.map(g=>{ const h=HOME[g.main.family], w=wasOf(g);
+    return '<article class="xc"><a class="xph" href="#item/'+esc(g.main.item)+'"><img src="'+h.img+'" alt="'+esc(h.name)+' with a red Christmas bow on the hood" width="1200" height="900" loading="lazy" decoding="async"></a>'+
+      '<p class="xdisc">'+(REP[g.main.item]?'Photo of the same model. ':'Actual cart. ')+'Bow added for the holiday.</p>'+
+      '<div class="xb"><h3>'+esc(h.name)+'</h3><p class="xs">'+h.seats+' seats · '+g.inStock+' available</p>'+
+      '<p class="xp">'+money(g.main.price)+'</p>'+(w?'<p class="xr">Retail '+money(w)+'</p>':'')+
+      '<a class="xbtn" href="#item/'+esc(g.main.item)+'">View '+esc(h.name.replace(/^SCE /,''))+'</a></div></article>'; }).join("");
+  $("xmas-stock").textContent=(W[total]||total)+" in stock. Ready to go. Just add a bow!";
+  $("xmas").hidden=false; $("sale-blk").hidden=true; }
+function card(g){ const w=wasOf(g); const bow=false&&promoOf(g.main)?'<span class="bow" aria-hidden="true"><svg viewBox="0 0 64 48"><path d="M32 22C22 6 4 6 6 18s20 8 26 4zM32 22c10-16 28-16 26-4s-20 8-26 4z" fill="#c8102e" stroke="#7a0a1c" stroke-width="2"/><path d="M29 24l-8 22 7-5 4 7 2-24zM35 24l8 22-7-5-4 7-2-24z" fill="#b00d27" stroke="#7a0a1c" stroke-width="2"/><circle cx="32" cy="22" r="6" fill="#e0193b" stroke="#7a0a1c" stroke-width="2"/></svg></span>':'';
   const lbl=bow+(w&&(g.inStock||g.pending)?'<span class="lbl sale">'+(promoOf(g.main)?(/ sale$/i.test(promoOf(g.main))?'<span class="lt">'+esc(promoOf(g.main).replace(/ sale$/i,'')).toUpperCase()+' </span>SALE':esc(promoOf(g.main)).toUpperCase()):'SALE'+(g.inStock>1?' · '+g.inStock+' in stock':''))+'</span>':g.inStock?'<span class="lbl in">'+(g.inStock>1?g.inStock+' in stock':'In stock')+'</span>':g.pending?'<span class="lbl pend">Pending</span>':g.coming?'<span class="lbl soon">Coming soon</span>':'');
-  return '<a class="card" href="#item/'+esc(g.main.item)+'"><div class="ph">'+pic(g.main,g.title)+lbl+'</div><div class="cb"><h3>'+esc(g.title)+'</h3><span class="cat2">'+esc(g.cat)+'</span>'+
+  return '<a class="card" href="#item/'+esc(g.main.item)+'"><div class="ph">'+pic(g.main,g.title)+lbl+'</div>'+phNote(g.main)+'<div class="cb"><h3>'+esc(g.title)+'</h3><span class="cat2">'+esc(g.cat)+'</span>'+
     '<div class="row"><span class="price">'+money(g.main.price)+wasTxt(g.main,w)+(/mat/i.test(g.title)?' <span class="muted">/ bundle of 15</span>':'')+'</span>'+(g.inStock&&g.pending?'<span class="muted">+ '+g.pending+' pending</span>':'')+'</div><span class="cbtn">View details</span></div></a>'; }
 /* Snow pushers to order (C-0163, Rob Dec 12): all steel cutting edges. "Price quoted" until Rob approves a supplier and price – then a card
    can carry a fixed price/lead time. Card wording can be replaced by ChatGPT's copy; no stock or delivery promises. */
@@ -524,11 +599,11 @@ function openO(o){ $("dlg-t").textContent=o.name;
 /* Eng 02 (item 5): source-on-request cards show a photo of the same model that Rob has owned, clearly labelled as an example – never presented as the unit for sale */
 const FAM_PH={"skid-sl1050k":["img/brand-1050.jpg","Example photo – same model"],"cart-gc42s":["img/whitecart.jpg","Example photo – same model"]};
 function famPic(f){ const x=FAM_PH[f.family]; return x?'<img src="'+x[0]+'" alt="'+esc(clean(f.name))+' – example photo" loading="lazy" decoding="async"><span class="exm">'+esc(x[1])+'</span>':NOPH; }
-function scard(f){ return '<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph">'+famPic(f)+'<span class="lbl src">Available to source</span></div><div class="cb"><h3>'+esc(clean(f.name))+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row">'+(typeof f.specialOrderPrice==="number"?'<span class="price">'+money(f.specialOrderPrice)+'</span>'+(f.specialOrderLeadDays?'<span class="muted">about '+(+f.specialOrderLeadDays)+' days</span>':''):'<span class="muted">Price quoted</span>')+'</div><span class="cbtn">'+(typeof f.specialOrderPrice==="number"?'Order one like it':'Request a quote')+'</span></div></button>'; }
+function scard(f){ return '<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph">'+famPic(f)+'<span class="lbl src">Available to source</span></div><div class="cb"><h3>'+esc(clean(f.name))+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row">'+(typeof f.specialOrderPrice==="number"?'<span class="price">'+money(f.specialOrderPrice)+'</span>'+(f.specialOrderLeadDays?'<span class="muted">Estimated availability in '+(+f.specialOrderLeadDays)+' days</span>':''):'<span class="muted">Price quoted</span>')+'</div><span class="cbtn">'+(typeof f.specialOrderPrice==="number"?'Try it here · Order yours':'Request a quote')+'</span></div></button>'; }
 const ICO=c=>{ const P={"Mini Skid Steers":'<path d="M3 17h11l3-5h3v5"/><path d="M6 12V7h5l2 5"/><circle cx="6" cy="18" r="2"/><circle cx="13" cy="18" r="2"/>',
  "Mini Excavators":'<path d="M3 18h10"/><rect x="4" y="12" width="8" height="5" rx="1"/><path d="M12 13l5-6 3 3-2 4"/>',
  "Attachments":'<path d="M4 8h16l-2 9H6z"/><path d="M6 17l-1 2M10 17v2M14 17v2M18 17l1 2"/>',
- "Property Carts":'<path d="M5 15h12l2-5H8L6 6H3"/><circle cx="7" cy="18" r="2"/><circle cx="16" cy="18" r="2"/>',
+ "SCE Homestead Carts":'<path d="M5 15h12l2-5H8L6 6H3"/><circle cx="7" cy="18" r="2"/><circle cx="16" cy="18" r="2"/>',
  "Snow Pushers":'<path d="M3 7h18v9H3z"/><path d="M3 16l-1 2M21 16l1 2M8 11h8"/>',
  "Trucks":'<path d="M2 15V9h10v6M12 11h5l3 3v1"/><circle cx="6" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>'};
  return '<svg class="pv-ico" viewBox="0 0 24 24" aria-hidden="true">'+(P[c]||'<path d="M4 7h16v10H4z"/><path d="M4 11h16"/>')+'</svg>'; };
@@ -555,10 +630,10 @@ function gallery(i,title){ const ph=i.photos||[];
   if(!ph.length) return '<div class="bigph" role="img" aria-label="Photos coming for '+esc(title)+'">'+NOPH.replace("Photos coming","Photos coming – ask for current pictures")+'</div>';
   const multi=ph.length>1;
   if(REP[i.item]) title=title+' (representative photo, same model)';
-  return (REP[i.item]?'<p class="repnote">Representative photos of the same model – ask us for photos of this exact cart.</p>':'')+'<div class="gal2" id="gal"><div class="track" id="track" tabindex="0" role="region" aria-label="Photo gallery, '+ph.length+' photo'+(multi?'s':'')+'">'+
+  return '<div class="gal2" id="gal"><div class="track" id="track" tabindex="0" role="region" aria-label="Photo gallery, '+ph.length+' photo'+(multi?'s':'')+'">'+
     ph.map((p,k)=>'<div class="slide"><span class="bk" aria-hidden="true" style="background-image:url(&quot;'+esc(SM(p.url))+'&quot;)"></span><img data-zoom="'+k+'" src="'+esc(p.url)+'" decoding="async" alt="'+esc(title)+' – photo '+(k+1)+' of '+ph.length+'"'+(k?' loading="lazy"':'')+' width="'+(p.w||800)+'" height="'+(p.h||600)+'"></div>').join("")+'</div>'+
     (multi?'<button type="button" class="gnav p" data-gal="-1" aria-label="Previous photo">‹</button><button type="button" class="gnav n" data-gal="1" aria-label="Next photo">›</button><span class="gcount" id="gcount" aria-hidden="true">1 / '+ph.length+'</span>'+
-    '<div class="thumbs">'+ph.map((p,k)=>'<button type="button" data-thumb="'+k+'" aria-label="Show photo '+(k+1)+'" aria-current="'+(k===0)+'"><img '+SMI(p.url)+' alt="" loading="lazy" decoding="async"></button>').join("")+'</div>':'')+'</div>'; }
+    '<div class="thumbs">'+ph.map((p,k)=>'<button type="button" data-thumb="'+k+'" aria-label="Show photo '+(k+1)+'" aria-current="'+(k===0)+'"><img '+SMI(p.url)+' alt="" loading="lazy" decoding="async"></button>').join("")+'</div>':'')+'</div>'+(REP[i.item]?'<p class="repnote">Photos of the same model – ask us for photos of this exact cart.</p>':''); }
 function galIdx(){ const t=$("track"); return t?Math.round(t.scrollLeft/t.clientWidth):0; }
 function galGo(k){ const t=$("track"); if(!t) return; const n=t.children.length; k=Math.max(0,Math.min(n-1,k)); t.scrollTo({left:k*t.clientWidth,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); }
 function galSync(){ const k=galIdx(), c=$("gcount"); if(c) c.textContent=(k+1)+" / "+$("track").children.length; document.querySelectorAll("[data-thumb]").forEach(b=>b.setAttribute("aria-current",String(+b.dataset.thumb===k))); }
@@ -571,7 +646,7 @@ const SPEC_GROUPS=[["Condition & history",/hours|mileage|miles|condition|runs|ti
  ["Drive & controls",/drive|track|tire|wheel|transmission|hydrostatic|control|steer|brake|suspension|4x|2wd|dually/i]];
 const CORE={"Mini Skid Steers":["Engine","Rated operating capacity","Auxiliary hydraulic flow","Operating weight","Width","Attachment mount"],
  "Mini Excavators":["Engine","Operating weight","Dig depth","Width","Boom swing","Thumb / coupler"],
- "Attachments":["Mount / fit","Width","Weight","Hydraulic flow needed"],"Property Carts":["Seats","Motor / engine","Battery","Top speed","Street-legal status"],
+ "Attachments":["Mount / fit","Width","Weight","Hydraulic flow needed"],"SCE Homestead Carts":["Seats","Motor / engine","Battery","Top speed","Street-legal status"],
  "Trucks":["Engine","Mileage","Drive","GVWR","Title"],"Snow Pushers":["Width","Mount","Cutting edge"],"Site Supplies":["Size","Material","Load rating"]};
 function specGroups(rows){ const out=SPEC_GROUPS.map(g=>[g[0],[]]), other=[];
   rows.forEach(r=>{ const t=r[0]+" "+r[1]; const k=SPEC_GROUPS.findIndex(g=>g[1].test(r[0]))>=0?SPEC_GROUPS.findIndex(g=>g[1].test(r[0])):SPEC_GROUPS.findIndex(g=>g[1].test(t)); (k>=0?out[k][1]:other).push(r); });
@@ -598,7 +673,7 @@ function relatedHtml(i,c){ const t=(i.title||"")+" "+(i.description||""), me=gro
 function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
   if(!i){ setMeta("Item not available – "+SITE,META0);
     box.innerHTML='<div class="crumbs"><a href="#shop">← All equipment</a></div><h1>That item isn\'t available</h1><p>It may have sold, or the link is out of date. <a href="#shop">Browse current equipment</a>, or ask us to find one.</p><div class="contact">'+contactHtml("Equipment request – Sweeney Creek Equipment")+'</div>'; return; }
-  const g=groups.find(x=>x.items.includes(i)), title=clean(i.title), c=CAT(i), sale=typeof i.was==="number"&&typeof i.price==="number"&&i.was>i.price?i.was:null;
+  const g=groups.find(x=>x.items.includes(i)), title=dispTitle(i), c=CAT(i), sale=typeof i.was==="number"&&typeof i.price==="number"&&i.was>i.price?i.was:null;
   const stock=i.availability==="in_stock", pend=i.availability==="pending";
   const same=g?g.items.filter(x=>x.availability==="in_stock").length:0;
   const soon=i.availability==="coming_soon"; const status=stock?'<span class="lbl in">In stock</span>':pend?'<span class="lbl pend">Pending</span>':soon?'<span class="lbl soon">Coming soon</span>':'';
@@ -620,7 +695,7 @@ function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
   const vin=String(i.vin||"").toUpperCase(), vinOk=/^[A-HJ-NPR-Z0-9]{17}$/.test(vin);
   box.innerHTML='<div class="crumbs"><a href="#shop">← All equipment</a><span aria-hidden="true">/</span><a href="#cat/'+catSlug+'">'+esc(c)+'</a></div>'+
    '<article class="pg pv-pg" itemscope><div>'+gallery(i,title)+'</div><div class="pinfo">'+(sale?'<span class="lbl sale" style="position:static;display:inline-block">'+(promoOf(i)?esc(promoOf(i)).toUpperCase():'SALE')+'</span> ':'')+status+
-   '<h1>'+esc(title)+'</h1><span class="price">'+money(i.price)+wasTxt(i,sale)+(/mat/i.test(title)?' <span class="muted">/ bundle of 15</span>':'')+'</span>'+
+   '<h1>'+esc(title)+'</h1>'+(HOME[i.family]?'<p class="mfr">'+esc(clean(i.title))+'</p>':'')+'<span class="price">'+money(i.price)+wasTxt(i,sale)+(/mat/i.test(title)?' <span class="muted">/ bundle of 15</span>':'')+'</span>'+
    '<p class="avail">'+esc(availTxt)+' · Item '+esc(i.item)+'</p>'+
    (quick.length?'<dl class="pv-quick">'+quick.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(clean(v))+'</dd></div>').join("")+'</dl>':'')+
    (vinOk?'<p class="vinrow pv-vin"><span>VIN</span> <code id="vin-v">'+esc(vin)+'</code> <button type="button" class="vincopy" data-vin="'+esc(vin)+'">Copy VIN</button></p>':'')+
@@ -648,9 +723,15 @@ function route(){ const h=decodeURIComponent(location.hash||""), m=h.match(/^#it
 /* request-to-source: model pre-filled; asks pickup or freight, ZIP and needed-by date. No price, date or availability promised. */
 function srcReq(f){ const m=clean(f.name), b=encodeURIComponent("Request: "+m+". Pickup in Florence or freight? ZIP (if shipping): . Needed by: ."), go=CONTACT.text?'sms:'+esc(CONTACT.text)+'?&body='+b:'mailto:'+esc(CONTACT.email)+'?subject='+b;
   return '<div class="reqs"><a class="cta req" href="'+go+'">Request this model</a><a class="cta req alt" href="#find" onclick="document.getElementById(\'dlg\').close()">Find Me Equipment</a></div>'; }
+/* SL-1050K demo + order (Rob Dec 14 09:51 wording) */
+function demoHtml(f){ const m=clean(f.name).replace(/ diesel mini skid$/i,''), go=t=>CONTACT.text?'sms:'+esc(CONTACT.text)+'?&body='+encodeURIComponent(t):'mailto:'+esc(CONTACT.email)+'?subject='+encodeURIComponent(t);
+  return '<div class="demo"><p class="dh">Try It Here. Order Yours Today.</p><p class="dp">'+money(f.specialOrderPrice)+(f.specialOrderLeadDays?' <span>| Estimated availability in '+(+f.specialOrderLeadDays)+' days</span>':'')+'</p>'+
+    '<p>Experience our SL-1050K demonstration machine in Florence, Montana. Schedule a hands-on demonstration and order your own.</p>'+
+    '<div class="reqs"><a class="cta req" href="'+go("I'd like to schedule a demo of the SL-1050K in Florence.")+'">Schedule a Demo</a><a class="cta req alt" href="'+go("I'd like to order an SL-1050K ("+money(f.specialOrderPrice)+"). Pickup or freight? ZIP: ")+'">Request an Order</a></div>'+
+    '<p class="note">Our demonstration unit is retained by SCE.</p></div>'; }
 function openF(f){ $("dlg-t").textContent=clean(f.name);
-  $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Available to source</span></p>'+(typeof f.specialOrderPrice==="number"?'<p><b>Order one like it – '+money(f.specialOrderPrice)+(f.specialOrderLeadDays?', about '+(+f.specialOrderLeadDays)+' days':'')+'.</b> Our own unit is a demonstration machine you can see run in Florence – it is not for sale.</p>':'')+'<p>We have owned or worked on this model. Tell us what you need – timing and a delivered price are confirmed with you before anything is purchased.</p>'+
-    (f.engineNote?'<p class="muted">'+esc(f.engineNote)+'</p>':'')+srcReq(f)+'<div class="contact">'+contactHtml("Quote request: "+f.name)+'</div>';
+  $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Available to source</span></p>'+(typeof f.specialOrderPrice==="number"?demoHtml(f):'')+'<p>We have owned or worked on this model. Tell us what you need – timing and a delivered price are confirmed with you before anything is purchased.</p>'+
+    (f.engineNote?'<p class="muted">'+esc(f.engineNote)+'</p>':'')+(typeof f.specialOrderPrice==="number"?'':srcReq(f))+'<div class="contact">'+contactHtml("Quote request: "+f.name)+'</div>';
   $("dlg").showModal(); }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-f],[data-o],[data-gal],[data-thumb]"); if(!t) return;
   if(t.dataset.o) return openO(ORDER.find(o=>o.id===t.dataset.o));
@@ -664,10 +745,12 @@ $("dlg-x").onclick=()=>$("dlg").close(); $("dlg").addEventListener("click",e=>{ 
 if("scrollRestoration" in history) history.scrollRestoration="manual";
 route();
 $("find-contact").innerHTML=contactHtml("Equipment request – Sweeney Creek Equipment"); $("contact").innerHTML=contactHtml("Sweeney Creek Equipment");
+fetch("addons.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(j=>{ ADDON_DATA=(j&&j.families)||{}; }).catch(()=>{});
 fetch("feed.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
   vis=(d.inventory||[]).filter(i=>!HIDE[i.item]); groups=group(d.inventory||[]); fams=(d.sourcing||[]).filter(f=>f.available&&SOURCE_OK.includes(f.family)).sort((a,b)=>PRI(SRC_CAT(a))-PRI(SRC_CAT(b)));
   loaded=true; cats(); draw(); const S=groups.filter(g=>g.inStock&&wasOf(g)); $("sale").innerHTML=S.map(card).join(""); $("sale-blk").hidden=!S.length;
-  { const pn=S.map(g=>promoOf(g.main)).find(Boolean); if(pn){ $("sale-blk").querySelector(".kick").textContent=pn; $("sale-blk").querySelector("h2").textContent=pn+" – property carts"; $("sale-blk").querySelector(".lead").textContent="Limited time. In stock in Florence, Montana and ready to go."; } }
+  { const X=S.filter(g=>promoOf(g.main)&&HOME[g.main.family]); if(X.length){ xmas(X); } else $("xmas").hidden=true; }
+  { const pn=S.map(g=>promoOf(g.main)).find(Boolean); if(pn&&false){ $("sale-blk").querySelector(".kick").textContent=pn; $("sale-blk").querySelector("h2").textContent=pn+" – property carts"; $("sale-blk").querySelector(".lead").textContent="Limited time. In stock in Florence, Montana and ready to go."; } }
   const F=groups.filter(g=>g.inStock&&!wasOf(g)).sort((a,b)=>PRI(a.cat)-PRI(b.cat)||(b.main.photos||[]).length-(a.main.photos||[]).length).slice(0,4);
   const OF=fams.slice().sort((a,b)=>PRI(SRC_CAT(a))-PRI(SRC_CAT(b))).slice(0,4); $("ordg").innerHTML=OF.map(scard).join(""); $("order-blk").hidden=!OF.length;
   $("feat").innerHTML=F.map(card).join("")||'<p class="empty">New arrivals coming soon.</p>';
