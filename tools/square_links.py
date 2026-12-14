@@ -57,7 +57,8 @@ def run(feed, cfg, state, call, now):
         if not pl: log.append(f"{it}: create failed {r.get('errors')}"); continue
         items[it] = {"id": pl["id"], "url": pl["url"], "order_id": pl.get("order_id"), "price": cur["price"], "created": now}
         log.append(f"{it}: link ready ${cur['price']}")
-    state.update(env="sandbox", generated=now)
+    state["env"] = "sandbox"
+    if log or not state.get("generated"): state["generated"] = now   # no timestamp-only commits
     return log
 def main():
     if os.environ.get("SQUARE_ENV") != "sandbox": sys.exit("refused: SQUARE_ENV must be 'sandbox'")
