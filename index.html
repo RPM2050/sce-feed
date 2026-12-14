@@ -336,7 +336,7 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
 /* SCE Homestead Christmas section – deep green, gold, festive red, evergreen + warm lights */
 .xmas{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#1e5a3c 0%,#0f3b2a 55%,#0a2a1e 100%);color:#fff;padding:44px 0 40px;border-top:4px solid #d9b25a;border-bottom:4px solid #d9b25a}
 .xlights{position:absolute;left:0;right:0;top:0;height:26px;background:radial-gradient(circle,#ffe6a3 0 3px,rgba(255,214,120,.55) 4px,transparent 9px) 0 8px/44px 26px repeat-x,linear-gradient(#1b1b1b,#1b1b1b) 0 6px/100% 2px no-repeat;opacity:.95}
-@media (prefers-reduced-motion:no-preference){.xlights{animation:xtw 3.2s ease-in-out infinite alternate}@keyframes xtw{from{opacity:.75}to{opacity:1}}}
+/* lights are static – no flashing (G-SCE-XMAS-1214) */
 .xbr{position:absolute;top:16px;width:200px;height:110px;opacity:.95}.xbr.l{left:-10px}.xbr.r{right:-10px}
 .xmas .wrap{position:relative;text-align:center}
 .xk{color:#f3d27a;font:700 clamp(15px,2vw,18px) system-ui;margin:22px 0 6px;letter-spacing:.02em}
@@ -364,6 +364,63 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
 </style>
 <style>.opts .opt{display:flex!important;align-items:center;gap:10px;margin:4px 0!important;min-height:48px}.opts .opt img{width:44px;height:44px;object-fit:cover;border-radius:6px}.opts .opt small{display:block;color:#6b6457;font-size:12px}.fulfil{margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:4px 16px}.fulfil label{min-height:40px}.otot{margin:6px 0 0;font-size:17px}
 </style>
+<style id="theme-christmas">
+/* ===== Montana Christmas theme (G-SCE-XMAS-1214). Only active when <html data-theme="christmas">. Visual only. ===== */
+html[data-theme=christmas]{--xg:#12382B;--xg2:#0E2F24;--xf:#09271D;--xiv:#FAF5E8;--xgold:#D4AF61;--xbur:#A71924;--k:#0F2E23;--k2:#16392C;--line:#2B4A3C;--w:#FAF5E8;--iv:#FAF5E8;--ink:#1C2A22}
+html[data-theme=christmas] body{background:var(--xg2);color:var(--xiv)}
+html[data-theme=christmas] header{background:var(--xg)!important;border-bottom:3px solid var(--xgold)}
+html[data-theme=christmas] header nav.top a,html[data-theme=christmas] header .pv-ph,html[data-theme=christmas] header .scetitle{color:var(--xiv)}
+html[data-theme=christmas] header nav.top a:hover{color:var(--xgold)}
+html[data-theme=christmas] .pv-ct,html[data-theme=christmas] #mbtn{background:var(--xbur)!important;color:#fff!important;border:1px solid var(--xgold)!important}
+html[data-theme=christmas] .cta{background:var(--xbur);color:#fff;box-shadow:inset 0 0 0 1px rgba(212,175,97,.6)}
+html[data-theme=christmas] .cta.ghost,html[data-theme=christmas] .reqs .cta.alt{background:transparent;color:var(--xiv);box-shadow:inset 0 0 0 2px var(--xgold)}
+html[data-theme=christmas] .ivory .reqs .cta.alt,html[data-theme=christmas] .pinfo .reqs .cta.alt{color:var(--xg)}
+html[data-theme=christmas] .ubs .cta.ub{background:var(--xbur);color:#fff}
+html[data-theme=christmas] .pv-trust{background:var(--xg);border-bottom:2px solid var(--xgold);border-top:1px solid #2b4a3c}
+html[data-theme=christmas] .pv-trust .wrap{color:var(--xiv)}
+html[data-theme=christmas] .blk.dark,html[data-theme=christmas] .act,html[data-theme=christmas] .why{background:var(--xg2)}
+html[data-theme=christmas] .why{border-top:3px solid var(--xgold)}
+html[data-theme=christmas] .whyg li{background:#16392C;border-color:#2B4A3C}html[data-theme=christmas] .whyg b{color:var(--xgold)}
+html[data-theme=christmas] .ivory{background:var(--xiv);color:var(--ink)}
+html[data-theme=christmas] .kick{color:var(--xgold)}
+html[data-theme=christmas] .card{background:#16392C;border:1px solid #2B4A3C;box-shadow:0 0 0 1px rgba(212,175,97,.18)}
+html[data-theme=christmas] .ivory .card{background:#fff;color:var(--ink);border-color:#e4d8bd}
+html[data-theme=christmas] .card .price,html[data-theme=christmas] .pinfo .price{color:var(--xgold)}
+html[data-theme=christmas] .ivory .card .price,html[data-theme=christmas] .pg .price{color:var(--xbur)}
+html[data-theme=christmas] .cbtn{border-color:var(--xgold)}html[data-theme=christmas] .card:hover .cbtn{background:var(--xbur);color:#fff;border-color:var(--xbur)}
+html[data-theme=christmas] .lbl.sale{background:var(--xbur);color:#fff;box-shadow:0 0 0 1px var(--xgold)}
+html[data-theme=christmas] .cats .cat{background:#16392C!important;border:1px solid #2B4A3C!important;color:var(--xiv)!important}
+html[data-theme=christmas] .cats .cat:hover{border-color:var(--xgold)!important}
+html[data-theme=christmas] .tabs a{background:#fff;border-color:#d9c79a}html[data-theme=christmas] .tabs a[aria-current=true],html[data-theme=christmas] .tabs a.on{background:var(--xg);color:var(--xiv);border-color:var(--xgold)}
+html[data-theme=christmas] .addons,html[data-theme=christmas] .demo{border-color:var(--xgold)}
+html[data-theme=christmas] .mbar{background:rgba(9,39,29,.97);border-top:2px solid var(--xgold)}
+html[data-theme=christmas] .mbar a{background:var(--xbur);color:#fff}html[data-theme=christmas] .mbar a:last-child{background:var(--xiv);color:var(--xg)}
+html[data-theme=christmas] footer{background:var(--xf);border-top:3px solid var(--xgold);position:relative;overflow:hidden}
+html[data-theme=christmas] footer .fct a,html[data-theme=christmas] footer a{color:var(--xgold)}
+html[data-theme=christmas] .phnote{background:#efe6cf;color:#4b4535}html[data-theme=christmas] .feat .phnote{background:#123327;color:#cfc4a6}
+html[data-theme=christmas] dialog{background:var(--xiv);color:var(--ink);border:2px solid var(--xgold)}
+html[data-theme=christmas] a{accent-color:var(--xbur)}
+/* scenery: snowy Bitterroot ridge across the bottom of the hero, pine boughs with warm (static) lights at the edges */
+html[data-theme=christmas] .pv-hero{position:relative}
+html[data-theme=christmas] .pv-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(70px,16vw,190px);background:url(img/xmas-bitterroot.svg) center bottom/cover no-repeat;opacity:.92;pointer-events:none;z-index:1}
+html[data-theme=christmas] .pv-hero .cine-ui,html[data-theme=christmas] .pv-hero .pv-ht{position:relative;z-index:2}
+html[data-theme=christmas] .pv-hero::before{background:linear-gradient(90deg,rgba(9,39,29,.88) 0%,rgba(9,39,29,.55) 42%,rgba(9,39,29,.08) 75%)!important}
+@media (max-width:860px){html[data-theme=christmas] .pv-hero::before{background:linear-gradient(180deg,rgba(9,39,29,.05),rgba(9,39,29,.88) 62%)!important}}
+html[data-theme=christmas] .xbough{position:absolute;top:0;width:clamp(150px,26vw,380px);aspect-ratio:520/200;background:url(img/xmas-bough.svg) left top/contain no-repeat;pointer-events:none;z-index:3;opacity:.95}
+html[data-theme=christmas] .xbough.r{right:0;transform:scaleX(-1)}html[data-theme=christmas] .xbough.l{left:0}
+html:not([data-theme=christmas]) .xbough{display:none}
+html[data-theme=christmas] footer .xbough{top:auto;bottom:-6px;transform:scaleY(-1);opacity:.7}html[data-theme=christmas] footer .xbough.r{transform:scale(-1,-1)}
+html[data-theme=christmas] .xmas{background:radial-gradient(ellipse at 50% 0%,#1d5a3e 0%,var(--xg) 55%,var(--xf) 100%);border-color:var(--xgold)}
+html[data-theme=christmas] .xbtn{background:var(--xbur);color:#fff}
+html[data-theme=christmas] .xlights{animation:none!important}
+</style>
+<script>/* theme: config from theme.json (RPM later). ?theme=standard|christmas overrides for testing. Fallback = standard. */
+(function(){ var q=(location.search.match(/[?&]theme=(standard|christmas)/)||[])[1];
+ if(q){ if(q!=="standard") document.documentElement.setAttribute("data-theme",q); return; }
+ fetch("theme.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(c){
+  if(!c||c.theme!=="christmas") return; var now=Date.now(), s=Date.parse(c.start), e=Date.parse(c.end);
+  if(c.start&&isNaN(s)||c.end&&isNaN(e)) return; if(!isNaN(s)&&now<s) return; if(!isNaN(e)&&now>=e) return;
+  document.documentElement.setAttribute("data-theme","christmas"); }).catch(function(){}); })();</script>
 </head>
 <body>
 
@@ -373,7 +430,7 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
 <span class="where">📍 Florence, Montana</span><a class="pv-ph" href="tel:+14066466225">406-646-6225</a><a class="pv-ct" href="#visit">Contact Us</a></div></header>
 
 <main id="home">
-<section class="hero pv-hero pv-brand pv-cine" aria-roledescription="carousel" aria-label="Sweeney Creek Equipment at work">
+<section class="hero pv-hero pv-brand pv-cine" aria-roledescription="carousel" aria-label="Sweeney Creek Equipment at work"><span class="xbough l" aria-hidden="true"></span><span class="xbough r" aria-hidden="true"></span>
 <div class="cine" id="cine" aria-hidden="true">
  <div class="sc on" style="background-image:url(img/brand-skids.jpg);background-position:center 60%" data-cap="Mini skid steers – gas and diesel"></div>
  <div class="sc" style="background-image:url(img/miniex-cab.jpg);background-position:center 45%" data-cap="Try it before you buy – demos by appointment"></div>
@@ -478,7 +535,7 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
 </main>
 <main id="prod" class="ivory" hidden aria-live="polite"><div class="wrap" id="prod-in"></div></main>
 
-<footer><a class="fbrand" href="./" aria-label="Sweeney Creek Equipment – SCE406 – home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 120" role="img" aria-hidden="true" focusable="false"><g transform="translate(52 4) skewX(-23)" fill="#ff6d01"><path d="M99 0H25Q0 0 0 25V46Q0 68 23 68H63V82H0V112H70Q97 112 97 86V66Q97 43 74 43H34V30H99Z"/><path d="M197 0H134Q105 0 105 30V84Q105 112 132 112H197V82H143Q139 82 139 78V35Q139 30 144 30H197Z"/><path d="M205 0H297V29H239V43H290V68H239V83H297V112H205Z"/><g fill="#fff" fill-rule="evenodd"><path d="M302 64 351 0H387V64H399V90H387V112H355V90H302ZM332 64H355V33Z"/><path d="M430 0H471Q496 0 496 26V86Q496 112 471 112H430Q405 112 405 86V26Q405 0 430 0ZM443 29Q438 29 438 35V77Q438 83 443 83H458Q463 83 463 77V35Q463 29 458 29Z"/><path d="M594 0H532Q504 0 504 29V85Q504 112 531 112H569Q595 112 595 86V65Q595 43 572 43H537V35Q537 29 543 29H594ZM537 67H562V83H537Z"/></g></g></svg><span class="fname">SWEENEY CREEK EQUIPMENT</span></a><div class="loc">Highway 93 • Florence, Montana<br>Bitterroot Valley</div><div class="fct"><a href="tel:+14066466225">406-646-6225</a> · <a href="https://sce406.com/">SCE406.com</a></div><div class="muted" id="upd" style="color:#8f8a80"></div></footer>
+<footer><span class="xbough l" aria-hidden="true"></span><span class="xbough r" aria-hidden="true"></span><a class="fbrand" href="./" aria-label="Sweeney Creek Equipment – SCE406 – home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 120" role="img" aria-hidden="true" focusable="false"><g transform="translate(52 4) skewX(-23)" fill="#ff6d01"><path d="M99 0H25Q0 0 0 25V46Q0 68 23 68H63V82H0V112H70Q97 112 97 86V66Q97 43 74 43H34V30H99Z"/><path d="M197 0H134Q105 0 105 30V84Q105 112 132 112H197V82H143Q139 82 139 78V35Q139 30 144 30H197Z"/><path d="M205 0H297V29H239V43H290V68H239V83H297V112H205Z"/><g fill="#fff" fill-rule="evenodd"><path d="M302 64 351 0H387V64H399V90H387V112H355V90H302ZM332 64H355V33Z"/><path d="M430 0H471Q496 0 496 26V86Q496 112 471 112H430Q405 112 405 86V26Q405 0 430 0ZM443 29Q438 29 438 35V77Q438 83 443 83H458Q463 83 463 77V35Q463 29 458 29Z"/><path d="M594 0H532Q504 0 504 29V85Q504 112 531 112H569Q595 112 595 86V65Q595 43 572 43H537V35Q537 29 543 29H594ZM537 67H562V83H537Z"/></g></g></svg><span class="fname">SWEENEY CREEK EQUIPMENT</span></a><div class="loc">Highway 93 • Florence, Montana<br>Bitterroot Valley</div><div class="fct"><a href="tel:+14066466225">406-646-6225</a> · <a href="https://sce406.com/">SCE406.com</a></div><div class="muted" id="upd" style="color:#8f8a80"></div></footer>
 <nav class="mbar" id="mbar" aria-label="Quick contact"><a href="sms:+14066466225?&amp;body=Hi%2C%20I%27m%20interested%20in%20equipment%20from%20SCE406.com">Text Us</a><a href="tel:+14066466225">Call Us</a><a href="#find">Find Equipment</a></nav>
 <div class="zv" id="zv" hidden role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="zv-bar"><span id="zv-c" aria-live="polite"></span><button type="button" id="zv-x" aria-label="Close photo viewer">×</button></div><div class="zv-t" id="zv-t"></div><button type="button" class="zv-p" id="zv-p" aria-label="Previous photo">‹</button><button type="button" class="zv-n" id="zv-n" aria-label="Next photo">›</button><p class="zv-hint" id="zv-h">Pinch or double-tap to zoom · swipe for more</p></div>
 <dialog id="dlg" aria-labelledby="dlg-t"><div class="dh"><h3 id="dlg-t"></h3><button class="x" id="dlg-x" aria-label="Close">×</button></div><div class="db" id="dlg-b"></div></dialog>
