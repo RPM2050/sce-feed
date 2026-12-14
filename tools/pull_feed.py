@@ -48,8 +48,10 @@ def main(src=None):
     cur = json.load(open("feed.json")) if os.path.exists("feed.json") else {"inventory": []}
     prev = {i["item"]: i.get("photos", []) for i in cur.get("inventory", [])}
     missing = []
+    fb = (json.load(open("photos/fallback.json")).get("items", {}) if os.path.exists("photos/fallback.json") else {})
     for it in f["inventory"]:
         ids = it.pop("photoIds", []) or []
+        if not ids and fb.get(it["item"]): ids = fb[it["item"]]   # Eng 02 stopgap: RPM sent no photos – use Rob's SCE406 Drive photos (photos/fallback.json)
         ph = [{"url": BASE + "photos/" + idx[p]["file"], "w": idx[p]["w"], "h": idx[p]["h"]} for p in ids if p in idx]
         miss = [p for p in ids if p not in idx]
         if miss: missing.append(f"{it['item']}:{len(miss)}")

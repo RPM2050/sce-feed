@@ -159,7 +159,18 @@
    "family": null,
    "description": "Unused GIYI GY-K302 quick hitch for mini excavators – swap buckets and attachments faster.",
    "specs": {},
-   "photos": []
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-011-01-6c7c477c.jpg",
+     "w": 1600,
+     "h": 1200
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-011-02-a7898dcf.jpg",
+     "w": 1600,
+     "h": 1200
+    }
+   ]
   },
   {
    "item": "26-027",
@@ -194,7 +205,18 @@
    "family": null,
    "description": "LandHonor pallet forks with frame for mini skid steers. Fits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
    "specs": {},
-   "photos": []
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-033-01-bf087d88.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-033-02-cf46edc3.jpg",
+     "w": 1200,
+     "h": 1600
+    }
+   ]
   },
   {
    "item": "26-034",
@@ -206,7 +228,18 @@
    "family": null,
    "description": "LandHonor pallet forks with frame for mini skid steers. Fits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
    "specs": {},
-   "photos": []
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-033-01-bf087d88.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-033-02-cf46edc3.jpg",
+     "w": 1200,
+     "h": 1600
+    }
+   ]
   },
   {
    "item": "26-035",
@@ -218,7 +251,18 @@
    "family": null,
    "description": "LandHonor pallet forks with frame for mini skid steers. Fits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
    "specs": {},
-   "photos": []
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-033-01-bf087d88.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-033-02-cf46edc3.jpg",
+     "w": 1200,
+     "h": 1600
+    }
+   ]
   },
   {
    "item": "26-037",
@@ -230,7 +274,23 @@
    "family": null,
    "description": "Quick-attach concrete bucket with chute for mini skid steers. Carry and place concrete, gravel or fill right where you need it.",
    "specs": {},
-   "photos": []
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-037-01-873a9806.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-037-02-62dca4e8.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-037-03-0f12fe6d.jpg",
+     "w": 1600,
+     "h": 1200
+    }
+   ]
   },
   {
    "item": "26-041",
@@ -242,7 +302,48 @@
    "family": "cart-gc42s",
    "description": "Unused 2026 Future FT-GC42S electric off-road cart with 4+2 seating, in white. Brush guard, windshield, canopy and storage rack. 3.5 kW AC motor on a 60V 100Ah maintenance-free battery pack, rear-wheel drive, hydraulic 4-wheel disc brakes, MacPherson front suspension and 14\" off-road tires on alloy wheels. 9\" multimedia screen with backup camera, headlights, turn signals and horn. 0 hours.",
    "specs": {},
-   "photos": []
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-041-01-4e52098a.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-041-02-30f1906f.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-041-03-cdc20279.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-041-04-7ceb0397.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-041-05-5e18d6c1.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-041-06-dfd91c2f.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-041-07-637a3e13.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-041-08-5ba3da17.jpg",
+     "w": 1200,
+     "h": 1600
+    }
+   ]
   },
   {
    "item": "26-042",
@@ -254,7 +355,23 @@
    "family": "skid-ft323tz",
    "description": "Unused 2026 Future FT-323TZ stand-on mini skid steer. 420cc gas engine with hydrostatic drive, auxiliary hydraulics for attachments, 40\" general-purpose bucket, work light and tool box. 18×8.50-8 tires. 0 hours. A compact machine for landscaping, material moving and tight spaces.",
    "specs": {},
-   "photos": []
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-042-01-b35d28fc.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-042-02-e3e26ccd.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-042-03-ec8b3d28.jpg",
+     "w": 1200,
+     "h": 1600
+    }
+   ]
   },
   {
    "item": "26-044",
@@ -266,7 +383,23 @@
    "family": null,
    "description": "Unused hydraulic auger for mini excavators, with two bits. For fence posts, tree planting and footings.",
    "specs": {},
-   "photos": []
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-044-01-9b700fee.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-044-02-31caef93.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-044-03-0a172536.jpg",
+     "w": 1200,
+     "h": 1600
+    }
+   ]
   },
   {
    "item": "26-046",
@@ -281,7 +414,43 @@
     "assembly status": "Fully Assembled",
     "power type (electric or gas)": "Electric"
    },
-   "photos": []
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-01-9363e5ab.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-02-785779ca.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-03-4e005e58.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-04-3f41b84e.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-05-c0da4999.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-06-71cb3396.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-07-6e40126a.jpg",
+     "w": 1200,
+     "h": 1600
+    }
+   ]
   },
   {
    "item": "26-047",
@@ -298,7 +467,43 @@
     "seating": "4 seater",
     "top speed": "27 mph"
    },
-   "photos": []
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-01-9363e5ab.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-02-785779ca.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-03-4e005e58.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-04-3f41b84e.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-05-c0da4999.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-06-71cb3396.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-07-6e40126a.jpg",
+     "w": 1200,
+     "h": 1600
+    }
+   ]
   },
   {
    "item": "26-069",
@@ -310,7 +515,23 @@
    "family": null,
    "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Also sold by the mat.",
    "specs": {},
-   "photos": []
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-069-01-307882df.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-069-02-be317541.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-069-03-0cca5aef.jpg",
+     "w": 1200,
+     "h": 1600
+    }
+   ]
   },
   {
    "item": "26-070",
@@ -322,7 +543,23 @@
    "family": null,
    "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Also sold by the mat.",
    "specs": {},
-   "photos": []
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-069-01-307882df.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-069-02-be317541.jpg",
+     "w": 1200,
+     "h": 1600
+    },
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-069-03-0cca5aef.jpg",
+     "w": 1200,
+     "h": 1600
+    }
+   ]
   }
  ],
  "sourcing": [
