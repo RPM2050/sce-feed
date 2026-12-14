@@ -1,0 +1,20 @@
+name: Square sandbox end-to-end test
+# SANDBOX ONLY, run by hand. Pays one unit with Square's sandbox test nonce and checks sold handling.
+on:
+  workflow_dispatch:
+    inputs: {unit: {description: "unit to test", default: "26-034"}}
+permissions: {contents: write}
+concurrency: {group: square-sandbox, cancel-in-progress: false}
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: End-to-end sandbox test
+        env: {SQUARE_ENV: sandbox, SQUARE_SANDBOX_TOKEN: "${{ secrets.SQUARE_SANDBOX_TOKEN }}", TEST_UNIT: "${{ inputs.unit }}"}
+        run: python3 tools/square_sandbox_test.py
+      - name: Commit checkout.json
+        if: always()
+        run: |
+          git config user.name "SCE406 checkout (sandbox)"; git config user.email "actions@users.noreply.github.com"
+          git add checkout.json; git diff --cached --quiet || (git commit -m "Sandbox test: unit sold" && git pull --rebase -q && git push)
