@@ -17,6 +17,8 @@ jobs:
         with: { fetch-depth: 200 }
       - id: g
         run: python3 tools/guard_photos.py
+      - name: Small copies for new photos
+        run: pip install -q pillow && python3 tools/make_thumbs.py
       - name: Commit if restored
         run: |
           if [ -n "$(git status --porcelain feed.json photos)" ]; then
