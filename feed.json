@@ -349,6 +349,7 @@
    "price": 6000,
    "currency": "USD",
    "availability": "in_stock",
+   "was": 7500,
    "category": "Cart / trike",
    "family": "cart-gc42s",
    "description": "Unused 2026 Future FT-GC42S electric off-road cart with 4+2 seating, in white. Brush guard, windshield, canopy and storage rack. 3.5 kW AC motor on a 60V 100Ah maintenance-free battery pack, rear-wheel drive, hydraulic 4-wheel disc brakes, MacPherson front suspension and 14\" off-road tires on alloy wheels. 9\" multimedia screen with backup camera, headlights, turn signals and horn. 0 hours.",
@@ -498,6 +499,7 @@
    "price": 5000,
    "currency": "USD",
    "availability": "in_stock",
+   "was": 6500,
    "category": "",
    "family": "cart-gc22s",
    "description": "Unused 2026 SDLOOL SL-GC22S electric off-road golf cart in red, fully assembled. Four seats.",
@@ -556,6 +558,7 @@
    "price": 5000,
    "currency": "USD",
    "availability": "in_stock",
+   "was": 6500,
    "category": "",
    "family": "cart-gc22s",
    "description": "Unused 2026 SDLOOL SL-GC22S electric off-road golf cart in red, fully assembled. Four seats.",
@@ -911,6 +914,6 @@
    "windowDays": 14
   }
  ],
- "generated": "2026-12-14T14:46:12.017Z",
+ "generated": "2026-12-14T17:22:25.857Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
