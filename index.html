@@ -438,16 +438,20 @@ svg.ar{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;strok
 @media (max-width:480px){.xh-btn{padding:11px 16px;font-size:15px;min-height:46px}.xh-tag{font-size:10.5px;padding:2px 6px 2px 8px;gap:4px}.xh-tag .ar{width:10px;height:10px}.xh-tag{top:38.2%}.xh-tag.w{left:5%}.xh-tag.r{left:auto;right:4%}}
 @media (max-width:360px){.xh-tag{font-size:10px;top:38.6%}}
 @media (min-width:1000px){
- .xh{height:min(700px,calc(100vh - 140px));min-height:540px;background:linear-gradient(180deg,#00215F 0%,#0A2A62 45%,#1E2C45 100%)}
+ .xh{background:#001449}
  .xh-bg{display:none}
- .xh-stage{position:absolute;top:0;bottom:0;right:0;left:auto;width:auto;height:100%;max-width:none;margin:0}
- .xh-img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20%);mask-image:linear-gradient(90deg,transparent 0,#000 20%)}
- .xh-stage::before{display:none}
- .xh-copy{max-width:1240px;display:flex;flex-direction:column;justify-content:center;padding:0 18px 40px;inset:0}
- .xh-txt{padding:0;max-width:560px}
- .xh h1{font-size:clamp(44px,3.9vw,60px)}.xh-p{font-size:38px;margin-top:14px}.xh-k{font-size:15px}
- .xh-btn{position:static;margin-top:28px;align-self:flex-start;font-size:19px;padding:15px 26px}}
-@media (min-width:1000px) and (max-width:1240px){.xh-txt{max-width:42vw}.xh h1{font-size:clamp(38px,4vw,50px)}.xh-p{font-size:32px}}
+ .xh-stage{position:relative;width:100%;max-width:none;aspect-ratio:1817/866;margin:0}
+ .xh-stage::before{background:linear-gradient(90deg,rgba(0,16,56,.55) 0%,rgba(0,16,56,.2) 30%,rgba(0,16,56,0) 46%)}
+ .xh-copy{max-width:none;display:flex;flex-direction:column;justify-content:center;padding:0 0 3% clamp(28px,6vw,140px);inset:0}
+ .xh-txt{padding:0;max-width:calc(44vw - clamp(28px,6vw,140px))}
+ .xh h1{font-size:clamp(40px,3.9vw,64px)}.xh-p{font-size:clamp(28px,2.6vw,42px);margin-top:12px}.xh-k{font-size:15px}
+ .xh-btn{position:static;margin-top:26px;align-self:flex-start;font-size:19px;padding:15px 26px}
+ /* panorama cart shapes (1817x866) */
+ .xh-hot.w{clip-path:polygon(48.2% 44.8%,70.6% 44.8%,70.6% 73.9%,69.9% 73.9%,69.9% 82.2%,48.2% 82.2%)}
+ .xh-hot.r{clip-path:polygon(70.6% 44.8%,96% 44.8%,96% 94.7%,69.9% 94.7%,69.9% 73.9%,70.6% 73.9%)}
+ .xh-tag{top:40.2%;font-size:12.5px}.xh-tag.w{left:53%}.xh-tag.r{left:76%}
+ .xh-disc{right:14px;bottom:10px;font-size:12px}}
+@media (min-width:1000px) and (max-width:1240px){.xh-tag{font-size:11px;top:39.5%}}
 /* trip strip */
 .trip{background:var(--sf);border-bottom:1px solid var(--ln)}
 .trip summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto;padding:13px 18px;min-height:52px}
@@ -537,6 +541,8 @@ html body #prod{background:#fff!important}
 html body footer{background:var(--eg)!important;border:0!important;color:#fff}
 html body footer .loc{color:#CFE3D8!important}html body footer a{color:#fff!important}
 main section[id],#find,#trip{scroll-margin-top:72px}
+.vtxt{font-size:17px;line-height:1.5;color:var(--ink);max-width:640px;margin:0}.vph{margin:6px 0 4px;font:700 20px var(--disp)}.vph a{color:var(--ink)!important;text-decoration:none}
+html body .vbtn{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}html body .vbtn .cta:first-child{grid-column:1/-1}html body .vbtn .cta{white-space:nowrap;padding:0 12px!important;font-size:15.5px!important}
 /* bottom navigation (phones) */
 .bnav{display:none}
 @media (max-width:860px){
@@ -621,13 +627,13 @@ html body footer .fname{color:#fff}
 <section class="xh" id="xhero" aria-labelledby="xh-h">
 <div class="xh-bg" aria-hidden="true"></div>
 <div class="xh-stage">
- <picture><source type="image/webp" srcset="promo/xmas-cover-800.webp 800w, promo/xmas-cover.webp 1254w" sizes="(min-width:1000px) min(760px,80vh), 100vw">
+ <picture><source media="(min-width:1000px)" type="image/webp" srcset="promo/xmas-pano-1280.webp 1280w, promo/xmas-pano.webp 1817w" sizes="100vw"><source media="(min-width:1000px)" srcset="promo/xmas-pano-1280.jpg 1280w, promo/xmas-pano.jpg 1817w" sizes="100vw"><source type="image/webp" srcset="promo/xmas-cover-800.webp 800w, promo/xmas-cover.webp 1254w" sizes="(min-width:1000px) min(760px,80vh), 100vw">
  <img class="xh-img" src="promo/xmas-cover.jpg" srcset="promo/xmas-cover-800.jpg 800w, promo/xmas-cover.jpg 1254w" sizes="(min-width:1000px) min(760px,80vh), 100vw" width="1254" height="1254" fetchpriority="high" decoding="async" alt="Holiday illustration: a white SCE Homestead 6 and a red SCE Homestead 4, each with a red bow, in front of a lit barn and Christmas tree at dusk in the Montana mountains."></picture>
  <a class="xh-hot w" id="xh-6" href="#item/26-041" aria-label="SCE Homestead 6 – view the cart"></a>
  <a class="xh-hot r" id="xh-4" href="#item/26-046" aria-label="SCE Homestead 4 – view the cart"></a>
  <a class="xh-tag w" id="xh-6t" href="#item/26-041" tabindex="-1" aria-hidden="true"><b>Homestead 6</b><span class="xh-tp" id="xh-6p"></span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
  <a class="xh-tag r" id="xh-4t" href="#item/26-046" tabindex="-1" aria-hidden="true"><b>Homestead 4</b><span class="xh-tp" id="xh-4p"></span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
- <p class="xh-disc">Holiday illustration · actual photos on each listing</p>
+ <p class="xh-disc">Holiday illustration · see each listing for photos</p>
 </div>
 <div class="xh-copy"><div class="xh-txt">
  <p class="xh-k">Florence, Montana</p>
@@ -670,7 +676,7 @@ html body footer .fname{color:#fff}
    <li><b>Personal service</b><span>Text or call and talk with us directly.</span></li>
    <li><b>Pickup &amp; demos</b><span>See it run in Florence, by appointment.</span></li>
   </ul></div></section>
-<section class="v3s alt" id="visit" aria-labelledby="vi-h"><div class="wrap two"><div><p class="kick">Visit Sweeney Creek</p><h2 id="vi-h">Highway 93 at Sweeney Creek Loop</h2><p class="lead">Florence, Montana. Pickup and demos by confirmed availability – please message before heading our way. Freight quoted on request.</p></div><div class="box"><b>Contact</b><div class="contact" id="contact"></div></div></div></section>
+<section class="v3s alt" id="visit" aria-labelledby="vi-h"><div class="wrap two"><div><p class="kick">Visit Sweeney Creek</p><h2 id="vi-h">Highway 93 at Sweeney Creek Loop</h2><p class="lead">Florence, Montana.</p><p class="vtxt">Visits, demos and pickups are by appointment. Texting is preferred. If you call and we miss you, please leave a voicemail with your name, number and the equipment you’re interested in.</p></div><div class="box"><b>Contact</b><p class="vph"><a href="tel:+14066466225">406-646-6225</a> · text preferred</p><div class="contact vbtn" id="contact"></div><p class="note">Text buttons open your messages app with a note filled in – press Send there to reach us.</p></div></div></section>
 <section class="v3s faq" id="faq"><div class="wrap">
   <p class="kick">FAQ</p><h2>Good to know</h2>
   <details><summary>Where are you?</summary><p>Highway 93 at Sweeney Creek Loop, Florence, Montana. Please arrange an appointment before you travel.</p></details>
@@ -779,7 +785,7 @@ const NOPH='<div class="nophoto"><b>SCE</b><span>Photos coming</span></div>';
 const SM=u=>String(u).replace(/(^|\/)photos\/([^/]+\.jpg)$/,"$1photos/sm/$2");   // Eng 02 perf: 640 px copies (tools/make_thumbs.py); onerror falls back to the full photo
 const SMI=u=>'src="'+esc(SM(u))+'" data-full="'+esc(u)+'" onerror="if(this.dataset.full&&this.src!==this.dataset.full)this.src=this.dataset.full"';
 /* Rob Dec 13 20:09 (C-0204/C-0205): these units share one photo set of the same model – label it, until each cart's own photos arrive */
-const REP={"26-046":1,"26-047":1};
+const REP0={"26-046":1,"26-047":1}, REP=new Proxy(REP0,{get:(o,k)=>{ const i=typeof vis!=="undefined"&&vis.find?vis.find(x=>x.item===k):null; return o[k]&&!(i&&i.photosActual===true)?1:0; }});   // Hub 526: show the red cart's own photos as actual once RPM verifies them (photosActual:true)
 /* SCE Homestead Carts (Rob Dec 14 09:51): our product-line names; manufacturer + model kept under the title and in specs */
 const HOME={"cart-gc22s":{name:"SCE Homestead 4",seats:4,img:"promo/homestead4.jpg",mfr:"SDLOOL SL-GC22S"},"cart-gc42s":{name:"SCE Homestead 6",seats:6,img:"promo/homestead6.jpg",mfr:"Future FT-GC42S"}};
 const dispTitle=i=>HOME[i.family]?HOME[i.family].name:clean(i.title);
@@ -900,6 +906,7 @@ function relatedHtml(i,c){ const t=(i.title||"")+" "+(i.description||""), me=gro
    Requests go out as a pre-filled text or email until RPM has an intake for them (Eng 01, C-0238). No booking, no fee, no arrival promise. */
 const DLV_CATS=["Mini Skid Steers","Mini Excavators","SCE Homestead Carts"];
 function shipMode(i){ const p=i.price; if(typeof p!=="number") return "ask";
+  if(CAT(i)==="Trucks") return "transport";
   if(DLV_CATS.includes(CAT(i))&&p>3000) return "delivery";
   const pc=i.parcel; if(p<=500&&pc&&pc.verified===true&&pc.weightLb>0&&Array.isArray(pc.dims)&&pc.dims.length===3&&Array.isArray(pc.zones)&&pc.zones.length) return "parcel";
   return "ask"; }
@@ -913,23 +920,24 @@ function parcelQuote(i,qty,zip){ const pc=i.parcel, z3=+String(zip).slice(0,3), 
 function fulfilHtml(i,title){ const m=shipMode(i), cart=CAT(i)==="SCE Homestead Carts";
   const head='<div class="ful" data-item="'+esc(i.item)+'"><p class="ful-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Pickup &amp; delivery</p>';
   if(m==="delivery") return head+'<p>'+(cart?'Pick up in Florence, Montana, or request a delivery quote for Montana and surrounding states.':'Pickup in Florence, Montana is preferred. Buying a machine over $3,000? We offer delivery by quote in Montana and surrounding states. Send us your town and ZIP code for a delivery estimate.')+'</p><button type="button" class="cta alt" data-ship="delivery" data-it="'+esc(i.item)+'">Get a Delivery Quote</button><p class="note">Route, price and timing are confirmed with you before anything is booked.</p></div>';
+  if(m==="transport") return head+'<p>Pickup in Florence, Montana is preferred. Transportation can be arranged by individual inquiry – send us your town and ZIP code.</p><button type="button" class="cta alt" data-ship="transport" data-it="'+esc(i.item)+'">Ask about transportation</button><p class="note">Route, price and timing are confirmed with you before anything is arranged.</p></div>';
   if(m==="parcel") return head+'<p>Pick up in Florence, Montana, or have it shipped.</p><div class="pq"><label>ZIP code<input inputmode="numeric" maxlength="5" class="pq-zip" autocomplete="postal-code"></label><label>Quantity<input type="number" min="1" max="20" value="1" class="pq-q"></label><button type="button" class="cta alt" data-pq="'+esc(i.item)+'">Calculate shipping</button></div><p class="pq-out" aria-live="polite"></p></div>';
   return head+'<p>Pickup in Florence, Montana is recommended. Need shipping? Send us your ZIP code and we\'ll see what we can arrange.</p><button type="button" class="cta alt" data-ship="ask" data-it="'+esc(i.item)+'">Send us your ZIP</button></div>'; }
-const SHIPF={delivery:[["town","Town","text","address-level2",1],["state","State","text","address-level1",1],["zip","ZIP code","zip","postal-code",1],["unload","Unloading at your place","sel","",1],["when","Preferred timing","text","",0],["name","Your name","text","name",1],["reach","Phone or email","text","tel",1]],
+const SHIPF={transport:null,delivery:[["town","Town","text","address-level2",1],["state","State","text","address-level1",1],["zip","ZIP code","zip","postal-code",1],["unload","Unloading at your place","sel","",1],["when","Preferred timing","text","",0],["name","Your name","text","name",1],["reach","Phone or email","text","tel",1]],
   ask:[["qty","Quantity","num","",1],["zip","ZIP code","zip","postal-code",1],["name","Your name","text","name",1],["reach","Phone or email","text","tel",1]]};
-function openShip(kind,i){ const title=dispTitle(i), F=SHIPF[kind];
-  $("dlg-t").textContent=kind==="delivery"?"Delivery quote":"Shipping request";
+function openShip(kind,i){ const title=dispTitle(i), F=SHIPF[kind]||SHIPF.delivery;
+  $("dlg-t").textContent=kind==="delivery"?"Delivery quote":kind==="transport"?"Transportation inquiry":"Shipping request";
   $("dlg-b").innerHTML='<form class="shipf" novalidate data-kind="'+kind+'" data-it="'+esc(i.item)+'"><p class="sf-item"><b>'+esc(title)+'</b> · '+money(i.price)+' · Item '+esc(i.item)+'</p>'+
-   (kind==="delivery"?'<p class="note" style="margin-top:0">Montana and surrounding states, by individual quote. Pickup in Florence stays available.</p>':'<p class="note" style="margin-top:0">Pickup in Florence, Montana is recommended. We\'ll see what shipping we can arrange.</p>')+
+   (kind!=="ask"?'<p class="note" style="margin-top:0">'+(kind==="transport"?'By individual inquiry. Pickup in Florence is preferred.':'Montana and surrounding states, by individual quote. Pickup in Florence stays available.')+'</p>':'<p class="note" style="margin-top:0">Pickup in Florence, Montana is recommended. We\'ll see what shipping we can arrange.</p>')+
    F.map(([k,l,t,ac,req])=>'<label class="sf"><span>'+l+(req?'':' <i>(optional)</i>')+'</span>'+(t==="sel"?'<select name="'+k+'" required><option value="">Choose…</option><option>Forklift or loading dock</option><option>Ground level – no unloading equipment</option><option>Not sure</option></select>':
      '<input name="'+k+'"'+(t==="zip"?' inputmode="numeric" maxlength="5" pattern="\\d{5}"':t==="num"?' type="number" min="1" max="99" value="1"':' type="text"')+(ac?' autocomplete="'+ac+'"':'')+(req?' required':'')+'>')+'</label>').join('')+
    '<p class="sf-err" aria-live="assertive"></p><div class="sf-go"><button type="submit" class="cta">Prepare my request</button></div></form>';
   $("dlg").showModal(); const f=$("dlg-b").querySelector("input,select"); if(f) f.focus(); }
 function shipMsg(f,i){ const d=Object.fromEntries(new FormData(f)), kind=f.dataset.kind, title=dispTitle(i);
-  for(const [k,l,t,,req] of SHIPF[kind]){ const v=String(d[k]||"").trim(); if(req&&!v) return {err:l+" is needed."}; if(t==="zip"&&v&&!/^\d{5}$/.test(v)) return {err:"Enter a 5-digit ZIP code."}; }
-  const lines=kind==="delivery"?["Delivery quote request: "+title+" (item "+i.item+", "+money(i.price)+")","To: "+d.town+", "+d.state+" "+d.zip,"Unloading: "+d.unload,"Timing: "+(d.when||"flexible"),"Name: "+d.name,"Contact: "+d.reach]
+  for(const [k,l,t,,req] of (SHIPF[kind]||SHIPF.delivery)){ const v=String(d[k]||"").trim(); if(req&&!v) return {err:l+" is needed."}; if(t==="zip"&&v&&!/^\d{5}$/.test(v)) return {err:"Enter a 5-digit ZIP code."}; }
+  const lines=kind!=="ask"?[(kind==="transport"?"Transportation inquiry: ":"Delivery quote request: ")+title+" (item "+i.item+", "+money(i.price)+")","To: "+d.town+", "+d.state+" "+d.zip,"Unloading: "+d.unload,"Timing: "+(d.when||"flexible"),"Name: "+d.name,"Contact: "+d.reach]
     :["Shipping request: "+title+" (item "+i.item+") x "+(d.qty||1),"ZIP: "+d.zip,"Name: "+d.name,"Contact: "+d.reach];
-  return {msg:lines.join("\n"),subject:(kind==="delivery"?"Delivery quote: ":"Shipping request: ")+title}; }
+  return {msg:lines.join("\n"),subject:(kind==="delivery"?"Delivery quote: ":kind==="transport"?"Transportation inquiry: ":"Shipping request: ")+title}; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-ship],[data-pq]"); if(!b) return; const i=vis.find(x=>x.item===(b.dataset.it||b.dataset.pq)); if(!i) return;
   if(b.dataset.ship) return openShip(b.dataset.ship,i);
   const box=b.closest(".ful"), r=parcelQuote(i,box.querySelector(".pq-q").value,box.querySelector(".pq-zip").value.trim()), out=box.querySelector(".pq-out");
@@ -937,7 +945,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 document.addEventListener("submit",e=>{ const f=e.target; if(!f.classList||!f.classList.contains("shipf")) return; e.preventDefault(); const i=vis.find(x=>x.item===f.dataset.it); if(!i) return;
   const r=shipMsg(f,i), er=f.querySelector(".sf-err"); if(r.err){ er.textContent=r.err; return; } er.textContent="";
   const go=f.querySelector(".sf-go"), body=encodeURIComponent(r.msg);
-  go.innerHTML='<p class="sf-ok">Your request is ready. Send it the way that suits you – we reply personally.</p>'+(CONTACT.text?'<a class="cta" href="sms:'+esc(CONTACT.text)+'?&body='+body+'">Send by text</a>':'')+(CONTACT.email?'<a class="cta alt" href="mailto:'+esc(CONTACT.email)+'?subject='+encodeURIComponent(r.subject)+'&body='+body+'">Send by email</a>':''); });
+  go.innerHTML='<p class="sf-ok">Your request is ready – it is not sent yet. Tap Send by text or Send by email; your messages or email app opens with it filled in. Press Send there to reach us.</p>'+(CONTACT.text?'<a class="cta" href="sms:'+esc(CONTACT.text)+'?&body='+body+'">Send by text</a>':'')+(CONTACT.email?'<a class="cta alt" href="mailto:'+esc(CONTACT.email)+'?subject='+encodeURIComponent(r.subject)+'&body='+body+'">Send by email</a>':''); });
 function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
   if(!i){ setMeta("Item not available – "+SITE,META0);
     box.innerHTML='<div class="crumbs"><a href="#shop">← All equipment</a></div><h1>That item isn\'t available</h1><p>It may have sold, or the link is out of date. <a href="#shop">Browse current equipment</a>, or ask us to find one.</p><div class="contact">'+contactHtml("Equipment request – Sweeney Creek Equipment")+'</div>'; return; }
@@ -979,6 +987,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 function show(v){ $("home").hidden=v!=="home"; $("prod").hidden=v!=="prod"; $("shopv").hidden=v!=="shop";
   document.querySelectorAll("#bnav a").forEach(a=>a.setAttribute("aria-current",String(a.dataset.v===(v==="prod"?"shop":v)&&!(v==="home"&&a.dataset.v!=="home")))); }
 function route(){ const h=decodeURIComponent(location.hash||""), m=h.match(/^#item\/(.+)$/);
+  { const dl=$("dlg"); if(dl&&dl.open) dl.close(); }   // a page change never leaves a form open over the new page
   if(m){ if(!$("home").hidden) homeY=window.scrollY; show("prod");
     if(!loaded){ $("prod-in").innerHTML='<p class="empty" style="padding:30px 0">Loading…</p>'; }
     else renderItem(m[1]);
@@ -1041,10 +1050,12 @@ window.addEventListener("hashchange",route);
 $("dlg-x").onclick=()=>$("dlg").close(); $("dlg").addEventListener("click",e=>{ if(e.target===$("dlg")) $("dlg").close(); });
 if("scrollRestoration" in history) history.scrollRestoration="manual";
 route();
-$("find-contact").innerHTML=contactHtml("Equipment request – Sweeney Creek Equipment"); $("contact").innerHTML=contactHtml("Sweeney Creek Equipment");
+$("find-contact").innerHTML=contactHtml("Equipment request – Sweeney Creek Equipment"); { const sms=t=>"sms:"+CONTACT.text+"?&body="+encodeURIComponent(t);   /* Hub 524: Text Us first, Call Us, Schedule a Visit */
+  $("contact").innerHTML='<a class="cta" href="'+esc(sms("Hi, I have a question about equipment from SCE406.com."))+'">Text Us</a><a class="cta alt" href="tel:'+esc(CONTACT.phone)+'">Call Us</a><a class="cta alt" href="'+esc(sms("I'd like to schedule a visit to Sweeney Creek Equipment in Florence. Day/time that works: . Equipment I'm interested in: ."))+'">Schedule a Visit</a>'; }
 fetch("addons.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(j=>{ ADDON_DATA=(j&&j.families)||{}; if(Object.keys(ADDON_DATA).length&&location.hash.startsWith("#item/")&&typeof route==="function") setTimeout(route,0); }).catch(()=>{});
 fetch("feed.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
   vis=(d.inventory||[]).filter(i=>!HIDE[i.item]); groups=group(d.inventory||[]); fams=(d.sourcing||[]).filter(f=>f.available&&SOURCE_OK.includes(f.family)).sort((a,b)=>PRI(SRC_CAT(a))-PRI(SRC_CAT(b)));
+  fams=fams.filter(f=>!groups.some(g=>g.main.family===f.family&&g.inStock));   // Hub 526: in stock beats "available to source" – no duplicate Homestead 6
   loaded=true; cats(); draw(); xhero(d);
   /* home: machines and carts in "In stock in Florence"; attachments, parts and supplies in "Parts & accessories" – no item appears twice */
   const PARTS=["Attachments","Parts & Upgrades","Site Supplies","Snow Pushers"], byPri=(a,b)=>PRI(a.cat)-PRI(b.cat)||(b.main.photos||[]).length-(a.main.photos||[]).length;
