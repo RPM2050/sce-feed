@@ -748,7 +748,7 @@ $("dlg-x").onclick=()=>$("dlg").close(); $("dlg").addEventListener("click",e=>{ 
 if("scrollRestoration" in history) history.scrollRestoration="manual";
 route();
 $("find-contact").innerHTML=contactHtml("Equipment request – Sweeney Creek Equipment"); $("contact").innerHTML=contactHtml("Sweeney Creek Equipment");
-fetch("addons.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(j=>{ ADDON_DATA=(j&&j.families)||{}; }).catch(()=>{});
+fetch("addons.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(j=>{ ADDON_DATA=(j&&j.families)||{}; if(Object.keys(ADDON_DATA).length&&location.hash.startsWith("#item/")&&typeof route==="function") setTimeout(route,0); }).catch(()=>{});
 fetch("feed.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
   vis=(d.inventory||[]).filter(i=>!HIDE[i.item]); groups=group(d.inventory||[]); fams=(d.sourcing||[]).filter(f=>f.available&&SOURCE_OK.includes(f.family)).sort((a,b)=>PRI(SRC_CAT(a))-PRI(SRC_CAT(b)));
   loaded=true; cats(); draw(); const S=groups.filter(g=>g.inStock&&wasOf(g)); $("sale").innerHTML=S.map(card).join(""); $("sale-blk").hidden=!S.length;
