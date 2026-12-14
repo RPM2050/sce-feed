@@ -443,7 +443,7 @@ const HIDE={                                              // RPM items NOT shown
   // Rob Dec 11 14:22: Brent agreed IHC items may be sold here (IHC is paid separately) – the IHC "needs Brent's authorization" holds were removed.
   "26-031":"Lumber – Sweeney Creek Timber","26-032":"Lumber – Sweeney Creek Timber",
   "26-053":"GIYI 8-pc mini-ex attachment set – off the website until Rob resolves ownership/disposition (Rob Dec 13 20:13)" };
-const SOURCE_OK=["skid-sl1050k","skid-ssl60","cart-gc42s","skid-ll1200","snow-pusher"]; // families Rob has owned or inspected (research pack §2)
+const SOURCE_OK=["skid-sl1050k","skid-ssl60","cart-gc42s","skid-ll1200","snow-pusher","skid-t460","skid-crt23","skid-ysrt14","skid-ssl1200"];   // Rob Dec 13 (G-SCE-MINI-1214): six mini skid models as request-to-source cards; prices only once Eng 01 has lot-backed pricing // families Rob has owned or inspected (research pack §2)
 const CATS=[["Mini Skid Steers","Compact loaders","mini-skid-steers"],["Mini Excavators","Ask us to find one","mini-excavators"],["Attachments","Hitches, buckets, augers & more","attachments"],["Property Carts","Ready-to-drive carts","property-carts"],["Trucks","Work trucks & chassis","trucks"],["Site Supplies","Ground mats & more","site-supplies"],["Snow Pushers","Steel edge · order to fit","snow-pushers"],["Parts & Upgrades","Parts and upgrades","parts-upgrades"]];
 const PRI=c=>{ const k=CATS.findIndex(x=>x[0]===c); return k<0?99:k; };   // Rob 22:36: mini skid steers and mini excavators first
 const SLUG=Object.fromEntries(CATS.map(c=>[c[0],c[2]])), BYSLUG=Object.fromEntries(CATS.map(c=>[c[2],c[0]]));
@@ -628,9 +628,12 @@ function route(){ const h=decodeURIComponent(location.hash||""), m=h.match(/^#it
     const sh=$("shop"); if(sh) sh.scrollIntoView(); return; }
   if(h&&h.length>1){ const el=document.getElementById(h.slice(1)); if(el){ el.scrollIntoView(); return; } }
   if(wasProd) window.scrollTo(0,homeY); }
+/* request-to-source: model pre-filled; asks pickup or freight, ZIP and needed-by date. No price, date or availability promised. */
+function srcReq(f){ const m=clean(f.name), b=encodeURIComponent("Request: "+m+". Pickup in Florence or freight? ZIP (if shipping): . Needed by: ."), go=CONTACT.text?'sms:'+esc(CONTACT.text)+'?&body='+b:'mailto:'+esc(CONTACT.email)+'?subject='+b;
+  return '<div class="reqs"><a class="cta req" href="'+go+'">Request this model</a><a class="cta req alt" href="#find" onclick="document.getElementById(\'dlg\').close()">Find Me Equipment</a></div>'; }
 function openF(f){ $("dlg-t").textContent=clean(f.name);
   $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Available to source</span></p><p>We have owned or worked on this model. Tell us what you need – timing and a delivered price are confirmed with you before anything is purchased.</p>'+
-    (f.engineNote?'<p class="muted">'+esc(f.engineNote)+'</p>':'')+'<div class="contact">'+contactHtml("Quote request: "+f.name)+'</div>';
+    (f.engineNote?'<p class="muted">'+esc(f.engineNote)+'</p>':'')+srcReq(f)+'<div class="contact">'+contactHtml("Quote request: "+f.name)+'</div>';
   $("dlg").showModal(); }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-f],[data-o],[data-gal],[data-thumb]"); if(!t) return;
   if(t.dataset.o) return openO(ORDER.find(o=>o.id===t.dataset.o));
