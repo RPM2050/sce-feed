@@ -243,6 +243,7 @@ footer .sce img{display:inline-block;height:80px;width:auto}
 .sgrp{margin:0 0 12px}.sgrp caption{text-align:left;font:700 13px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--yd);padding:4px 0 6px}
 .ask{font-size:14px;color:#4a4640;background:#fff;border:1px dashed #cfc6b4;border-radius:10px;padding:10px 12px;margin:6px 0 0}
 .exm{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;font:600 11px system-ui;padding:3px 7px;border-radius:6px}
+.repnote{margin:0 0 8px;font:600 14px system-ui;color:#4a4640;background:#fff;border-left:4px solid var(--y);padding:8px 10px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -374,7 +375,10 @@ function group(inv){ const m=new Map();
 const NOPH='<div class="nophoto"><b>SCE</b><span>Photos coming</span></div>';
 const SM=u=>String(u).replace(/(^|\/)photos\/([^/]+\.jpg)$/,"$1photos/sm/$2");   // Eng 02 perf: 640 px copies (tools/make_thumbs.py); onerror falls back to the full photo
 const SMI=u=>'src="'+esc(SM(u))+'" data-full="'+esc(u)+'" onerror="if(this.dataset.full&&this.src!==this.dataset.full)this.src=this.dataset.full"';
-function pic(i,t){ const p=i.photos&&i.photos[0]; return p?'<img '+SMI(p.url)+' alt="'+esc(t)+'" loading="lazy" decoding="async" width="'+(p.w||800)+'" height="'+(p.h||600)+'">':NOPH; }
+/* Rob Dec 13 20:09 (C-0204/C-0205): these units share one photo set of the same model – label it, until each cart's own photos arrive */
+const REP={"26-046":1,"26-047":1};
+const repTag=i=>REP[i.item]?'<span class="exm">Representative photo – same model</span>':'';
+function pic(i,t){ const p=i.photos&&i.photos[0]; return p?'<img '+SMI(p.url)+' alt="'+esc(t)+'" loading="lazy" decoding="async" width="'+(p.w||800)+'" height="'+(p.h||600)+'">'+repTag(i):NOPH; }
 const wasOf=g=>{ const w=g.main.was, p=g.main.price; return typeof w==="number"&&typeof p==="number"&&w>p?w:null; };   // regular price before a sale (RPM js/147)
 function card(g){ const w=wasOf(g); const lbl=w&&(g.inStock||g.pending)?'<span class="lbl sale">SALE'+(g.inStock>1?' · '+g.inStock+' in stock':'')+'</span>':g.inStock?'<span class="lbl in">'+(g.inStock>1?g.inStock+' in stock':'In stock')+'</span>':g.pending?'<span class="lbl pend">Sale pending</span>':'';
   return '<a class="card" href="#item/'+esc(g.main.item)+'"><div class="ph">'+pic(g.main,g.title)+lbl+'</div><div class="cb"><h3>'+esc(g.title)+'</h3><span class="cat2">'+esc(g.cat)+'</span>'+
@@ -421,7 +425,8 @@ function fmt(txt){ const out=[]; let ul=null;
 function gallery(i,title){ const ph=i.photos||[];
   if(!ph.length) return '<div class="bigph" role="img" aria-label="Photos coming for '+esc(title)+'">'+NOPH.replace("Photos coming","Photos coming – ask for current pictures")+'</div>';
   const multi=ph.length>1;
-  return '<div class="gal2" id="gal"><div class="track" id="track" tabindex="0" role="region" aria-label="Photo gallery, '+ph.length+' photo'+(multi?'s':'')+'">'+
+  if(REP[i.item]) title=title+' (representative photo, same model)';
+  return (REP[i.item]?'<p class="repnote">Representative photos of the same model – ask us for photos of this exact cart.</p>':'')+'<div class="gal2" id="gal"><div class="track" id="track" tabindex="0" role="region" aria-label="Photo gallery, '+ph.length+' photo'+(multi?'s':'')+'">'+
     ph.map((p,k)=>'<div class="slide"><span class="bk" aria-hidden="true" style="background-image:url(&quot;'+esc(SM(p.url))+'&quot;)"></span><img data-zoom="'+k+'" src="'+esc(p.url)+'" decoding="async" alt="'+esc(title)+' – photo '+(k+1)+' of '+ph.length+'"'+(k?' loading="lazy"':'')+' width="'+(p.w||800)+'" height="'+(p.h||600)+'"></div>').join("")+'</div>'+
     (multi?'<button type="button" class="gnav p" data-gal="-1" aria-label="Previous photo">‹</button><button type="button" class="gnav n" data-gal="1" aria-label="Next photo">›</button><span class="gcount" id="gcount" aria-hidden="true">1 / '+ph.length+'</span>'+
     '<div class="thumbs">'+ph.map((p,k)=>'<button type="button" data-thumb="'+k+'" aria-label="Show photo '+(k+1)+'" aria-current="'+(k===0)+'"><img '+SMI(p.url)+' alt="" loading="lazy" decoding="async"></button>').join("")+'</div>':'')+'</div>'; }
