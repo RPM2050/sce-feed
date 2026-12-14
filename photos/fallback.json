@@ -1,29 +1,6 @@
 {
- "_note": "Eng 02 stopgap (Dec 13 2026): Drive photos from Rob's SCE406 folder, used ONLY while RPM sends no photoIds for the item. Remove an item here once Eng 01 links the same Drive ids on its RPM listing record.",
+ "_note": "Eng 02 stopgap (Dec 13 2026): Drive photos from Rob's SCE406 folder, used ONLY while RPM sends no photoIds for the item. Remove an item here once Eng 01 links the same Drive ids on its RPM listing record. | Dec 13 22:58: 10 items retired \u2013 RPM records now carry their photo ids (Q-035, C-0204/C-0218). Carts 26-046/26-047 stay until their own photos exist.",
  "items": {
-  "26-042": [
-   "1J36chd25rF-1_KDEWKEhj--L21jJv7mE",
-   "1kaJJZhZM6LurTaoy9e6b8H5UB84o5guG",
-   "1KM2cnZt77RsXr8zu4Exz1YGUFNh_fW-t",
-   "1vAYyRtVuozdJdXdr4Bwlj85wlbhi4qUf",
-   "19jeboFz-FakUlGtUUeEp-mrJEYYIEQHD",
-   "1oKYQrY2ODoXyVQSjhlNtJSXtoFZV6H9q"
-  ],
-  "26-044": [
-   "156ESNsSLxFz_YGjH6DbCVI4oE6iX_He6",
-   "1T9ySqKvNpPbIiaRWbpgiwuHk3nsJg_gQ",
-   "1A_0dlSzKMasmzBrkJ_nxyZZP4bgDuupm"
-  ],
-  "26-041": [
-   "15mPInqJ_9cHMUxGUbajfGfGd_19dkfqe",
-   "1iJpdoJwktGygq--PNMikCV-149bKH7RI",
-   "1Cl05IXmWLCTAv6YT7ApJFCCCagY_ezhA",
-   "1NX6pc6ZJUz5j7dkLvbvLxxAORyJ80CR9",
-   "1WQSTLL3PrKWlFhv9IGgls3AbS_PMGk1W",
-   "1nz1KEEHQGQqM-vsjP64mwfCynWUTQHWP",
-   "1N_UUWjbzSZPYVz5iyVXxe8il9ji8pkzN",
-   "1bjHy9Vj5hxLbkL51EGYnevnMtbERXTn6"
-  ],
   "26-046": [
    "1IlDFWYkqJ68gel4nKmdMSPtJFaiIrD-S",
    "1boXDPiv8WTyvePqzY80mqZcp9LUxJVnP",
@@ -41,42 +18,6 @@
    "1kNebJ4_35SWQjLuti6eKThUs77u6lsMa",
    "1W2NawDg70pg-6ygqB9k27QO3WrbFUmzM",
    "1G5IpcVJu5tclr3QDbRgawuiaALFX4BYT"
-  ],
-  "26-033": [
-   "1mOIOB4ZiWPaLbRvNxoZDlECKuJTMZl2A",
-   "1eAEOfISXcGTjqRsQwkhWImOfI6tzRBWn"
-  ],
-  "26-034": [
-   "1mOIOB4ZiWPaLbRvNxoZDlECKuJTMZl2A",
-   "1eAEOfISXcGTjqRsQwkhWImOfI6tzRBWn"
-  ],
-  "26-035": [
-   "1mOIOB4ZiWPaLbRvNxoZDlECKuJTMZl2A",
-   "1eAEOfISXcGTjqRsQwkhWImOfI6tzRBWn"
-  ],
-  "26-069": [
-   "1CXT_akOU2FAm3she7p_zCzouu_sKXj_6",
-   "17oxOM_lWinwfqWMbRUNujOh9zLTJ0V38",
-   "1gtogNp-_tVViL215VRky3OkPhVfFvbpC",
-   "1mEjoTyG8GOSbodUBtBPGeOjVThTs3AXV"
-  ],
-  "26-070": [
-   "1CXT_akOU2FAm3she7p_zCzouu_sKXj_6",
-   "17oxOM_lWinwfqWMbRUNujOh9zLTJ0V38",
-   "1gtogNp-_tVViL215VRky3OkPhVfFvbpC",
-   "1mEjoTyG8GOSbodUBtBPGeOjVThTs3AXV"
-  ],
-  "26-037": [
-   "1O_4u6fnvOPrdzQroBxPqa4BUaC7m2kdG",
-   "1H2-hqZMDNVjLKtns4bpQK9JJkaRhFfvr",
-   "1dYuxeH7yVm_4_4biDcNlhc6Cq65jOvzx"
-  ],
-  "26-011": [
-   "1gQW7UU8F0E2NIsaqonBN5Is07SDglGtJ",
-   "14rVO4yQXQ-sZnxQ-YQKU5EJf_awMO2qn",
-   "1XKn3d0CJmVtzJydHogug8qCo1yI7veSd",
-   "1FHitHmjW_k9zUuGESoyEU8TxwljI3EpD",
-   "1Z3NxmyeblfhT4yxwMhvAvCGetJWp__L3"
   ]
  }
 }

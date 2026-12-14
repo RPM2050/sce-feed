@@ -258,7 +258,7 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
 </style>
 <style id="rob-2236">/* Rob Dec 13 22:36 – preview improvements */
 /* status labels: one colour each */
-.lbl.in{background:#1f8a5b;color:#fff}.lbl.pend{background:#E8A33C;color:#000}.lbl.src{background:#2f6fb3;color:#fff}.lbl.soon{background:#6b5bd2;color:#fff}
+.lbl.in{background:#1f8a5b;color:#fff}.lbl.pend{background:#E8A33C;color:#000}.lbl.src{background:#2f6fb3;color:#fff}.lbl.soon{background:#6b5bd2;color:#fff}.lbl.ord{background:#0f766e;color:#fff}
 .lbl.st{position:static;display:inline-block;vertical-align:middle;font-size:12px;letter-spacing:.02em;text-transform:none}
 .kick .lbl.st{font-size:12px}
 /* cards: equal heights, 2-line titles, price + button pinned to the bottom */
@@ -367,8 +367,8 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
 </div></section>
 
 <section class="blk dark ord" id="order-blk" hidden><div class="wrap">
-  <p class="kick"><span class="lbl src st">Available to order</span></p><h2>Special-order equipment</h2>
-  <p class="lead">Not in stock today. Models we've owned or worked on – tell us what you need and we confirm price and timing with you before anything is purchased.</p>
+  <p class="kick"><span class="lbl src st">Available to source</span></p><h2>Equipment we can find for you</h2>
+  <p class="lead">Not in stock today. Models we've owned or worked on and can look for – availability depends on auctions and suppliers. Price and timing are confirmed with you before anything is purchased.</p>
   <div class="feat" id="ordg"></div>
 </div></section>
 <section class="act" id="in-action" aria-label="SCE in action"><div class="wrap"><p class="kick">SCE in Action</p><h2>See them work</h2><p class="lead">Short clips of our machines and carts in Florence, Montana. Demos by appointment.</p><div class="actg"><figure class="actv"><video muted loop playsinline preload="none" poster="media/skid-dump.jpg" aria-label="Mini skid steer – unloading fill"><source src="media/skid-dump.mp4" type="video/mp4"></video><figcaption>Mini skid steer – unloading fill</figcaption><button type="button" aria-label="Pause video">❚❚</button></figure><figure class="actv"><video muted loop playsinline preload="none" poster="media/skid-load.jpg" aria-label="Loading gravel with a mini skid"><source src="media/skid-load.mp4" type="video/mp4"></video><figcaption>Loading gravel with a mini skid</figcaption><button type="button" aria-label="Pause video">❚❚</button></figure><figure class="actv"><video muted loop playsinline preload="none" poster="media/miniex.jpg" aria-label="Mini excavator – demo by appointment"><source src="media/miniex.mp4" type="video/mp4"></video><figcaption>Mini excavator – demo by appointment</figcaption><button type="button" aria-label="Pause video">❚❚</button></figure><figure class="actv"><video muted loop playsinline preload="none" poster="media/cart-red.jpg" aria-label="Property cart on the trail"><source src="media/cart-red.mp4" type="video/mp4"></video><figcaption>Property cart on the trail</figcaption><button type="button" aria-label="Pause video">❚❚</button></figure><figure class="actv"><video muted loop playsinline preload="none" poster="media/cart-white.jpg" aria-label="6-seat cart, ready to drive"><source src="media/cart-white.mp4" type="video/mp4"></video><figcaption>6-seat cart, ready to drive</figcaption><button type="button" aria-label="Pause video">❚❚</button></figure></div></div></section>
@@ -399,7 +399,7 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
 </template>
 <section class="blk ivory" id="shop"><div class="wrap">
   <p class="kick">Shop</p><h2>Equipment, carts, attachments &amp; supplies</h2>
-  <p class="lead"><span class="lbl in st">In stock</span> here now · <span class="lbl pend st">Pending</span> sale in progress · <span class="lbl src st">Available to order</span> we've owned or worked on that model and can find one – timing and a delivered price are confirmed with you before anything is purchased.</p>
+  <p class="lead"><span class="lbl in st">In stock</span> here now · <span class="lbl pend st">Pending</span> sale in progress · <span class="lbl src st">Available to source</span> we've owned or worked on that model and can look for one – timing and a delivered price are confirmed with you before anything is purchased.</p>
   <nav class="tabs" id="tabs" aria-label="Category"></nav>
   <div class="grid" id="grid"></div>
 </div></section>
@@ -478,7 +478,7 @@ function reqHtml(i,title,stock){ const id="item "+i.item+" – "+title, av=encod
   const go=b=>CONTACT.text?'sms:'+esc(CONTACT.text)+'?&body='+b:'mailto:'+esc(CONTACT.email)+'?subject='+b;
   return '<div class="reqs"><a class="cta req" href="'+go(av)+'">Request Availability</a><a class="cta req alt" href="'+go(q)+'">Request a Quote</a></div>'; }
 /* same-model videos (from SCE in Action) – labelled, never presented as the exact unit */
-const VID={"cart-gc22s":["media/cart-red.mp4","media/cart-red.jpg"],"cart-gc42s":["media/cart-white.mp4","media/cart-white.jpg"]};
+const VID={};   // Rob 22:54: cart videos held until he confirms the exact models. "Available to order" label (lbl ord) is reserved for confirmed supplier availability.
 function vidHtml(i){ const v=VID[i.family]; return v?'<div class="pvid"><h2>Video</h2><video controls muted playsinline preload="none" poster="'+v[1]+'" src="'+v[0]+'"></video><p class="note">Video of the same model – ask us for a video of this exact unit.</p></div>':''; }
 function group(inv){ const m=new Map();
   inv.filter(i=>!HIDE[i.item]).forEach(i=>{ const key=(i.family||(/protection mat/i.test(i.title)?"mats":i.title.replace(/[–-].*$/,"").trim().toLowerCase()))+"|"+i.price; const g=m.get(key)||{key,items:[],cat:CAT(i)}; g.items.push(i); m.set(key,g); });
@@ -500,14 +500,14 @@ function card(g){ const w=wasOf(g); const lbl=w&&(g.inStock||g.pending)?'<span c
 const ORDER=[{id:"sp-mini",cat:"Snow Pushers",name:"Snow pusher for mini skid steers",sub:"Steel cutting edge · mini-skid mount",body:"Sized for stand-on and compact mini skid steers. Tell us your machine and the width you want."},
  {id:"sp-skid",cat:"Snow Pushers",name:"Snow pusher for skid steers",sub:"Steel cutting edge · universal quick-attach",body:"Common widths 6, 7, 8 and 10 ft. Tell us your machine so we can match the width and mount."},
  {id:"sp-pull",cat:"Snow Pushers",name:"Pull-back snow pusher",sub:"Steel cutting edge · back-drag edge",body:"A steel back edge lets you pull snow away from doors, walls and garage fronts before pushing it."}];
-function ocard(o){ return '<button type="button" class="card" data-o="'+esc(o.id)+'"><div class="ph">'+NOPH+'<span class="lbl src">Available to order</span></div><div class="cb"><h3>'+esc(o.name)+'</h3><span class="cat2">'+esc(o.sub)+'</span><div class="row"><span class="muted">Price quoted</span></div><span class="cbtn">Request a quote</span></div></button>'; }
+function ocard(o){ return '<button type="button" class="card" data-o="'+esc(o.id)+'"><div class="ph">'+NOPH+'<span class="lbl src">Available to source</span></div><div class="cb"><h3>'+esc(o.name)+'</h3><span class="cat2">'+esc(o.sub)+'</span><div class="row"><span class="muted">Price quoted</span></div><span class="cbtn">Request a quote</span></div></button>'; }
 function openO(o){ $("dlg-t").textContent=o.name;
-  $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Available to order</span></p><p>'+esc(o.body)+'</p><p>All our snow pushers have steel cutting edges. Price and timing are confirmed with you before anything is ordered.</p><div class="contact">'+contactHtml("Snow pusher quote: "+o.name)+'</div>';
+  $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Available to source</span></p><p>'+esc(o.body)+'</p><p>All our snow pushers have steel cutting edges. Price and timing are confirmed with you before anything is ordered.</p><div class="contact">'+contactHtml("Snow pusher quote: "+o.name)+'</div>';
   $("dlg").showModal(); }
 /* Eng 02 (item 5): source-on-request cards show a photo of the same model that Rob has owned, clearly labelled as an example – never presented as the unit for sale */
 const FAM_PH={"skid-sl1050k":["img/brand-1050.jpg","Example photo – same model"],"cart-gc42s":["img/whitecart.jpg","Example photo – same model"]};
 function famPic(f){ const x=FAM_PH[f.family]; return x?'<img src="'+x[0]+'" alt="'+esc(clean(f.name))+' – example photo" loading="lazy" decoding="async"><span class="exm">'+esc(x[1])+'</span>':NOPH; }
-function scard(f){ return '<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph">'+famPic(f)+'<span class="lbl src">Available to order</span></div><div class="cb"><h3>'+esc(clean(f.name))+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row"><span class="muted">Price quoted</span></div><span class="cbtn">Request a quote</span></div></button>'; }
+function scard(f){ return '<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph">'+famPic(f)+'<span class="lbl src">Available to source</span></div><div class="cb"><h3>'+esc(clean(f.name))+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row"><span class="muted">Price quoted</span></div><span class="cbtn">Request a quote</span></div></button>'; }
 const ICO=c=>{ const P={"Mini Skid Steers":'<path d="M3 17h11l3-5h3v5"/><path d="M6 12V7h5l2 5"/><circle cx="6" cy="18" r="2"/><circle cx="13" cy="18" r="2"/>',
  "Mini Excavators":'<path d="M3 18h10"/><rect x="4" y="12" width="8" height="5" rx="1"/><path d="M12 13l5-6 3 3-2 4"/>',
  "Attachments":'<path d="M4 8h16l-2 9H6z"/><path d="M6 17l-1 2M10 17v2M14 17v2M18 17l1 2"/>',
@@ -629,7 +629,7 @@ function route(){ const h=decodeURIComponent(location.hash||""), m=h.match(/^#it
   if(h&&h.length>1){ const el=document.getElementById(h.slice(1)); if(el){ el.scrollIntoView(); return; } }
   if(wasProd) window.scrollTo(0,homeY); }
 function openF(f){ $("dlg-t").textContent=clean(f.name);
-  $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Available to order</span></p><p>We have owned or worked on this model. Tell us what you need – timing and a delivered price are confirmed with you before anything is purchased.</p>'+
+  $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Available to source</span></p><p>We have owned or worked on this model. Tell us what you need – timing and a delivered price are confirmed with you before anything is purchased.</p>'+
     (f.engineNote?'<p class="muted">'+esc(f.engineNote)+'</p>':'')+'<div class="contact">'+contactHtml("Quote request: "+f.name)+'</div>';
   $("dlg").showModal(); }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-f],[data-o],[data-gal],[data-thumb]"); if(!t) return;
