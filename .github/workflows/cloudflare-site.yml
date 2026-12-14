@@ -22,7 +22,7 @@ jobs:
         with: {node-version: 22}
       - name: Deploy site copy
         run: |
-          mkdir -p /tmp/site && cp -r index.html feed.json img media photos vin CNAME robots.txt sitemap.xml /tmp/site/ 2>/dev/null || true
+          mkdir -p /tmp/site && cp -r index.html feed.json theme.json img media photos promo fonts vin CNAME robots.txt sitemap.xml /tmp/site/ 2>/dev/null || true
           rm -f /tmp/site/CNAME
           ! grep -q "CHECKOUT_ON=true" /tmp/site/index.html || { echo "checkout is on - refusing"; exit 1; }
           npx -y wrangler@4 pages project create sce406-site --production-branch=main 2>/dev/null || true
