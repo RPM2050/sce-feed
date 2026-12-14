@@ -23,5 +23,5 @@ R.append(("payment link deleted at Square", "errors" in g))
 others = [k for k, v in st2["items"].items() if k != UNIT and v.get("url") and not v.get("sold")]
 R.append(("other units still for sale", len(others) == 5))
 for k, v in R: print(("PASS " if v else "FAIL ") + k)
-print("errors seen:", [e.get("code") for e in p2.get("errors", [])], [e.get("code") for e in g.get("errors", [])])
+print("pay1:", json.dumps(p.get("errors", p.get("payment", {}).get("status")))[:600]); print("pay2:", json.dumps(p2.get("errors"))[:400]); print("order state:", o.get("state"), o.get("location_id") == st["location_id"], o.get("source", {}))
 sys.exit(0 if all(v for _, v in R) else 1)
