@@ -39,7 +39,7 @@ def main(src=None):
     try: f = json.loads(js)
     except Exception as e: return out("result", f"skipped – B1 is not valid JSON ({e})")
     if f.get("format") != "sce-feed/1" or not f.get("inventory"): return out("result", "skipped – no inventory in the sheet")
-    bad = [it["item"] for it in f["inventory"] if BLOCK.search(it.get("title","") + " " + it.get("description","") + " " + json.dumps(it.get("specs", {})))]
+    bad = [it["item"] for it in f["inventory"] if BLOCK.search(it.get("title","") + " " + it.get("description","") + " " + json.dumps(it.get("specs", {})) + " " + json.dumps(it.get("specList", [])))]
     if bad: sys.exit("REFUSED: private words in public text for " + ", ".join(bad))
     cur0 = json.load(open("feed.json")) if os.path.exists("feed.json") else {}
     if at and cur0.get("generated") == at:   # this hand-off was already applied – never re-apply it over a later fix (F-350 photos, Dec 13)
