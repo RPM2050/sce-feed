@@ -891,7 +891,7 @@
    "family": "mx-nt20",
    "name": "CFG NT20R / NT20Z mini excavator",
    "kind": "mini-ex",
-   "fuel": "gas",
+   "fuel": "",
    "engineNote": "",
    "newest": false,
    "available": false,
@@ -921,6 +921,6 @@
    "windowDays": 14
   }
  ],
- "generated": "2026-12-14T20:28:11.370Z",
+ "generated": "2026-12-14T21:52:55.002Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
