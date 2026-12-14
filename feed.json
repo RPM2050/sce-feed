@@ -159,6 +159,15 @@
    "family": null,
    "description": "Unused GIYI GY-K302 quick hitch for mini excavators – swap buckets and attachments faster.",
    "specs": {},
+   "specList": [
+    "GIYI GY-K302",
+    "Mini excavator quick hitch",
+    "Unused",
+    "30 mm pin diameter",
+    "5.12 in center-to-center",
+    "4.13 in opening",
+    "Confirm mounting dimensions before purchase."
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-011-01-6c7c477c.jpg",
@@ -197,6 +206,14 @@
    "family": null,
    "description": "Unused 2026 GIYI GY-ML45 forestry mulcher for mini skid steer loaders, assembled. 32\" working width for clearing brush, saplings and overgrowth.",
    "specs": {},
+   "specList": [
+    "32\" working width",
+    "156 Nm max torque",
+    "2200–3000 rpm",
+    "Hydraulic flow 40–130 L/min (about 10.5–34 GPM)",
+    "Working pressure 10–30 MPa (about 1,450–4,350 psi)",
+    "Built 2026.07"
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-027-01-d177bcfc.jpg",
@@ -220,6 +237,11 @@
    "family": null,
    "description": "LandHonor pallet forks with frame for mini skid steers. Fits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
    "specs": {},
+   "specList": [
+    "Model MPF-11-2000G",
+    "Mini skid steer mount",
+    "Fits Toro Dingo, Ditch Witch, Vermeer"
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-033-01-bf087d88.jpg",
@@ -243,6 +265,11 @@
    "family": null,
    "description": "LandHonor pallet forks with frame for mini skid steers. Fits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
    "specs": {},
+   "specList": [
+    "Model MPF-11-2000G",
+    "Mini skid steer mount",
+    "Fits Toro Dingo, Ditch Witch, Vermeer"
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-033-01-bf087d88.jpg",
@@ -266,6 +293,11 @@
    "family": null,
    "description": "LandHonor pallet forks with frame for mini skid steers. Fits Toro Dingo, Ditch Witch and Vermeer mini skid steers.",
    "specs": {},
+   "specList": [
+    "Model MPF-11-2000G",
+    "Mini skid steer mount",
+    "Fits Toro Dingo, Ditch Witch, Vermeer"
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-033-01-bf087d88.jpg",
@@ -289,6 +321,10 @@
    "family": null,
    "description": "Quick-attach concrete bucket with chute for mini skid steers. Carry and place concrete, gravel or fill right where you need it.",
    "specs": {},
+   "specList": [
+    "Mini skid steer quick-attach",
+    "Discharge chute"
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-037-01-873a9806.jpg",
@@ -317,6 +353,17 @@
    "family": "cart-gc42s",
    "description": "Unused 2026 Future FT-GC42S electric off-road cart with 4+2 seating, in white. Brush guard, windshield, canopy and storage rack. 3.5 kW AC motor on a 60V 100Ah maintenance-free battery pack, rear-wheel drive, hydraulic 4-wheel disc brakes, MacPherson front suspension and 14\" off-road tires on alloy wheels. 9\" multimedia screen with backup camera, headlights, turn signals and horn. 0 hours.",
    "specs": {},
+   "specList": [
+    "Seats 4+2",
+    "3.5 kW AC motor",
+    "60V 100Ah battery",
+    "About 27 mph top speed (maker's figure)",
+    "About 50 mi range (maker's figure)",
+    "7.1 in ground clearance",
+    "Hydraulic 4-wheel disc brakes",
+    "14\" off-road tires, alloy wheels",
+    "145.7 × 54.3 × 78.7 in"
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-041-01-4e52098a.jpg",
@@ -370,6 +417,15 @@
    "family": "skid-ft323tz",
    "description": "Unused 2026 Future FT-323TZ stand-on mini skid steer. 420cc gas engine with hydrostatic drive, auxiliary hydraulics for attachments, 40\" general-purpose bucket, work light and tool box. 18×8.50-8 tires. 0 hours. A compact machine for landscaping, material moving and tight spaces.",
    "specs": {},
+   "specList": [
+    "420cc gas engine",
+    "Hydrostatic drive",
+    "Auxiliary hydraulics",
+    "40\" GP bucket included",
+    "Stand-on platform",
+    "18×8.50-8 tires",
+    "0 hours"
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-042-11-3b5bafe9.jpg",
@@ -413,6 +469,11 @@
    "family": null,
    "description": "Unused hydraulic auger for mini excavators, with two bits. For fence posts, tree planting and footings.",
    "specs": {},
+   "specList": [
+    "Fits mini hydraulic excavators",
+    "Includes 2 bits",
+    "Unused"
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-044-01-9b700fee.jpg",
@@ -444,6 +505,13 @@
     "assembly status": "Fully Assembled",
     "power type (electric or gas)": "Electric"
    },
+   "specList": [
+    "Electric",
+    "4 seats",
+    "About 27 mph top speed (maker's figure)",
+    "Fully assembled",
+    "Unused"
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-046-01-9363e5ab.jpg",
@@ -497,6 +565,13 @@
     "seating": "4 seater",
     "top speed": "27 mph"
    },
+   "specList": [
+    "Electric",
+    "4 seats",
+    "About 27 mph top speed (maker's figure)",
+    "Fully assembled",
+    "Unused"
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-046-01-9363e5ab.jpg",
@@ -545,6 +620,12 @@
    "family": null,
    "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Also sold by the mat.",
    "specs": {},
+   "specList": [
+    "15 mats per bundle",
+    "42\" × 94\" × 0.5\"",
+    "240 PSI rating",
+    "Unused"
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-069-11-b5d33843.jpg",
@@ -578,6 +659,12 @@
    "family": null,
    "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Also sold by the mat.",
    "specs": {},
+   "specList": [
+    "15 mats per bundle",
+    "42\" × 94\" × 0.5\"",
+    "240 PSI rating",
+    "Unused"
+   ],
    "photos": [
     {
      "url": "https://rpm2050.github.io/sce-feed/photos/26-069-11-b5d33843.jpg",
@@ -824,6 +911,6 @@
    "windowDays": 14
   }
  ],
- "generated": "2026-12-14T03:20:44.387Z",
+ "generated": "2026-12-14T07:30:06.303Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
