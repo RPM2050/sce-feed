@@ -1,0 +1,52 @@
+name: Cloudflare sandbox (preview site + checkout Worker)
+# Rob Dec 14 07:47 approved Cloudflare steps 1-3: private test copy + sandbox checkout Worker. NO DNS / custom domain, NO live payments.
+# Needs repo secrets CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID (Rob adds) and SQUARE_SANDBOX_TOKEN. Run by hand.
+on: {workflow_dispatch: {}}
+permissions: {contents: read}
+concurrency: {group: cloudflare-sandbox, cancel-in-progress: false}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SQ: ${{ secrets.SQUARE_SANDBOX_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        run: test -n "$CLOUDFLARE_API_TOKEN" -a -n "$CLOUDFLARE_ACCOUNT_ID" -a -n "$SQ" || { echo "Missing secrets - nothing deployed"; exit 1; }
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Worker tests
+        run: cd cloudflare && node test.mjs
+      - name: Preview site copy (Cloudflare Pages, *.pages.dev only)
+        run: |
+          mkdir -p /tmp/site && cp -r index.html feed.json checkout.json img media photos vin /tmp/site/ 2>/dev/null || true
+          npx -y wrangler@4 pages project create sce406-preview --production-branch=main 2>/dev/null || true
+          npx -y wrangler@4 pages deploy /tmp/site --project-name=sce406-preview --branch=main --commit-dirty=true
+      - name: KV namespace
+        run: |
+          cd cloudflare
+          ID=$(npx -y wrangler@4 kv namespace list | python3 -c "import json,sys;print(next((n['id'] for n in json.load(sys.stdin) if n['title'].endswith('sce406-checkout-sandbox-CK') or n['title']=='sce406-checkout-sandbox-CK'),''))")
+          if [ -z "$ID" ]; then ID=$(npx -y wrangler@4 kv namespace create sce406-checkout-sandbox-CK 2>&1 | grep -oE '[0-9a-f]{32}' | head -1); fi
+          test -n "$ID"; printf '\n[[kv_namespaces]]\nbinding = "CK"\nid = "%s"\n' "$ID" >> wrangler.toml
+      - name: Deploy Worker
+        run: cd cloudflare && npx -y wrangler@4 deploy 2>&1 | tee /tmp/deploy.txt
+      - name: Square sandbox webhook + Worker secrets
+        run: |
+          cd cloudflare
+          URL=$(grep -oE 'https://sce406-checkout-sandbox\.[a-z0-9-]+\.workers\.dev' /tmp/deploy.txt | head -1)/square/webhook
+          echo "webhook: $URL"
+          printf '%s' "$SQ" | npx -y wrangler@4 secret put SQUARE_TOKEN
+          printf '%s' "$URL" | npx -y wrangler@4 secret put WEBHOOK_URL
+          KEY=$(URL="$URL" python3 - <<'PY'
+          import json,os,urllib.request
+          B="https://connect.squareupsandbox.com/v2/webhooks/subscriptions"; H={"Authorization":"Bearer "+os.environ["SQ"],"Square-Version":"2025-10-16","Content-Type":"application/json"}
+          def q(m,u,b=None): return json.loads(urllib.request.urlopen(urllib.request.Request(u,method=m,headers=H,data=json.dumps(b).encode() if b else None)).read())
+          subs=[s for s in q("GET",B).get("subscriptions",[]) if s.get("notification_url")==os.environ["URL"]]
+          s=subs[0] if subs else q("POST",B,{"idempotency_key":"sce406-cf-sandbox-1","subscription":{"name":"SCE406 sandbox checkout","event_types":["payment.updated","order.updated"],"notification_url":os.environ["URL"]}})["subscription"]
+          print(q("GET",B+"/"+s["id"])["subscription"]["signature_key"])
+          PY
+          )
+          printf '%s' "$KEY" | npx -y wrangler@4 secret put SQUARE_SIG_KEY
+          echo "secrets set (values not shown)"

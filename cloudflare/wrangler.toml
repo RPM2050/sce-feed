@@ -1,0 +1,5 @@
+name = "sce406-checkout-sandbox"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+# kv id is filled in by the deploy workflow (namespace created on first run); no routes / no custom domain – sce406.com DNS untouched
