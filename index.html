@@ -6,7 +6,7 @@
 <title>Sweeney Creek Equipment – Florence, Montana</title>
 <meta name="description" content="Compact equipment, property carts, attachments and site supplies in Montana's Bitterroot Valley. Highway 93 at Sweeney Creek Loop, Florence, MT.">
 <style>
-:root{--k:#1E2124;--k2:#2A2E33;--y:#C9A227;--w:#F7F5EF;--m:#A7A39A;--line:#2A2A2A;--iv:#F4EFE6;--ink:#1B1B1B;--g:#2E9E62}
+:root{--k:#1E2124;--k2:#2A2E33;--y:#FF6D01;--yd:#A64400;--w:#F7F5EF;--m:#A7A39A;--line:#2A2A2A;--iv:#F4EFE6;--ink:#1B1B1B;--g:#2E9E62}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--k);color:var(--w);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--y)}
@@ -32,7 +32,7 @@ nav.top{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}nav.top a{color:va
 .ivory{background:var(--iv);color:var(--ink)}
 section.blk{padding:46px 0}
 h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;line-height:1.2}
-.kick{color:#8a6d00;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px;margin:0 0 4px}
+.kick{color:var(--yd);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px;margin:0 0 4px}
 .dark .kick{color:var(--y)}
 .lead{margin:0 0 18px;color:#555;max-width:760px}.dark .lead{color:var(--m)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px}
@@ -64,13 +64,13 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 .desc{white-space:pre-line}.note{font-size:13px;color:#7a7366;margin-top:10px}.empty{color:#7a7366}
 @media (max-width:860px){.cats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}nav.top{display:none}.where{display:none}
  .mbtn{display:inline-flex!important;margin-left:auto}
- header.open nav.top{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:100%;background:#0b0b0b;border-bottom:3px solid #F2C200;padding:6px 18px 12px;z-index:30}
+ header.open nav.top{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:100%;background:#0b0b0b;border-bottom:3px solid var(--y);padding:6px 18px 12px;z-index:30}
  header.open nav.top a{padding:12px 0;font-size:17px;border-bottom:1px solid rgba(255,255,255,.08)}}
 .mbtn{display:none;align-items:center;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:transparent;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
 header{position:relative}
 .faq details{border-top:1px solid rgba(0,0,0,.12);padding:4px 0}.faq details:last-child{border-bottom:1px solid rgba(0,0,0,.12)}
 .faq summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:12px}
-.faq summary::after{content:'+';color:#B08A00;font-size:22px;line-height:1}.faq details[open] summary::after{content:'–'}
+.faq summary::after{content:'+';color:var(--yd);font-size:22px;line-height:1}.faq details[open] summary::after{content:'–'}
 .faq summary::-webkit-details-marker{display:none}.faq p{margin:0 0 14px;color:#4a4640;max-width:760px}
 @media (max-width:520px){.gal img{height:170px}}
 
@@ -132,11 +132,11 @@ header{position:relative}
 .pv-below h2{font-size:19px;margin:0 0 8px}.pv-below ul{columns:2;column-gap:28px;margin:6px 0 10px;padding-left:20px}.pv-below li{break-inside:avoid;margin:0 0 4px}
 .pv-fd{margin-top:10px}.pv-fd summary{cursor:pointer;font-weight:600;color:#2f5d3a;min-height:44px;display:flex;align-items:center}
 @media (max-width:860px){.pv-pg{grid-template-columns:1fr}.pv-below{grid-template-columns:1fr;gap:18px}.pv-below ul{columns:1}.pv-quick{grid-template-columns:1fr 1fr}.pv-name b{font-size:14px}.pv-mark{width:38px;height:38px;font-size:14px}}
-.pv-banner{background:#C9A227;color:#1E2124;text-align:center;font:700 13px system-ui;padding:6px 10px}
+.pv-banner{background:var(--y);color:#1E2124;text-align:center;font:700 13px system-ui;padding:6px 10px}
 
 /* PREVIEW v2 (Rob Dec 13 09:22 – ChatGPT mobile review): dealership look */
 .pv-hero{background:#15181B;min-height:0;align-items:stretch}
-.pv-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 80% 20%,rgba(201,162,39,.16),transparent 60%)}
+.pv-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 80% 20%,rgba(255,109,1,.14),transparent 60%)}
 .pv-hw{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:34px;align-items:center;padding-top:40px!important;padding-bottom:44px!important}
 .pv-hero .pv-kick{color:var(--y);font:700 12px/1.4 system-ui;text-shadow:none;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px}
 .pv-hph{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:10px;height:330px}
@@ -191,17 +191,48 @@ header{position:relative}
 .pv-ul{color:var(--y);font-weight:700;font-size:14px}
 @media (max-width:860px){.pv-brand{background-position:62% 60%!important}.pv-brand::before{background:linear-gradient(180deg,rgba(15,17,19,.15),rgba(15,17,19,.92) 60%)!important}.pv-brand .pv-hw{min-height:0}
  .pv-ug{display:flex;overflow-x:auto;scrollbar-width:none;gap:12px}.pv-ug::-webkit-scrollbar{display:none}.pv-u{flex:0 0 82%}.pv-uses{padding:24px 0}}
+
+/* Eng 02 orange brand (G-SCE406-WEB-ORANGE-V2): #FF6D01 on charcoal/black, black labels on orange, dark underlined links on light */
+.pv-badge{display:block;height:60px;width:auto}
+@media (max-width:860px){.pv-badge{height:46px}}
+.pv-ct{background:var(--y)!important;color:#000!important;border-color:var(--y)!important}
+.cta:hover,.pv-ct:hover{background:#FF8533!important;color:#000!important}
+.cta:focus-visible,.pv-ct:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ivory p a,.ivory li a,.ivory .lead a,.faq a,.pinfo p a,.pv-below a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:2px;text-underline-offset:3px}
+.ivory p a:hover,.ivory li a:hover,.faq a:hover,.pinfo p a:hover,.pv-below a:hover{color:var(--yd)}
+footer .sce img{display:inline-block;height:80px;width:auto}
+
+/* Eng 02 premium A: cinematic hero – 4 scenes, crossfade, pause/arrows, reduced motion = no autoplay */
+.pv-cine{background:#0F1113!important;overflow:hidden}
+.cine{position:absolute;inset:0;z-index:0}.cine .sc{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity 1.2s ease,transform 7s ease-out;transform:scale(1.06)}
+.cine .sc.on{opacity:1;transform:scale(1)}
+.pv-cine::before{z-index:1}.pv-cine .pv-hw{position:relative;z-index:2}
+.cine-ui{position:absolute;right:18px;bottom:14px;z-index:3;display:flex;align-items:center;gap:6px}
+.cine-cap{color:#fff;font:600 13px system-ui;margin-right:8px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.cine-ui button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.45);color:#fff;font:700 18px/1 system-ui;cursor:pointer}
+.cine-ui button:hover{border-color:var(--y);color:var(--y)}.cine-ui button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (max-width:860px){.cine-cap{display:none}.cine-ui{right:10px;bottom:10px}.cine-ui button{width:40px;height:40px;font-size:16px}.pv-cine .pv-ht{padding-bottom:52px}}
+@media (prefers-reduced-motion:reduce){.cine .sc{transition:none;transform:none}}
 </style>
 </head>
 <body>
 
-<header><div class="bar" style="max-width:1200px;margin:0 auto"><a class="logo pv-logo" href="./" aria-label="Sweeney Creek Equipment – home"><span class="pv-mark" aria-hidden="true">SCE</span><span class="pv-name"><b>SWEENEY CREEK EQUIPMENT</b><small>Built for Montana. Ready for Work.</small></span></a>
+<header><div class="bar" style="max-width:1200px;margin:0 auto"><a class="logo pv-logo" href="./" aria-label="Sweeney Creek Equipment – SCE406.com – home"><img class="pv-badge" src="img/sce-logo-sm.png" srcset="img/sce-logo-sm.png 1x, img/sce-logo.png 2x" width="132" height="60" alt="SCE – Sweeney Creek Equipment – SCE406.com"></a>
 <button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="snav">Menu</button>
 <nav class="top" id="snav" aria-label="Site"><a href="#shop">Equipment</a><a href="#find">Find Me Equipment</a><a href="#faq">FAQ</a><a href="#about">About</a></nav>
 <span class="where">📍 Florence, Montana</span><a class="pv-ph" href="tel:+14066466225">406-646-6225</a><a class="pv-ct" href="#visit">Contact Us</a></div></header>
 
 <main id="home">
-<section class="hero pv-hero pv-brand"><div class="wrap pv-hw"><div class="pv-ht">
+<section class="hero pv-hero pv-brand pv-cine" aria-roledescription="carousel" aria-label="Sweeney Creek Equipment at work">
+<div class="cine" id="cine" aria-hidden="true">
+ <div class="sc on" style="background-image:url(img/brand-haul.jpg);background-position:center 58%" data-cap="Hauled, checked and ready to work"></div>
+ <div class="sc" style="background-image:url(img/brand-skids.jpg);background-position:center 60%" data-cap="Mini skid steers – gas and diesel"></div>
+ <div class="sc" style="background-image:url(img/carts-pair.jpg);background-position:center 62%" data-cap="Property carts, assembled and road-tested"></div>
+ <div class="sc" style="background-image:url(img/miniex-cab.jpg);background-position:center 45%" data-cap="Try it before you buy – demos by appointment"></div>
+</div>
+<div class="cine-ui"><span class="cine-cap" id="cine-cap" aria-live="polite">Hauled, checked and ready to work</span>
+ <button type="button" id="cine-prev" aria-label="Previous scene">‹</button><button type="button" id="cine-pause" aria-label="Pause scenes" aria-pressed="false">❚❚</button><button type="button" id="cine-next" aria-label="Next scene">›</button></div>
+<div class="wrap pv-hw"><div class="pv-ht">
   <p class="pv-kick">Built for Montana. Ready for Work.</p>
   <h1>Equipment for your<br><i>next project.</i></h1>
   <ul class="pv-chk"><li>Buy &amp; sell equipment</li><li>Find or source what you need</li><li>Local, personal service</li></ul>
@@ -265,7 +296,7 @@ header{position:relative}
 </main>
 <main id="prod" class="ivory" hidden aria-live="polite"><div class="wrap" id="prod-in"></div></main>
 
-<footer><div class="sce"><b>SCE</b> <span>· Sweeney Creek Equipment</span></div><div class="loc">Highway 93 • Florence, MT</div><div class="muted" id="upd" style="color:#8f8a80"></div></footer>
+<footer><div class="sce"><img src="img/sce-logo-sm.png" srcset="img/sce-logo-sm.png 1x, img/sce-logo.png 2x" width="176" height="80" alt="SCE – Sweeney Creek Equipment – SCE406.com"></div><div class="loc">Highway 93 • Florence, MT</div><div class="muted" id="upd" style="color:#8f8a80"></div></footer>
 <dialog id="dlg" aria-labelledby="dlg-t"><div class="dh"><h3 id="dlg-t"></h3><button class="x" id="dlg-x" aria-label="Close">×</button></div><div class="db" id="dlg-b"></div></dialog>
 <script>
 "use strict";
@@ -436,5 +467,18 @@ route();
 }).catch(()=>{ $("grid").innerHTML='<p class="empty">Inventory is loading slowly – please refresh in a moment.</p>'; });
 </script>
 <script>(function(){const h=document.querySelector('header'),b=document.getElementById('mbtn');if(!h||!b)return;b.addEventListener('click',()=>{const o=h.classList.toggle('open');b.setAttribute('aria-expanded',String(o));b.textContent=o?'Close':'Menu';});document.querySelectorAll('#snav a').forEach(a=>a.addEventListener('click',()=>{h.classList.remove('open');b.setAttribute('aria-expanded','false');b.textContent='Menu';}));})();</script>
+
+<script>{ /* Eng 02: cinematic hero */
+const sc=[...document.querySelectorAll('#cine .sc')], cap=document.getElementById('cine-cap'), pb=document.getElementById('cine-pause');
+if(sc.length){ let i=0, t=null; const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const show=n=>{ sc[i].classList.remove('on'); i=(n+sc.length)%sc.length; sc[i].classList.add('on'); cap.textContent=sc[i].dataset.cap; };
+ const play=()=>{ stop(); t=setInterval(()=>show(i+1),6500); pb.textContent='❚❚'; pb.setAttribute('aria-pressed','false'); pb.setAttribute('aria-label','Pause scenes'); };
+ const stop=()=>{ if(t) clearInterval(t); t=null; pb.textContent='\u25B6\uFE0E'; pb.setAttribute('aria-pressed','true'); pb.setAttribute('aria-label','Play scenes'); };
+ document.getElementById('cine-prev').onclick=()=>{ show(i-1); if(t) play(); };
+ document.getElementById('cine-next').onclick=()=>{ show(i+1); if(t) play(); };
+ pb.onclick=()=>{ t?stop():play(); };
+ document.addEventListener('visibilitychange',()=>{ if(document.hidden&&t){clearInterval(t);t=-1} else if(t===-1) play(); });
+ rm?stop():play(); }
+}</script>
 </body>
 </html>
