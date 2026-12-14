@@ -244,6 +244,7 @@ footer .sce img{display:inline-block;height:80px;width:auto}
 .ask{font-size:14px;color:#4a4640;background:#fff;border:1px dashed #cfc6b4;border-radius:10px;padding:10px 12px;margin:6px 0 0}
 .exm{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;font:600 11px system-ui;padding:3px 7px;border-radius:6px}
 .repnote{margin:0 0 8px;font:600 14px system-ui;color:#4a4640;background:#fff;border-left:4px solid var(--y);padding:8px 10px;border-radius:6px}
+.pv-sl{columns:2 240px;column-gap:28px;margin:0;padding-left:18px}.pv-sl li{break-inside:avoid;margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -485,6 +486,7 @@ function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
   if(seenL.has("engine / transmission")){ for(let n=spx.length-1;n>=0;n--) if(spx[n][0].toLowerCase()==="engine") spx.splice(n,1); }
   sp.length=0; spx.filter(([k,v])=>String(v).length<=48).forEach(x=>sp.push(x));
   const fv=Object.entries(i.vinSpecs||{}).filter(([k,v])=>v), have=new Set(sp.map(([k])=>clean(k).toLowerCase()));
+  const sl=(Array.isArray(i.specList)?i.specList:[]).map(x=>String(x).trim()).filter(Boolean).slice(0,30), slTxt=sl.join('\n');   // Q-036: Rob-approved spec lines from RPM (optional)
   const extra=fv.filter(([k])=>/^(gvwr|cab|body)$/i.test(k)&&!have.has(k.toLowerCase())).map(([k,v])=>[k==='GVWR'?'GVWR':k,v]);   // only factory facts the record doesn't already cover
   const quick=sp.slice(0,5);
   const vin=String(i.vin||"").toUpperCase(), vinOk=/^[A-HJ-NPR-Z0-9]{17}$/.test(vin);
@@ -495,11 +497,11 @@ function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
    (quick.length?'<dl class="pv-quick">'+quick.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(clean(v))+'</dd></div>').join("")+'</dl>':'')+
    (vinOk?'<p class="vinrow pv-vin"><span>VIN</span> <code id="vin-v">'+esc(vin)+'</code> <button type="button" class="vincopy" data-vin="'+esc(vin)+'">Copy VIN</button></p>':'')+
    '<div class="contact">'+contactHtml("Interested in "+title+" (item "+i.item+")")+'</div></div></article>'+
-   '<section class="pv-below">'+(desc?'<div><h2>Highlights</h2>'+fmt(hiOnly(desc,sp.concat(extra)))+'</div>':'')+
+   '<section class="pv-below">'+(desc?'<div><h2>Highlights</h2>'+fmt(hiOnly(desc,sp.concat(extra)))+'</div>':'')+(sl.length?'<div><h2>Key specifications</h2><ul class="pv-sl">'+sl.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
    ((sp.length||extra.length)?'<div><h2>Specifications</h2>'+specGroups(sp.concat(extra)).map(([gname,rows])=>'<table class="specs sgrp"><caption>'+esc(gname)+'</caption><tbody>'+rows.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(clean(v))+'</td></tr>').join("")+'</tbody></table>').join("")+
-     (specMissing(c,sp.concat(extra),desc).length?'<p class="ask">Not on this page yet: '+esc(specMissing(c,sp.concat(extra),desc).join(" · "))+'. <a href="#contact">Ask us</a> – we confirm from the machine or its paperwork.</p>':'')+
+     (specMissing(c,sp.concat(extra),desc+'\n'+slTxt).length?'<p class="ask">Not on this page yet: '+esc(specMissing(c,sp.concat(extra),desc+'\n'+slTxt).join(" · "))+'. <a href="#contact">Ask us</a> – we confirm from the machine or its paperwork.</p>':'')+
      (fv.length?'<details class="pv-fd"><summary>Factory data decoded from the VIN</summary><table class="specs"><tbody>'+fv.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join("")+'</tbody></table></details>':'')+'</div>':'')+
-   ((!sp.length&&!extra.length&&specMissing(c,[],desc).length)?'<div><h2>Specifications</h2><p class="ask">Not on this page yet: '+esc(specMissing(c,[],desc).join(" · "))+'. <a href="#contact">Ask us</a> – we confirm from the machine or its paperwork.</p></div>':'')+'</section>'+relatedHtml(i,c)+'<p class="note">Pickup and demos in Florence, MT by confirmed availability. Freight quoted on request. Prices and availability are confirmed when you contact us.</p>';
+   ((!sp.length&&!extra.length&&specMissing(c,[],desc+'\n'+slTxt).length)?'<div><h2>Specifications</h2><p class="ask">Not on this page yet: '+esc(specMissing(c,[],desc+'\n'+slTxt).join(" · "))+'. <a href="#contact">Ask us</a> – we confirm from the machine or its paperwork.</p></div>':'')+'</section>'+relatedHtml(i,c)+'<p class="note">Pickup and demos in Florence, MT by confirmed availability. Freight quoted on request. Prices and availability are confirmed when you contact us.</p>';
   const first=fmt(desc).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
   setMeta(title+" – "+money(i.price)+" – "+SITE,(title+". "+(typeof i.price==="number"?money(i.price)+". ":"")+(stock?"In stock in Florence, Montana. ":pend?"Sale pending. ":"")+first).slice(0,158).replace(/\s+\S*$/,"")+"…"); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.vincopy'); if(!b) return; const v=b.dataset.vin; const done=()=>{ b.textContent='Copied ✓'; setTimeout(()=>{ b.textContent='Copy VIN'; },1800); }; try{ navigator.clipboard.writeText(v).then(done,()=>{ const r=document.createRange(); r.selectNodeContents(document.getElementById('vin-v')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }); }catch(x){} });
