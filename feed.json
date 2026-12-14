@@ -349,7 +349,8 @@
    "price": 6000,
    "currency": "USD",
    "availability": "in_stock",
-   "was": 7500,
+   "retail": 7500,
+   "promo": "Christmas Sale",
    "category": "Cart / trike",
    "family": "cart-gc42s",
    "description": "Unused 2026 Future FT-GC42S electric off-road cart with 4+2 seating, in white. Brush guard, windshield, canopy and storage rack. 3.5 kW AC motor on a 60V 100Ah maintenance-free battery pack, rear-wheel drive, hydraulic 4-wheel disc brakes, MacPherson front suspension and 14\" off-road tires on alloy wheels. 9\" multimedia screen with backup camera, headlights, turn signals and horn. 0 hours.",
@@ -499,7 +500,8 @@
    "price": 5000,
    "currency": "USD",
    "availability": "in_stock",
-   "was": 6500,
+   "retail": 6500,
+   "promo": "Christmas Sale",
    "category": "",
    "family": "cart-gc22s",
    "description": "Unused 2026 SDLOOL SL-GC22S electric off-road golf cart in red, fully assembled. Four seats.",
@@ -558,7 +560,8 @@
    "price": 5000,
    "currency": "USD",
    "availability": "in_stock",
-   "was": 6500,
+   "retail": 6500,
+   "promo": "Christmas Sale",
    "category": "",
    "family": "cart-gc22s",
    "description": "Unused 2026 SDLOOL SL-GC22S electric off-road golf cart in red, fully assembled. Four seats.",
@@ -790,7 +793,11 @@
    "newest": true,
    "available": true,
    "units": 4,
-   "windowDays": 14
+   "windowDays": 14,
+   "specialOrderPrice": 13500,
+   "specialOrderLeadDays": 21,
+   "specialOrderLeadMinDays": 14,
+   "specialOrderLeadText": "2–3 weeks"
   },
   {
    "family": "skid-ft323tz",
@@ -914,6 +921,6 @@
    "windowDays": 14
   }
  ],
- "generated": "2026-12-14T17:22:25.857Z",
+ "generated": "2026-12-14T20:28:11.370Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
