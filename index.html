@@ -285,7 +285,7 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
 .cine .sc{filter:brightness(1.12) saturate(1.05)}
 .pv-brand::before{background:linear-gradient(90deg,rgba(15,17,19,.86) 0%,rgba(15,17,19,.55) 40%,rgba(15,17,19,.04) 74%)!important}
 .pv-hero h1,.pv-chk,.pv-kick{text-shadow:0 2px 12px rgba(0,0,0,.65)}
-.cat-all{display:none}
+.cats .cat-all{display:none!important}
 .mbar{display:none}
 @media (max-width:1220px){
  header .scebrand{flex-direction:column;align-items:flex-start;gap:3px}
@@ -303,20 +303,27 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
  .pv-brand::before{background:linear-gradient(180deg,rgba(15,17,19,.05),rgba(15,17,19,.88) 62%)!important}
  /* categories: compact 2 x 3 grid, no sideways scroll */
  .cats{display:grid!important;grid-template-columns:1fr 1fr!important;overflow:visible!important;gap:8px!important;margin-top:12px!important}
- .cats .cat{min-width:0;padding:9px 10px!important}.cats .cat b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cats .cat span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .cats .cat:nth-child(n+6):not(.cat-all){display:none}.cats .cat-all{display:block}
- .cats:not(:has(.cat-all)) .cat:nth-child(6){display:block}
+ .cats .cat{min-width:0;padding:9px 10px!important}.cats .cat b{font-size:14.5px!important;line-height:1.2;white-space:normal}.cats .cat span{display:block;white-space:normal;line-height:1.25;font-size:11.5px!important}
+ .cats .cat:nth-child(n+6):not(.cat-all){display:none!important}.cats .cat-all{display:grid!important}
+ .cats:not(:has(.cat-all)) .cat:nth-child(6){display:grid!important}
+ /* uses: 2 x 2 grid instead of a sideways strip */
+ .pv-ug{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;overflow:visible!important}.pv-u{flex:none!important;min-width:0}.pv-ui{height:96px!important}.pv-ub{padding:9px 10px 11px!important}.pv-ub h3{font-size:15px!important}.pv-ub ul{font-size:12.5px!important;margin-bottom:6px!important}.pv-ub li:nth-child(n+3){display:none}.pv-ul{font-size:13px!important}
  /* trust bar wraps instead of scrolling */
  .pv-trust .wrap{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 12px!important;overflow:visible!important;font-size:12.5px!important}.pv-trust span{white-space:normal!important}
  .whyg{grid-template-columns:1fr 1fr;gap:8px}.whyg li{padding:10px 11px}.whyg b{font-size:15px}.whyg span{font-size:13px}
  .ubs,.reqs{max-width:none}
+ .reqs .cta{font-size:15px;padding:0 6px;white-space:nowrap}
+ .cats .cat{display:grid!important;grid-template-columns:26px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:8px 10px!important}.cats .cat .pv-ico{grid-row:1/3;width:24px;height:24px;margin:0}
+ .cbtn{min-height:38px;margin-top:8px;font-size:14px}.cb{padding:10px 11px 11px}.cb h3{font-size:15px}.price{font-size:19px}
+ .grid,.feat{gap:10px}
+ .tabs{flex-wrap:wrap!important;overflow:visible!important;gap:6px!important}.tabs a{min-height:40px;padding:6px 11px!important;font-size:13px!important;flex:0 0 auto}
  .mbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(10,11,12,.96);border-top:2px solid var(--y);transition:transform .2s ease}
  .mbar a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:var(--y);color:#000;font:700 15px system-ui;text-decoration:none;white-space:nowrap}
  .mbar a:last-child{background:#fff}
  .mbar.off{transform:translateY(110%)}
  body.hasbar{padding-bottom:70px}
 }
-@media (max-width:360px){.mbar a{font-size:13.5px}.ubs .cta.ub{font-size:15px}}
+@media (max-width:360px){.cats .cat b{font-size:13px!important}.cats .cat{grid-template-columns:22px minmax(0,1fr)!important;column-gap:6px!important}.cats .cat .pv-ico{width:20px!important;height:20px!important}.mbar a{font-size:13.5px}.ubs .cta.ub{font-size:15px}.reqs .cta{font-size:13px!important;padding:0 4px!important}}
 @media (min-width:861px) and (max-width:1100px){.whyg{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.mbar{transition:none}}
 </style>
@@ -712,7 +719,7 @@ const check=()=>{ raf=0; if(!bar) return; const mob=matchMedia('(max-width:860px
   bar.classList.toggle('off',!mob||vis||!!open); bar.setAttribute('aria-hidden',String(!mob||vis||!!open)); bar.querySelectorAll('a').forEach(a=>a.tabIndex=(!mob||vis||open)?-1:0); };
 const q=()=>{ if(!raf) raf=requestAnimationFrame(check); };
 addEventListener('scroll',q,{passive:true}); addEventListener('resize',q); addEventListener('hashchange',()=>setTimeout(q,60));
-new MutationObserver(q).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','class']}); q(); }
+new MutationObserver(q).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','class']}); if(window.ResizeObserver) new ResizeObserver(q).observe(document.body); q(); }
 </script>
 </body>
 </html>
