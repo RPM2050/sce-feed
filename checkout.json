@@ -9,17 +9,21 @@
   },
   "26-033": {
    "id": "QSIPJJPTQNBBT2MH",
-   "url": "https://sandbox.square.link/u/HEjS3SFZ",
+   "url": null,
    "order_id": "58x51OdNiCSk10IHvxyD0A8FScdZY",
    "price": 400,
-   "created": "2026-12-14T13:19:41Z"
+   "created": "2026-12-14T13:19:41Z",
+   "sold": true,
+   "sold_at": "2026-12-14T14:45:11Z"
   },
   "26-034": {
    "id": "ZMEQXCJKO2LM6YZP",
-   "url": "https://sandbox.square.link/u/jXvwTcBo",
+   "url": null,
    "order_id": "vfLQz0q76Str6gdWJNiJic2auIJZY",
    "price": 400,
-   "created": "2026-12-14T13:19:41Z"
+   "created": "2026-12-14T13:19:41Z",
+   "sold": true,
+   "sold_at": "2026-12-14T14:45:11Z"
   },
   "26-035": {
    "id": "NEEJBI7HD3PJCRKP",
@@ -46,5 +50,5 @@
  "rev": {},
  "location_id": "LBBGF161HBXW6",
  "env": "sandbox",
- "generated": "2026-12-14T14:33:56Z"
+ "generated": "2026-12-14T14:45:11Z"
 }
