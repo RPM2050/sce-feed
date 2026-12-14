@@ -500,12 +500,13 @@ const SMI=u=>'src="'+esc(SM(u))+'" data-full="'+esc(u)+'" onerror="if(this.datas
 const REP={"26-046":1,"26-047":1};
 const repTag=i=>REP[i.item]?'<span class="exm">Representative photo – same model</span>':'';
 function pic(i,t){ const p=i.photos&&i.photos[0]; return p?'<img '+SMI(p.url)+' alt="'+esc(t)+'" loading="lazy" decoding="async" width="'+(p.w||800)+'" height="'+(p.h||600)+'">'+repTag(i):NOPH; }
+const promoOf=it=>it&&(it.promo||it.promoType)?String(it.promo||it.promoType):"";
 /* Rob Dec 14 (C-T015): a regular price that is a comparable retail value, not a former price of this unit, shows as "Retail",
    never "was". RPM sends wasBasis:"retail" for those (Eng 01). Christmas promo label comes from RPM's promo field. */
-const wasTxt=(it,w)=>w?((it&&it.wasBasis==="retail")?'<span class="retail">Retail '+money(w)+'</span>':'<s class="was" aria-label="Regular price">'+money(w)+'</s>'):'';
-const promoOf=it=>it&&(it.promo||it.promoType)?String(it.promo||it.promoType):"";
+/* Rob Dec 14 09:39: promo cards look uniform – same label, both comparisons shown as "Retail $X" (no strikethrough) */
+const wasTxt=(it,w)=>w?((it&&(it.wasBasis==="retail"||promoOf(it)))?'<span class="retail">Retail '+money(w)+'</span>':'<s class="was" aria-label="Regular price">'+money(w)+'</s>'):'';
 const wasOf=g=>{ const w=g.main.was, p=g.main.price; return typeof w==="number"&&typeof p==="number"&&w>p?w:null; };   // regular price before a sale (RPM js/147)
-function card(g){ const w=wasOf(g); const lbl=w&&(g.inStock||g.pending)?'<span class="lbl sale">'+(promoOf(g.main)?esc(promoOf(g.main)).toUpperCase():'SALE')+(g.inStock>1?' · '+g.inStock+' in stock':'')+'</span>':g.inStock?'<span class="lbl in">'+(g.inStock>1?g.inStock+' in stock':'In stock')+'</span>':g.pending?'<span class="lbl pend">Pending</span>':g.coming?'<span class="lbl soon">Coming soon</span>':'';
+function card(g){ const w=wasOf(g); const lbl=w&&(g.inStock||g.pending)?'<span class="lbl sale">'+(promoOf(g.main)?esc(promoOf(g.main)).toUpperCase():'SALE'+(g.inStock>1?' · '+g.inStock+' in stock':''))+'</span>':g.inStock?'<span class="lbl in">'+(g.inStock>1?g.inStock+' in stock':'In stock')+'</span>':g.pending?'<span class="lbl pend">Pending</span>':g.coming?'<span class="lbl soon">Coming soon</span>':'';
   return '<a class="card" href="#item/'+esc(g.main.item)+'"><div class="ph">'+pic(g.main,g.title)+lbl+'</div><div class="cb"><h3>'+esc(g.title)+'</h3><span class="cat2">'+esc(g.cat)+'</span>'+
     '<div class="row"><span class="price">'+money(g.main.price)+wasTxt(g.main,w)+(/mat/i.test(g.title)?' <span class="muted">/ bundle of 15</span>':'')+'</span>'+(g.inStock&&g.pending?'<span class="muted">+ '+g.pending+' pending</span>':'')+'</div><span class="cbtn">View details</span></div></a>'; }
 /* Snow pushers to order (C-0163, Rob Dec 12): all steel cutting edges. "Price quoted" until Rob approves a supplier and price – then a card
