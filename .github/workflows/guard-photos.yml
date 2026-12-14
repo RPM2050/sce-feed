@@ -1,0 +1,25 @@
+name: Guard SCE406 product photos
+# Eng 02 (Rob approved Dec 13 2026): a manual RPM publish (rpm2050 feed/publish.py) prunes photos it doesn't know.
+# After any push that touches the feed or photos, put back the photos listed in photos/fallback.json.
+on:
+  push:
+    branches: [main]
+    paths: ["feed.json", "photos/**"]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: feed, cancel-in-progress: false }
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 200 }
+      - id: g
+        run: python3 tools/guard_photos.py
+      - name: Commit if restored
+        run: |
+          if [ -n "$(git status --porcelain feed.json photos)" ]; then
+            git config user.name "sce-feed bot"; git config user.email "actions@users.noreply.github.com"
+            git add feed.json photos && git commit -m "Guard: ${{ steps.g.outputs.result }}" && git push
+          else echo "Nothing to restore"; fi

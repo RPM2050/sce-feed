@@ -20,3 +20,8 @@ URL: `https://rpm2050.github.io/sce-feed/feed.json` (GitHub Pages; CORS-enabled 
 - An item disappears from `inventory` when it sells or is taken off the website in RPM.
 - `sourcing` = units we can source at auction in the next 14 days. No auction names, lots or bids are published – by design.
 - No warranty wording is published until the owner approves written terms.
+
+## Product photos stopgap (Eng 02, Dec 13 2026)
+`photos/fallback.json` lists Rob-approved Drive photos for items whose RPM record has no photos yet (Q-035).
+The publisher uses them only when RPM sends no `photoIds` for that item. `guard-photos.yml` restores any of them that a
+manual RPM publish prunes. Remove an item from fallback.json once its RPM listing record carries the same Drive ids.
