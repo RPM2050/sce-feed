@@ -366,7 +366,7 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
 </style>
 <style id="theme-christmas">
 /* ===== Montana Christmas theme (G-SCE-XMAS-1214). Only active when <html data-theme="christmas">. Visual only. ===== */
-html[data-theme=christmas]{--xg:#12382B;--xg2:#0E2F24;--xf:#09271D;--xiv:#FAF5E8;--xgold:#D4AF61;--xbur:#A71924;--k:#0F2E23;--k2:#16392C;--line:#2B4A3C;--w:#FAF5E8;--iv:#FAF5E8;--ink:#1C2A22}
+html[data-theme=christmas]{--xg:#12382B;--xg2:#0E2F24;--xf:#09271D;--xiv:#FAF5E8;--xgold:#D4AF61;--xbur:#A71924;--y:#D4AF61;--yd:#8A6A24;--k:#0F2E23;--k2:#16392C;--line:#2B4A3C;--w:#FAF5E8;--iv:#FAF5E8;--ink:#1C2A22}
 html[data-theme=christmas] body{background:var(--xg2);color:var(--xiv)}
 html[data-theme=christmas] header{background:var(--xg)!important;border-bottom:3px solid var(--xgold)}
 html[data-theme=christmas] header nav.top a,html[data-theme=christmas] header .pv-ph,html[data-theme=christmas] header .scetitle{color:var(--xiv)}
@@ -402,8 +402,8 @@ html[data-theme=christmas] dialog{background:var(--xiv);color:var(--ink);border:
 html[data-theme=christmas] a{accent-color:var(--xbur)}
 /* scenery: snowy Bitterroot ridge across the bottom of the hero, pine boughs with warm (static) lights at the edges */
 html[data-theme=christmas] .pv-hero{position:relative}
-html[data-theme=christmas] .pv-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(70px,16vw,190px);background:url(img/xmas-bitterroot.svg) center bottom/cover no-repeat;opacity:.92;pointer-events:none;z-index:1}
-html[data-theme=christmas] .pv-hero .cine-ui,html[data-theme=christmas] .pv-hero .pv-ht{position:relative;z-index:2}
+html[data-theme=christmas] .pv-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(44px,7.5vw,104px);background:url(img/xmas-bitterroot.svg) center bottom/cover no-repeat;opacity:.9;pointer-events:none;z-index:1}
+html[data-theme=christmas] .pv-hero .pv-ht{position:relative;z-index:2}html[data-theme=christmas] .pv-hero .cine-ui{z-index:2}
 html[data-theme=christmas] .pv-hero::before{background:linear-gradient(90deg,rgba(9,39,29,.88) 0%,rgba(9,39,29,.55) 42%,rgba(9,39,29,.08) 75%)!important}
 @media (max-width:860px){html[data-theme=christmas] .pv-hero::before{background:linear-gradient(180deg,rgba(9,39,29,.05),rgba(9,39,29,.88) 62%)!important}}
 html[data-theme=christmas] .xbough{position:absolute;top:0;width:clamp(150px,26vw,380px);aspect-ratio:520/200;background:url(img/xmas-bough.svg) left top/contain no-repeat;pointer-events:none;z-index:3;opacity:.95}
@@ -413,6 +413,8 @@ html[data-theme=christmas] footer .xbough{top:auto;bottom:-6px;transform:scaleY(
 html[data-theme=christmas] .xmas{background:radial-gradient(ellipse at 50% 0%,#1d5a3e 0%,var(--xg) 55%,var(--xf) 100%);border-color:var(--xgold)}
 html[data-theme=christmas] .xbtn{background:var(--xbur);color:#fff}
 html[data-theme=christmas] .xlights{animation:none!important}
+html[data-theme=christmas] .muted,html[data-theme=christmas] .cat span,html[data-theme=christmas] .cat2{color:#C9C2AD}html[data-theme=christmas] .ivory .muted{color:#5d5646}
+html[data-theme=christmas] .pv-hero h1 em,html[data-theme=christmas] .pv-hero .pv-y{color:var(--xgold)}
 </style>
 <script>/* theme: config from theme.json (RPM later). ?theme=standard|christmas overrides for testing. Fallback = standard. */
 (function(){ var q=(location.search.match(/[?&]theme=(standard|christmas)/)||[])[1];
