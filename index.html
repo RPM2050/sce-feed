@@ -326,6 +326,8 @@ footer .fbrand{display:inline-flex;flex-direction:column;align-items:center;gap:
 @media (max-width:360px){.cats .cat b{font-size:13px!important}.cats .cat{grid-template-columns:22px minmax(0,1fr)!important;column-gap:6px!important}.cats .cat .pv-ico{width:20px!important;height:20px!important}.mbar a{font-size:13.5px}.ubs .cta.ub{font-size:15px}.reqs .cta{font-size:13px!important;padding:0 4px!important}}
 @media (min-width:861px) and (max-width:1100px){.whyg{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.mbar{transition:none}}
+<style>.buy{margin:14px 0 4px;max-width:520px}.buy .buyb{width:100%;justify-content:center;background:#1f8a5b;color:#fff;min-height:52px;font-size:17px}.buy .note{margin:6px 0 0;font-size:13px}.buy-sold{font-weight:700;color:#9a5b00}
+</style>
 </style>
 </head>
 <body>
@@ -474,6 +476,13 @@ function contactHtml(subject){ const s=encodeURIComponent(subject), b=[];
   if(CONTACT.email) b.push('<a class="cta ub" href="mailto:'+esc(CONTACT.email)+'?subject='+s+'">Email</a>');
   return '<div class="ubs">'+b.join("")+'</div>'; }
 /* Rob 22:36: Request Availability / Request a Quote – message is pre-filled with the item number and title */
+/* Square-hosted checkout (Rob Dec 13 23:03). OFF on the live site until Rob approves commercial checkout (needs the Cloudflare
+   proposal + deposit rules). Links come from checkout.json, written by tools/square_links.py (sandbox only). No keys on the site. */
+const CHECKOUT_ON=false; let CK=null;
+function buyHtml(i){ if(!CHECKOUT_ON||!CK||!CK.items) return ''; const r=CK.items[i.item]; if(!r) return '';
+  if(r.sold) return '<p class="buy-sold">Sold online – awaiting pickup</p>';
+  if(!r.url||i.availability!=="in_stock"||r.price!==i.price) return '';
+  return '<div class="buy"><a class="cta buyb" href="'+esc(r.url)+'" rel="noopener">'+(CK.env==="sandbox"?'TEST – ':'')+'Buy now · '+money(i.price)+'</a><p class="note">Secure checkout by Square. Pickup in Florence, MT by appointment – freight quoted separately.</p></div>'; }
 function reqHtml(i,title,stock){ const id="item "+i.item+" – "+title, av=encodeURIComponent("Hi, is "+id+" still available?"), q=encodeURIComponent("Please send a quote for "+id+". Pickup or delivery? My ZIP: ");
   const go=b=>CONTACT.text?'sms:'+esc(CONTACT.text)+'?&body='+b:'mailto:'+esc(CONTACT.email)+'?subject='+b;
   return '<div class="reqs"><a class="cta req" href="'+go(av)+'">Request Availability</a><a class="cta req alt" href="'+go(q)+'">Request a Quote</a></div>'; }
@@ -607,7 +616,7 @@ function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
    '<p class="avail">'+esc(availTxt)+' · Item '+esc(i.item)+'</p>'+
    (quick.length?'<dl class="pv-quick">'+quick.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(clean(v))+'</dd></div>').join("")+'</dl>':'')+
    (vinOk?'<p class="vinrow pv-vin"><span>VIN</span> <code id="vin-v">'+esc(vin)+'</code> <button type="button" class="vincopy" data-vin="'+esc(vin)+'">Copy VIN</button></p>':'')+
-   reqHtml(i,title,stock)+'<div class="contact">'+contactHtml("Interested in "+title+" (item "+i.item+")")+'</div><ul class="dlv"><li><b>Pickup</b> in Florence, MT by appointment</li><li><b>Delivery / freight</b> quoted to your ZIP</li></ul></div></article>'+
+   buyHtml(i)+reqHtml(i,title,stock)+'<div class="contact">'+contactHtml("Interested in "+title+" (item "+i.item+")")+'</div><ul class="dlv"><li><b>Pickup</b> in Florence, MT by appointment</li><li><b>Delivery / freight</b> quoted to your ZIP</li></ul></div></article>'+
    '<section class="pv-below">'+(desc?'<div><h2>Highlights</h2>'+fmt(hiOnly(desc,sp.concat(extra)))+'</div>':'')+(sl.length?'<div><h2>Key specifications</h2><ul class="pv-sl">'+sl.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
    ((sp.length||extra.length)?'<div><h2>Specifications</h2>'+specGroups(sp.concat(extra)).map(([gname,rows])=>'<table class="specs sgrp"><caption>'+esc(gname)+'</caption><tbody>'+rows.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(clean(v))+'</td></tr>').join("")+'</tbody></table>').join("")+
      (specMissing(c,sp.concat(extra),desc+'\n'+slTxt).length?'<p class="ask">Not on this page yet: '+esc(specMissing(c,sp.concat(extra),desc+'\n'+slTxt).join(" · "))+'. <a href="#contact">Ask us</a> – we confirm from the machine or its paperwork.</p>':'')+
@@ -644,6 +653,7 @@ $("dlg-x").onclick=()=>$("dlg").close(); $("dlg").addEventListener("click",e=>{ 
 if("scrollRestoration" in history) history.scrollRestoration="manual";
 route();
 $("find-contact").innerHTML=contactHtml("Equipment request – Sweeney Creek Equipment"); $("contact").innerHTML=contactHtml("Sweeney Creek Equipment");
+if(CHECKOUT_ON) fetch("checkout.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ CK=j; if(j&&location.hash.startsWith("#item/")) route(); }).catch(()=>{});
 fetch("feed.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
   vis=(d.inventory||[]).filter(i=>!HIDE[i.item]); groups=group(d.inventory||[]); fams=(d.sourcing||[]).filter(f=>f.available&&SOURCE_OK.includes(f.family)).sort((a,b)=>PRI(SRC_CAT(a))-PRI(SRC_CAT(b)));
   loaded=true; cats(); draw(); const S=groups.filter(g=>g.inStock&&wasOf(g)); $("sale").innerHTML=S.map(card).join(""); $("sale-blk").hidden=!S.length;

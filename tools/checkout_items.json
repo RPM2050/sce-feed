@@ -1,0 +1,5 @@
+{
+ "_note": "Rob Dec 13 23:03: Square-hosted checkout, sandbox first. Only these items get a payment link. Larger equipment stays on Request a Quote until deposit procedures are approved.",
+ "items": ["26-033", "26-034", "26-035", "26-069", "26-070", "26-011"],
+ "pickup_note": "Pickup in Florence, MT by appointment. Freight quoted separately."
+}

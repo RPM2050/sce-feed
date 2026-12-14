@@ -1,0 +1,21 @@
+name: Square sandbox payment links
+# SANDBOX ONLY. Needs the repo secret SQUARE_SANDBOX_TOKEN (Rob adds it in GitHub settings; never in chat or code).
+# Without the secret it does nothing. The live site does not show checkout until Rob approves (CHECKOUT_ON in index.html).
+on:
+  workflow_dispatch:
+  schedule: [{cron: "7,22,37,52 * * * *"}]
+permissions: {contents: write}
+concurrency: {group: square-sandbox, cancel-in-progress: false}
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Payment links (sandbox)
+        env: {SQUARE_ENV: sandbox, SQUARE_SANDBOX_TOKEN: "${{ secrets.SQUARE_SANDBOX_TOKEN }}"}
+        run: python3 tools/square_links.py
+      - name: Commit checkout.json
+        run: |
+          git config user.name "SCE406 checkout (sandbox)"; git config user.email "actions@users.noreply.github.com"
+          git add checkout.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Sandbox payment links updated" && git pull --rebase -q && git push)
