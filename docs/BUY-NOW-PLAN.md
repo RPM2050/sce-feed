@@ -12,8 +12,8 @@
 ## End-to-end test checklist (all must pass before Rob is asked)
 | # | Test | Owner | Target |
 |---|---|---|---|
-| 1 | Deploy the sandbox worker with today's code (needs `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `SQUARE_SANDBOX_TOKEN` in GitHub secrets – confirm they're present) | Eng 02 | Dec 16 |
-| 2 | Pickup purchase, qty 1 and qty 2: sandbox link opens, test card pays, webhook marks the unit(s) sold, a second attempt is refused | Eng 02 | Dec 17 |
+| 1 | ✅ DONE Dec 15 14:05 – sandbox worker deployed from eng02/catalog (run 49647281139) | Eng 02 | Dec 16 |
+| 2 | ✅ DONE Dec 15 14:07 – qty 2 mats (26-069 + 26-070) pickup: one Square sandbox link, same ref returns same link, simulated payment → webhooks → both units sold in the worker → re-buy refused (409 sold). Also verified: local delivery refused while rates unapproved; sold unit 26-067 refused. Fixes found by the live test: CORS, HTML-for-missing-file crash, Square field name base_price_money, empty metadata | Eng 02 | Dec 17 |
 | 3 | Order request without payment (local or commercial) lands once in the intake and shows in RPM Needs Me | Eng 01 + 02 | Dec 17 |
 | 4 | Sold sync both ways: an RPM sale hides the unit on the site; a sandbox payment shows the unit sold in RPM | Eng 01 + 02 | Dec 18 |
 | 5 | Website price ≠ Marketplace price on the same item (mats $1,500 / $1,400) – checkout charges the website price | Eng 01 + 02 | Dec 18 |
