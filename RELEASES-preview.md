@@ -3,3 +3,4 @@
 |---|---|---|---|
 | 2026-12-15 | 1797342074-5d0d | before 8db60b9 | Showroom + test intake (rollback point) |
 | 2026-12-15 | 1797360586-916d | 8db60b9 | One Shop, quote/freight on every unit, pickup/freight choice |
+| 2026-12-15 | 1797363398-2cfc | a9d0258 | Purchase flow (qty, pickup/delivery, draft freight, totals), special-order request, mats web price |
