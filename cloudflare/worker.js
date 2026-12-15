@@ -102,4 +102,4 @@ export async function handle(req, env) {
   if (u.pathname === "/status") { const j = (o) => new Response(JSON.stringify(o), { headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } }); const out = {}; for (const k of (await env.CK.list({ prefix: "sold:" })).keys) out[k.name.slice(5)] = await env.CK.get(k.name); return j({ env: "sandbox", sold: out }); }
   return j({ ok: false }, 404);
 }
-export default { fetch: (req, env) => handle(req, env).catch(e => j({ ok: false, error: "server" }, 500)) };
+export default { fetch: (req, env) => handle(req, env).catch(e => new Response(JSON.stringify({ ok: false, error: "server", detail: String(e && e.message || e).slice(0, 200) }), { status: 500, headers: { "content-type": "application/json", "access-control-allow-origin": "*" } })) };   // sandbox: short error detail for debugging
