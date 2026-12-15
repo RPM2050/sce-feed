@@ -180,7 +180,7 @@ function route(){ const h=decodeURIComponent(location.hash||""), v=$("catv"); if
   { const dl=$("cat-dlg"); if(dl&&dl.open) dl.close(); }   // a page change never leaves a form open
   if(!mine(h)){ v.hidden=true; return; }
   ["home","prod","shopv"].forEach(x=>{ const el=$(x); if(el) el.hidden=true; }); v.hidden=false;
-  document.querySelectorAll("#bnav a").forEach(a=>a.setAttribute("aria-current",String(a.dataset.v==="shop")));
+  document.querySelectorAll("#bnav a").forEach(a=>a.setAttribute("aria-current",String(a.dataset.v==="showroom")));
   const mm=h.match(/^#model\/(.+)$/), cc=h.match(/^#compare\/(.+)$/);
   $("cat-show").hidden=!!(mm||cc); $("cat-model").hidden=!(mm||cc); drawCmpBar();
   if(!ready){ ($("cat-grid")||{}).innerHTML='<p class="cempty">Loading…</p>'; return; }
