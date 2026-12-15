@@ -24,7 +24,7 @@ const CATNAME=Object.fromEntries(CATS);
 const SERIES={homestead:["Homestead Series","Residential and occasional use","★"],landowner:["Landowner Series","Acreage, farms, ranches and frequent use","★★"],professional:["Professional Series","Commercial and contractor use","★★★"]};
 const STARS=k=>'<span class="stars" aria-label="Capability level '+SERIES[k][2].length+' of 3">'+SERIES[k][2]+'</span>';
 // Owner-decided series only (never guessed). Rob Dec 14 17:08: SL-1050K = Professional.
-const SERIES_DECIDED={"skid-sl1050k":"professional"};
+const SERIES_DECIDED={"skid-sl1050k":"professional","skid-ysrt14":"homestead","skid-mrt14":"homestead","skid-drxd14":"homestead","skid-ll1200":"landowner"};   // Rob Dec 14 17:08 + 19:16
 const STATES={   // short card labels (Rob 17:44); full wording stays on the product page
  available_now:{lab:"In stock",cls:"now"},
  arriving:{lab:"Coming soon",cls:"arr"},
