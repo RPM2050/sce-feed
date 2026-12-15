@@ -3,7 +3,8 @@ from playwright.sync_api import sync_playwright
 B="http://localhost:8773/"; R=[]
 def ok(n,c,x=""): R.append(c); print(("PASS " if c else "FAIL ")+n,("" if c else x))
 feed=open('/home/claude/sceprev/feed-cat.json').read()
-MOCK="""window.__calls=[];window.__rows=[];window.claude={use:async n=>n!=="mcp"?null:{callTool:async(s,t,i)=>{window.__calls.push([s,t,i]);await new Promise(r=>setTimeout(r,150));
+MOCK="""window.__calls=[];window.__rows=[];window.__db={};const __dbapi={doc:p=>({get:async()=>({exists:p in window.__db,data:()=>window.__db[p]}),set:async d=>{await new Promise(r=>setTimeout(r,100));window.__db[p]=d;}})};
+window.claude={use:async n=>n==="db"?(window.__NODB?null:__dbapi):n!=="mcp"?null:window.__NOMCP?null:{callTool:async(s,t,i)=>{window.__calls.push([s,t,i]);await new Promise(r=>setTimeout(r,150));
  if(t==="get_values") return {payload:{values:window.__rows.map(r=>[r[0]])}}; if(t==="append_values"){window.__rows.push(...i.values);return {payload:{updates:{updatedRows:1}}};} throw {code:"bad_request"};}}};"""
 with sync_playwright() as p:
   b=p.chromium.launch(executable_path="/usr/bin/google-chrome")
@@ -32,10 +33,26 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('#cat-dlg button[value=rpm]').click();document.querySelector('#cat-dlg button[value=rpm]').click()")  # double tap
     pg.wait_for_selector("#cat-dlg h2:text('Test request saved')",timeout=5000)
     rows=pg.evaluate("window.__rows"); ok(tag+"exactly one row written on double tap",len(rows)==1,rows)
+    ok(tag+"same request also in preview database, once",len(pg.evaluate("Object.keys(window.__db)"))==1)
     r=rows[0]; ok(tag+"row has ref, SCE-002, 26-042, kind, env preview-test, ZIP kept as text",r[0].startswith("'R-") and r[4]=="'SCE-002" and r[7]=="'26-042" and r[2]=="'preview-test" and r[10]=="'01234",r)
     ok(tag+"no text/email app opened",pg.evaluate("location.protocol")=="http:")
-    # re-submit same form reference (simulated retry after ambiguous failure) -> still one row
-    pg.evaluate("window.__rows.length")
+    # phone case: no Google Sheets connector, database only
+    c2=b.new_context(viewport={"width":W,"height":844},is_mobile=mob,has_touch=mob); c2.add_init_script("window.__NOMCP=1;"+MOCK); p2=c2.new_page()
+    p2.route("**/feed.json",lambda r: r.fulfill(body=feed,content_type="application/json"))
+    p2.goto(B+"#model/SCE-002"); p2.wait_for_selector("#cat-model h1"); p2.wait_for_timeout(300)
+    p2.click("#cat-model .macts [data-act=quote]"); p2.wait_for_selector("#cat-dlg[open]")
+    ok(tag+"no connector: test button still offered (database)",p2.locator("#cat-dlg button[value=rpm]").count()==1)
+    p2.fill("#cat-dlg input[name=n]","TEST"); p2.fill("#cat-dlg input[name=c]","t@example.com"); p2.check("#cat-dlg input[name=ok]")
+    p2.click("#cat-dlg button[value=rpm]"); p2.wait_for_selector("#cat-dlg h2:text('Test request saved')",timeout=5000)
+    ok(tag+"no connector: saved once in database, nothing in sheet",len(p2.evaluate("Object.keys(window.__db)"))==1 and p2.evaluate("window.__rows.length")==0)
+    # text path: shows tap-to-open link, never navigates the page
+    p2.click("#cat-dlg [data-x]"); p2.wait_for_timeout(200)
+    p2.click("#cat-model .macts [data-act=freight]"); p2.wait_for_selector("#cat-dlg[open] input[name=n]")
+    p2.fill("#cat-dlg input[name=n]","TEST"); p2.fill("#cat-dlg input[name=c]","t@example.com"); p2.check("#cat-dlg input[name=ok]")
+    p2.click("#cat-dlg button[value=text]"); p2.wait_for_selector("#cat-dlg h2:text('One more tap')")
+    ok(tag+"text: real Open Messages link + copy + request shown",p2.locator("#cat-dlg a[href^='sms:']").count()==1 and p2.locator("#cat-dlg [data-copy]").count()==1 and "Freight" in p2.inner_text("#cat-dlg pre"))
+    ok(tag+"page did not navigate away",p2.evaluate("location.protocol")=="http:")
+    c2.close()
     ok(tag+"no JS errors",not errs,errs)
     c.close()
   b.close()

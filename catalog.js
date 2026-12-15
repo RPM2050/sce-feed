@@ -224,28 +224,39 @@ function openForm(kind,id){ const m=MODELS.find(x=>x.modelId===id), k=KIND[kind]
     if(how==="rpm"){ saveToIntake(fm,d,k,m,what,ref,v); return; }
     const body=k[1]+" "+ref+"\n"+(what?"Product: "+what+(m?" ("+m.modelId+")":"")+"\n":"Looking for: "+v("w")+"\n")+"Name: "+v("n")+"\nContact: "+v("c")+(v("z")?"\nZIP: "+v("z"):"")+(v("t")?"\nNotes: "+v("t"):"");
     const url=how==="email"?"mailto:"+CT.email+"?subject="+encodeURIComponent(k[1]+" "+ref+(what?" – "+what:""))+"&body="+encodeURIComponent(body):"sms:"+CT.text+"?&body="+encodeURIComponent(body);
-    d.innerHTML='<div class="cform"><h2>Almost done</h2><p>Your '+(how==="email"?"email":"text")+' app should open with the request filled in – press send there. Reference <b>'+ref+'</b>.</p><p class="cfine">Nothing is reserved or charged until we confirm with you.</p><div class="cfbtn"><a class="cact prim" href="'+E(url)+'">Open '+(how==="email"?"email":"messages")+' again</a><button type="button" class="cact" data-x="1">Close</button></div></div>';
-    d.querySelector("[data-x]").onclick=()=>d.close(); window.sceLastRequest={ref,kind,modelId:m?m.modelId:null,url}; try{ location.href=url; }catch(e){} }); }
+    // Inside the Claude app a page can't open Messages/Mail by itself (Rob Dec 15): show a real link the customer taps, plus copy + our number/email.
+    const app=how==="email"?"Email":"Messages", alt=how==="email"?"sms:"+CT.text+"?&body="+encodeURIComponent(body):"mailto:"+CT.email+"?subject="+encodeURIComponent(k[1]+" "+ref)+"&body="+encodeURIComponent(body);
+    d.innerHTML='<div class="cform"><h2>One more tap</h2><p>Tap <b>Open '+app+'</b>, then press send. Reference <b>'+E(ref)+'</b>.</p>'+
+     '<div class="cfbtn"><a class="cact prim" href="'+E(url)+'" target="_blank" rel="noopener">Open '+app+'</a><a class="cact" href="'+E(alt)+'" target="_blank" rel="noopener">Use '+(how==="email"?"text":"email")+' instead</a><button type="button" class="cact" data-copy="1">Copy request</button></div>'+
+     '<p class="cfine">If nothing opens, copy the request and send it to '+E(CT.phone||"406-646-6225")+' or '+E(CT.email)+'. Nothing is reserved or charged until we confirm with you.</p><pre class="creq">'+E(body)+'</pre><div class="cfbtn"><button type="button" class="cact" data-x="1">Close</button></div></div>';
+    d.querySelector("[data-copy]").onclick=ev2=>{ const b2=ev2.currentTarget; try{ navigator.clipboard.writeText(body).then(()=>{b2.textContent="Copied ✓";},()=>{b2.textContent="Select the text below";}); }catch(e){ b2.textContent="Select the text below"; } };
+    d.querySelector("[data-x]").onclick=()=>d.close(); window.sceLastRequest={ref,kind,modelId:m?m.modelId:null,url}; }); }
 
 /* ---------- TEST intake: Showroom -> private Google Sheet -> RPM (Eng 01 reads it) ----------
    Works only inside the Claude preview for a viewer whose Google Sheets connector can open the sheet (Rob).
    Exactly once: one reference per form, button locked while saving, and the sheet is checked for the reference first. */
-const INTAKE={id:"1g-IDwQ5D5Xhww-HPPA-eLacj4bB21yGnQxlvx__Kp1U",ok:false,mcp:null};
-(async()=>{ try{ if(!window.claude||!window.claude.use) return; const m=await window.claude.use("mcp"); if(m){ INTAKE.mcp=m; INTAKE.ok=true; } }catch(e){} })();
+const INTAKE={id:"1g-IDwQ5D5Xhww-HPPA-eLacj4bB21yGnQxlvx__Kp1U",ok:false,mcp:null,db:null};
+// Two stores (Rob Dec 15: the phone said "not available"): the preview's own owner-only database (works in the Claude app, no connector),
+// plus the private Google Sheet when the viewer's Google Sheets connector answers. Same reference in both -> never two requests.
+(async()=>{ try{ if(!window.claude||!window.claude.use) return;
+  window.claude.use("db").then(d=>{ if(d){ INTAKE.db=d; INTAKE.ok=true; } }).catch(()=>{});
+  window.claude.use("mcp").then(m=>{ if(m){ INTAKE.mcp=m; INTAKE.ok=true; } }).catch(()=>{}); }catch(e){} })();
 const T=x=>"'"+String(x==null?"":x).replace(/^[=+\-@]/,"");   // stored as plain text, never a formula or date
 async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('button[value="rpm"]'), st=fm.querySelector(".cerr");
   b.disabled=true; b.textContent="Saving…"; st.hidden=true;
-  try{ const got=await INTAKE.mcp.callTool("Google Sheets","get_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A:A"},{cache:false});
-    const txt=JSON.stringify(got.payload||got.content||""); 
-    if(txt.indexOf(ref)<0){
-      const row=[ref,new Date().toISOString(),"preview-test",k[1],m?m.modelId:"",what||v("w"),m?m.availability.state:"",m?(m.inStock||[]).join(" "):"",v("n"),v("c"),v("z"),v("t"),"yes","SCE406 Showroom preview"].map(T);
-      await INTAKE.mcp.callTool("Google Sheets","append_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A1",values:[row]},{cache:false}); }
-    window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true};
-    d.innerHTML='<div class="cform"><h2>Test request saved</h2><p>Reference <b>'+E(ref)+'</b> is in the SCE406 test intake for RPM. Nothing was sent to anyone and nothing was charged.</p><div class="cfbtn"><button type="button" class="cact prim" data-x="1">Close</button></div></div>';
-    d.querySelector("[data-x]").onclick=()=>d.close(); }
-  catch(e){ const c=e&&e.code; b.disabled=false; b.textContent="Send test request to RPM"; st.hidden=false;
-    st.textContent=c==="needs_reauth"?"Reconnect Google Sheets in Claude settings, then try again.":c==="server_not_connected"?"Google Sheets isn't connected for this viewer – use text or email instead.":
-      (c==="approval_required"||c==="not_in_manifest")?"This needs your approval for Google Sheets – tap again and allow it.":(c==="server_unavailable"||c==="upstream_error")?"Not confirmed – it may have saved. Check before trying again (same reference "+ref+").":"Couldn't save ("+(c||"error")+"). Use text or email instead."; } }
+  const rec={requestId:ref,receivedAt:new Date().toISOString(),env:"preview-test",kind:k[1],catalogId:m?m.modelId:"",productName:what||v("w"),
+    availabilityState:m?m.availability.state:"",rpmItemIds:m?(m.inStock||[]).join(" "):"",customerName:v("n"),customerContact:v("c"),zip:v("z"),notes:v("t"),consent:"yes",source:"SCE406 Showroom preview"};
+  let dbOk=false, sheetOk=false, codes=[];
+  if(INTAKE.db){ try{ const doc=INTAKE.db.doc("requests_test/"+ref); const snap=await doc.get(); if(!snap.exists) await doc.set(rec); dbOk=true; }catch(e){ codes.push("db:"+((e&&e.code)||"error")); } }
+  if(INTAKE.mcp){ try{ const got=await INTAKE.mcp.callTool("Google Sheets","get_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A:A"},{cache:false});
+      if(JSON.stringify(got.payload||got.content||"").indexOf(ref)<0)
+        await INTAKE.mcp.callTool("Google Sheets","append_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A1",values:[Object.values(rec).map(T)]},{cache:false});
+      sheetOk=true; }catch(e){ codes.push("sheet:"+((e&&e.code)||"error")); } }
+  if(dbOk||sheetOk){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,dbOk,sheetOk};
+    d.innerHTML='<div class="cform"><h2>Test request saved</h2><p>Reference <b>'+E(ref)+'</b> was saved for RPM'+(sheetOk?' (test sheet)':' (preview record – Claude copies it to the test sheet)')+'. Nothing was sent to anyone and nothing was charged.</p><div class="cfbtn"><button type="button" class="cact prim" data-x="1">Close</button></div></div>';
+    d.querySelector("[data-x]").onclick=()=>d.close(); return; }
+  b.disabled=false; b.textContent="Send test request to RPM"; st.hidden=false;
+  st.textContent="Not saved – tell Claude this code: "+(codes.join(", ")||"no-store")+". Nothing was sent or charged."; }
 
 /* ---------- routing (runs after the page's own router) ---------- */
 function mine(h){ return /^#(showroom|model\/|compare\/)/.test(h); }

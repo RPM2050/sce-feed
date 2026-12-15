@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.goto(B+"#showroom"); pg.wait_for_function("window.sceCatalog&&document.querySelectorAll('#cat-grid .ccard').length>0",timeout=15000)
     ok(tag+"showroom visible, home hidden",pg.evaluate("!document.getElementById('catv').hidden&&document.getElementById('home').hidden"))
     n=pg.evaluate("window.sceCatalog.length"); ok(tag+"derived models from live feed (no trucks)",n>=15 and not pg.evaluate("window.sceCatalog.some(m=>/F-350|E350/.test(m.name))"),n)
-    ok(tag+"only owner-decided series in derived data",pg.evaluate("window.sceCatalog.filter(m=>m.series).map(m=>m.family+':'+m.series).join()")=="skid-sl1050k:professional",pg.evaluate("window.sceCatalog.filter(m=>m.series).map(m=>m.family+':'+m.series).join()"))
+    ok(tag+"only owner-decided series in derived data",pg.evaluate("window.sceCatalog.filter(m=>m.series).map(m=>m.family+':'+m.series).join()")=="skid-ll1200:landowner,skid-sl1050k:professional,skid-ysrt14:homestead,skid-mrt14:homestead,skid-drxd14:homestead",pg.evaluate("window.sceCatalog.filter(m=>m.series).map(m=>m.family+':'+m.series).join()"))
     ok(tag+"no live payment buttons",pg.evaluate("!document.querySelector('[data-act=buy],[data-act=cart]')"))
     ok(tag+"no sideways scroll",pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
     # mock catalog
