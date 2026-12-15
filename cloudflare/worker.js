@@ -13,12 +13,14 @@ export async function verify(sigKey, url, body, sig) {
   const b64 = btoa(String.fromCharCode(...new Uint8Array(mac)));
   if (b64.length !== sig.length) return false; let d = 0; for (let i = 0; i < b64.length; i++) d |= b64.charCodeAt(i) ^ sig.charCodeAt(i); return d === 0;
 }
-async function links(env) { const r = await fetch(LINKS + "?t=" + Date.now(), { cf: { cacheTtl: 0 } }); return r.ok ? r.json() : { items: {} }; }
-async function feed() { const r = await fetch(FEED + "?t=" + Date.now(), { cf: { cacheTtl: 0 } }); return r.ok ? r.json() : { inventory: [] }; }
+// A missing file can come back as the site's HTML page with status 200 (found Dec 15): parse safely, never crash.
+const safeJson = async (url, empty) => { try { const r = await fetch(url + "?t=" + Date.now(), { cf: { cacheTtl: 0 } }); if (!r.ok) return empty; const t = await r.text(); return t.trim().startsWith("{") ? JSON.parse(t) : empty; } catch (e) { return empty; } };
+async function links(env) { return safeJson(LINKS, { items: {} }); }
+async function feed() { return safeJson(FEED, { inventory: [] }); }
 // Same rules as order.js, but only APPROVED rates ever produce a charge (freight.json approved:true, set by Rob).
 async function freightQuote(F, items, zip, mode) {
   if (!/^[0-9]{5}$/.test(String(zip || "")) || (mode !== "local" && mode !== "commercial")) return { ok: false };
-  const [FR, Z3] = await Promise.all([fetch(SITE + "/freight.json?t=" + Date.now()).then(r => r.ok ? r.json() : null), fetch(SITE + "/zip3.json").then(r => r.ok ? r.json() : null)]);
+  const [FR, Z3] = await Promise.all([safeJson(SITE + "/freight.json", null), safeJson(SITE + "/zip3.json", null)]);
   const O = FR && FR[mode]; if (!O || !O.approved || !Z3) return { ok: false };                                 // only Rob-approved rates are ever charged
   const cats = items.map(it => (F.inventory || []).find(i => i.item === it)).map(i => i && i.freightClass);
   const cls = cats[0]; if (!cls || cats.some(c => c !== cls) || !O.rates || !O.rates[cls]) return { ok: false };   // RPM tags each item's freight class

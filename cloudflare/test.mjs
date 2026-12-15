@@ -53,4 +53,7 @@ r = await post({ ref: "O-AFTER1", items: ["26-069"], fulfillment: "pickup" }); T
 T("still sandbox only", !calls.some(c => c[1].includes("connect.squareup.com")));
 r = await handle(new Request("https://w.example/checkout", { method: "OPTIONS" }), env); T("CORS preflight answered", r.status === 204 && r.headers.get("access-control-allow-origin") === "*");
 r = await post({ ref: "bad2", items: ["26-069"], fulfillment: "pickup" }); T("errors carry CORS too", r.headers.get("access-control-allow-origin") === "*");
+const savedFetch = globalThis.fetch; globalThis.fetch = async (u, o = {}) => String(u).startsWith("https://sce406.com/checkout.json") ? new Response("<!DOCTYPE html><html></html>", { headers: { "content-type": "text/html" } }) : savedFetch(u, o);
+r = await post({ ref: "O-HTML01", items: ["26-070"], fulfillment: "pickup" }); T("site returns HTML for a missing file → no crash, checkout still works", r.status === 200 && !!(await r.json()).url);
+globalThis.fetch = savedFetch;
 for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); process.exit(ok.every(x => x[1]) ? 0 : 1);
