@@ -93,9 +93,9 @@ export async function handle(req, env) {
     } else if (b.fulfillment !== "pickup") return j({ ok: false, reason: "bad request" }, 400);
     const loc = env.SQUARE_LOCATION || ((await sq(env, "GET", "/locations")).locations || []).find(l => l.status === "ACTIVE")?.id;
     const r = await sq(env, "POST", "/online-checkout/payment-links", { idempotency_key: b.ref,
-      order: { location_id: loc, reference_id: b.ref, line_items: lines, metadata: { items: items.join(" "), fulfillment: b.fulfillment, zip: String(b.zip || "") } },
+      order: { location_id: loc, reference_id: b.ref, line_items: lines, metadata: Object.fromEntries(Object.entries({ items: items.join(" "), fulfillment: b.fulfillment, zip: String(b.zip || "") }).filter(([, v]) => v)) },
       checkout_options: { ask_for_shipping_address: b.fulfillment !== "pickup" } });
-    const pl = r.payment_link; if (!pl || !pl.url) return j({ ok: false, reason: "square", detail: ((r.errors || [])[0] || {}).detail || "" }, 502);
+    const pl = r.payment_link; if (!pl || !pl.url) return j({ ok: false, reason: "square", detail: ((r.errors || [])[0] || {}).detail || "", field: ((r.errors || [])[0] || {}).field || "", loc: !!loc }, 502);
     const out = { ok: true, url: pl.url, ref: b.ref };
     await env.CK.put("ord:" + pl.order_id, JSON.stringify({ items, ref: b.ref, link: pl.id }), { expirationTtl: 30 * 86400 });
     await env.CK.put("ref:" + b.ref, JSON.stringify(out), { expirationTtl: 30 * 86400 });
