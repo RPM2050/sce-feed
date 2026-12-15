@@ -173,10 +173,11 @@ export async function handle(req, env) {
     const loc = env.SQUARE_LOCATION || ((await sq(env, "GET", "/locations")).locations || []).find(l => l.status === "ACTIVE")?.id;
     const r = await sq(env, "POST", "/online-checkout/payment-links", { idempotency_key: b.ref,
       order: { location_id: loc, reference_id: b.ref, line_items: lines, metadata: Object.fromEntries(Object.entries({ items: items.join(" "), fulfillment: b.fulfillment, zip: String(b.zip || "") }).filter(([, v]) => v)) },
-      checkout_options: { ask_for_shipping_address: b.fulfillment !== "pickup", accepted_payment_methods: { apple_pay: true, google_pay: true, bank_account: true, cash_app_pay: false, afterpay_clearpay: false } } });
-    await env.CK.put("ostat:" + b.ref, JSON.stringify({ status: "awaiting_payment", items, at: new Date().toISOString() }), { expirationTtl: 30 * 86400 });
+      checkout_options: { ask_for_shipping_address: b.fulfillment !== "pickup", accepted_payment_methods: Object.assign({ apple_pay: true, google_pay: true, cash_app_pay: false, afterpay_clearpay: false }, env.ACH_ON ? { bank_account: true } : {}) } });
+    // ACH: Square refuses bank_account unless the seller's plan includes ACH on Payment Links (sandbox test Dec 15) – set ACH_ON once Rob's account has it
     const pl = r.payment_link; if (!pl || !pl.url) return j({ ok: false, reason: "square", detail: ((r.errors || [])[0] || {}).detail || "", field: ((r.errors || [])[0] || {}).field || "", loc: !!loc }, 502);
     const out = { ok: true, url: pl.url, ref: b.ref };
+    await env.CK.put("ostat:" + b.ref, JSON.stringify({ status: "awaiting_payment", items, at: new Date().toISOString() }), { expirationTtl: 30 * 86400 });
     await env.CK.put("ord:" + pl.order_id, JSON.stringify({ items, ref: b.ref, link: pl.id }), { expirationTtl: 30 * 86400 });
     await env.CK.put("ref:" + b.ref, JSON.stringify(out), { expirationTtl: 30 * 86400 });
     return new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": "no-store", ...cors } });

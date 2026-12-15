@@ -78,7 +78,7 @@ await hook("A1", "PENDING"); r = await post({ ref: "O-ACH002", items: ["26-071"]
 let stj = await (await handle(new Request("https://w.example/status"), env)).json(); T("status shows held unit + order pending_bank_transfer", !!stj.holds["26-071"] && stj.orders["O-ACH001"].status === "pending_bank_transfer");
 await hook("A2", "FAILED"); stj = await (await handle(new Request("https://w.example/status"), env)).json(); T("ACH failed → hold released, order payment_failed", !stj.holds["26-071"] && stj.orders["O-ACH001"].status === "payment_failed" && !stj.sold["26-071"]);
 await hook("A3", "PENDING"); await hook("A4", "COMPLETED"); stj = await (await handle(new Request("https://w.example/status"), env)).json(); T("ACH completed → sold, order paid (method ach)", !!stj.sold["26-071"] && stj.orders["O-ACH001"].status === "paid" && stj.orders["O-ACH001"].method === "ach");
-T("payment links accept cards + ACH bank transfer", posted[0].checkout_options.accepted_payment_methods.bank_account === true);
+T("wallets on; ACH only requested when the account supports it (ACH_ON)", posted[0].checkout_options.accepted_payment_methods.apple_pay === true && !("bank_account" in posted[0].checkout_options.accepted_payment_methods));
 // --- real-time carrier quote (uShip, mocked) ---
 r = await handle(new Request("https://w.example/freight", { method: "POST", body: JSON.stringify({ items: ["26-071"], zip: "84060" }) }), env); T("freight: no key → not_configured (503)", r.status === 503);
 FRJ.commercial.markupPct = 10; FRJ.commercial.handling = 75; FRJ.shipDefaults = { "skid-attachments": { weightLbs: 350, dims: "60x40x30" } };
