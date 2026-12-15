@@ -35,3 +35,7 @@
 .oreq .cchk{display:flex;gap:8px;align-items:center;font-weight:500}.oreq .cchk input{width:20px;height:20px}
 .ofr.outside{color:#8a1f1f}
 .ofo.dis{opacity:.55}
+.oadd{display:grid;gap:.4rem;margin-top:.4rem}
+.oao{align-items:flex-start}.oao small{display:block;color:var(--muted,#6b6b6b)}
+.oao.on{outline:2px solid var(--accent,#b8862b);outline-offset:1px;border-radius:8px}
+.oline th{font-weight:400}

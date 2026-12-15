@@ -254,7 +254,7 @@ const T=x=>"'"+String(x==null?"":x).replace(/^[=+\-@]/,"");   // stored as plain
 // One column order for every website request (sheet header A–X). New fields only ever go on the end.
 const COLS=["requestId","receivedAt","env","kind","catalogId","productName","availabilityState","rpmItemIds","customerName","customerContact","zip","notes","consent","source","fulfillment",
   "quantity","unitPrice","subtotal","freightMode","freightEstimate","total","status","nextStep","replyDraft",
-  "deliveryType","deliveryNeeds","internalFreightEstimate","internalMiles","paymentMethod"];   // Y–AC (Dec 15)
+  "deliveryType","deliveryNeeds","internalFreightEstimate","internalMiles","paymentMethod","lines"];   // Y–AC (Dec 15)
 async function saveRecord(rec){ let dbOk=false, sheetOk=false; const codes=[];
   if(INTAKE.db){ try{ const doc=INTAKE.db.doc("requests_test/"+rec.requestId); const snap=await doc.get(); if(!snap.exists) await doc.set(rec); dbOk=true; }catch(e){ codes.push("db:"+((e&&e.code)||"error")); } }
   if(INTAKE.mcp){ try{ const got=await INTAKE.mcp.callTool("Google Sheets","get_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A:A"},{cache:false});

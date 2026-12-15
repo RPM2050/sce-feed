@@ -45,6 +45,17 @@ function freight(m,qty,ful,zip){
   if(O.approved&&amt!=null) return {opt:ful,mode:"estimate",amount:amt,miles:mi,label:(ful==="local"?"Local delivery":"Freight")+" · about "+mi+" road miles",ok:true};
   return {opt:ful,mode:"quote",internal:amt,miles:mi,label:ful==="local"?"SCE406 local delivery – we confirm the price within 1 business day":"Commercial freight – we confirm a carrier quote within 1 business day",ok:true}; }
 
+// Add-ons (Rob Dec 15, Hub G-SCE-1215-CONFIGURED-ORDER): attachments/extras chosen on the machine page join the SAME order
+// (one reference, one payment when everything is in stock and fit is known). Unknown fit → we confirm before payment.
+const ADDON_FOR={"mini-skid-steers":["skid-attachments","ground-protection"],"compact-loaders":["skid-attachments","ground-protection"],
+  "mini-excavators":["ex-attachments","ground-protection"],"crawler-dumpers":["ground-protection"],"carts":["cart-accessories"]};
+function addons(m){ const cats=ADDON_FOR[m.category]; if(!cats) return [];
+  return (window.sceCatalog||[]).filter(a=>a.modelId!==m.modelId&&cats.includes(a.category)&&typeof a.price==="number"&&(a.availability.state==="available_now"&&(a.inStock||[]).length||a.availability.state==="special_order"))
+    .map(a=>{ const u=units(a)[0]; const known=(m.fits||[]).includes(a.modelId)||(a.fits||[]).includes(m.modelId);
+      return {modelId:a.modelId,name:a.name,item:u?u.id:"",price:u?u.price:a.price,group:a.availability.state==="available_now"?"now":"separate",
+        fit:a.category==="ground-protection"?"universal":known?"fits":"check"}; })
+    .sort((x,y)=>(x.group>y.group)-(x.group<y.group)||x.price-y.price).slice(0,8); }
+const FITTXT={universal:"Works with any machine",fits:"Fits this machine",check:"We confirm the fit before you pay"};
 const S={};   // panel state per model
 function mount(m,box,api){ if(!box) return;
   const so=m.availability.state==="special_order", U=units(m), same=U.length>1&&U.every(u=>u.price===U[0].price);
@@ -56,7 +67,9 @@ function mount(m,box,api){ if(!box) return;
     box.querySelectorAll(".ocontact input,.ocontact textarea").forEach(i=>{ if(i.name in keep){ if(i.type==="checkbox") i.checked=keep[i.name]; else i.value=keep[i.name]; } }); };
   const draw0=()=>{
     const sel=so?[]:(same?U.slice(0,st.qty):U.filter(u=>u.id===st.unit)), qty=so?st.qty:sel.length||1;
-    const unitPrice=so?m.price:(sel[0]?sel[0].price:null), sub=typeof unitPrice==="number"?unitPrice*qty:null;
+    const AO=so?[]:addons(m), pick=AO.filter(a=>(st.add||[]).includes(a.modelId)), now=pick.filter(a=>a.group==="now"), later=pick.filter(a=>a.group==="separate");
+    const addSub=now.reduce((t,a)=>t+a.price,0), needFit=pick.some(a=>a.fit==="check");
+    const unitPrice=so?m.price:(sel[0]?sel[0].price:null), mainSub=typeof unitPrice==="number"?unitPrice*qty:null, sub=mainSub==null?null:mainSub+addSub;
     let fr=freight(m,qty,st.ful,st.zip);
     if(st.ful==="commercial"&&st.live&&st.live.key===[st.zip,st.loc,st.lift,qty].join("|")){ if(st.live.ok) fr={opt:"commercial",mode:"live",amount:st.live.amount,label:"Carrier estimate"+(st.live.carrier?" · "+st.live.carrier:"")+(st.live.transitDays?" · about "+st.live.transitDays+" days in transit":"")+" – confirmed before you pay",ok:true}; else if(st.live.pending) fr=Object.assign({},fr,{label:"Getting a live carrier quote…"}); }
     if(st.ful==="local"&&st.lq&&st.lq.key===[st.zip,st.addr].join("|")){ if(st.lq.ok) fr={opt:"local",mode:"exact",amount:st.lq.amount,miles:st.lq.miles,label:"Local delivery · "+st.lq.miles+" road miles from Florence to your address",ok:true};
@@ -64,7 +77,7 @@ function mount(m,box,api){ if(!box) return;
       else if(st.lq.reason==="outside") fr={opt:"local",mode:"outside",miles:st.lq.miles,label:"Your address is "+st.lq.miles+" road miles away – beyond our 100-mile local area. Choose commercial freight and we'll quote it.",ok:false}; }
     const frAmt=typeof fr.amount==="number"?fr.amount:null;
     const total=sub!=null&&(st.ful==="pickup"||frAmt!=null)?sub+(frAmt||0):null;
-    const payReady=!so&&api.PAY_ON&&(st.ful==="pickup"||(st.ful==="local"&&fr.mode==="exact"));
+    const payReady=!so&&!needFit&&!later.length&&api.PAY_ON&&(st.ful==="pickup"||(st.ful==="local"&&fr.mode==="exact"));
     const opt=(v,l,sub2,dis)=>'<label class="cchk ofo'+(st.ful===v?' on':'')+'"><input type="radio" name="of-'+E(m.modelId)+'" value="'+v+'"'+(st.ful===v?' checked':'')+(dis?' disabled':'')+'> <span><b>'+l+'</b><small>'+sub2+'</small></span></label>';
     const LT=(FR&&FR.locationTypes)||[];
     const qtyCtl=so?'<div class="oq"><button type="button" data-oq="-1" aria-label="One less">−</button><output aria-live="polite">'+qty+'</output><button type="button" data-oq="1" aria-label="One more">+</button></div>'
@@ -74,6 +87,7 @@ function mount(m,box,api){ if(!box) return;
     box.innerHTML='<section class="order" aria-labelledby="oh-'+E(m.modelId)+'"><h2 id="oh-'+E(m.modelId)+'">'+(so?"Request to order":"Buy this "+(api.MACHINE.has(m.category)?"machine":"item"))+'</h2>'+
      '<ol class="osteps">'+
       '<li><b>'+(so?"How many?":(same?"Quantity":"Choose the unit"))+'</b>'+qtyCtl+'</li>'+
+      (AO.length?'<li><b>Add attachments &amp; extras <span class="ofine">(optional)</span></b><div class="oadd">'+AO.map(a=>'<label class="cchk oao'+((st.add||[]).includes(a.modelId)?' on':'')+'"><input type="checkbox" data-oadd="'+E(a.modelId)+'"'+((st.add||[]).includes(a.modelId)?' checked':'')+'> <span><b>'+E(a.name)+'</b> · '+$$(a.price)+'<small>'+E(a.group==="separate"?"Special order – ships separately, billed on its own linked invoice when it arrives":FITTXT[a.fit])+'</small></span></label>').join("")+'</div></li>':'')+
       '<li><b>Pickup or delivery</b><div class="ofl">'+
         opt("pickup","Free pickup in Florence, Montana",'<span class="notax">No sales tax</span> Montana has no general sales tax.')+
         (pickOnly?'':opt("local","SCE406 local delivery","We deliver it ourselves – western Montana and nearby."))+
@@ -90,10 +104,13 @@ function mount(m,box,api){ if(!box) return;
       (so?'<li><b>When do you need it?</b><input class="oneed" data-oneed placeholder="e.g. by spring, flexible" value="'+E(st.need)+'" aria-label="When do you need it"></li>':'')+
       (so?'':'<li><b>How would you like to pay?</b><div class="ofl">'+["card","ach","zelle"].filter(k=>PM&&PM[k]).map(k=>'<label class="cchk ofo'+(st.pay===k?' on':'')+(PM[k].enabled?'':' dis')+'"><input type="radio" name="op-'+E(m.modelId)+'" value="'+k+'"'+(st.pay===k?' checked':'')+(PM[k].enabled?'':' disabled')+'> <span><b>'+E(PM[k].label)+'</b><small>'+E(PM[k].sub||"")+'</small></span></label>').join("")+'</div></li>')+
       '<li><b>Review</b><table class="osum"><tbody>'+
-        '<tr><th scope="row">'+E(m.name)+' × '+qty+'</th><td>'+(sub!=null?$$(sub):"Quoted")+'</td></tr>'+
+        '<tr><th scope="row">'+E(m.name)+' × '+qty+'</th><td>'+(mainSub!=null?$$(mainSub):"Quoted")+'</td></tr>'+
+        now.map(a=>'<tr class="oline"><th scope="row">+ '+E(a.name)+(a.fit==="check"?' <span class="ofine">(fit confirmed before payment)</span>':'')+'</th><td>'+$$(a.price)+'</td></tr>').join("")+
         '<tr><th scope="row">'+(st.ful==="pickup"?"Pickup":st.ful==="local"?"Local delivery":"Freight")+'</th><td>'+(st.ful==="pickup"?"Free":frAmt!=null?$$(frAmt):"Quoted")+'</td></tr>'+
         (st.ful==="pickup"?'<tr><th scope="row">Sales tax</th><td>$0</td></tr>':'')+
-        '<tr class="otot"><th scope="row">Total</th><td>'+(total!=null?$$(total):(sub!=null?$$(sub)+" + delivery":"Quoted"))+'</td></tr></tbody></table>'+
+        '<tr class="otot"><th scope="row">Total'+(later.length?' today':'')+'</th><td>'+(total!=null?$$(total):(sub!=null?$$(sub)+" + delivery":"Quoted"))+'</td></tr></tbody></table>'+
+        (later.length?'<p class="ofine olater">Billed separately when it arrives (same order, linked invoice): '+later.map(a=>E(a.name)+' '+$$(a.price)).join(", ")+'. Nothing is charged for it today.</p>':'')+
+        (needFit?'<p class="ofine">We check that the attachment fits your machine before sending the payment link – no surprises.</p>':'')+
         (st.ful==="pickup"&&sub!=null?'<p class="ofine">Montana has no general sales tax, so there is no sales tax at pickup.</p>':'')+
         (so?'<p class="ofine">Special order price'+(m.availability.leadText?' · estimated lead time '+E(m.availability.leadText):'')+'. We confirm availability, final price and lead time with the supplier, then send you a written quote. Nothing is charged until you approve it.</p>':'')+'</li>'+
      '</ol>'+
@@ -101,7 +118,7 @@ function mount(m,box,api){ if(!box) return;
      '<p class="cerr" role="alert" hidden></p>'+
      '<div class="cfbtn">'+(payReady?'<button type="button" class="cact prim" data-ogo="pay">Continue to secure payment</button>':'<button type="button" class="cact prim" data-ogo="req">'+(so?"Send order request":"Send order request")+'</button>')+'</div>'+
      '<p class="ofine onext">'+E(nextText(so,st.ful,fr,api.PAY_ON))+'</p></section>';
-    st._calc={qty,sel,unitPrice,sub,fr,frAmt,total};
+    st._calc={qty,sel,unitPrice,sub,mainSub,now,later,needFit,fr,frAmt,total};
     const lkey=[st.zip,st.addr].join("|");
     if(api.CHECKOUT&&st.ful==="local"&&/^\d{5}$/.test(st.zip)&&(st.addr||"").trim().length>5&&(!st.lq||st.lq.key!==lkey)){ st.lq={key:lkey,pending:true};
       fetch(api.CHECKOUT+"/local",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({items:sel.map(u=>u.id),zip:st.zip,address:st.addr})})
@@ -122,6 +139,7 @@ function mount(m,box,api){ if(!box) return;
     else if(t.dataset&&t.dataset.oneed!=null) st.need=t.value;
     else if(t.dataset&&t.dataset.oloc!=null){ st.loc=t.value; draw(); box.querySelector("[data-oloc]").focus(); }
     else if(t.dataset&&t.dataset.olift!=null){ st.lift=t.checked; draw(); box.querySelector("[data-olift]").focus(); }
+    else if(t.dataset&&t.dataset.oadd!=null){ const id=t.dataset.oadd; st.add=(st.add||[]).filter(x=>x!==id); if(t.checked) st.add.push(id); draw(); box.querySelector("[data-oadd='"+id+"']").focus(); }
     else if(t.dataset&&t.dataset.oacc!=null) st.acc=t.value;
     else if(t.dataset&&t.dataset.oaddr!=null){ st.addr=t.value.slice(0,160); draw(); }
     else if(t.dataset&&t.dataset.olacc!=null){ st.lacc=t.value; draw(); box.querySelector("[data-olacc]").focus(); }
@@ -159,7 +177,7 @@ async function submit(m,box,st,so,how,api,draw){
   const ref=st.ref||(st.ref=(so?"S-":"O-")+Date.now().toString(36).toUpperCase().slice(-6));
   const frMode=st.ful==="pickup"?"pickup":c.fr.mode;
   const rec={requestId:ref,receivedAt:new Date().toISOString(),env:PREVIEW?"preview-test":"live",kind:so?"Special order request":"Order request",
-    catalogId:m.modelId,productName:m.name,availabilityState:m.availability.state,rpmItemIds:c.sel.map(u=>u.id).join(" "),
+    catalogId:m.modelId,productName:m.name,availabilityState:m.availability.state,rpmItemIds:c.sel.map(u=>u.id).concat(c.now.map(a=>a.item)).filter(Boolean).join(" "),
     customerName:v("on"),customerContact:v("oc"),zip:st.ful!=="pickup"?st.zip:"",notes:so&&st.need?"Needed: "+st.need:"",consent:"yes",source:"SCE406 order flow"+(PREVIEW?" (preview)":""),
     fulfillment:st.ful==="pickup"?"Pickup in Florence, MT":st.ful==="local"?"SCE406 local delivery":"Commercial freight",
     quantity:c.qty,unitPrice:c.unitPrice==null?"":c.unitPrice,subtotal:c.sub==null?"":c.sub,freightMode:st.ful==="pickup"?"pickup":(c.fr.mode==="estimate"||c.fr.mode==="exact"||c.fr.mode==="live"?st.ful+"-"+c.fr.mode:st.ful+"-quote"),freightEstimate:c.frAmt==null?"":c.frAmt,total:c.total==null?"":c.total,
@@ -167,7 +185,12 @@ async function submit(m,box,st,so,how,api,draw){
     nextStep:so?"Confirm supplier availability, price and lead time; send written quote":st.ful==="commercial"?"Get carrier quote to "+st.zip+" ("+st.loc+(st.lift?", liftgate":"")+"), then send one Square link (equipment + freight)":(st.ful==="local"&&frMode!=="estimate")?"Set local delivery price/day to "+st.zip+", then send one Square link":"Send Square payment link; set pickup/delivery time",
     deliveryType:st.ful,deliveryNeeds:st.ful==="commercial"?[st.loc,st.lift?"liftgate/unloading help":"",st.acc].filter(Boolean).join(" | "):st.ful==="local"?[st.addr,st.lacc,st.lun].filter(Boolean).join(" | "):"",
     internalFreightEstimate:c.fr.internal==null?"":c.fr.internal,internalMiles:c.fr.miles==null?"":c.fr.miles,
-    paymentMethod:so?"":st.pay};
+    paymentMethod:so?"":st.pay,
+    lines:JSON.stringify([].concat(c.sel.map(u=>({role:"main",modelId:m.modelId,item:u.id,price:u.price,qty:1,group:"this order"})),
+      c.now.map(a=>({role:"addon",modelId:a.modelId,item:a.item,price:a.price,qty:1,fit:a.fit,group:"this order"})),
+      c.later.map(a=>({role:"addon",modelId:a.modelId,item:"",price:a.price,qty:1,fit:a.fit,group:"linked invoice – ships separately"}))))};
+  if(c.needFit) rec.nextStep="Confirm attachment fit ("+c.now.concat(c.later).filter(a=>a.fit==="check").map(a=>a.name).join(", ")+"); then "+rec.nextStep;
+  if(c.later.length) rec.nextStep+="; create linked invoice for "+c.later.map(a=>a.name).join(", ")+" when it arrives";
   rec.replyDraft=draftReply(so,rec,v("on").split(/\s+/)[0]);
   const btn=box.querySelector("[data-ogo]"); btn.disabled=true; btn.textContent="Saving…";
   if(how==="pay"&&api.PAY_ON&&api.CHECKOUT){   // Buy Now (only after Rob's approval): server re-checks stock, price and freight before Square
@@ -176,9 +199,10 @@ async function submit(m,box,st,so,how,api,draw){
     btn.disabled=false; btn.textContent="Continue to secure payment"; return fail("Online payment isn't available for this right now – please send an order request instead.");
   }
   const res=await api.save(rec);
-  const body=rec.kind+" "+ref+"\n"+rec.quantity+" × "+rec.productName+(rec.rpmItemIds?" (items "+rec.rpmItemIds+")":"")+"\n"+rec.fulfillment+(rec.zip?" to "+rec.zip:"")+(rec.deliveryNeeds?" ("+rec.deliveryNeeds+")":"")+"\nTotal: "+(rec.total!==""?"$"+rec.total:(rec.subtotal!==""?"$"+rec.subtotal+" + freight":"quote"))+(rec.notes?"\n"+rec.notes:"")+"\nName: "+rec.customerName+"\nContact: "+rec.customerContact;
+  const body=rec.kind+" "+ref+"\n"+rec.quantity+" × "+rec.productName+(c.now.length?" + "+c.now.map(a=>a.name).join(" + "):"")+(rec.rpmItemIds?" (items "+rec.rpmItemIds+")":"")+"\n"+rec.fulfillment+(rec.zip?" to "+rec.zip:"")+(rec.deliveryNeeds?" ("+rec.deliveryNeeds+")":"")+"\nTotal: "+(rec.total!==""?"$"+rec.total:(rec.subtotal!==""?"$"+rec.subtotal+" + freight":"quote"))+(rec.notes?"\n"+rec.notes:"")+"\nName: "+rec.customerName+"\nContact: "+rec.customerContact;
   window.sceLastOrder={ref,rec,saved:res.ok};
-  box.innerHTML='<section class="order done" tabindex="-1"><h2>'+(res.ok?(PREVIEW?"Test order request saved":"Order request received"):"One more tap")+'</h2><p>Reference <b>'+E(ref)+'</b> · '+E(rec.quantity+" × "+rec.productName)+'</p>'+
+  if(res.ok){ st.ref=null; st.add=[]; st.lq=null; st.live=null; }   // next visit starts a NEW order (same ref only guards double-taps of this one)
+  box.innerHTML='<section class="order done" tabindex="-1"><h2>'+(res.ok?(PREVIEW?"Test order request saved":"Order request received"):"One more tap")+'</h2><p>Reference <b>'+E(ref)+'</b> · '+E(rec.quantity+" × "+rec.productName+(c.now.length?" + "+c.now.map(a=>a.name).join(" + "):""))+'</p>'+
     '<table class="osum"><tbody><tr><th scope="row">Equipment</th><td>'+(rec.subtotal!==""?$$(rec.subtotal):"Quoted")+'</td></tr><tr><th scope="row">'+E(rec.fulfillment)+'</th><td>'+(rec.deliveryType==="pickup"?"Free · no sales tax":rec.freightEstimate!==""?$$(rec.freightEstimate):"To be quoted")+'</td></tr><tr class="otot"><th scope="row">Total</th><td>'+(rec.total!==""?$$(rec.total):"After freight quote")+'</td></tr></tbody></table>'+
     '<p>'+E(nextText(so,st.ful,c.fr,false))+'</p>'+
     (res.ok?(PREVIEW?'<p class="ofine">Preview test: saved for RPM'+(res.sheetOk?" (test sheet)":" (preview record)")+'. Nothing was sent to anyone and nothing was charged.</p>':'')

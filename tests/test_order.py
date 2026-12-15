@@ -42,7 +42,7 @@ with sync_playwright() as p:
         ok(tag+"saved once (sheet + preview db)",len(rows)==1 and len(db)==1,(rows,db))
         r=list(db.values())[0]
         ok(tag+"record: O- ref, 2 units, commercial quote, needs, internal estimate, next step, reply draft",r["requestId"].startswith("O-") and r["rpmItemIds"]=="26-069 26-070" and r["quantity"]==2 and r["subtotal"]==3000 and r["freightMode"]=="commercial-quote" and r["freightEstimate"]=="" and r["total"]=="" and r["internalFreightEstimate"]>0 and "Farm or ranch" in r["deliveryNeeds"] and "carrier quote" in r["nextStep"] and r["replyDraft"].startswith("Hi TEST") and "Square" in r["replyDraft"] and r["paymentMethod"]=="ach",r)
-        ok(tag+"sheet row has 29 columns in fixed order",len(rows[0])==29 and rows[0][0]=="'"+r["requestId"] and rows[0][15]=="'2")
+        ok(tag+"sheet row has 30 columns in fixed order",len(rows[0])==30 and rows[0][0]=="'"+r["requestId"] and rows[0][15]=="'2")
         ok(tag+"nothing charged / no payment link (Buy Now off)","Nothing was sent" in pg.inner_text("#cat-order") and pg.evaluate("location.protocol")=="http:")
         # pickup single machine
         pg.goto(B+"#model/SCE-002"); pg.wait_for_selector("#cat-order .order"); t=pg.inner_text("#cat-order")
@@ -58,6 +58,20 @@ with sync_playwright() as p:
         pg.click("#cat-order [data-ogo]"); pg.wait_for_selector("#cat-order .done")
         r=[v for k,v in pg.evaluate("window.__db").items() if v.get("deliveryType")=="local"]
         ok(tag+"local record: address, access, unloading + estimate kept internally",len(r)==1 and "TEST 1 Main St" in r[0]["deliveryNeeds"] and r[0]["freightMode"]=="local-estimate" and r[0]["internalMiles"]!="",r and r[0])
+        # add-ons: one order, linked lines (Hub G-SCE-1215-CONFIGURED-ORDER)
+        pg.goto(B+"#showroom"); pg.wait_for_timeout(100); pg.goto(B+"#model/SCE-002"); pg.wait_for_selector("#cat-order .order:not(.done)")
+        n=pg.locator("#cat-order [data-oadd]").count(); ok(tag+"machine page offers compatible attachments + mats",n>=2 and pg.locator("#cat-order [data-oadd='SCE-043']").count()==1,n)
+        pg.check("#cat-order input[value=pickup]")
+        first=pg.locator("#cat-order [data-oadd]").first.get_attribute("data-oadd")
+        pg.check("#cat-order [data-oadd='SCE-043']"); pg.check("#cat-order [data-oadd='"+first+"']") if first!="SCE-043" else None
+        t=pg.inner_text("#cat-order .osum"); calc=pg.evaluate("Object.values(window.__sceState||{}).length")
+        ok(tag+"add-ons appear as lines and in the total","+ " in t and "$" in pg.inner_text("#cat-order .otot"))
+        tot=pg.inner_text("#cat-order .otot"); ok(tag+"total = machine $3,800 + mats $1,500 + first add-on (pickup)",tot.endswith(("$5,600","$5,500","$7,300","$5,300")),tot)
+        ok(tag+"unknown attachment fit → confirmed before payment",("confirm" in pg.inner_text("#cat-order").lower()))
+        pg.fill("#cat-order [name=on]","TEST"); pg.fill("#cat-order [name=oc]","t@x.com"); pg.check("#cat-order [name=ook]"); pg.click("#cat-order [data-ogo]"); pg.wait_for_selector("#cat-order .done")
+        r=[v for k,v in pg.evaluate("window.__db").items() if v.get("catalogId")=="SCE-002" and v.get("lines") and "addon" in v["lines"]]
+        L=json.loads(r[0]["lines"]) if r else []
+        ok(tag+"ONE order record: main + add-on lines, all item IDs, fit-check next step",len(r)==1 and sum(1 for x in L if x["role"]=="addon")>=1 and len(r[0]["rpmItemIds"].split())==len([x for x in L if x["item"]]) and ("fit" in r[0]["nextStep"].lower() or all(x.get("fit")!="check" for x in L)),r and r[0])
         # special order
         pg.goto(B+"#model/SCE-007"); pg.wait_for_selector("#cat-order .order"); t=pg.inner_text("#cat-order")
         ok(tag+"special order: request-to-order panel, nothing charged","Request to order" in t and "Nothing is charged" in t)
