@@ -11,7 +11,7 @@
 .oq output{min-width:34px;text-align:center;font:700 20px var(--disp,system-ui)}
 .ofl,.ounits{display:grid;gap:6px}
 .ozip{display:block;margin-top:8px;font-weight:600}
-.ozip input,.oneed,.ocontact input{display:block;width:100%;max-width:340px;min-height:44px;margin-top:4px;padding:8px 10px;border:1.5px solid #b9c3bd;border-radius:8px;font:inherit;box-sizing:border-box}
+.ozip input,.oneed,.ocontact input:not([type=checkbox]){display:block;width:100%;max-width:340px;min-height:44px;margin-top:4px;padding:8px 10px;border:1.5px solid #b9c3bd;border-radius:8px;font:inherit;box-sizing:border-box}
 .ofr{margin:8px 0 0;font-size:14px;color:#3d4a43}
 .ofr.draft,.odraft{color:#8a4b00}
 .odraft{font:700 11px var(--disp,system-ui);letter-spacing:.06em;border:1px solid #c98a3c;border-radius:4px;padding:1px 4px;vertical-align:middle}
@@ -24,3 +24,4 @@
 .ofine{font-size:13.5px;color:#4a564f;margin:6px 0 0}
 .onext{margin-top:10px}
 .order.done:focus{outline:3px solid #ff6d01;outline-offset:2px}
+.order{scroll-margin-top:90px}.ocontact .cchk{display:flex;gap:8px;align-items:flex-start;font-weight:500}.ocontact .cchk input{width:22px;height:22px;margin:0;flex:0 0 auto}
