@@ -66,7 +66,10 @@ export async function handle(req, env) {
   }
   // Order checkout (Rob Dec 15 12:19): quantity + pickup/delivery in ONE Square payment link. The server never trusts the page:
   // it re-reads RPM stock (feed), the website price (webPrice, else price), sold flags and the APPROVED freight rules, then builds the order.
+  const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, GET, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400" };
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (u.pathname === "/checkout" && req.method === "POST") {
+    const j = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
     const cors = { "access-control-allow-origin": "*" };
     let b; try { b = await req.json(); } catch (e) { return j({ ok: false, reason: "bad request" }, 400); }
     const items = Array.isArray(b.items) ? [...new Set(b.items.map(String))] : [];
@@ -96,7 +99,7 @@ export async function handle(req, env) {
     await env.CK.put("ref:" + b.ref, JSON.stringify(out), { expirationTtl: 30 * 86400 });
     return new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": "no-store", ...cors } });
   }
-  if (u.pathname === "/status") { const out = {}; for (const k of (await env.CK.list({ prefix: "sold:" })).keys) out[k.name.slice(5)] = await env.CK.get(k.name); return j({ env: "sandbox", sold: out }); }
+  if (u.pathname === "/status") { const j = (o) => new Response(JSON.stringify(o), { headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } }); const out = {}; for (const k of (await env.CK.list({ prefix: "sold:" })).keys) out[k.name.slice(5)] = await env.CK.get(k.name); return j({ env: "sandbox", sold: out }); }
   return j({ ok: false }, 404);
 }
 export default { fetch: (req, env) => handle(req, env).catch(e => j({ ok: false, error: "server" }, 500)) };

@@ -51,4 +51,6 @@ r = await handle(new Request(env.WEBHOOK_URL, { method: "POST", body: ev2, heade
 T("paid order → every unit marked sold", Array.isArray(b2.sold) && !!(await env.CK.get("sold:26-069")));
 r = await post({ ref: "O-AFTER1", items: ["26-069"], fulfillment: "pickup" }); T("after payment the unit can't be bought again", r.status === 409);
 T("still sandbox only", !calls.some(c => c[1].includes("connect.squareup.com")));
+r = await handle(new Request("https://w.example/checkout", { method: "OPTIONS" }), env); T("CORS preflight answered", r.status === 204 && r.headers.get("access-control-allow-origin") === "*");
+r = await post({ ref: "bad2", items: ["26-069"], fulfillment: "pickup" }); T("errors carry CORS too", r.headers.get("access-control-allow-origin") === "*");
 for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); process.exit(ok.every(x => x[1]) ? 0 : 1);
