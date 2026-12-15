@@ -1,0 +1,437 @@
+{
+ "generated": "synthetic-test",
+ "inventory": [],
+ "sourcing": [],
+ "catalog": [
+  {
+   "modelId": "M-CART-GC42S",
+   "family": "cart-gc42s",
+   "category": "carts",
+   "name": "6-seat electric golf cart",
+   "fuel": "",
+   "series": null,
+   "price": 6000,
+   "specs": [
+    "Seats 4+2",
+    "3.5 kW AC motor",
+    "60V 100Ah battery",
+    "About 27 mph top speed (maker's figure)",
+    "About 50 mi range (maker's figure)",
+    "7.1 in ground clearance",
+    "Hydraulic 4-wheel disc brakes",
+    "14\" off-road tires, alloy wheels",
+    "145.7 × 54.3 × 78.7 in"
+   ],
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-041-01-4e52098a.jpg",
+     "w": 1200,
+     "h": 1600
+    }
+   ],
+   "inStock": [
+    "26-041"
+   ],
+   "availability": {
+    "state": "available_now"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-CART-GC22S",
+   "family": "cart-gc22s",
+   "category": "carts",
+   "name": "4-seat electric golf cart",
+   "fuel": "",
+   "series": null,
+   "price": 5000,
+   "specs": [
+    "Electric",
+    "4 seats",
+    "About 27 mph top speed (maker's figure)",
+    "Fully assembled",
+    "Unused"
+   ],
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-01-9363e5ab.jpg",
+     "w": 1200,
+     "h": 1600
+    }
+   ],
+   "inStock": [
+    "26-046",
+    "26-047"
+   ],
+   "availability": {
+    "state": "available_now"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-CART-SDLANCH6",
+   "family": "cart-sdlanch6",
+   "category": "carts",
+   "name": "SDLanch 6-seat golf cart",
+   "fuel": "",
+   "series": null,
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "upcoming_sourcing"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-CART-IR-MINI",
+   "family": "cart-ir-mini",
+   "category": "carts",
+   "name": "IR mini golf cart",
+   "fuel": "",
+   "series": null,
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "notify"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-CART-3WHEEL",
+   "family": "cart-3wheel",
+   "category": "carts",
+   "name": "3-wheel electric cart / trike",
+   "fuel": "",
+   "series": null,
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "notify"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-SKID-SSL60",
+   "family": "skid-ssl60",
+   "category": "mini-skid-steers",
+   "name": "Gas tracked mini skid",
+   "fuel": "gas",
+   "series": "landowner",
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "upcoming_sourcing"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-SKID-LL1200",
+   "family": "skid-ll1200",
+   "category": "mini-skid-steers",
+   "name": "Diesel tracked mini skid",
+   "fuel": "diesel",
+   "series": null,
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "notify"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-SKID-SSL1200",
+   "family": "skid-ssl1200",
+   "category": "mini-skid-steers",
+   "name": "SDLANCH SSL1200 / SSL1500 diesel mini skid",
+   "fuel": "diesel",
+   "series": null,
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "upcoming_sourcing"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-SKID-SL1050K",
+   "family": "skid-sl1050k",
+   "category": "mini-skid-steers",
+   "name": "SDLOOL SL-1050K / SL-V1000 diesel mini skid",
+   "fuel": "diesel",
+   "series": "professional",
+   "price": 13500,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "special_order",
+    "leadText": "2–3 weeks"
+   },
+   "demo": true
+  },
+  {
+   "modelId": "M-SKID-FT323TZ",
+   "family": "skid-ft323tz",
+   "category": "mini-skid-steers",
+   "name": "Wheeled gas mini skid",
+   "fuel": "gas",
+   "series": null,
+   "price": 3800,
+   "specs": [
+    "420cc gas engine",
+    "Hydrostatic drive",
+    "Auxiliary hydraulics",
+    "40\" GP bucket included",
+    "Stand-on platform",
+    "18×8.50-8 tires",
+    "0 hours"
+   ],
+   "photos": [
+    {
+     "url": "https://rpm2050.github.io/sce-feed/photos/26-042-11-3b5bafe9.jpg",
+     "w": 1229,
+     "h": 1600
+    }
+   ],
+   "inStock": [
+    "26-042"
+   ],
+   "availability": {
+    "state": "available_now"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-SKID-YSRT14",
+   "family": "skid-ysrt14",
+   "category": "mini-skid-steers",
+   "name": "AGT YSRT14 gas mini skid",
+   "fuel": "gas",
+   "series": null,
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "upcoming_sourcing"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-SKID-MRT14",
+   "family": "skid-mrt14",
+   "category": "mini-skid-steers",
+   "name": "AGT MX-MRT14 mini skid",
+   "fuel": "gas",
+   "series": null,
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "notify"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-SKID-CRT23",
+   "family": "skid-crt23",
+   "category": "mini-skid-steers",
+   "name": "AGT MX-CRT23 23 hp mini skid",
+   "fuel": "gas",
+   "series": "landowner",
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "upcoming_sourcing"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-SKID-DRXD14",
+   "family": "skid-drxd14",
+   "category": "mini-skid-steers",
+   "name": "DRX-D14 mini skid",
+   "fuel": "",
+   "series": null,
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "notify"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-SKID-T460",
+   "family": "skid-t460",
+   "category": "mini-skid-steers",
+   "name": "Budget gas mini skid",
+   "fuel": "gas",
+   "series": "homestead",
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "upcoming_sourcing"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-DUMPER-CDW25",
+   "family": "dumper-cdw25",
+   "category": "crawler-dumpers",
+   "name": "Crawler dumper",
+   "fuel": "",
+   "series": null,
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "notify"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-MX-MX20R",
+   "family": "mx-mx20r",
+   "category": "mini-excavators",
+   "name": "CFG MX20R 1.2 t mini excavator",
+   "fuel": "gas",
+   "series": "homestead",
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "notify"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-MX-NT20",
+   "family": "mx-nt20",
+   "category": "mini-excavators",
+   "name": "CFG NT20R / NT20Z mini excavator",
+   "fuel": "",
+   "series": null,
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "notify"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-MX-SDEE22",
+   "family": "mx-sdee22",
+   "category": "mini-excavators",
+   "name": "SDEE22 mini excavator",
+   "fuel": "",
+   "series": null,
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "upcoming_sourcing"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-SNOW-PUSHER",
+   "family": "snow-pusher",
+   "category": "skid-attachments",
+   "name": "Steel-edge snow pusher",
+   "fuel": "",
+   "series": null,
+   "price": null,
+   "specs": [],
+   "photos": [],
+   "inStock": [],
+   "availability": {
+    "state": "notify"
+   },
+   "demo": false
+  },
+  {
+   "modelId": "M-TEST-ARRIVING",
+   "category": "mini-excavators",
+   "name": "TEST Arriving mini excavator",
+   "series": "landowner",
+   "price": null,
+   "availability": {
+    "state": "arriving",
+    "date": "2026-12-28",
+    "ownerApproved": true
+   },
+   "inStock": []
+  },
+  {
+   "modelId": "M-TEST-ARR-UNAPPROVED",
+   "category": "crawler-dumpers",
+   "name": "TEST Arriving dumper (date not approved)",
+   "series": null,
+   "availability": {
+    "state": "arriving",
+    "date": "2026-12-30",
+    "ownerApproved": false
+   },
+   "inStock": []
+  },
+  {
+   "modelId": "M-TEST-UPCOMING-PRICED",
+   "category": "mini-skid-steers",
+   "name": "TEST Upcoming lot with unapproved price",
+   "series": "professional",
+   "price": 9999,
+   "availability": {
+    "state": "upcoming_sourcing"
+   },
+   "inStock": []
+  },
+  {
+   "modelId": "M-TEST-TRACK",
+   "category": "tracks",
+   "name": "TEST 180x72x37 rubber track",
+   "price": 450,
+   "availability": {
+    "state": "special_order",
+    "leadText": "1–2 weeks"
+   },
+   "compatibleWith": [
+    "M-SKID-SSL60"
+   ],
+   "inStock": []
+  },
+  {
+   "modelId": "M-TEST-KIT",
+   "category": "filter-kits",
+   "name": "TEST Kubota D1105 filter kit",
+   "price": 85,
+   "availability": {
+    "state": "notify"
+   },
+   "inStock": []
+  }
+ ]
+}
