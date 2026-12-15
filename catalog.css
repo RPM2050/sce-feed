@@ -137,3 +137,18 @@
 .cnum{font-weight:600;opacity:.8}
 @media (max-width:760px){ #catv .lead{display:none} #catv h1{font-size:26px;margin:2px 0 10px} #catv{padding-top:12px}
  .cchips{display:none} .ccmpbar{justify-content:space-between} .ccmpbar .cact{min-height:40px} }
+
+/* series identity (Rob 19:14): ★ Homestead · ★★ Landowner · ★★★ Professional */
+:root{--s-home:#8a5a1a;--s-home-bg:#fbf3e7;--s-land:#1f5a43;--s-land-bg:#eaf4ee;--s-pro:#1d3550;--s-pro-bg:#e9eff6}
+.stars{letter-spacing:1px;color:#d08a00}
+.ser-homestead{--sc:var(--s-home);--sb:var(--s-home-bg)}.ser-landowner{--sc:var(--s-land);--sb:var(--s-land-bg)}.ser-professional{--sc:var(--s-pro);--sb:var(--s-pro-bg)}
+.cser{color:var(--sc,#5c6863)!important}
+.ser{color:var(--sc)!important;background:var(--sb)!important;border-color:var(--sc)!important}
+.serdesc{margin:2px 0 0;font-size:13px;color:#4a5650}
+.ccard:has(.cser.ser-homestead){border-top:4px solid var(--s-home)}.ccard:has(.cser.ser-landowner){border-top:4px solid var(--s-land)}.ccard:has(.cser.ser-professional){border-top:4px solid var(--s-pro)}
+.sstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 12px}
+.sbox{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid var(--sc);background:var(--sb);color:#16201b;border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px}
+.sbox[aria-pressed="true"]{background:var(--sc);color:#fff}.sbox[aria-pressed="true"] .sb-d,.sbox[aria-pressed="true"] .sb-n{color:#e8efe9}.sbox[aria-pressed="true"] .stars{color:#ffd166}
+.sbox b{font:800 16px var(--disp,system-ui);color:inherit}.sb-d{font-size:13px;color:#3a4741;line-height:1.3}.sb-n{font-size:12px;color:#5c6863;margin-top:2px}
+.sb-note{grid-column:1/-1;margin:0;font-size:12px;color:#5c6863}
+@media (max-width:760px){.sstrip{gap:6px}.sbox{padding:8px}.sbox b{font-size:13.5px}.sb-d{display:none}.sb-n{font-size:11px}}
