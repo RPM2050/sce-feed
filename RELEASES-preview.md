@@ -6,3 +6,4 @@
 | 2026-12-15 | 1797363398-2cfc | a9d0258 | Purchase flow (qty, pickup/delivery, draft freight, totals), special-order request, mats web price |
 | 2026-12-15 | 1797365333-24db | 2016cf5 | 3 delivery options, no MT sales tax at pickup, internal-only placeholder rates |
 | 2026-12-15 | 1797368215-dd1a | 6314fad | Stock freshness line, synced feed |
+| 2026-12-15 | 1797370103-ac64 | 4e0711b | Payment step (card/Apple/Google Pay, ACH via Square, Zelle 'coming soon'), live carrier quote hook; worker: ACH hold/release, /freight (uShip, key-gated) |
