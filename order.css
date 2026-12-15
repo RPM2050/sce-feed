@@ -1,0 +1,26 @@
+/* SCE406 purchase panel (order.js) */
+.order{border:1.5px solid #d5dbd7;border-radius:14px;padding:16px 16px 14px;margin:18px 0;background:#fbfcfb}
+#catv .order h2{margin:0 0 10px;font-size:20px}
+.osteps{list-style:none;counter-reset:os;margin:0;padding:0;display:grid;gap:14px}
+.osteps>li{counter-increment:os;position:relative;padding-left:36px}
+.osteps>li::before{content:counter(os);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#12382b;color:#fff;font:700 14px/26px var(--disp,system-ui);text-align:center}
+.osteps b{display:block;margin:2px 0 6px;font:700 15px var(--disp,system-ui)}
+.oq{display:flex;align-items:center;gap:8px}
+.oq button{width:44px;height:44px;border-radius:10px;border:1.5px solid #12382b;background:#fff;color:#12382b;font:700 20px var(--disp,system-ui);cursor:pointer}
+.oq button:disabled{opacity:.35;cursor:default}
+.oq output{min-width:34px;text-align:center;font:700 20px var(--disp,system-ui)}
+.ofl,.ounits{display:grid;gap:6px}
+.ozip{display:block;margin-top:8px;font-weight:600}
+.ozip input,.oneed,.ocontact input{display:block;width:100%;max-width:340px;min-height:44px;margin-top:4px;padding:8px 10px;border:1.5px solid #b9c3bd;border-radius:8px;font:inherit;box-sizing:border-box}
+.ofr{margin:8px 0 0;font-size:14px;color:#3d4a43}
+.ofr.draft,.odraft{color:#8a4b00}
+.odraft{font:700 11px var(--disp,system-ui);letter-spacing:.06em;border:1px solid #c98a3c;border-radius:4px;padding:1px 4px;vertical-align:middle}
+.osum{width:100%;max-width:440px;border-collapse:collapse;font-size:15px}
+.osum th{text-align:left;font-weight:500;padding:6px 8px 6px 0;border-bottom:1px solid #e3e8e5}
+.osum td{text-align:right;padding:6px 0;border-bottom:1px solid #e3e8e5;white-space:nowrap}
+.osum .otot th,.osum .otot td{font-weight:800;font-size:17px;border-bottom:0}
+.ocontact{display:grid;gap:8px;margin:14px 0 6px}
+.ocontact label{font-weight:600}
+.ofine{font-size:13.5px;color:#4a564f;margin:6px 0 0}
+.onext{margin-top:10px}
+.order.done:focus{outline:3px solid #ff6d01;outline-offset:2px}

@@ -13,7 +13,8 @@ const $=id=>document.getElementById(id);
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $$=n=>"$"+Math.round(n).toLocaleString("en-US");
 const CT=(typeof CONTACT!=="undefined"&&CONTACT)||{phone:"406-646-6225",text:"+14066466225",email:"sales@sce406.com"};
-const PAY_ON=false;   // live payments: Rob's approval required (Dec 10 rule). Never switch on here.
+const PAY_ON=false;
+const CHECKOUT_URL="";   // Cloudflare checkout worker (sandbox) – filled only when Rob approves Buy Now   // live payments: Rob's approval required (Dec 10 rule). Never switch on here.
 
 const CATS=[
  ["mini-skid-steers","Mini skid steers"],["mini-excavators","Mini excavators"],["compact-loaders","Compact loaders"],
@@ -123,9 +124,9 @@ function seriesBadge(m){ return m.series&&SERIES[m.series]?'<span class="ser ser
 /* ---------- actions per state ---------- */
 // primary customer action by verified status (Rob 17:44 #6). Buy only when Rob has approved live payments.
 function primary(m){ const s=m.availability.state;
-  if(s==="available_now") return PAY_ON?["buy",MACHINE.has(m.category)?"Buy now":"Add to cart"]:["quote","Request a quote"];
+  if(s==="available_now") return typeof m.price==="number"&&m.category!=="trucks"?["order","Buy"]:["quote","Request a quote"];
   if(s==="arriving") return ["reserve","Reserve this machine"];
-  if(s==="special_order") return ["availability","Request availability"];
+  if(s==="special_order") return ["order","Request to order"];
   if(s==="upcoming_sourcing") return ["interest","Request this machine"];
   return ["notify","Notify me"]; }
 function actions(m){ const s=m.availability.state, a=[], mach=MACHINE.has(m.category), [pk,pl]=primary(m);
@@ -133,12 +134,12 @@ function actions(m){ const s=m.availability.state, a=[], mach=MACHINE.has(m.cate
   const off=(l,why)=>'<button type="button" class="cact off" disabled aria-disabled="true">'+l+'<small>'+E(why)+'</small></button>';
   a.push(btn(pk,pl,1));
   if(s==="available_now"&&m.inStock.length===1) a.push('<a class="cact" href="#item/'+E(m.inStock[0])+'">See this '+(mach?'machine':'item')+'</a>');
-  if(s==="available_now"&&!PAY_ON) a.push(off(mach?"Buy now":"Add to cart","Online payment coming soon"));
+  if(s==="available_now"&&pk==="order") a.push(btn("quote","Ask a question"));
   if(s==="arriving") a.push(off("Reserve with deposit","Deposits not offered yet"));
-  if(s==="special_order") a.push(btn("quote","Request a quote"));
+  if(s==="special_order") a.push(btn("quote","Ask a question"));
   if(s==="upcoming_sourcing") a.push(btn("notify","Notify me"));
   if(m.demo) a.push(btn("demo","Schedule a demo"));
-  if(mach) a.push(btn("freight","Freight quote"));
+  if(mach&&pk!=="order") a.push(btn("freight","Freight quote"));
   return a.join(""); }
 
 /* ---------- showroom ---------- */
@@ -185,10 +186,11 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
   box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a><span aria-hidden="true">/</span><a href="#showroom" data-setcat="'+E(m.category)+'">'+E(CATNAME[m.category]||"")+'</a></p>'+
    '<div class="mgrid"><div class="mph">'+modelPic(m,1).replace('<span class="xmp">Example photo</span>','')+(photoTag(m)?'<span class="ptag">'+E(photoTag(m))+'</span>':'')+'</div><div class="minfo">'+seriesBadge(m)+'<h1>'+E(m.name)+'</h1>'+(m.maker?'<p class="ccat">'+E(m.maker)+'</p>':'')+(m.subtitle?'<p class="ccat">'+E(m.subtitle)+'</p>':'')+(keySpec(m)?'<p class="cks big">'+E(keySpec(m))+'</p>':'')+
-   '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(note)+'</p></div><div class="crow big">'+priceHtml(m)+(m.availability.state==="available_now"&&m.inStock.length>1?'<span class="cqty">'+m.inStock.length+' in stock</span>':'')+'</div><div class="macts">'+actions(m)+'</div>'+
+   '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(note)+'</p></div><div class="crow big">'+priceHtml(m)+(m.availability.state==="available_now"&&m.inStock.length>1?'<span class="cqty">'+m.inStock.length+' in stock</span>':'')+'</div><div class="macts">'+actions(m)+'</div><div id="cat-order"></div>'+
    '<p class="clinks"><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+cmp.includes(m.modelId)+'"'+(cmp.length>=3&&!cmp.includes(m.modelId)?' disabled':'')+'>'+(cmp.includes(m.modelId)?'Comparing ✓ (tap to remove)':'Add to compare')+'</button></p>'+
    (m.specs&&m.specs.length?'<h2>Key specifications</h2><ul class="mspec">'+m.specs.slice(0,12).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>'+(m.specSource&&!/RPM/.test(m.specSource)?'<p class="cfine">Specifications as stated by the '+E(m.specSource.toLowerCase())+'; we confirm each machine before sale.</p>':''):'<h2>Key specifications</h2><p class="cmu">Full specifications are being verified. <button type="button" class="lnk" data-act="quote" data-m="'+E(m.modelId)+'">Ask us for the spec sheet</button></p>')+
    units+(compat.length?'<h2>Fits this machine</h2><div class="mcomp">'+compat.map(cardHtml).join("")+'</div>':'')+'</div></div>';
+  if(window.SCEOrder&&primary(m)[0]==="order") window.SCEOrder.mount(m,$("cat-order"),{PAY_ON,CHECKOUT:CHECKOUT_URL,MACHINE,CT,save:saveRecord});
   try{ document.title=m.name+" – Sweeney Creek Equipment"; }catch(e){} }
 
 /* ---------- compare ---------- */
@@ -204,7 +206,8 @@ function comparePage(ids){ const ms=ids.map(id=>MODELS.find(m=>m.modelId===id)).
 /* ---------- nonbinding request form ---------- */
 const KIND={availability:["Request availability","Availability request"],quote:["Request a quote","Quote request"],reserve:["Request a reservation","Reservation request (nonbinding)"],interest:["Request this machine","Interest – sourcing request (nonbinding)"],
   notify:["Notify me","Notify-me request"],freight:["Freight quote","Freight quote request"],demo:["Schedule a demo","Demo request"]};
-window.sceRequest=(kind,item,title)=>{ const m=MODELS.find(x=>(x.inStock||[]).includes(item)); openForm(kind,m?m.modelId:"",m?null:(title+" (item "+item+")")); };
+window.sceRequest=(kind,item,title)=>{ const m=MODELS.find(x=>(x.inStock||[]).includes(item));
+  if(kind==="order"&&m){ window.__sceOrderFocus=true; window.__sceOrderUnit=item; location.hash="#model/"+m.modelId; return; } openForm(kind,m?m.modelId:"",m?null:(title+" (item "+item+")")); };
 function refCode(){ return "R-"+Date.now().toString(36).toUpperCase().slice(-6); }
 function openForm(kind,id,label){ const m=MODELS.find(x=>x.modelId===id), k=KIND[kind]||KIND.quote, d=$("cat-dlg");
   const what=m?m.name:(label||"");
@@ -246,6 +249,17 @@ const INTAKE={id:"1g-IDwQ5D5Xhww-HPPA-eLacj4bB21yGnQxlvx__Kp1U",ok:false,mcp:nul
   window.claude.use("db").then(d=>{ if(d){ INTAKE.db=d; INTAKE.ok=true; } }).catch(()=>{});
   window.claude.use("mcp").then(m=>{ if(m){ INTAKE.mcp=m; INTAKE.ok=true; } }).catch(()=>{}); }catch(e){} })();
 const T=x=>"'"+String(x==null?"":x).replace(/^[=+\-@]/,"");   // stored as plain text, never a formula or date
+// One column order for every website request (sheet header A–X). New fields only ever go on the end.
+const COLS=["requestId","receivedAt","env","kind","catalogId","productName","availabilityState","rpmItemIds","customerName","customerContact","zip","notes","consent","source","fulfillment",
+  "quantity","unitPrice","subtotal","freightMode","freightEstimate","total","status","nextStep","replyDraft"];
+async function saveRecord(rec){ let dbOk=false, sheetOk=false; const codes=[];
+  if(INTAKE.db){ try{ const doc=INTAKE.db.doc("requests_test/"+rec.requestId); const snap=await doc.get(); if(!snap.exists) await doc.set(rec); dbOk=true; }catch(e){ codes.push("db:"+((e&&e.code)||"error")); } }
+  if(INTAKE.mcp){ try{ const got=await INTAKE.mcp.callTool("Google Sheets","get_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A:A"},{cache:false});
+      if(JSON.stringify(got.payload||got.content||"").indexOf(rec.requestId)<0)
+        await INTAKE.mcp.callTool("Google Sheets","append_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A1",values:[COLS.map(k=>T(rec[k]))]},{cache:false});
+      sheetOk=true; }catch(e){ codes.push("sheet:"+((e&&e.code)||"error")); } }
+  return {ok:dbOk||sheetOk,dbOk,sheetOk,codes}; }
+window.sceSaveRecord=saveRecord;
 async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('button[value="rpm"]'), st=fm.querySelector(".cerr");
   b.disabled=true; b.textContent="Saving…"; st.hidden=true;
   const rec={requestId:ref,receivedAt:new Date().toISOString(),env:"preview-test",kind:k[1],catalogId:m?m.modelId:"",productName:what||v("w"),
@@ -282,7 +296,8 @@ if(typeof window.show==="function"){ const orig=window.show; window.show=functio
   if(mine(decodeURIComponent(location.hash||""))){ ["home","prod","shopv"].forEach(x=>{ const el=$(x); if(el) el.hidden=true; }); const c=$("catv"); if(c) c.hidden=false; document.querySelectorAll("#bnav a").forEach(a=>a.setAttribute("aria-current",String(a.dataset.v==="shop"))); } }; }
 
 document.addEventListener("click",ev=>{ const t=ev.target.closest("[data-act],[data-tcmp],[data-reset],[data-setcat],[data-sser]"); if(!t||!$("catv")||$("catv").hidden) return;
-  if(t.dataset.act){ openForm(t.dataset.act,t.dataset.m); }
+  if(t.dataset.act==="order"){ const id=t.dataset.m; if(location.hash==="#model/"+id){ const o=$("cat-order"); if(o){ o.scrollIntoView({block:"start"}); const h=o.querySelector("h2"); if(h){ h.tabIndex=-1; h.focus(); } } } else { window.__sceOrderFocus=true; location.hash="#model/"+id; } }
+  else if(t.dataset.act){ openForm(t.dataset.act,t.dataset.m); }
   else if(t.dataset.tcmp){ const id=t.dataset.tcmp; cmp=cmp.includes(id)?cmp.filter(x=>x!==id):cmp.concat(id).slice(0,3); cmpSave();
     if($("cat-show").hidden){ drawCmpBar(); const mt=location.hash.match(/^#model\/(.+)$/); if(mt) modelPage(decodeURIComponent(mt[1])); } else drawShow(); }
   else if(t.dataset.sser){ f.series=f.series===t.dataset.sser?"all":t.dataset.sser; drawShow(); }
@@ -298,6 +313,6 @@ fetch(src,{cache:"no-store"}).then(r=>r.json()).then(d=>{
   MODELS.forEach(m=>{ if(m.availability.state==="arriving"&&!m.availability.ownerApproved) delete m.availability.date;   // never show an unapproved date
     // price shown only for verified stock or an RPM-approved special order; anything else needs priceApproved (row 576 QA)
     if(!["available_now","special_order"].includes(m.availability.state)&&!m.availability.priceApproved){ m.price=null; m.retail=null; } });
-  ready=true; window.sceCatalog=MODELS; route(); }).catch(()=>{ ready=true; route(); });
+  window.sceFeed=d; ready=true; window.sceCatalog=MODELS; route(); }).catch(()=>{ ready=true; route(); });
 if(document.readyState!=="loading") setTimeout(route,0); else document.addEventListener("DOMContentLoaded",()=>setTimeout(route,0));
 })();

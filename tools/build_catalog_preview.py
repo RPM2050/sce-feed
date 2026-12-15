@@ -64,6 +64,17 @@ for it,i in inv.items():
     rep["shown"].append("U-"+it)
 rep["held"]=[f"{a}: {b}" for a,b in held]
 feed=dict(feed); feed["catalog"]=out; feed["catalogNote"]="PREVIEW: built from ChatGPT 50-SKU import + RPM feed; public fields only"
+# Series stars are for equipment only (Rob Dec 14: Homestead/Landowner/Professional reserved for equipment series)
+MACH={"mini-skid-steers","mini-excavators","compact-loaders","crawler-dumpers","carts"}
+for m in feed["catalog"]:
+    if m["category"] not in MACH: m["series"]=None
+# Owner-approved WEBSITE prices (separate from the Marketplace ask on the same item). Rob Dec 15 06:37: mats $1,500 per bundle on the website.
+WEB_PRICE={"26-069":1500,"26-070":1500}
+for i in feed.get("inventory",[]):
+    if i.get("item") in WEB_PRICE: i["webPrice"]=WEB_PRICE[i["item"]]
+for m in feed["catalog"]:
+    wp=[WEB_PRICE[u] for u in m.get("inStock",[]) if u in WEB_PRICE]
+    if wp: m["price"]=min(wp); m["priceSource"]="website price (owner-approved)"
 json.dump(feed,open(sys.argv[3],"w"),ensure_ascii=False); json.dump(rep,open(sys.argv[4],"w"),indent=1)
 from collections import Counter
 print("shown",len(out),Counter(m["availability"]["state"] for m in out),"held",len(held))

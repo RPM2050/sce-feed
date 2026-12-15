@@ -1,0 +1,19 @@
+{
+ "_note": "Freight estimate rules. RATES ARE A DRAFT FOR ROB TO SET – approved:false means the public site never shows a dollar estimate; customers get 'confirmed freight quote within 1 business day' instead. The private preview shows the draft math, labeled DRAFT, so Rob can review how it works.",
+ "approved": false,
+ "approvedBy": null,
+ "origin": {"name": "Florence, MT 59833", "lat": 46.633, "lon": -114.079},
+ "roadFactor": 1.25,
+ "maxMiles": 1500,
+ "classes": {
+  "machine": {"label": "Machine on a trailer (hotshot)", "base": 150, "perMile": 2.5, "min": 250, "draft": true},
+  "pallet":  {"label": "Palletized freight (bundles, attachments)", "base": 125, "perMile": 0.9, "min": 175, "draft": true}
+ },
+ "byCategory": {
+  "mini-skid-steers": "machine", "mini-excavators": "machine", "compact-loaders": "machine", "crawler-dumpers": "machine", "carts": "machine",
+  "skid-attachments": "pallet", "ex-attachments": "pallet", "ground-protection": "pallet", "tracks": "pallet", "filter-kits": "pallet",
+  "trucks": null
+ },
+ "perUnit": {"machine": 1, "pallet": 0.35},
+ "rounding": 25
+}

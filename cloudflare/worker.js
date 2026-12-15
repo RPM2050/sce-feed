@@ -2,7 +2,7 @@
 // Secrets (set by the deploy workflow from GitHub secrets, never in code): SQUARE_TOKEN (sandbox), SQUARE_SIG_KEY.
 // KV "CK": sold:<item> = ISO time once Square reports a payment.
 const SQ = "https://connect.squareupsandbox.com/v2", VER = "2025-10-16";
-const FEED = "https://sce406.com/feed.json", LINKS = "https://sce406.com/checkout.json";
+const SITE = "https://sce406.com", FEED = SITE + "/feed.json", LINKS = SITE + "/checkout.json";
 const sq = (env, method, path, body) => fetch(SQ + path, { method, headers: { Authorization: "Bearer " + env.SQUARE_TOKEN,
   "Square-Version": VER, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }).then(r => r.json());
 const j = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -15,6 +15,20 @@ export async function verify(sigKey, url, body, sig) {
 }
 async function links(env) { const r = await fetch(LINKS + "?t=" + Date.now(), { cf: { cacheTtl: 0 } }); return r.ok ? r.json() : { items: {} }; }
 async function feed() { const r = await fetch(FEED + "?t=" + Date.now(), { cf: { cacheTtl: 0 } }); return r.ok ? r.json() : { inventory: [] }; }
+// Same rules as order.js, but only APPROVED rates ever produce a charge (freight.json approved:true, set by Rob).
+async function freightQuote(F, items, zip) {
+  if (!/^[0-9]{5}$/.test(String(zip || ""))) return { ok: false };
+  const [FR, Z3] = await Promise.all([fetch(SITE + "/freight.json?t=" + Date.now()).then(r => r.ok ? r.json() : null), fetch(SITE + "/zip3.json").then(r => r.ok ? r.json() : null)]);
+  if (!FR || !FR.approved || !Z3) return { ok: false };
+  const cats = items.map(it => (F.inventory || []).find(i => i.item === it)).map(i => i && i.freightClass);
+  const cls = cats[0]; if (!cls || cats.some(c => c !== cls) || !FR.classes[cls]) return { ok: false };      // RPM must tag each item's freight class
+  const p = Z3[String(zip).slice(0, 3)]; if (!p) return { ok: false };
+  const R = 3958.8, r = x => x * Math.PI / 180, a = FR.origin, dl = r(p[0] - a.lat), dn = r(p[1] - a.lon);
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(p[0])) * Math.sin(dn / 2) ** 2, mi = Math.round(2 * R * Math.asin(Math.sqrt(h)) * FR.roadFactor);
+  if (mi > FR.maxMiles) return { ok: false };
+  const c = FR.classes[cls]; let amt = Math.max(c.min, c.base + c.perMile * mi) * (1 + (items.length - 1) * (FR.perUnit[cls] || 1));
+  return { ok: true, amount: Math.ceil(amt / FR.rounding) * FR.rounding, miles: mi };
+}
 export async function handle(req, env) {
   const u = new URL(req.url);
   // Buy: checks stock right before sending the buyer to Square – sold (KV), not in stock (RPM feed) or price mismatch → no link
@@ -34,6 +48,13 @@ export async function handle(req, env) {
     const orderId = (pay && (pay.status === "COMPLETED" || pay.status === "APPROVED") && pay.order_id) || (ord && ord.order_id);
     if (!orderId) return j({ ok: true, ignored: ev.type });
     if (await env.CK.get("seen:" + ev.event_id)) return j({ ok: true, duplicate: true });   // Square retries – handle once
+    const ordRec = await env.CK.get("ord:" + orderId);
+    if (ordRec) { const o = JSON.parse(ordRec);
+      if (!pay) { const q = (await sq(env, "GET", "/orders/" + orderId)).order || {}; if (!(q.tenders || []).length && q.state !== "COMPLETED") return j({ ok: true, unpaid: true }); }
+      const at = new Date().toISOString(); for (const it of o.items) await env.CK.put("sold:" + it, at);
+      await env.CK.put("seen:" + ev.event_id, "1", { expirationTtl: 7 * 86400 });
+      if (o.link) await sq(env, "DELETE", "/online-checkout/payment-links/" + o.link);
+      return j({ ok: true, sold: o.items, ref: o.ref }); }
     const L = await links(env); const hit = Object.entries(L.items || {}).find(([, r]) => r.order_id === orderId);
     if (!hit) return j({ ok: true, unknown_order: true });
     const [it, rec] = hit;
@@ -42,6 +63,38 @@ export async function handle(req, env) {
     await env.CK.put("seen:" + ev.event_id, "1", { expirationTtl: 7 * 86400 });
     if (rec.id) await sq(env, "DELETE", "/online-checkout/payment-links/" + rec.id);
     return j({ ok: true, sold: it });
+  }
+  // Order checkout (Rob Dec 15 12:19): quantity + pickup/delivery in ONE Square payment link. The server never trusts the page:
+  // it re-reads RPM stock (feed), the website price (webPrice, else price), sold flags and the APPROVED freight rules, then builds the order.
+  if (u.pathname === "/checkout" && req.method === "POST") {
+    const cors = { "access-control-allow-origin": "*" };
+    let b; try { b = await req.json(); } catch (e) { return j({ ok: false, reason: "bad request" }, 400); }
+    const items = Array.isArray(b.items) ? [...new Set(b.items.map(String))] : [];
+    if (!/^[OS]-[0-9A-Z]{4,8}$/.test(b.ref || "") || !items.length || items.length > 20 || !items.every(x => /^[0-9]{2}-[0-9]{3}$/.test(x))) return j({ ok: false, reason: "bad request" }, 400);
+    const prior = await env.CK.get("ref:" + b.ref); if (prior) return j(JSON.parse(prior));                      // same reference → same link, never two orders
+    const [F, L] = await Promise.all([feed(), links(env)]); const lines = [];
+    for (const it of items) {
+      if (await env.CK.get("sold:" + it) || (L.items || {})[it]?.sold) return j({ ok: false, reason: "sold", item: it }, 409);
+      const inv = (F.inventory || []).find(i => i.item === it);
+      if (!inv || inv.availability !== "in_stock") return j({ ok: false, reason: "not available", item: it }, 409);
+      const price = typeof inv.webPrice === "number" ? inv.webPrice : inv.price;
+      if (typeof price !== "number" || price <= 0) return j({ ok: false, reason: "no price", item: it }, 409);
+      lines.push({ name: (inv.title || "Item " + it).slice(0, 120) + " (" + it + ")", quantity: "1", base_money: { amount: Math.round(price * 100), currency: "USD" } });
+    }
+    if (b.fulfillment === "delivery") {
+      const fr = await freightQuote(F, items, b.zip);
+      if (!fr.ok) return j({ ok: false, reason: "freight_quote_required" }, 409);                                // rates not approved / ZIP unknown → Rob quotes
+      lines.push({ name: "Freight to " + b.zip, quantity: "1", base_money: { amount: Math.round(fr.amount * 100), currency: "USD" } });
+    } else if (b.fulfillment !== "pickup") return j({ ok: false, reason: "bad request" }, 400);
+    const loc = env.SQUARE_LOCATION || ((await sq(env, "GET", "/locations")).locations || []).find(l => l.status === "ACTIVE")?.id;
+    const r = await sq(env, "POST", "/online-checkout/payment-links", { idempotency_key: b.ref,
+      order: { location_id: loc, reference_id: b.ref, line_items: lines, metadata: { items: items.join(" "), fulfillment: b.fulfillment, zip: String(b.zip || "") } },
+      checkout_options: { ask_for_shipping_address: b.fulfillment === "delivery" } });
+    const pl = r.payment_link; if (!pl || !pl.url) return j({ ok: false, reason: "square" }, 502);
+    const out = { ok: true, url: pl.url, ref: b.ref };
+    await env.CK.put("ord:" + pl.order_id, JSON.stringify({ items, ref: b.ref, link: pl.id }), { expirationTtl: 30 * 86400 });
+    await env.CK.put("ref:" + b.ref, JSON.stringify(out), { expirationTtl: 30 * 86400 });
+    return new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": "no-store", ...cors } });
   }
   if (u.pathname === "/status") { const out = {}; for (const k of (await env.CK.list({ prefix: "sold:" })).keys) out[k.name.slice(5)] = await env.CK.get(k.name); return j({ env: "sandbox", sold: out }); }
   return j({ ok: false }, 404);

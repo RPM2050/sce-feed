@@ -15,7 +15,7 @@ with sync_playwright() as p:
     pg.goto(B+"#showroom"); pg.wait_for_function("window.sceCatalog&&window.sceCatalog.length>0")
     cat=pg.evaluate("window.sceCatalog"); ids=[m["modelId"] for m in cat]
     ok(tag+"catalog: 32 SCE products + 2 trucks, unique ids",len(ids)==34 and len(set(ids))==34 and sum(i.startswith("SCE-") for i in ids)==32 and {"U-25-034","U-25-052"}<=set(ids),len(ids))
-    ok(tag+"series applied to every catalog model",all(m.get("series") in ("homestead","landowner","professional") for m in cat if m["modelId"].startswith("SCE-")))
+    ok(tag+"series on every machine, none on mats/attachments",all(m.get("series") in ("homestead","landowner","professional") for m in cat if m["modelId"].startswith("SCE-") and m["category"] in ("mini-skid-steers","mini-excavators","compact-loaders","crawler-dumpers","carts")) and all(not m.get("series") for m in cat if m["category"] in ("ground-protection","skid-attachments","ex-attachments")))
     ok(tag+"no private fields reach the page",not any(k in json.dumps(cat) for k in ["cost","margin","supplier_source_url","rpm_item","\"owner","aumannauctions","Rob","IHC","Recorded"]))
     ok(tag+"no proposed price shown (only in-stock/special order priced)",all(m.get("price") is None or m["availability"]["state"] in ("available_now","special_order") for m in cat))
     ft=[m for m in cat if m["modelId"]=="SCE-002"][0]
@@ -47,10 +47,10 @@ with sync_playwright() as p:
     ok(tag+"no connector: saved once in database, nothing in sheet",len(p2.evaluate("Object.keys(window.__db)"))==1 and p2.evaluate("window.__rows.length")==0)
     # text path: shows tap-to-open link, never navigates the page
     p2.click("#cat-dlg [data-x]"); p2.wait_for_timeout(200)
-    p2.click("#cat-model .macts [data-act=freight]"); p2.wait_for_selector("#cat-dlg[open] input[name=n]")
+    p2.click("#cat-model .macts [data-act=quote]"); p2.wait_for_selector("#cat-dlg[open] input[name=n]")
     p2.fill("#cat-dlg input[name=n]","TEST"); p2.fill("#cat-dlg input[name=c]","t@example.com"); p2.fill("#cat-dlg input[name=z]","59833"); p2.check("#cat-dlg input[name=ok]")
     p2.click("#cat-dlg button[value=text]"); p2.wait_for_selector("#cat-dlg h2:text('One more tap')")
-    ok(tag+"text: real Open Messages link + copy + request shown",p2.locator("#cat-dlg a[href^='sms:']").count()==1 and p2.locator("#cat-dlg [data-copy]").count()==1 and "Freight" in p2.inner_text("#cat-dlg pre"))
+    ok(tag+"text: real Open Messages link + copy + request shown",p2.locator("#cat-dlg a[href^='sms:']").count()==1 and p2.locator("#cat-dlg [data-copy]").count()==1 and "Quote request" in p2.inner_text("#cat-dlg pre"))
     ok(tag+"page did not navigate away",p2.evaluate("location.protocol")=="http:")
     c2.close()
     ok(tag+"saved record has pickup choice",r[14]=="'Pickup in Florence, MT",r)
