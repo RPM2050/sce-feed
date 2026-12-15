@@ -93,6 +93,7 @@ function keySpec(m){ if(m.keySpec) return m.keySpec; const L=(m.specs||[]).filte
     if(!out.length) L.filter(x=>!/^model\b/i.test(x)&&x.length<34).slice(0,2).forEach(x=>out.push(x)); }
   return out.slice(0,3).join(" · "); }
 function photoTag(m){ const p=m.photos&&m.photos[0];
+  if(p&&p.url&&p.example) return "Example photo";
   if(p&&p.url){ const u=m.inStock[0]; return (typeof REP!=="undefined"&&u&&REP[u])?"Same-model photo":"Actual unit"; }
   if(m.family&&typeof FAM_PH!=="undefined"&&FAM_PH[m.family]) return "Example photo";
   return ""; }
@@ -180,10 +181,10 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
     upcoming_sourcing:"We've found this model at an upcoming auction, but it is not secured yet. Registering interest is free and nonbinding – there is no deposit and no delivery commitment. We'll contact you if we secure one.",
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
   box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a><span aria-hidden="true">/</span><a href="#showroom" data-setcat="'+E(m.category)+'">'+E(CATNAME[m.category]||"")+'</a></p>'+
-   '<div class="mgrid"><div class="mph">'+modelPic(m,1).replace('<span class="xmp">Example photo</span>','')+(photoTag(m)?'<span class="ptag">'+E(photoTag(m))+'</span>':'')+'</div><div class="minfo">'+seriesBadge(m)+'<h1>'+E(m.name)+'</h1>'+(m.maker?'<p class="ccat">'+E(m.maker)+'</p>':'')+(keySpec(m)?'<p class="cks big">'+E(keySpec(m))+'</p>':'')+
+   '<div class="mgrid"><div class="mph">'+modelPic(m,1).replace('<span class="xmp">Example photo</span>','')+(photoTag(m)?'<span class="ptag">'+E(photoTag(m))+'</span>':'')+'</div><div class="minfo">'+seriesBadge(m)+'<h1>'+E(m.name)+'</h1>'+(m.maker?'<p class="ccat">'+E(m.maker)+'</p>':'')+(m.subtitle?'<p class="ccat">'+E(m.subtitle)+'</p>':'')+(keySpec(m)?'<p class="cks big">'+E(keySpec(m))+'</p>':'')+
    '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(note)+'</p></div><div class="crow big">'+priceHtml(m)+(m.availability.state==="available_now"&&m.inStock.length>1?'<span class="cqty">'+m.inStock.length+' in stock</span>':'')+'</div><div class="macts">'+actions(m)+'</div>'+
    '<p class="clinks"><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+cmp.includes(m.modelId)+'"'+(cmp.length>=3&&!cmp.includes(m.modelId)?' disabled':'')+'>'+(cmp.includes(m.modelId)?'Comparing ✓ (tap to remove)':'Add to compare')+'</button></p>'+
-   (m.specs&&m.specs.length?'<h2>Key specifications</h2><ul class="mspec">'+m.specs.slice(0,12).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>':'<h2>Key specifications</h2><p class="cmu">Full specifications are being verified. <button type="button" class="lnk" data-act="quote" data-m="'+E(m.modelId)+'">Ask us for the spec sheet</button></p>')+
+   (m.specs&&m.specs.length?'<h2>Key specifications</h2><ul class="mspec">'+m.specs.slice(0,12).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>'+(m.specSource&&!/RPM/.test(m.specSource)?'<p class="cfine">Specifications as stated by the '+E(m.specSource.toLowerCase())+'; we confirm each machine before sale.</p>':''):'<h2>Key specifications</h2><p class="cmu">Full specifications are being verified. <button type="button" class="lnk" data-act="quote" data-m="'+E(m.modelId)+'">Ask us for the spec sheet</button></p>')+
    units+(compat.length?'<h2>Fits this machine</h2><div class="mcomp">'+compat.map(cardHtml).join("")+'</div>':'')+'</div></div>';
   try{ document.title=m.name+" – Sweeney Creek Equipment"; }catch(e){} }
 
@@ -211,16 +212,37 @@ function openForm(kind,id){ const m=MODELS.find(x=>x.modelId===id), k=KIND[kind]
    '<label>ZIP code<input name="z" inputmode="numeric" autocomplete="postal-code" maxlength="10"></label>'+(what?'':'<label>What are you looking for?<input name="w" required></label>')+
    '<label>Notes<textarea name="t" rows="3"></textarea></label><label class="cchk"><input type="checkbox" name="ok" required> You may contact me about this request.</label>'+
    '<p class="cerr" role="alert" hidden>Please fill in your name, a phone or email and the consent box.</p>'+
-   '<div class="cfbtn"><button type="submit" class="cact prim" value="text">Send by text</button><button type="submit" class="cact" value="email">Send by email</button><button type="button" class="cact" data-x="1">Cancel</button></div></form>';
+   '<div class="cfbtn">'+(INTAKE.ok?'<button type="submit" class="cact prim" value="rpm">Send test request to RPM</button>':'')+'<button type="submit" class="cact'+(INTAKE.ok?'':' prim')+'" value="text">Send by text</button><button type="submit" class="cact" value="email">Send by email</button><button type="button" class="cact" data-x="1">Cancel</button></div></form>';
   d.showModal(); const fm=d.querySelector("form"); fm.querySelector("input").focus();
   d.querySelector("[data-x]").onclick=()=>d.close();
   fm.addEventListener("submit",ev=>{ ev.preventDefault(); const v=n=>(fm.elements[n]&&fm.elements[n].value||"").trim();
     if(!v("n")||!v("c")||!fm.elements.ok.checked||(!what&&!v("w"))){ fm.querySelector(".cerr").hidden=false; return; }
-    const ref=refCode(), how=(ev.submitter&&ev.submitter.value)||"text";
+    const ref=fm.dataset.ref||(fm.dataset.ref=refCode()), how=(ev.submitter&&ev.submitter.value)||"text";
+    if(how==="rpm"){ saveToIntake(fm,d,k,m,what,ref,v); return; }
     const body=k[1]+" "+ref+"\n"+(what?"Product: "+what+(m?" ("+m.modelId+")":"")+"\n":"Looking for: "+v("w")+"\n")+"Name: "+v("n")+"\nContact: "+v("c")+(v("z")?"\nZIP: "+v("z"):"")+(v("t")?"\nNotes: "+v("t"):"");
     const url=how==="email"?"mailto:"+CT.email+"?subject="+encodeURIComponent(k[1]+" "+ref+(what?" – "+what:""))+"&body="+encodeURIComponent(body):"sms:"+CT.text+"?&body="+encodeURIComponent(body);
     d.innerHTML='<div class="cform"><h2>Almost done</h2><p>Your '+(how==="email"?"email":"text")+' app should open with the request filled in – press send there. Reference <b>'+ref+'</b>.</p><p class="cfine">Nothing is reserved or charged until we confirm with you.</p><div class="cfbtn"><a class="cact prim" href="'+E(url)+'">Open '+(how==="email"?"email":"messages")+' again</a><button type="button" class="cact" data-x="1">Close</button></div></div>';
     d.querySelector("[data-x]").onclick=()=>d.close(); window.sceLastRequest={ref,kind,modelId:m?m.modelId:null,url}; try{ location.href=url; }catch(e){} }); }
+
+/* ---------- TEST intake: Showroom -> private Google Sheet -> RPM (Eng 01 reads it) ----------
+   Works only inside the Claude preview for a viewer whose Google Sheets connector can open the sheet (Rob).
+   Exactly once: one reference per form, button locked while saving, and the sheet is checked for the reference first. */
+const INTAKE={id:"1g-IDwQ5D5Xhww-HPPA-eLacj4bB21yGnQxlvx__Kp1U",ok:false,mcp:null};
+(async()=>{ try{ if(!window.claude||!window.claude.use) return; const m=await window.claude.use("mcp"); if(m){ INTAKE.mcp=m; INTAKE.ok=true; } }catch(e){} })();
+const T=x=>"'"+String(x==null?"":x).replace(/^[=+\-@]/,"");   // stored as plain text, never a formula or date
+async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('button[value="rpm"]'), st=fm.querySelector(".cerr");
+  b.disabled=true; b.textContent="Saving…"; st.hidden=true;
+  try{ const got=await INTAKE.mcp.callTool("Google Sheets","get_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A:A"},{cache:false});
+    const txt=JSON.stringify(got.payload||got.content||""); 
+    if(txt.indexOf(ref)<0){
+      const row=[ref,new Date().toISOString(),"preview-test",k[1],m?m.modelId:"",what||v("w"),m?m.availability.state:"",m?(m.inStock||[]).join(" "):"",v("n"),v("c"),v("z"),v("t"),"yes","SCE406 Showroom preview"].map(T);
+      await INTAKE.mcp.callTool("Google Sheets","append_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A1",values:[row]},{cache:false}); }
+    window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true};
+    d.innerHTML='<div class="cform"><h2>Test request saved</h2><p>Reference <b>'+E(ref)+'</b> is in the SCE406 test intake for RPM. Nothing was sent to anyone and nothing was charged.</p><div class="cfbtn"><button type="button" class="cact prim" data-x="1">Close</button></div></div>';
+    d.querySelector("[data-x]").onclick=()=>d.close(); }
+  catch(e){ const c=e&&e.code; b.disabled=false; b.textContent="Send test request to RPM"; st.hidden=false;
+    st.textContent=c==="needs_reauth"?"Reconnect Google Sheets in Claude settings, then try again.":c==="server_not_connected"?"Google Sheets isn't connected for this viewer – use text or email instead.":
+      (c==="approval_required"||c==="not_in_manifest")?"This needs your approval for Google Sheets – tap again and allow it.":(c==="server_unavailable"||c==="upstream_error")?"Not confirmed – it may have saved. Check before trying again (same reference "+ref+").":"Couldn't save ("+(c||"error")+"). Use text or email instead."; } }
 
 /* ---------- routing (runs after the page's own router) ---------- */
 function mine(h){ return /^#(showroom|model\/|compare\/)/.test(h); }
@@ -253,7 +275,8 @@ fetch(src,{cache:"no-store"}).then(r=>r.json()).then(d=>{
   MODELS=(Array.isArray(d.catalog)&&d.catalog.length?d.catalog.map(m=>Object.assign({inStock:[],specs:[],photos:[]},m)):derive(d))
     .filter(m=>m.availability&&STATES[m.availability.state]&&CATNAME[m.category]);
   MODELS.forEach(m=>{ if(m.availability.state==="arriving"&&!m.availability.ownerApproved) delete m.availability.date;   // never show an unapproved date
-    if(m.availability.state==="upcoming_sourcing"){ m.price=m.price&&m.availability.priceApproved?m.price:null; } });
+    // price shown only for verified stock or an RPM-approved special order; anything else needs priceApproved (row 576 QA)
+    if(!["available_now","special_order"].includes(m.availability.state)&&!m.availability.priceApproved){ m.price=null; m.retail=null; } });
   ready=true; window.sceCatalog=MODELS; route(); }).catch(()=>{ ready=true; route(); });
 if(document.readyState!=="loading") setTimeout(route,0); else document.addEventListener("DOMContentLoaded",()=>setTimeout(route,0));
 })();
