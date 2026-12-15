@@ -34,3 +34,4 @@
 .oreq select,.oreq input:not([type=checkbox]){min-height:44px;padding:8px 10px;border:1.5px solid #b9c3bd;border-radius:8px;font:inherit;max-width:340px}
 .oreq .cchk{display:flex;gap:8px;align-items:center;font-weight:500}.oreq .cchk input{width:20px;height:20px}
 .ofr.outside{color:#8a1f1f}
+.ofo.dis{opacity:.55}

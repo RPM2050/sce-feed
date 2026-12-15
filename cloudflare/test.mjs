@@ -1,5 +1,5 @@
 import { handle, verify } from "./worker.js";
-const KV = () => { const m = new Map(); return { get: async k => m.get(k) ?? null, put: async (k, v) => m.set(k, v), list: async ({ prefix }) => ({ keys: [...m.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })) }) }; };
+const KV = () => { const m = new Map(); return { get: async k => m.get(k) ?? null, put: async (k, v) => m.set(k, v), list: async ({ prefix }) => ({ keys: [...m.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })) }), delete: async k => m.delete(k) }; };
 const links = { items: { "26-035": { id: "PL3", url: "https://sandbox.square.link/u/X", order_id: "O3", price: 400 }, "26-033": { sold: true, url: null, price: 400 } } };
 const feed = { inventory: [{ item: "26-035", availability: "in_stock", price: 400 }, { item: "26-033", availability: "in_stock", price: 400 },
   { item: "26-069", availability: "in_stock", price: 1400, webPrice: 1500, title: "Mats", freightClass: "pallet" }, { item: "26-070", availability: "in_stock", price: 1400, webPrice: 1500, title: "Mats", freightClass: "pallet" }] };
@@ -18,7 +18,7 @@ globalThis.fetch = async (u, o = {}) => { u = String(u); calls.push([o.method ||
   if (u.includes("/orders/O3")) return new Response(JSON.stringify({ order: { state: "OPEN", tenders: [{ id: "t" }] } }));
   return new Response("{}"); };
 const env = { CK: KV(), SQUARE_TOKEN: "x", SQUARE_SIG_KEY: "sigkey", WEBHOOK_URL: "https://w.example/square/webhook" };
-const ok = []; const T = (n, v) => ok.push([n, v]);
+const ok = []; const T = (n, v, x) => ok.push([n + (v ? "" : (x ? " :: " + x : "")), v]);
 let r = await handle(new Request("https://w.example/buy/26-035"), env); T("in stock → redirect to Square", r.status === 302 && r.headers.get("location") === "https://sandbox.square.link/u/X");
 r = await handle(new Request("https://w.example/buy/26-033"), env); T("sold in links → refused", r.status === 409);
 r = await handle(new Request("https://w.example/buy/26-042"), env); T("big equipment → refused", r.status === 409);
@@ -48,7 +48,7 @@ r = await post({ ref: "bad", items: ["26-069"], fulfillment: "pickup" }); T("bad
 const ev2 = JSON.stringify({ event_id: "E2", type: "payment.updated", data: { object: { payment: { status: "COMPLETED", order_id: "O9" } } } });
 const sig2 = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(env.WEBHOOK_URL + ev2)))));
 r = await handle(new Request(env.WEBHOOK_URL, { method: "POST", body: ev2, headers: { "x-square-hmacsha256-signature": sig2 } }), env); const b2 = await r.json();
-T("paid order → every unit marked sold", Array.isArray(b2.sold) && !!(await env.CK.get("sold:26-069")));
+T("paid order → every unit marked sold", b2.status === "COMPLETED" && !!(await env.CK.get("sold:26-069")));
 r = await post({ ref: "O-AFTER1", items: ["26-069"], fulfillment: "pickup" }); T("after payment the unit can't be bought again", r.status === 409);
 T("still sandbox only", !calls.some(c => c[1].includes("connect.squareup.com")));
 r = await handle(new Request("https://w.example/checkout", { method: "OPTIONS" }), env); T("CORS preflight answered", r.status === 204 && r.headers.get("access-control-allow-origin") === "*");
@@ -56,4 +56,26 @@ r = await post({ ref: "bad2", items: ["26-069"], fulfillment: "pickup" }); T("er
 const savedFetch = globalThis.fetch; globalThis.fetch = async (u, o = {}) => String(u).startsWith("https://sce406.com/checkout.json") ? new Response("<!DOCTYPE html><html></html>", { headers: { "content-type": "text/html" } }) : savedFetch(u, o);
 r = await post({ ref: "O-HTML01", items: ["26-070"], fulfillment: "pickup" }); T("site returns HTML for a missing file → no crash, checkout still works", r.status === 200 && !!(await r.json()).url);
 globalThis.fetch = savedFetch;
+// --- ACH bank transfer (Square payment links): PENDING holds the units, FAILED releases, COMPLETED sells ---
+const sigOf = async b => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(env.WEBHOOK_URL + b)))));
+const hook = async (id, status) => { const b = JSON.stringify({ event_id: id, type: "payment.updated", data: { object: { payment: { id: "P" + id, status, order_id: "OACH", source_type: "BANK_ACCOUNT" } } } }); return (await handle(new Request(env.WEBHOOK_URL, { method: "POST", body: b, headers: { "x-square-hmacsha256-signature": await sigOf(b) } }), env)).json(); };
+await env.CK.put("ord:OACH", JSON.stringify({ items: ["26-071"], ref: "O-ACH001", link: "PLA" }));
+feed.inventory.push({ item: "26-071", availability: "in_stock", price: 500, title: "Bucket", freightClass: "pallet", category: "skid-attachments" });
+await hook("A1", "PENDING"); r = await post({ ref: "O-ACH002", items: ["26-071"], fulfillment: "pickup" }); T("ACH pending → unit held, second buyer refused", r.status === 409 && (await r.json()).reason === "pending_payment");
+let stj = await (await handle(new Request("https://w.example/status"), env)).json(); T("status shows held unit + order pending_bank_transfer", !!stj.holds["26-071"] && stj.orders["O-ACH001"].status === "pending_bank_transfer");
+await hook("A2", "FAILED"); stj = await (await handle(new Request("https://w.example/status"), env)).json(); T("ACH failed → hold released, order payment_failed", !stj.holds["26-071"] && stj.orders["O-ACH001"].status === "payment_failed" && !stj.sold["26-071"]);
+await hook("A3", "PENDING"); await hook("A4", "COMPLETED"); stj = await (await handle(new Request("https://w.example/status"), env)).json(); T("ACH completed → sold, order paid (method ach)", !!stj.sold["26-071"] && stj.orders["O-ACH001"].status === "paid" && stj.orders["O-ACH001"].method === "ach");
+T("payment links accept cards + ACH bank transfer", posted[0].checkout_options.accepted_payment_methods.bank_account === true);
+// --- real-time carrier quote (uShip, mocked) ---
+r = await handle(new Request("https://w.example/freight", { method: "POST", body: JSON.stringify({ items: ["26-071"], zip: "84060" }) }), env); T("freight: no key → not_configured (503)", r.status === 503);
+FRJ.commercial.markupPct = 10; FRJ.commercial.handling = 75; FRJ.shipDefaults = { "skid-attachments": { weightLbs: 350, dims: "60x40x30" } };
+const env2 = { ...env, USHIP_KEY: "k", USHIP_API: "https://ush.example" }; let ushipBody = null;
+const f0 = globalThis.fetch; globalThis.fetch = async (u, o = {}) => { u = String(u);
+  if (u === "https://ush.example/v2/raterequests") { ushipBody = JSON.parse(o.body); return new Response("", { status: 201, headers: { location: "https://ush.example/v2/raterequests/RR1" } }); }
+  if (u === "https://ush.example/v2/raterequests/RR1/rates") return new Response(JSON.stringify({ items: [{ id: "R2", total: { amount: 412.5 }, carrier: { name: "Carrier B" }, transitDays: 4 }, { id: "R1", total: { amount: 380 }, carrier: { name: "Carrier A" }, transitDays: 5 }] }));
+  return f0(u, o); };
+r = await handle(new Request("https://w.example/freight", { method: "POST", body: JSON.stringify({ items: ["26-071"], zip: "84060", locationType: "Residence", liftgate: true }) }), env2); const fq = await r.json();
+T("freight: cheapest carrier + 10% + $75, rounded to $25", fq.ok && fq.amount === 500 && fq.carrier === "Carrier A" && fq.estimatedDims === true, JSON.stringify(fq));
+T("freight request: grams/meters, residential + liftgate accessorials", ushipBody.items[0].weightInGrams === 158757 && Math.abs(ushipBody.items[0].lengthInMeters - 1.524) < 0.001 && ushipBody.route.items[1].accessorials.includes("LiftgateRequired") && ushipBody.route.items[1].address.type === "Residence");
+globalThis.fetch = f0;
 for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); process.exit(ok.every(x => x[1]) ? 0 : 1);

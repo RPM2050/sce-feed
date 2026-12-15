@@ -31,6 +31,38 @@ async function freightQuote(F, items, zip, mode) {
   const c = O.rates[cls]; const amt = Math.max(c.min, c.base + c.perMile * mi) * (1 + (items.length - 1) * ((O.perUnit || {})[cls] || 1));
   return { ok: true, amount: Math.ceil(amt / FR.rounding) * FR.rounding, miles: mi };
 }
+// Real-time carrier quote (uShip LTL Direct). Dimensions/weights come from RPM per item (shipWeightLbs, shipDims "LxWxH" inches),
+// else freight.json shipDefaults per category (flagged estimated). The customer sees it as an ESTIMATE; checkout re-quotes server-side.
+export async function carrierQuote(env, F, b) {
+  if (!env.USHIP_KEY) return { ok: false, reason: "not_configured" };
+  if (!/^[0-9]{5}$/.test(String(b.zip || ""))) return { ok: false, reason: "zip" };
+  const FR = await safeJson(SITE + "/freight.json", null); if (!FR) return { ok: false, reason: "rules" };
+  const items = (b.items || []).map(String).slice(0, 20); if (!items.length) return { ok: false, reason: "items" };
+  const units = []; let estimatedDims = false;
+  for (const it of items) { const inv = (F.inventory || []).find(i => i.item === it); if (!inv) return { ok: false, reason: "not available", item: it };
+    let w = inv.shipWeightLbs, d = inv.shipDims; const def = (FR.shipDefaults || {})[inv.category || ""] || (FR.shipDefaults || {})[b.category || ""] || null;
+    if (!w || !d) { if (!def) return { ok: false, reason: "no_ship_specs", item: it }; w = w || def.weightLbs; d = d || def.dims; estimatedDims = true; }
+    const [L, W, H] = String(d).split(/x/i).map(Number); units.push({ w, L, W, H, desc: (inv.title || it).slice(0, 60) }); }
+  const API = env.USHIP_API || "https://api.ushipsandbox.com", hdr = { Authorization: "Bearer " + env.USHIP_KEY, "Content-Type": "application/json" };
+  const day = d => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
+  const body = { route: { items: [
+      { routePointType: "Pickup", address: { postalCode: "59833", country: "US", type: "Business" }, timeFrame: { earliestArrival: day(2), latestArrival: day(7), timeFrameType: "BetweenDates" } },
+      { routePointType: "Delivery", address: { postalCode: String(b.zip), country: "US", type: /resid/i.test(b.locationType || "") ? "Residence" : "Business" },
+        accessorials: [b.liftgate ? "LiftgateRequired" : null, /resid/i.test(b.locationType || "") ? "ResidentialDelivery" : null].filter(Boolean) } ] },
+    items: units.map(x => ({ unitCount: 1, handlingUnit: "Pallets48x40Inches", description: x.desc, weightInGrams: Math.round(x.w * 453.592),
+      lengthInMeters: +(x.L * 0.0254).toFixed(3), widthInMeters: +(x.W * 0.0254).toFixed(3), heightInMeters: +(x.H * 0.0254).toFixed(3), stackable: false, hazardous: false })) };
+  const cr = await fetch(API + "/v2/raterequests", { method: "POST", headers: hdr, body: JSON.stringify(body) });
+  if (cr.status !== 201 && cr.status !== 200) return { ok: false, reason: "carrier", status: cr.status };
+  const loc = cr.headers.get("location") || ""; const id = loc.split("/").filter(Boolean).pop(); if (!id) return { ok: false, reason: "carrier" };
+  let rates = [];
+  for (let k = 0; k < 4 && !rates.length; k++) { if (k) await new Promise(r => setTimeout(r, 1500));
+    const rr = await fetch(API + "/v2/raterequests/" + id + "/rates", { headers: hdr }); const jj = rr.ok ? await rr.json() : {}; rates = (jj.items || []).filter(x => x && (x.total || x.price)); }
+  if (!rates.length) return { ok: false, reason: "no_rates" };
+  const amt = r => Number(((r.total || r.price || {}).amount) ?? (r.total || r.price || 0));
+  const best = rates.sort((a, c) => amt(a) - amt(c))[0], C = FR.commercial || {};
+  const total = Math.ceil((amt(best) * (1 + (C.markupPct || 0) / 100) + (C.handling || 0)) / (FR.rounding || 25)) * (FR.rounding || 25);
+  return { ok: true, amount: total, carrier: best.carrier && (best.carrier.name || best.carrier) || "", transitDays: best.transitDays || null, rateId: best.id || "", estimatedDims, rateRequest: id };
+}
 export async function handle(req, env) {
   const u = new URL(req.url);
   // Buy: checks stock right before sending the buyer to Square – sold (KV), not in stock (RPM feed) or price mismatch → no link
@@ -48,10 +80,23 @@ export async function handle(req, env) {
     const ev = JSON.parse(body); const obj = ev.data && ev.data.object || {};
     const pay = obj.payment, ord = obj.order_updated || obj.order;
     const orderId = (pay && (pay.status === "COMPLETED" || pay.status === "APPROVED") && pay.order_id) || (ord && ord.order_id);
-    if (!orderId) return j({ ok: true, ignored: ev.type });
     if (await env.CK.get("seen:" + ev.event_id)) return j({ ok: true, duplicate: true });   // Square retries – handle once
-    const ordRec = await env.CK.get("ord:" + orderId);
-    if (ordRec) { const o = JSON.parse(ordRec);
+    const ordRec = await env.CK.get("ord:" + (orderId || (pay && pay.order_id)));
+    if (ordRec && pay && pay.order_id) {   // order-flow orders: act on payment events only (ACH = PENDING first, COMPLETED or FAILED later)
+      const o = JSON.parse(ordRec); if (await env.CK.get("seen:" + ev.event_id)) return j({ ok: true, duplicate: true });
+      const at = new Date().toISOString(), st = pay.status, ach = pay.source_type === "BANK_ACCOUNT";
+      if (st === "COMPLETED" || st === "APPROVED") { for (const it of o.items) { await env.CK.put("sold:" + it, at); await env.CK.delete("hold:" + it); }
+        await env.CK.put("ostat:" + o.ref, JSON.stringify({ status: "paid", method: ach ? "ach" : "card", items: o.items, at, payment: pay.id || "" }));
+        if (o.link) await sq(env, "DELETE", "/online-checkout/payment-links/" + o.link); }
+      else if (st === "PENDING") { for (const it of o.items) await env.CK.put("hold:" + it, JSON.stringify({ ref: o.ref, at }));
+        await env.CK.put("ostat:" + o.ref, JSON.stringify({ status: "pending_bank_transfer", method: "ach", items: o.items, at })); }
+      else if (st === "FAILED" || st === "CANCELED") { for (const it of o.items) await env.CK.delete("hold:" + it);
+        await env.CK.put("ostat:" + o.ref, JSON.stringify({ status: "payment_failed", method: ach ? "ach" : "card", items: o.items, at })); }
+      await env.CK.put("seen:" + ev.event_id, "1", { expirationTtl: 7 * 86400 });
+      return j({ ok: true, ref: o.ref, status: st }); }
+    if (ordRec) return j({ ok: true, ignored: "order event – waiting for the payment event" });
+    if (!orderId) return j({ ok: true, ignored: ev.type });
+    if (false) { const o = JSON.parse(ordRec);
       if (!pay) { const q = (await sq(env, "GET", "/orders/" + orderId)).order || {}; if (!(q.tenders || []).length && q.state !== "COMPLETED") return j({ ok: true, unpaid: true }); }
       const at = new Date().toISOString(); for (const it of o.items) await env.CK.put("sold:" + it, at);
       await env.CK.put("seen:" + ev.event_id, "1", { expirationTtl: 7 * 86400 });
@@ -80,6 +125,7 @@ export async function handle(req, env) {
     const [F, L] = await Promise.all([feed(), links(env)]); const lines = [];
     for (const it of items) {
       if (await env.CK.get("sold:" + it) || (L.items || {})[it]?.sold) return j({ ok: false, reason: "sold", item: it }, 409);
+      if (await env.CK.get("hold:" + it)) return j({ ok: false, reason: "pending_payment", item: it }, 409);   // someone's bank transfer is clearing
       const inv = (F.inventory || []).find(i => i.item === it);
       if (!inv || inv.availability !== "in_stock") return j({ ok: false, reason: "not available", item: it }, 409);
       const price = typeof inv.webPrice === "number" ? inv.webPrice : inv.price;
@@ -94,14 +140,24 @@ export async function handle(req, env) {
     const loc = env.SQUARE_LOCATION || ((await sq(env, "GET", "/locations")).locations || []).find(l => l.status === "ACTIVE")?.id;
     const r = await sq(env, "POST", "/online-checkout/payment-links", { idempotency_key: b.ref,
       order: { location_id: loc, reference_id: b.ref, line_items: lines, metadata: Object.fromEntries(Object.entries({ items: items.join(" "), fulfillment: b.fulfillment, zip: String(b.zip || "") }).filter(([, v]) => v)) },
-      checkout_options: { ask_for_shipping_address: b.fulfillment !== "pickup" } });
+      checkout_options: { ask_for_shipping_address: b.fulfillment !== "pickup", accepted_payment_methods: { apple_pay: true, google_pay: true, bank_account: true, cash_app_pay: false, afterpay_clearpay: false } } });
+    await env.CK.put("ostat:" + b.ref, JSON.stringify({ status: "awaiting_payment", items, at: new Date().toISOString() }), { expirationTtl: 30 * 86400 });
     const pl = r.payment_link; if (!pl || !pl.url) return j({ ok: false, reason: "square", detail: ((r.errors || [])[0] || {}).detail || "", field: ((r.errors || [])[0] || {}).field || "", loc: !!loc }, 502);
     const out = { ok: true, url: pl.url, ref: b.ref };
     await env.CK.put("ord:" + pl.order_id, JSON.stringify({ items, ref: b.ref, link: pl.id }), { expirationTtl: 30 * 86400 });
     await env.CK.put("ref:" + b.ref, JSON.stringify(out), { expirationTtl: 30 * 86400 });
     return new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": "no-store", ...cors } });
   }
-  if (u.pathname === "/status") { const j = (o) => new Response(JSON.stringify(o), { headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } }); const out = {}; for (const k of (await env.CK.list({ prefix: "sold:" })).keys) out[k.name.slice(5)] = await env.CK.get(k.name); return j({ env: "sandbox", sold: out }); }
+  if (u.pathname === "/freight" && req.method === "POST") {
+    const j2 = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
+    let b; try { b = await req.json(); } catch (e) { return j2({ ok: false, reason: "bad request" }, 400); }
+    const q = await carrierQuote(env, await feed(), b); return j2(q, q.ok ? 200 : (q.reason === "not_configured" ? 503 : 409));
+  }
+  if (u.pathname === "/status") { const j = (o) => new Response(JSON.stringify(o), { headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } }); const out = {}, holds = {}, orders = {};
+    for (const k of (await env.CK.list({ prefix: "sold:" })).keys) out[k.name.slice(5)] = await env.CK.get(k.name);
+    for (const k of (await env.CK.list({ prefix: "hold:" })).keys) holds[k.name.slice(5)] = JSON.parse(await env.CK.get(k.name));
+    for (const k of (await env.CK.list({ prefix: "ostat:" })).keys) orders[k.name.slice(6)] = JSON.parse(await env.CK.get(k.name));
+    return j({ env: env.ENV_NAME || "sandbox", sold: out, holds, orders }); }
   return j({ ok: false }, 404);
 }
 export default { fetch: (req, env) => handle(req, env).catch(e => new Response(JSON.stringify({ ok: false, error: "server", detail: String(e && e.message || e).slice(0, 200) }), { status: 500, headers: { "content-type": "application/json", "access-control-allow-origin": "*" } })) };   // sandbox: short error detail for debugging
