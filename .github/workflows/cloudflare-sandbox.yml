@@ -21,7 +21,7 @@ jobs:
         run: cd cloudflare && node test.mjs
       - name: Preview site copy (Cloudflare Pages, *.pages.dev only)
         run: |
-          mkdir -p /tmp/site && cp -r index.html feed.json checkout.json img media photos vin /tmp/site/ 2>/dev/null || true
+          mkdir -p /tmp/site && cp -r index.html feed.json checkout.json freight.json zip3.json zip5-local.json payments.json order.js order.css catalog.js catalog.css img media photos vin /tmp/site/ 2>/dev/null || true
           npx -y wrangler@4 pages project create sce406-preview --production-branch=main 2>/dev/null || true
           npx -y wrangler@4 pages deploy /tmp/site --project-name=sce406-preview --branch=main --commit-dirty=true
       - name: KV namespace

@@ -3,3 +3,8 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 # kv id is filled in by the deploy workflow (namespace created on first run); no routes / no custom domain – sce406.com DNS untouched
+
+[vars]
+ENV_NAME = "sandbox"
+ALLOW_DEMO_ROUTING = "1"   # sandbox only: public Nominatim/OSRM demo routing; production uses ORS_KEY
+RULES_URL = "https://sce406-preview.pages.dev"   # sandbox reads delivery/freight rules from the preview copy; production reads sce406.com

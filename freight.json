@@ -13,24 +13,24 @@
  },
  "local": {
   "label": "SCE406 local delivery",
-  "approved": false,
-  "maxMiles": 150,
-  "rates": {
-   "machine": {
-    "base": 150,
-    "perMile": 2.5,
-    "min": 250
-   },
-   "pallet": {
-    "base": 125,
-    "perMile": 0.9,
-    "min": 175
-   }
-  },
-  "perUnit": {
-   "machine": 1,
-   "pallet": 0.35
-  }
+  "approved": true,
+  "_approved": "Rob Dec 15 (Hub G-SCE-1215-DELIVERY-RATE): $75 + $3 per ONE-WAY road mile from Florence, up to 100 road miles; beyond \u2192 commercial freight / manual quote",
+  "pricing": "perMile",
+  "base": 75,
+  "perMile": 3,
+  "maxMiles": 100,
+  "perDelivery": true,
+  "estimateRoadFactor": 1.2,
+  "accessOptions": [
+   "Paved or good gravel drive",
+   "Dirt, steep or narrow drive",
+   "Gate or tight turn (tell us the width)"
+  ],
+  "unloadOptions": [
+   "You unload it (we bring ramps)",
+   "You have a forklift or tractor with forks",
+   "Not sure \u2013 call me"
+  ]
  },
  "commercial": {
   "label": "Commercial freight \u2013 regional & nationwide",

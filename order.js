@@ -12,16 +12,18 @@
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $$=n=>"$"+Math.round(n).toLocaleString("en-US");
 const PREVIEW=!/(^|\.)sce406\.com$/.test(location.hostname);          // private preview / local test, never the public site
-let FR=null, Z3=null, PM=null;
+let FR=null, Z3=null, PM=null, Z5=null;
 const ld=(u,cb)=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(cb).catch(()=>{});
-ld("freight.json",d=>{FR=d;}); ld("zip3.json",d=>{Z3=d;}); ld("payments.json",d=>{PM=d;});
+ld("freight.json",d=>{FR=d;}); ld("zip3.json",d=>{Z3=d;}); ld("payments.json",d=>{PM=d;}); ld("zip5-local.json",d=>{Z5=d;});
 
 function units(m){ const inv=(window.sceFeed&&window.sceFeed.inventory)||[];
   return (m.inStock||[]).map(id=>{ const i=inv.find(x=>x.item===id)||{}; return {id,title:i.title||("Item "+id),price:typeof i.webPrice==="number"?i.webPrice:(typeof i.price==="number"?i.price:m.price)}; })
     .filter(u=>typeof u.price==="number").sort((a,b)=>a.price-b.price||a.id.localeCompare(b.id)); }
-function miles(zip){ if(!FR||!Z3) return null; const p=Z3[String(zip).slice(0,3)]; if(!p) return null;
+function miles(zip,factor){ if(!FR) return null; const p=(Z5&&Z5[String(zip)])||(Z3&&Z3[String(zip).slice(0,3)]); if(!p) return null;
   const R=3958.8, r=x=>x*Math.PI/180, a=FR.origin, dl=r(p[0]-a.lat), dn=r(p[1]-a.lon);
-  const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(p[0]))*Math.sin(dn/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))*FR.roadFactor); }
+  const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(p[0]))*Math.sin(dn/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))*(factor||FR.roadFactor)); }
+// Local delivery (Rob Dec 15): $75 + $3 per one-way road mile from Florence, ≤100 road miles, one fee per delivery.
+function localFee(L,mi){ return L.base+L.perMile*Math.ceil(mi); }
 // Three options (Rob Dec 15 12:48): pickup (free, no MT sales tax) · SCE406 local delivery · commercial freight.
 // Rates are internal placeholders: a dollar figure reaches the customer ONLY when that option's rates are approved.
 // -> {mode, opt:"pickup"|"local"|"commercial"|"none", amount?(customer-visible), internal?(placeholder, never shown), miles?, label, ok}
@@ -30,6 +32,11 @@ function freight(m,qty,ful,zip){
   const cls=FR&&FR.byCategory?FR.byCategory[m.category]:undefined;
   if(cls===null) return {opt:"none",mode:"none",label:"Pickup only for this item",ok:false};
   if(!/^\d{5}$/.test(zip||"")) return {opt:ful,mode:"zip",label:"Enter your 5-digit ZIP code",ok:false};
+  const L=FR&&FR.local;
+  if(ful==="local"&&L&&L.pricing==="perMile"){ const mi=miles(zip,L.estimateRoadFactor);
+    if(mi==null) return {opt:"local",mode:"quote",label:"We'll confirm the delivery price from your address within 1 business day",ok:true};
+    if(mi>L.maxMiles) return {opt:"local",mode:"outside",miles:mi,label:"That ZIP is more than "+L.maxMiles+" road miles from Florence – choose commercial freight and we'll quote it.",ok:false};
+    return {opt:"local",mode:"estimate",amount:localFee(L,mi),miles:mi,label:"Estimated by ZIP · about "+mi+" road miles from Florence ($"+L.base+" + $"+L.perMile+"/mile). Your exact price comes from your street address before you pay.",ok:true}; }
   const mi=miles(zip), O=FR&&FR[ful==="local"?"local":"commercial"];
   if(mi==null||!O) return {opt:ful,mode:"quote",label:"We'll confirm delivery cost within 1 business day",ok:true};
   if(ful==="local"&&mi>O.maxMiles) return {opt:"local",mode:"outside",miles:mi,label:"That ZIP is outside our local delivery area (about "+O.maxMiles+" miles from Florence) – choose commercial freight.",ok:false};
@@ -52,9 +59,12 @@ function mount(m,box,api){ if(!box) return;
     const unitPrice=so?m.price:(sel[0]?sel[0].price:null), sub=typeof unitPrice==="number"?unitPrice*qty:null;
     let fr=freight(m,qty,st.ful,st.zip);
     if(st.ful==="commercial"&&st.live&&st.live.key===[st.zip,st.loc,st.lift,qty].join("|")){ if(st.live.ok) fr={opt:"commercial",mode:"live",amount:st.live.amount,label:"Carrier estimate"+(st.live.carrier?" · "+st.live.carrier:"")+(st.live.transitDays?" · about "+st.live.transitDays+" days in transit":"")+" – confirmed before you pay",ok:true}; else if(st.live.pending) fr=Object.assign({},fr,{label:"Getting a live carrier quote…"}); }
+    if(st.ful==="local"&&st.lq&&st.lq.key===[st.zip,st.addr].join("|")){ if(st.lq.ok) fr={opt:"local",mode:"exact",amount:st.lq.amount,miles:st.lq.miles,label:"Local delivery · "+st.lq.miles+" road miles from Florence to your address",ok:true};
+      else if(st.lq.pending) fr=Object.assign({},fr,{label:"Checking road miles to your address…"});
+      else if(st.lq.reason==="outside") fr={opt:"local",mode:"outside",miles:st.lq.miles,label:"Your address is "+st.lq.miles+" road miles away – beyond our 100-mile local area. Choose commercial freight and we'll quote it.",ok:false}; }
     const frAmt=typeof fr.amount==="number"?fr.amount:null;
     const total=sub!=null&&(st.ful==="pickup"||frAmt!=null)?sub+(frAmt||0):null;
-    const payReady=!so&&api.PAY_ON&&(st.ful==="pickup"||(st.ful==="local"&&fr.mode==="estimate"));
+    const payReady=!so&&api.PAY_ON&&(st.ful==="pickup"||(st.ful==="local"&&fr.mode==="exact"));
     const opt=(v,l,sub2,dis)=>'<label class="cchk ofo'+(st.ful===v?' on':'')+'"><input type="radio" name="of-'+E(m.modelId)+'" value="'+v+'"'+(st.ful===v?' checked':'')+(dis?' disabled':'')+'> <span><b>'+l+'</b><small>'+sub2+'</small></span></label>';
     const LT=(FR&&FR.locationTypes)||[];
     const qtyCtl=so?'<div class="oq"><button type="button" data-oq="-1" aria-label="One less">−</button><output aria-live="polite">'+qty+'</output><button type="button" data-oq="1" aria-label="One more">+</button></div>'
@@ -69,6 +79,9 @@ function mount(m,box,api){ if(!box) return;
         (pickOnly?'':opt("local","SCE406 local delivery","We deliver it ourselves – western Montana and nearby."))+
         (pickOnly?'':opt("commercial","Commercial freight","Regional and nationwide by a freight carrier."))+'</div>'+
         (st.ful!=="pickup"?'<label class="ozip">Delivery ZIP code<input data-ozip inputmode="numeric" autocomplete="postal-code" maxlength="5" value="'+E(st.zip)+'"></label>':'')+
+        (st.ful==="local"?'<div class="oreq"><label>Street address<input data-oaddr autocomplete="street-address" value="'+E(st.addr||"")+'" placeholder="e.g. 123 Eastside Hwy, Corvallis"></label>'+
+          '<label>Driveway and access<select data-olacc><option value="">Choose…</option>'+((FR&&FR.local.accessOptions)||[]).map(t=>'<option'+(st.lacc===t?' selected':'')+'>'+E(t)+'</option>').join("")+'</select></label>'+
+          '<label>Unloading<select data-olun><option value="">Choose…</option>'+((FR&&FR.local.unloadOptions)||[]).map(t=>'<option'+(st.lun===t?' selected':'')+'>'+E(t)+'</option>').join("")+'</select></label></div>':'')+
         (st.ful==="commercial"?'<div class="oreq"><label>Delivery location<select data-oloc><option value="">Choose…</option>'+LT.map(t=>'<option'+(st.loc===t?' selected':'')+'>'+E(t)+'</option>').join("")+'</select></label>'+
           '<label class="cchk"><input type="checkbox" data-olift'+(st.lift?' checked':'')+'> Liftgate or unloading help needed</label>'+
           '<label>Access or timing notes <span class="ofine">(optional)</span><input data-oacc value="'+E(st.acc)+'" placeholder="e.g. gravel drive, call ahead, weekdays only"></label>'+
@@ -89,6 +102,10 @@ function mount(m,box,api){ if(!box) return;
      '<div class="cfbtn">'+(payReady?'<button type="button" class="cact prim" data-ogo="pay">Continue to secure payment</button>':'<button type="button" class="cact prim" data-ogo="req">'+(so?"Send order request":"Send order request")+'</button>')+'</div>'+
      '<p class="ofine onext">'+E(nextText(so,st.ful,fr,api.PAY_ON))+'</p></section>';
     st._calc={qty,sel,unitPrice,sub,fr,frAmt,total};
+    const lkey=[st.zip,st.addr].join("|");
+    if(api.CHECKOUT&&st.ful==="local"&&/^\d{5}$/.test(st.zip)&&(st.addr||"").trim().length>5&&(!st.lq||st.lq.key!==lkey)){ st.lq={key:lkey,pending:true};
+      fetch(api.CHECKOUT+"/local",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({items:sel.map(u=>u.id),zip:st.zip,address:st.addr})})
+       .then(r=>r.json()).catch(()=>({ok:false})).then(q=>{ if(st.lq&&st.lq.key===lkey){ st.lq=Object.assign({key:lkey},q); draw(); } }); }
     const key=[st.zip,st.loc,st.lift,qty].join("|");
     if(api.CHECKOUT&&st.ful==="commercial"&&/^\d{5}$/.test(st.zip)&&st.loc&&(!st.live||st.live.key!==key)){ st.live={key,pending:true};
       fetch(api.CHECKOUT+"/freight",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({items:sel.map(u=>u.id),zip:st.zip,locationType:st.loc,liftgate:st.lift,category:m.category})})
@@ -105,14 +122,18 @@ function mount(m,box,api){ if(!box) return;
     else if(t.dataset&&t.dataset.oneed!=null) st.need=t.value;
     else if(t.dataset&&t.dataset.oloc!=null){ st.loc=t.value; draw(); box.querySelector("[data-oloc]").focus(); }
     else if(t.dataset&&t.dataset.olift!=null){ st.lift=t.checked; draw(); box.querySelector("[data-olift]").focus(); }
-    else if(t.dataset&&t.dataset.oacc!=null) st.acc=t.value; };
+    else if(t.dataset&&t.dataset.oacc!=null) st.acc=t.value;
+    else if(t.dataset&&t.dataset.oaddr!=null){ st.addr=t.value.slice(0,160); draw(); }
+    else if(t.dataset&&t.dataset.olacc!=null){ st.lacc=t.value; draw(); box.querySelector("[data-olacc]").focus(); }
+    else if(t.dataset&&t.dataset.olun!=null){ st.lun=t.value; draw(); box.querySelector("[data-olun]").focus(); } };
   box.oninput=ev=>{ const t=ev.target; if(t.dataset&&t.dataset.ozip!=null){ st.zip=t.value.replace(/\D/g,"").slice(0,5); if(st.zip.length===5||st.zip.length===0){ draw(); const z=box.querySelector("[data-ozip]"); z.focus(); z.setSelectionRange(z.value.length,z.value.length); } } };
   if(window.__sceOrderFocus){ window.__sceOrderFocus=false; setTimeout(()=>{ box.scrollIntoView({block:"start"}); const h=box.querySelector("h2"); if(h){ h.tabIndex=-1; h.focus(); } },50); }
   window.__sceOrderUnit=null; }
 
 function nextText(so,ful,fr,pay){
   if(so) return "What happens next: we confirm supplier availability, price and lead time and send a written quote. You approve it before anything is ordered or charged.";
-  if(pay&&(ful==="pickup"||fr.mode==="estimate")) return "Payment is handled securely by Square. After payment we confirm pickup or delivery with you.";
+  if(pay&&(ful==="pickup"||fr.mode==="exact")) return "Payment is handled securely by Square. After payment we confirm pickup or delivery with you.";
+  if(ful==="local"&&fr&&(fr.mode==="estimate"||fr.mode==="exact")) return "What happens next: we check the road miles to your address, confirm the delivery day and send you one secure Square payment link for equipment and delivery. Nothing is charged until you pay that link.";
   if(ful==="local") return "What happens next: we confirm the delivery price and day within 1 business day and send you one secure Square payment link for equipment and delivery. Nothing is charged until you pay that link.";
   if(ful==="commercial") return "What happens next: we get a carrier quote for your ZIP and delivery needs within 1 business day and send you one secure Square payment link for equipment and freight. Nothing is charged until you pay that link.";
   return "What happens next: we confirm it's ready and send you a secure Square payment link, then set your pickup time in Florence. Nothing is charged until you pay that link."; }
@@ -131,6 +152,7 @@ async function submit(m,box,st,so,how,api,draw){
   const fail=t=>{ er.textContent=t; er.hidden=false; er.focus&&er.focus(); };
   if(st.ful!=="pickup"&&!/^\d{5}$/.test(st.zip)) return fail("Please enter your 5-digit ZIP code for delivery.");
   if(st.ful==="local"&&c.fr.mode==="outside") return fail("That ZIP is outside our local delivery area – please choose commercial freight.");
+  if(st.ful==="local"&&!so&&((st.addr||"").trim().length<6||!st.lacc||!st.lun)) return fail("Please add your street address, driveway access and how it will be unloaded so we can plan the delivery.");
   if(st.ful==="commercial"&&!st.loc) return fail("Please choose the delivery location type so the carrier can quote it.");
   if(!v("on")||!v("oc")||!ok) return fail("Please add your name, a phone or email and tick the contact box.");
   er.hidden=true;
@@ -140,10 +162,10 @@ async function submit(m,box,st,so,how,api,draw){
     catalogId:m.modelId,productName:m.name,availabilityState:m.availability.state,rpmItemIds:c.sel.map(u=>u.id).join(" "),
     customerName:v("on"),customerContact:v("oc"),zip:st.ful!=="pickup"?st.zip:"",notes:so&&st.need?"Needed: "+st.need:"",consent:"yes",source:"SCE406 order flow"+(PREVIEW?" (preview)":""),
     fulfillment:st.ful==="pickup"?"Pickup in Florence, MT":st.ful==="local"?"SCE406 local delivery":"Commercial freight",
-    quantity:c.qty,unitPrice:c.unitPrice==null?"":c.unitPrice,subtotal:c.sub==null?"":c.sub,freightMode:st.ful==="pickup"?"pickup":(c.fr.mode==="estimate"?st.ful+"-estimate":st.ful+"-quote"),freightEstimate:c.frAmt==null?"":c.frAmt,total:c.total==null?"":c.total,
+    quantity:c.qty,unitPrice:c.unitPrice==null?"":c.unitPrice,subtotal:c.sub==null?"":c.sub,freightMode:st.ful==="pickup"?"pickup":(c.fr.mode==="estimate"||c.fr.mode==="exact"||c.fr.mode==="live"?st.ful+"-"+c.fr.mode:st.ful+"-quote"),freightEstimate:c.frAmt==null?"":c.frAmt,total:c.total==null?"":c.total,
     status:"new",
     nextStep:so?"Confirm supplier availability, price and lead time; send written quote":st.ful==="commercial"?"Get carrier quote to "+st.zip+" ("+st.loc+(st.lift?", liftgate":"")+"), then send one Square link (equipment + freight)":(st.ful==="local"&&frMode!=="estimate")?"Set local delivery price/day to "+st.zip+", then send one Square link":"Send Square payment link; set pickup/delivery time",
-    deliveryType:st.ful,deliveryNeeds:st.ful==="commercial"?[st.loc,st.lift?"liftgate/unloading help":"",st.acc].filter(Boolean).join(" | "):"",
+    deliveryType:st.ful,deliveryNeeds:st.ful==="commercial"?[st.loc,st.lift?"liftgate/unloading help":"",st.acc].filter(Boolean).join(" | "):st.ful==="local"?[st.addr,st.lacc,st.lun].filter(Boolean).join(" | "):"",
     internalFreightEstimate:c.fr.internal==null?"":c.fr.internal,internalMiles:c.fr.miles==null?"":c.fr.miles,
     paymentMethod:so?"":st.pay};
   rec.replyDraft=draftReply(so,rec,v("on").split(/\s+/)[0]);

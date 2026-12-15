@@ -4,7 +4,7 @@ const links = { items: { "26-035": { id: "PL3", url: "https://sandbox.square.lin
 const feed = { inventory: [{ item: "26-035", availability: "in_stock", price: 400 }, { item: "26-033", availability: "in_stock", price: 400 },
   { item: "26-069", availability: "in_stock", price: 1400, webPrice: 1500, title: "Mats", freightClass: "pallet" }, { item: "26-070", availability: "in_stock", price: 1400, webPrice: 1500, title: "Mats", freightClass: "pallet" }] };
 let FRJ = { origin: { lat: 46.633, lon: -114.079 }, roadFactor: 1.25, rounding: 25,
-  local: { approved: false, maxMiles: 150, rates: { pallet: { base: 125, perMile: 0.9, min: 175 } }, perUnit: { pallet: 0.35 } },
+  local: { approved: false, pricing: "perMile", base: 75, perMile: 3, maxMiles: 100 },
   commercial: { approved: false, maxMiles: 3000, rates: { pallet: { base: 125, perMile: 0.9, min: 175 } }, perUnit: { pallet: 0.35 } } };
 const posted = [];
 const calls = [];
@@ -13,11 +13,13 @@ globalThis.fetch = async (u, o = {}) => { u = String(u); calls.push([o.method ||
   if (u.startsWith("https://sce406.com/feed.json")) return new Response(JSON.stringify(feed));
   if (u.startsWith("https://sce406.com/freight.json")) return new Response(JSON.stringify(FRJ));
   if (u.startsWith("https://sce406.com/zip3.json")) return new Response(JSON.stringify({ "840": [40.625, -111.421], "598": [47.015, -114.267] }));
+  if (u.startsWith("https://nominatim.openstreetmap.org/")) { const q = decodeURIComponent(u.split("q=")[1]); return new Response(JSON.stringify(/Nowhere/.test(q) ? [] : /Park City|84060/.test(q) ? [{ lat: "40.64", lon: "-111.49" }] : [{ lat: "46.87", lon: "-114.0" }])); }
+  if (u.startsWith("https://router.project-osrm.org/")) return new Response(JSON.stringify({ routes: [{ distance: /-111\.49/.test(u) ? 700000 : 35405 }] }));   // 22.0 mi Missoula, 435 mi Park City
   if (u.endsWith("/locations")) return new Response(JSON.stringify({ locations: [{ id: "L1", status: "ACTIVE" }] }));
   if (u.endsWith("/online-checkout/payment-links") && o.method === "POST") { posted.push(JSON.parse(o.body)); return new Response(JSON.stringify({ payment_link: { id: "PL9", url: "https://sandbox.square.link/u/ORD", order_id: "O9" } })); }
   if (u.includes("/orders/O3")) return new Response(JSON.stringify({ order: { state: "OPEN", tenders: [{ id: "t" }] } }));
   return new Response("{}"); };
-const env = { CK: KV(), SQUARE_TOKEN: "x", SQUARE_SIG_KEY: "sigkey", WEBHOOK_URL: "https://w.example/square/webhook" };
+const env = { CK: KV(), ALLOW_DEMO_ROUTING: "1", SQUARE_TOKEN: "x", SQUARE_SIG_KEY: "sigkey", WEBHOOK_URL: "https://w.example/square/webhook" };
 const ok = []; const T = (n, v, x) => ok.push([n + (v ? "" : (x ? " :: " + x : "")), v]);
 let r = await handle(new Request("https://w.example/buy/26-035"), env); T("in stock → redirect to Square", r.status === 302 && r.headers.get("location") === "https://sandbox.square.link/u/X");
 r = await handle(new Request("https://w.example/buy/26-033"), env); T("sold in links → refused", r.status === 409);
@@ -39,10 +41,21 @@ T("pickup qty 2 → one Square link", o.url === "https://sandbox.square.link/u/O
 T("uses WEBSITE price $1,500 ×2, not Marketplace", posted[0].order.line_items.length === 2 && posted[0].order.line_items.every(l => l.base_price_money.amount === 150000));
 r = await post({ ref: "O-ABC123", items: ["26-069", "26-070"], fulfillment: "pickup" }); T("same reference → same link, no second order", (await r.json()).url === o.url && posted.length === 1);
 r = await post({ ref: "O-DEL001", items: ["26-069"], fulfillment: "local", zip: "59801" }); T("local delivery with UNAPPROVED rates → quote required", r.status === 409 && (await r.json()).reason === "freight_quote_required");
-FRJ.local.approved = true; r = await post({ ref: "O-DEL003", items: ["26-069"], fulfillment: "local", zip: "84060" }); T("local outside radius → quote required", r.status === 409);
+FRJ.local.approved = true; r = await post({ ref: "O-DEL003", items: ["26-069"], fulfillment: "local", zip: "84060", address: "1 Main St, Park City UT" }); T("local beyond 100 road miles → quote required", r.status === 409);
 r = await post({ ref: "O-DEL004", items: ["26-069"], fulfillment: "commercial", zip: "84060" }); T("commercial without approved carrier rates → quote required", r.status === 409);
-r = await post({ ref: "O-DEL002", items: ["26-069"], fulfillment: "local", zip: "59801" }); o = await r.json();
-const fl = posted.at(-1).order.line_items.find(l => /delivery|Freight/.test(l.name)); T("approved local rates → delivery line added", !!o.url && fl && fl.base_price_money.amount > 0);
+r = await post({ ref: "O-DEL005", items: ["26-069"], fulfillment: "local", zip: "59801" }); T("local delivery needs a street address", r.status === 409);
+r = await post({ ref: "O-DEL002", items: ["26-069", "26-070"], fulfillment: "local", zip: "59801", address: "200 W Broadway, Missoula" }); o = await r.json();
+const fl = posted.at(-1).order.line_items.find(l => /delivery|Freight/.test(l.name)); T("local: $75 + $3 × 22 road mi = $141, ONE fee per delivery", !!o.url && fl && fl.base_price_money.amount === 14100 && /22 road miles/.test(fl.name), JSON.stringify(fl));
+const lq = await (await handle(new Request("https://w.example/local", { method: "POST", body: JSON.stringify({ items: ["26-069"], zip: "59801", address: "200 W Broadway" }) }), env)).json(); T("/local quote returns exact miles + fee", lq.ok && lq.miles === 22 && lq.amount === 141, JSON.stringify(lq));
+const bad = await handle(new Request("https://w.example/local", { method: "POST", body: JSON.stringify({ items: ["26-069"], zip: "59801", address: "Nowhere" }) }), env); T("unknown address → 409, no guessed price", bad.status === 409);
+// owner override (waiver/adjustment) – RPM calls with ADMIN_TOKEN; original + reason kept; customer charged the adjusted fee
+const adm = (b, t) => handle(new Request("https://w.example/admin/override", { method: "POST", headers: t ? { authorization: "Bearer " + t } : {}, body: JSON.stringify(b) }), env);
+T("override refused without token", (await adm({ ref: "O-OVR001", amount: 0, reason: "x" })).status === 401);
+env.ADMIN_TOKEN = "t0k"; T("override needs a reason", (await adm({ ref: "O-OVR001", amount: 0 }, "t0k")).status === 400);
+T("override saved (original kept)", (await (await adm({ ref: "O-OVR001", amount: 0, original: 141, miles: 22, reason: "Waived – repeat customer" }, "t0k")).json()).override.original === 141);
+r = await post({ ref: "O-OVR001", items: ["26-069"], fulfillment: "local", zip: "59801", address: "200 W Broadway" }); await r.json();
+T("checkout charges the overridden fee ($0)", posted.at(-1).order.line_items.find(l => /delivery/.test(l.name)).base_price_money.amount === 0);
+T("override refused once a payment link exists", (await adm({ ref: "O-OVR001", amount: 50, reason: "late change" }, "t0k")).status === 409);
 r = await post({ ref: "O-SOLD01", items: ["26-033"], fulfillment: "pickup" }); T("sold item refused", r.status === 409);
 r = await post({ ref: "bad", items: ["26-069"], fulfillment: "pickup" }); T("bad reference refused", r.status === 400);
 const ev2 = JSON.stringify({ event_id: "E2", type: "payment.updated", data: { object: { payment: { status: "COMPLETED", order_id: "O9" } } } });

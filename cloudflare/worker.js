@@ -18,9 +18,42 @@ const safeJson = async (url, empty) => { try { const r = await fetch(url + "?t="
 async function links(env) { return safeJson(LINKS, { items: {} }); }
 async function feed() { return safeJson(FEED, { inventory: [] }); }
 // Same rules as order.js, but only APPROVED rates ever produce a charge (freight.json approved:true, set by Rob).
-async function freightQuote(F, items, zip, mode) {
+// Local delivery (Rob Dec 15): $75 + $3 per one-way road mile from Florence, ≤100 road miles, one fee per delivery.
+// Road miles come from the customer's street address: OpenRouteService when ORS_KEY is set (production), else – sandbox only –
+// the public Nominatim + OSRM demo services (low volume, not for production). If routing fails the order goes to Rob for a quote.
+export function localFee(L, miles) { return L.base + L.perMile * Math.ceil(miles); }
+export async function roadMiles(env, address, zip) {
+  const q = (String(address || "").trim() + ", " + zip + ", USA").slice(0, 200), UA = { "User-Agent": "SCE406-checkout/1.0 (sce406.com)" };
+  const O = [-114.0945, 46.631];   // Florence, MT (lon, lat)
+  try {
+    if (env.ORS_KEY) {
+      const g = await (await fetch("https://api.openrouteservice.org/geocode/search?boundary.country=US&size=1&api_key=" + env.ORS_KEY + "&text=" + encodeURIComponent(q))).json();
+      const c = g.features && g.features[0] && g.features[0].geometry.coordinates; if (!c) return { ok: false, reason: "address" };
+      const r = await (await fetch("https://api.openrouteservice.org/v2/directions/driving-car?api_key=" + env.ORS_KEY + "&start=" + O.join(",") + "&end=" + c.join(","))).json();
+      const m = r.features && r.features[0] && r.features[0].properties.summary.distance; if (!m) return { ok: false, reason: "route" };
+      return { ok: true, miles: Math.round(m / 160.934) / 10, provider: "openrouteservice", point: c };
+    }
+    if (!env.ALLOW_DEMO_ROUTING) return { ok: false, reason: "not_configured" };
+    const g = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&countrycodes=us&limit=1&q=" + encodeURIComponent(q), { headers: UA })).json();
+    if (!g[0]) return { ok: false, reason: "address" };
+    const c = [Number(g[0].lon), Number(g[0].lat)];
+    const r = await (await fetch("https://router.project-osrm.org/route/v1/driving/" + O.join(",") + ";" + c.join(",") + "?overview=false", { headers: UA })).json();
+    const m = r.routes && r.routes[0] && r.routes[0].distance; if (!m) return { ok: false, reason: "route" };
+    return { ok: true, miles: Math.round(m / 160.934) / 10, provider: "osrm-demo", point: c };
+  } catch (e) { return { ok: false, reason: "routing_error" }; }
+}
+async function freightQuote(F, items, zip, mode, env, b) {
+  if (mode === "local") {
+    const FR = await safeJson(((env && env.RULES_URL) || SITE) + "/freight.json", null), L = FR && FR.local; if (!L || !L.approved || L.pricing !== "perMile") return { ok: false };
+    for (const it of items) { const inv = (F.inventory || []).find(i => i.item === it); if (inv && FR.byCategory && FR.byCategory[inv.category] === null) return { ok: false, reason: "pickup_only" }; }
+    const ov = b && b.ref && await env.CK.get("ovr:" + b.ref); if (ov) { const o = JSON.parse(ov); return { ok: true, amount: o.amount, miles: o.miles ?? null, override: o }; }
+    if (!b || !b.address || !/^[0-9]{5}$/.test(String(zip || ""))) return { ok: false, reason: "address_required" };
+    const rm = await roadMiles(env, b.address, zip); if (!rm.ok) return { ok: false, reason: rm.reason };
+    if (rm.miles > L.maxMiles) return { ok: false, reason: "outside", miles: rm.miles };
+    return { ok: true, amount: localFee(L, rm.miles), miles: rm.miles, provider: rm.provider };
+  }
   if (!/^[0-9]{5}$/.test(String(zip || "")) || (mode !== "local" && mode !== "commercial")) return { ok: false };
-  const [FR, Z3] = await Promise.all([safeJson(SITE + "/freight.json", null), safeJson(SITE + "/zip3.json", null)]);
+  const [FR, Z3] = await Promise.all([safeJson(((env && env.RULES_URL) || SITE) + "/freight.json", null), safeJson(SITE + "/zip3.json", null)]);
   const O = FR && FR[mode]; if (!O || !O.approved || !Z3) return { ok: false };                                 // only Rob-approved rates are ever charged
   const cats = items.map(it => (F.inventory || []).find(i => i.item === it)).map(i => i && i.freightClass);
   const cls = cats[0]; if (!cls || cats.some(c => c !== cls) || !O.rates || !O.rates[cls]) return { ok: false };   // RPM tags each item's freight class
@@ -36,7 +69,7 @@ async function freightQuote(F, items, zip, mode) {
 export async function carrierQuote(env, F, b) {
   if (!env.USHIP_KEY) return { ok: false, reason: "not_configured" };
   if (!/^[0-9]{5}$/.test(String(b.zip || ""))) return { ok: false, reason: "zip" };
-  const FR = await safeJson(SITE + "/freight.json", null); if (!FR) return { ok: false, reason: "rules" };
+  const FR = await safeJson(((env && env.RULES_URL) || SITE) + "/freight.json", null); if (!FR) return { ok: false, reason: "rules" };
   const items = (b.items || []).map(String).slice(0, 20); if (!items.length) return { ok: false, reason: "items" };
   const units = []; let estimatedDims = false;
   for (const it of items) { const inv = (F.inventory || []).find(i => i.item === it); if (!inv) return { ok: false, reason: "not available", item: it };
@@ -133,9 +166,9 @@ export async function handle(req, env) {
       lines.push({ name: (inv.title || "Item " + it).slice(0, 120) + " (" + it + ")", quantity: "1", base_price_money: { amount: Math.round(price * 100), currency: "USD" } });
     }
     if (b.fulfillment === "local" || b.fulfillment === "commercial") {
-      const fr = await freightQuote(F, items, b.zip, b.fulfillment);
+      const fr = await freightQuote(F, items, b.zip, b.fulfillment, env, b);
       if (!fr.ok) return j({ ok: false, reason: "freight_quote_required" }, 409);                                // rates not approved / ZIP unknown → Rob quotes
-      lines.push({ name: (b.fulfillment === "local" ? "SCE406 local delivery to " : "Freight to ") + b.zip, quantity: "1", base_price_money: { amount: Math.round(fr.amount * 100), currency: "USD" } });
+      lines.push({ name: (b.fulfillment === "local" ? "SCE406 local delivery – " + (fr.miles != null ? fr.miles + " road miles to " : "") : "Freight to ") + b.zip, quantity: "1", base_price_money: { amount: Math.round(fr.amount * 100), currency: "USD" } });
     } else if (b.fulfillment !== "pickup") return j({ ok: false, reason: "bad request" }, 400);
     const loc = env.SQUARE_LOCATION || ((await sq(env, "GET", "/locations")).locations || []).find(l => l.status === "ACTIVE")?.id;
     const r = await sq(env, "POST", "/online-checkout/payment-links", { idempotency_key: b.ref,
@@ -147,6 +180,20 @@ export async function handle(req, env) {
     await env.CK.put("ord:" + pl.order_id, JSON.stringify({ items, ref: b.ref, link: pl.id }), { expirationTtl: 30 * 86400 });
     await env.CK.put("ref:" + b.ref, JSON.stringify(out), { expirationTtl: 30 * 86400 });
     return new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": "no-store", ...cors } });
+  }
+  if (u.pathname === "/local" && req.method === "POST") {      // customer-facing exact local delivery price from street address
+    let b; try { b = await req.json(); } catch (e) { return new Response('{"ok":false}', { status: 400, headers: CORS }); }
+    const F = await feed(); const q = await freightQuote(F, (b.items || []).map(String).slice(0, 20), b.zip, "local", env, b);
+    return new Response(JSON.stringify(q), { status: q.ok ? 200 : 409, headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
+  }
+  if (u.pathname === "/admin/override" && req.method === "POST") {   // owner waiver/adjustment, called by RPM (Eng 01) with ADMIN_TOKEN
+    if (!env.ADMIN_TOKEN || req.headers.get("authorization") !== "Bearer " + env.ADMIN_TOKEN) return new Response('{"ok":false,"reason":"unauthorized"}', { status: 401 });
+    const b = await req.json().catch(() => ({}));
+    if (!/^[ROS]-[A-Z0-9]{4,12}$/.test(String(b.ref || "")) || typeof b.amount !== "number" || b.amount < 0 || !String(b.reason || "").trim()) return new Response('{"ok":false,"reason":"ref, amount and reason required"}', { status: 400 });
+    if (await env.CK.get("ref:" + b.ref)) return new Response('{"ok":false,"reason":"payment link already created – cancel it first"}', { status: 409 });
+    const rec = { amount: Math.round(b.amount * 100) / 100, original: b.original ?? null, miles: b.miles ?? null, reason: String(b.reason).slice(0, 300), by: String(b.by || "Rob").slice(0, 40), at: new Date().toISOString() };
+    await env.CK.put("ovr:" + b.ref, JSON.stringify(rec), { expirationTtl: 30 * 86400 });
+    return new Response(JSON.stringify({ ok: true, ref: b.ref, override: rec }), { headers: { "content-type": "application/json" } });
   }
   if (u.pathname === "/freight" && req.method === "POST") {
     const j2 = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
