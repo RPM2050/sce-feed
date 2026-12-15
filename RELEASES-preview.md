@@ -1,0 +1,5 @@
+# SCE406 preview releases
+| date | preview artifact version | commit | note |
+|---|---|---|---|
+| 2026-12-15 | 1797342074-5d0d | f38993d | Showroom + test intake (rollback point) |
+| 2026-12-15 | 1797360586-916d | 8db60b9 | One Shop, quote/freight on every unit, pickup/freight choice |
