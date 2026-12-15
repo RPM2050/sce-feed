@@ -25,3 +25,12 @@
 .onext{margin-top:10px}
 .order.done:focus{outline:3px solid #ff6d01;outline-offset:2px}
 .order{scroll-margin-top:90px}.ocontact .cchk{display:flex;gap:8px;align-items:flex-start;font-weight:500}.ocontact .cchk input{width:22px;height:22px;margin:0;flex:0 0 auto}
+.ofo{display:flex;gap:10px;align-items:flex-start;border:1.5px solid #d5dbd7;border-radius:10px;padding:10px 12px;background:#fff}
+.ofo.on{border-color:#12382b;box-shadow:0 0 0 1px #12382b inset}
+.ofo input{margin-top:4px;width:20px;height:20px;flex:0 0 auto}
+.ofo span{display:grid;gap:2px}.ofo small{font-size:13.5px;color:#4a564f;font-weight:400}
+.notax{display:inline-block;background:#1f5a43;color:#fff;font:700 11.5px var(--disp,system-ui);letter-spacing:.04em;text-transform:uppercase;border-radius:4px;padding:2px 6px;margin-right:4px}
+.oreq{display:grid;gap:8px;margin-top:10px}.oreq label{display:grid;gap:4px;font-weight:600}
+.oreq select,.oreq input:not([type=checkbox]){min-height:44px;padding:8px 10px;border:1.5px solid #b9c3bd;border-radius:8px;font:inherit;max-width:340px}
+.oreq .cchk{display:flex;gap:8px;align-items:center;font-weight:500}.oreq .cchk input{width:20px;height:20px}
+.ofr.outside{color:#8a1f1f}

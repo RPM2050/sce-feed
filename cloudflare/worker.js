@@ -16,17 +16,17 @@ export async function verify(sigKey, url, body, sig) {
 async function links(env) { const r = await fetch(LINKS + "?t=" + Date.now(), { cf: { cacheTtl: 0 } }); return r.ok ? r.json() : { items: {} }; }
 async function feed() { const r = await fetch(FEED + "?t=" + Date.now(), { cf: { cacheTtl: 0 } }); return r.ok ? r.json() : { inventory: [] }; }
 // Same rules as order.js, but only APPROVED rates ever produce a charge (freight.json approved:true, set by Rob).
-async function freightQuote(F, items, zip) {
-  if (!/^[0-9]{5}$/.test(String(zip || ""))) return { ok: false };
+async function freightQuote(F, items, zip, mode) {
+  if (!/^[0-9]{5}$/.test(String(zip || "")) || (mode !== "local" && mode !== "commercial")) return { ok: false };
   const [FR, Z3] = await Promise.all([fetch(SITE + "/freight.json?t=" + Date.now()).then(r => r.ok ? r.json() : null), fetch(SITE + "/zip3.json").then(r => r.ok ? r.json() : null)]);
-  if (!FR || !FR.approved || !Z3) return { ok: false };
+  const O = FR && FR[mode]; if (!O || !O.approved || !Z3) return { ok: false };                                 // only Rob-approved rates are ever charged
   const cats = items.map(it => (F.inventory || []).find(i => i.item === it)).map(i => i && i.freightClass);
-  const cls = cats[0]; if (!cls || cats.some(c => c !== cls) || !FR.classes[cls]) return { ok: false };      // RPM must tag each item's freight class
+  const cls = cats[0]; if (!cls || cats.some(c => c !== cls) || !O.rates || !O.rates[cls]) return { ok: false };   // RPM tags each item's freight class
   const p = Z3[String(zip).slice(0, 3)]; if (!p) return { ok: false };
   const R = 3958.8, r = x => x * Math.PI / 180, a = FR.origin, dl = r(p[0] - a.lat), dn = r(p[1] - a.lon);
   const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(p[0])) * Math.sin(dn / 2) ** 2, mi = Math.round(2 * R * Math.asin(Math.sqrt(h)) * FR.roadFactor);
-  if (mi > FR.maxMiles) return { ok: false };
-  const c = FR.classes[cls]; let amt = Math.max(c.min, c.base + c.perMile * mi) * (1 + (items.length - 1) * (FR.perUnit[cls] || 1));
+  if (mi > (O.maxMiles || 0)) return { ok: false };
+  const c = O.rates[cls]; const amt = Math.max(c.min, c.base + c.perMile * mi) * (1 + (items.length - 1) * ((O.perUnit || {})[cls] || 1));
   return { ok: true, amount: Math.ceil(amt / FR.rounding) * FR.rounding, miles: mi };
 }
 export async function handle(req, env) {
@@ -81,15 +81,15 @@ export async function handle(req, env) {
       if (typeof price !== "number" || price <= 0) return j({ ok: false, reason: "no price", item: it }, 409);
       lines.push({ name: (inv.title || "Item " + it).slice(0, 120) + " (" + it + ")", quantity: "1", base_money: { amount: Math.round(price * 100), currency: "USD" } });
     }
-    if (b.fulfillment === "delivery") {
-      const fr = await freightQuote(F, items, b.zip);
+    if (b.fulfillment === "local" || b.fulfillment === "commercial") {
+      const fr = await freightQuote(F, items, b.zip, b.fulfillment);
       if (!fr.ok) return j({ ok: false, reason: "freight_quote_required" }, 409);                                // rates not approved / ZIP unknown → Rob quotes
-      lines.push({ name: "Freight to " + b.zip, quantity: "1", base_money: { amount: Math.round(fr.amount * 100), currency: "USD" } });
+      lines.push({ name: (b.fulfillment === "local" ? "SCE406 local delivery to " : "Freight to ") + b.zip, quantity: "1", base_money: { amount: Math.round(fr.amount * 100), currency: "USD" } });
     } else if (b.fulfillment !== "pickup") return j({ ok: false, reason: "bad request" }, 400);
     const loc = env.SQUARE_LOCATION || ((await sq(env, "GET", "/locations")).locations || []).find(l => l.status === "ACTIVE")?.id;
     const r = await sq(env, "POST", "/online-checkout/payment-links", { idempotency_key: b.ref,
       order: { location_id: loc, reference_id: b.ref, line_items: lines, metadata: { items: items.join(" "), fulfillment: b.fulfillment, zip: String(b.zip || "") } },
-      checkout_options: { ask_for_shipping_address: b.fulfillment === "delivery" } });
+      checkout_options: { ask_for_shipping_address: b.fulfillment !== "pickup" } });
     const pl = r.payment_link; if (!pl || !pl.url) return j({ ok: false, reason: "square" }, 502);
     const out = { ok: true, url: pl.url, ref: b.ref };
     await env.CK.put("ord:" + pl.order_id, JSON.stringify({ items, ref: b.ref, link: pl.id }), { expirationTtl: 30 * 86400 });
