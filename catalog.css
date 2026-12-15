@@ -157,3 +157,4 @@
 .cful .cchk input{width:20px;height:20px}
 .cpick{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#12382b;color:#fff;font:600 13.5px var(--disp,system-ui)}
 .cpick span::before{content:"✓ ";color:#ffb37a}
+.csync{color:#5a665f;font-size:13px}

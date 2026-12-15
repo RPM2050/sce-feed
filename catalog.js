@@ -166,6 +166,8 @@ function drawShow(){ const box=$("cat-grid"); if(!box) return;
   const list=MODELS.filter(m=>pass(m)).sort(sortFn), act=["cat","series","state"].filter(k=>f[k]!=="all").length;
   box.innerHTML=list.length?list.map(cardHtml).join(""):'<p class="cempty">Nothing matches these filters yet. <button type="button" class="cact" data-act="notify" data-m="">Tell us what you need</button></p>';
   $("cat-n").innerHTML=list.length+(list.length===1?" product":" products")+(act?' · <button type="button" class="lnk" data-reset="1">Clear filters</button>':'');
+  const gen=window.sceFeed&&window.sceFeed.generated, gd=gen?new Date(gen):null;   // inventory freshness – straight from RPM's last published feed
+  if(gd&&!isNaN(gd)) $("cat-n").insertAdjacentHTML("beforeend",'<span class="csync"> · Stock updated '+E(gd.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+gd.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}))+'</span>');
   drawCmpBar(); }
 function order(m){ return ["available_now","arriving","special_order","upcoming_sourcing","notify"].indexOf(m.availability.state)*100+CATS.findIndex(c=>c[0]===m.category); }
 // persistent compare tray (Rob 17:44 #8): stays across showroom, product and item pages for this visit
