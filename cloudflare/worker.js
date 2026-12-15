@@ -84,18 +84,18 @@ export async function handle(req, env) {
       if (!inv || inv.availability !== "in_stock") return j({ ok: false, reason: "not available", item: it }, 409);
       const price = typeof inv.webPrice === "number" ? inv.webPrice : inv.price;
       if (typeof price !== "number" || price <= 0) return j({ ok: false, reason: "no price", item: it }, 409);
-      lines.push({ name: (inv.title || "Item " + it).slice(0, 120) + " (" + it + ")", quantity: "1", base_money: { amount: Math.round(price * 100), currency: "USD" } });
+      lines.push({ name: (inv.title || "Item " + it).slice(0, 120) + " (" + it + ")", quantity: "1", base_price_money: { amount: Math.round(price * 100), currency: "USD" } });
     }
     if (b.fulfillment === "local" || b.fulfillment === "commercial") {
       const fr = await freightQuote(F, items, b.zip, b.fulfillment);
       if (!fr.ok) return j({ ok: false, reason: "freight_quote_required" }, 409);                                // rates not approved / ZIP unknown → Rob quotes
-      lines.push({ name: (b.fulfillment === "local" ? "SCE406 local delivery to " : "Freight to ") + b.zip, quantity: "1", base_money: { amount: Math.round(fr.amount * 100), currency: "USD" } });
+      lines.push({ name: (b.fulfillment === "local" ? "SCE406 local delivery to " : "Freight to ") + b.zip, quantity: "1", base_price_money: { amount: Math.round(fr.amount * 100), currency: "USD" } });
     } else if (b.fulfillment !== "pickup") return j({ ok: false, reason: "bad request" }, 400);
     const loc = env.SQUARE_LOCATION || ((await sq(env, "GET", "/locations")).locations || []).find(l => l.status === "ACTIVE")?.id;
     const r = await sq(env, "POST", "/online-checkout/payment-links", { idempotency_key: b.ref,
       order: { location_id: loc, reference_id: b.ref, line_items: lines, metadata: { items: items.join(" "), fulfillment: b.fulfillment, zip: String(b.zip || "") } },
       checkout_options: { ask_for_shipping_address: b.fulfillment !== "pickup" } });
-    const pl = r.payment_link; if (!pl || !pl.url) return j({ ok: false, reason: "square" }, 502);
+    const pl = r.payment_link; if (!pl || !pl.url) return j({ ok: false, reason: "square", detail: ((r.errors || [])[0] || {}).detail || "" }, 502);
     const out = { ok: true, url: pl.url, ref: b.ref };
     await env.CK.put("ord:" + pl.order_id, JSON.stringify({ items, ref: b.ref, link: pl.id }), { expirationTtl: 30 * 86400 });
     await env.CK.put("ref:" + b.ref, JSON.stringify(out), { expirationTtl: 30 * 86400 });
