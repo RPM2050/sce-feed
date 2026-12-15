@@ -63,7 +63,7 @@ with sync_playwright() as p:
     ok(tag+"card photos all same 4:3 frame",pg.evaluate("new Set([...document.querySelectorAll('#cat-grid .cph')].map(e=>Math.round(e.getBoundingClientRect().height/e.getBoundingClientRect().width*100))).size===1"))
     ok(tag+"no Buy button while payments off",pg.evaluate("!document.querySelector('.cbtn[data-act=buy]')"))
     # back to shop route still works
-    pg.goto(B+"#shop"); pg.wait_for_timeout(500); ok(tag+"existing #shop unaffected",pg.evaluate("!document.getElementById('shopv').hidden&&document.getElementById('catv').hidden"))
+    pg.goto(B+"#shop"); pg.wait_for_timeout(500); ok(tag+"#shop now opens the Showroom (one shop)",pg.evaluate("document.getElementById('shopv').hidden&&!document.getElementById('catv').hidden"))
     pg.goto(B+"#item/26-042"); pg.wait_for_timeout(800); ok(tag+"existing item page unaffected",pg.evaluate("!document.getElementById('prod').hidden&&document.getElementById('catv').hidden"))
     pg.goto(B+"?catalog=mock#showroom"); pg.wait_for_timeout(500)
     ok(tag+"series strip: 3 boxes with stars 1-3",pg.evaluate("[...document.querySelectorAll('#cat-series .stars')].map(e=>e.textContent).join(',')")=="★,★★,★★★")

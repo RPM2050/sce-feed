@@ -18,7 +18,7 @@ const PAY_ON=false;   // live payments: Rob's approval required (Dec 10 rule). N
 const CATS=[
  ["mini-skid-steers","Mini skid steers"],["mini-excavators","Mini excavators"],["compact-loaders","Compact loaders"],
  ["crawler-dumpers","Crawler dumpers"],["carts","Golf & property carts"],["skid-attachments","Skid steer attachments"],
- ["ex-attachments","Excavator attachments"],["ground-protection","Ground protection"],["tracks","Rubber tracks"],["filter-kits","Maintenance & filter kits"]];
+ ["ex-attachments","Excavator attachments"],["ground-protection","Ground protection"],["tracks","Rubber tracks"],["filter-kits","Maintenance & filter kits"],["trucks","Work trucks"],["other","Other equipment"]];
 const CATNAME=Object.fromEntries(CATS);
 // Rob 19:14: stars = equipment CAPABILITY level, not a quality rating
 const SERIES={homestead:["Homestead Series","Residential and occasional use","★"],landowner:["Landowner Series","Acreage, farms, ranches and frequent use","★★"],professional:["Professional Series","Commercial and contractor use","★★★"]};
@@ -204,14 +204,16 @@ function comparePage(ids){ const ms=ids.map(id=>MODELS.find(m=>m.modelId===id)).
 /* ---------- nonbinding request form ---------- */
 const KIND={availability:["Request availability","Availability request"],quote:["Request a quote","Quote request"],reserve:["Request a reservation","Reservation request (nonbinding)"],interest:["Request this machine","Interest – sourcing request (nonbinding)"],
   notify:["Notify me","Notify-me request"],freight:["Freight quote","Freight quote request"],demo:["Schedule a demo","Demo request"]};
+window.sceRequest=(kind,item,title)=>{ const m=MODELS.find(x=>(x.inStock||[]).includes(item)); openForm(kind,m?m.modelId:"",m?null:(title+" (item "+item+")")); };
 function refCode(){ return "R-"+Date.now().toString(36).toUpperCase().slice(-6); }
-function openForm(kind,id){ const m=MODELS.find(x=>x.modelId===id), k=KIND[kind]||KIND.quote, d=$("cat-dlg");
-  const what=m?m.name:"";
+function openForm(kind,id,label){ const m=MODELS.find(x=>x.modelId===id), k=KIND[kind]||KIND.quote, d=$("cat-dlg");
+  const what=m?m.name:(label||"");
   const extra=kind==="interest"?'<p class="cfine">Free and nonbinding. This model is not secured yet – no deposit, price lock or delivery date is promised. We contact you only if we secure one.</p>'
    :kind==="reserve"?'<p class="cfine">Nonbinding. No payment is taken online. We confirm availability, price and timing with you personally.</p>'
    :kind==="freight"?'<p class="cfine">We reply with a freight estimate for your ZIP code. Pickup in Florence, Montana is always welcome.</p>':'';
   d.innerHTML='<form method="dialog" class="cform" novalidate><h2>'+E(k[0])+'</h2>'+(what?'<p class="cfor">'+E(what)+'</p>':'')+extra+
    '<label>Your name<input name="n" autocomplete="name" required></label><label>Phone or email<input name="c" autocomplete="email" required></label>'+
+   '<fieldset class="cful"><legend>How would you like it?</legend><label class="cchk"><input type="radio" name="ful" value="Pickup in Florence, MT"'+(kind==="freight"?'':' checked')+'> Pick up in Florence, Montana</label><label class="cchk"><input type="radio" name="ful" value="Delivery – freight quote"'+(kind==="freight"?' checked':'')+'> Deliver it – send me a freight quote</label></fieldset>'+
    '<label>ZIP code<input name="z" inputmode="numeric" autocomplete="postal-code" maxlength="10"></label>'+(what?'':'<label>What are you looking for?<input name="w" required></label>')+
    '<label>Notes<textarea name="t" rows="3"></textarea></label><label class="cchk"><input type="checkbox" name="ok" required> You may contact me about this request.</label>'+
    '<p class="cerr" role="alert" hidden>Please fill in your name, a phone or email and the consent box.</p>'+
@@ -219,10 +221,12 @@ function openForm(kind,id){ const m=MODELS.find(x=>x.modelId===id), k=KIND[kind]
   d.showModal(); const fm=d.querySelector("form"); fm.querySelector("input").focus();
   d.querySelector("[data-x]").onclick=()=>d.close();
   fm.addEventListener("submit",ev=>{ ev.preventDefault(); const v=n=>(fm.elements[n]&&fm.elements[n].value||"").trim();
-    if(!v("n")||!v("c")||!fm.elements.ok.checked||(!what&&!v("w"))){ fm.querySelector(".cerr").hidden=false; return; }
+    const ful=(fm.querySelector('input[name=ful]:checked')||{}).value||"";
+    if(!v("n")||!v("c")||!fm.elements.ok.checked||(!what&&!v("w"))||(/Delivery/.test(ful)&&!/^\d{5}/.test(v("z")))){ const er=fm.querySelector(".cerr"); er.textContent=/Delivery/.test(ful)&&!/^\d{5}/.test(v("z"))?"Please add your ZIP code so we can quote freight.":"Please fill in your name, a phone or email and the consent box."; er.hidden=false; return; }
+    fm.dataset.ful=ful;
     const ref=fm.dataset.ref||(fm.dataset.ref=refCode()), how=(ev.submitter&&ev.submitter.value)||"text";
     if(how==="rpm"){ saveToIntake(fm,d,k,m,what,ref,v); return; }
-    const body=k[1]+" "+ref+"\n"+(what?"Product: "+what+(m?" ("+m.modelId+")":"")+"\n":"Looking for: "+v("w")+"\n")+"Name: "+v("n")+"\nContact: "+v("c")+(v("z")?"\nZIP: "+v("z"):"")+(v("t")?"\nNotes: "+v("t"):"");
+    const body=k[1]+" "+ref+"\n"+(what?"Product: "+what+(m?" ("+m.modelId+")":"")+"\n":"Looking for: "+v("w")+"\n")+"How: "+(fm.dataset.ful||"")+"\nName: "+v("n")+"\nContact: "+v("c")+(v("z")?"\nZIP: "+v("z"):"")+(v("t")?"\nNotes: "+v("t"):"");
     const url=how==="email"?"mailto:"+CT.email+"?subject="+encodeURIComponent(k[1]+" "+ref+(what?" – "+what:""))+"&body="+encodeURIComponent(body):"sms:"+CT.text+"?&body="+encodeURIComponent(body);
     // Inside the Claude app a page can't open Messages/Mail by itself (Rob Dec 15): show a real link the customer taps, plus copy + our number/email.
     const app=how==="email"?"Email":"Messages", alt=how==="email"?"sms:"+CT.text+"?&body="+encodeURIComponent(body):"mailto:"+CT.email+"?subject="+encodeURIComponent(k[1]+" "+ref)+"&body="+encodeURIComponent(body);
@@ -245,7 +249,7 @@ const T=x=>"'"+String(x==null?"":x).replace(/^[=+\-@]/,"");   // stored as plain
 async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('button[value="rpm"]'), st=fm.querySelector(".cerr");
   b.disabled=true; b.textContent="Saving…"; st.hidden=true;
   const rec={requestId:ref,receivedAt:new Date().toISOString(),env:"preview-test",kind:k[1],catalogId:m?m.modelId:"",productName:what||v("w"),
-    availabilityState:m?m.availability.state:"",rpmItemIds:m?(m.inStock||[]).join(" "):"",customerName:v("n"),customerContact:v("c"),zip:v("z"),notes:v("t"),consent:"yes",source:"SCE406 Showroom preview"};
+    availabilityState:m?m.availability.state:"",rpmItemIds:m?(m.inStock||[]).join(" "):"",customerName:v("n"),customerContact:v("c"),zip:v("z"),notes:v("t"),consent:"yes",source:"SCE406 Showroom preview",fulfillment:fm.dataset.ful||""};
   let dbOk=false, sheetOk=false, codes=[];
   if(INTAKE.db){ try{ const doc=INTAKE.db.doc("requests_test/"+ref); const snap=await doc.get(); if(!snap.exists) await doc.set(rec); dbOk=true; }catch(e){ codes.push("db:"+((e&&e.code)||"error")); } }
   if(INTAKE.mcp){ try{ const got=await INTAKE.mcp.callTool("Google Sheets","get_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A:A"},{cache:false});
@@ -259,12 +263,14 @@ async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('butt
   st.textContent="Not saved – tell Claude this code: "+(codes.join(", ")||"no-store")+". Nothing was sent or charged."; }
 
 /* ---------- routing (runs after the page's own router) ---------- */
-function mine(h){ return /^#(showroom|model\/|compare\/)/.test(h); }
+const OLDCAT={"mini-skid-steers":"mini-skid-steers","mini-excavators":"mini-excavators","attachments":"skid-attachments","property-carts":"carts","trucks":"trucks","site-supplies":"ground-protection","snow-pushers":"skid-attachments","parts-upgrades":"tracks"};
+function mine(h){ return /^#(showroom|model\/|compare\/|shop$|cat\/)/.test(h); }
 function route(){ const h=decodeURIComponent(location.hash||""), v=$("catv"); if(!v) return;
   { const dl=$("cat-dlg"); if(dl&&dl.open) dl.close(); }   // a page change never leaves a form open
   if(!mine(h)){ v.hidden=true; return; }
   ["home","prod","shopv"].forEach(x=>{ const el=$(x); if(el) el.hidden=true; }); v.hidden=false;
-  document.querySelectorAll("#bnav a").forEach(a=>a.setAttribute("aria-current",String(a.dataset.v==="showroom")));
+  document.querySelectorAll("#bnav a").forEach(a=>a.setAttribute("aria-current",String(a.dataset.v==="shop")));
+  const oc=h.match(/^#cat\/(.+)$/); if(h==="#shop"||oc){ f.cat=oc?(OLDCAT[oc[1]]||"all"):"all"; f.series=f.state="all"; history.replaceState(null,"","#showroom"); }
   const mm=h.match(/^#model\/(.+)$/), cc=h.match(/^#compare\/(.+)$/);
   $("cat-show").hidden=!!(mm||cc); $("cat-model").hidden=!(mm||cc); drawCmpBar();
   if(!ready){ ($("cat-grid")||{}).innerHTML='<p class="cempty">Loading…</p>'; return; }
@@ -273,7 +279,7 @@ function route(){ const h=decodeURIComponent(location.hash||""), v=$("catv"); if
 window.addEventListener("hashchange",()=>setTimeout(route,0));
 // The page's own router may run later (e.g. after its feed loads) and re-show home; keep the showroom on top for its routes.
 if(typeof window.show==="function"){ const orig=window.show; window.show=function(v){ orig.apply(this,arguments);
-  if(mine(decodeURIComponent(location.hash||""))){ ["home","prod","shopv"].forEach(x=>{ const el=$(x); if(el) el.hidden=true; }); const c=$("catv"); if(c) c.hidden=false; document.querySelectorAll("#bnav a").forEach(a=>a.setAttribute("aria-current",String(a.dataset.v==="showroom"))); } }; }
+  if(mine(decodeURIComponent(location.hash||""))){ ["home","prod","shopv"].forEach(x=>{ const el=$(x); if(el) el.hidden=true; }); const c=$("catv"); if(c) c.hidden=false; document.querySelectorAll("#bnav a").forEach(a=>a.setAttribute("aria-current",String(a.dataset.v==="shop"))); } }; }
 
 document.addEventListener("click",ev=>{ const t=ev.target.closest("[data-act],[data-tcmp],[data-reset],[data-setcat],[data-sser]"); if(!t||!$("catv")||$("catv").hidden) return;
   if(t.dataset.act){ openForm(t.dataset.act,t.dataset.m); }

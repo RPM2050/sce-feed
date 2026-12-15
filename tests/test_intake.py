@@ -14,8 +14,8 @@ with sync_playwright() as p:
     pg.route("**/feed.json",lambda r: r.fulfill(body=feed,content_type="application/json"))
     pg.goto(B+"#showroom"); pg.wait_for_function("window.sceCatalog&&window.sceCatalog.length>0")
     cat=pg.evaluate("window.sceCatalog"); ids=[m["modelId"] for m in cat]
-    ok(tag+"catalog from 50-SKU import: 32 shown, unique SCE ids",len(ids)==32 and len(set(ids))==32 and all(i.startswith("SCE-") for i in ids),len(ids))
-    ok(tag+"series applied to every catalog model",all(m.get("series") in ("homestead","landowner","professional") for m in cat))
+    ok(tag+"catalog: 32 SCE products + 2 trucks, unique ids",len(ids)==34 and len(set(ids))==34 and sum(i.startswith("SCE-") for i in ids)==32 and {"U-25-034","U-25-052"}<=set(ids),len(ids))
+    ok(tag+"series applied to every catalog model",all(m.get("series") in ("homestead","landowner","professional") for m in cat if m["modelId"].startswith("SCE-")))
     ok(tag+"no private fields reach the page",not any(k in json.dumps(cat) for k in ["cost","margin","supplier_source_url","rpm_item","\"owner","aumannauctions","Rob","IHC","Recorded"]))
     ok(tag+"no proposed price shown (only in-stock/special order priced)",all(m.get("price") is None or m["availability"]["state"] in ("available_now","special_order") for m in cat))
     ft=[m for m in cat if m["modelId"]=="SCE-002"][0]
@@ -48,11 +48,26 @@ with sync_playwright() as p:
     # text path: shows tap-to-open link, never navigates the page
     p2.click("#cat-dlg [data-x]"); p2.wait_for_timeout(200)
     p2.click("#cat-model .macts [data-act=freight]"); p2.wait_for_selector("#cat-dlg[open] input[name=n]")
-    p2.fill("#cat-dlg input[name=n]","TEST"); p2.fill("#cat-dlg input[name=c]","t@example.com"); p2.check("#cat-dlg input[name=ok]")
+    p2.fill("#cat-dlg input[name=n]","TEST"); p2.fill("#cat-dlg input[name=c]","t@example.com"); p2.fill("#cat-dlg input[name=z]","59833"); p2.check("#cat-dlg input[name=ok]")
     p2.click("#cat-dlg button[value=text]"); p2.wait_for_selector("#cat-dlg h2:text('One more tap')")
     ok(tag+"text: real Open Messages link + copy + request shown",p2.locator("#cat-dlg a[href^='sms:']").count()==1 and p2.locator("#cat-dlg [data-copy]").count()==1 and "Freight" in p2.inner_text("#cat-dlg pre"))
     ok(tag+"page did not navigate away",p2.evaluate("location.protocol")=="http:")
     c2.close()
+    ok(tag+"saved record has pickup choice",r[14]=="'Pickup in Florence, MT",r)
+    # one shop: old Equipment links land in the Showroom with the right filter
+    pg.evaluate("document.getElementById('cat-dlg').open&&document.getElementById('cat-dlg').close()")
+    pg.goto(B+"#cat/property-carts"); pg.wait_for_timeout(800)
+    ok(tag+"#cat/property-carts opens Showroom filtered to carts",pg.evaluate("!document.getElementById('catv').hidden&&location.hash==='#showroom'&&document.querySelector('select[data-f=cat]').value==='carts'"))
+    pg.goto(B+"#shop"); pg.wait_for_timeout(600)
+    ok(tag+"#shop opens Showroom",pg.evaluate("!document.getElementById('catv').hidden&&document.getElementById('shopv').hidden"))
+    ok(tag+"bottom bar: one Shop button, current",pg.evaluate("[...document.querySelectorAll('#bnav a')].map(a=>a.textContent).join('|')")=="Home|Shop|Find|Contact" and pg.evaluate("document.querySelector('#bnav a[aria-current=true]').textContent")=="Shop")
+    # every unit page has Request a Quote + freight, same form
+    pg.goto(B+"#item/25-052"); pg.wait_for_timeout(1200)
+    pg.click("#prod-in button.cta.req >> text=Request a Quote"); pg.wait_for_selector("#cat-dlg[open]")
+    ok(tag+"truck page: quote form with pickup choice",pg.locator("#cat-dlg input[name=ful]").count()==2 and "F-350" in pg.inner_text("#cat-dlg"))
+    pg.click("#cat-dlg [data-x]"); pg.click("#prod-in button.cta.req >> text=Freight quote"); pg.wait_for_selector("#cat-dlg[open]")
+    pg.fill("#cat-dlg input[name=n]","T"); pg.fill("#cat-dlg input[name=c]","t@x.com"); pg.check("#cat-dlg input[name=ok]"); pg.click("#cat-dlg button[value=rpm]")
+    ok(tag+"freight needs ZIP",pg.is_visible("#cat-dlg .cerr") and "ZIP" in pg.inner_text("#cat-dlg .cerr"))
     ok(tag+"no JS errors",not errs,errs)
     c.close()
   b.close()

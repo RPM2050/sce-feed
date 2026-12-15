@@ -54,6 +54,14 @@ for r in rows:
     if not m["photos"]: rep["photo_missing"].append(cid+" "+m["name"])
     if not m["specs"]: rep["spec_missing"].append(cid+" "+m["name"])
     if m["price"] is None: rep["price_on_request"].append(cid)
+covered={x for m in out for x in m["inStock"]}
+for it,i in inv.items():
+    if it in covered: continue
+    t=i.get("title","")
+    out.append({"modelId":"U-"+it,"category":"trucks" if re.search(r"truck|cutaway|f-?350|e-?350|dually|chassis",t,re.I) else "other","series":None,
+      "name":re.sub(r"\s+[–-]\s+.*$","",t),"maker":"","subtitle":"","specs":i.get("specList") or [],"specSource":"RPM record","inStock":[it],
+      "photos":i.get("photos",[])[:1],"price":i.get("price"),"retail":i.get("retail"),"availability":{"state":"available_now"}})
+    rep["shown"].append("U-"+it)
 rep["held"]=[f"{a}: {b}" for a,b in held]
 feed=dict(feed); feed["catalog"]=out; feed["catalogNote"]="PREVIEW: built from ChatGPT 50-SKU import + RPM feed; public fields only"
 json.dump(feed,open(sys.argv[3],"w"),ensure_ascii=False); json.dump(rep,open(sys.argv[4],"w"),indent=1)
