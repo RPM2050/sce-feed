@@ -7,58 +7,183 @@
   "modelId": "SCE-027",
   "family": "cart-gc42s",
   "category": "carts",
-  "make": {"value": "Future", "source": "RPM listing / supplier listing", "verified": false},
-  "model": {"value": "FT-GC42S", "source": "RPM listing / supplier listing", "verified": false},
-  "displayName": "Creekside 6 – 4+2 electric off-road cart",
+  "make": {
+   "value": "Future",
+   "source": "RPM listing / supplier listing",
+   "verified": false
+  },
+  "model": {
+   "value": "FT-GC42S",
+   "source": "RPM listing / supplier listing",
+   "verified": false
+  },
+  "displayName": "Creekside 6 \u2013 4+2 electric off-road cart",
   "specs": [
-   {"label": "Seating", "value": "4 + 2", "source": "supplier listing", "verified": false},
-   {"label": "Motor", "value": "3.5 kW AC", "source": "supplier listing", "verified": false},
-   {"label": "Battery pack", "value": "60 V 100 Ah, maintenance-free (chemistry not stated)", "source": "supplier listing", "verified": false},
-   {"label": "Brakes", "value": "Hydraulic 4-wheel disc", "source": "supplier listing", "verified": false},
-   {"label": "Top speed", "value": "About 27 mph (maker's figure)", "source": "supplier listing", "verified": false},
-   {"label": "Range", "value": "About 50 mi (maker's figure)", "source": "supplier listing", "verified": false},
-   {"label": "Size (L × W × H)", "value": "145.7 × 54.3 × 78.7 in", "source": "supplier listing", "verified": false}
+   {
+    "label": "Seating",
+    "value": "4 + 2",
+    "source": "supplier listing",
+    "verified": false
+   },
+   {
+    "label": "Motor",
+    "value": "3.5 kW AC",
+    "source": "supplier listing",
+    "verified": false
+   },
+   {
+    "label": "Battery pack",
+    "value": "60 V 100 Ah, maintenance-free (chemistry not stated)",
+    "source": "supplier listing",
+    "verified": false
+   },
+   {
+    "label": "Brakes",
+    "value": "Hydraulic 4-wheel disc",
+    "source": "supplier listing",
+    "verified": false
+   },
+   {
+    "label": "Top speed",
+    "value": "About 27 mph",
+    "source": "supplier listing",
+    "verified": false
+   },
+   {
+    "label": "Range",
+    "value": "About 50 mi",
+    "source": "supplier listing",
+    "verified": false
+   },
+   {
+    "label": "Size (L \u00d7 W \u00d7 H)",
+    "value": "145.7 \u00d7 54.3 \u00d7 78.7 in",
+    "source": "supplier listing",
+    "verified": false
+   }
   ],
-  "oemManual": {"value": null, "source": "searched manufacturer + web Dec 15 2026 – no owner's manual found online", "verified": false},
+  "oemManual": {
+   "value": null,
+   "source": "searched manufacturer + web Dec 15 2026 \u2013 no owner's manual found online",
+   "verified": false
+  },
   "maintenance": [],
-  "maintenanceNote": "No manufacturer service schedule on file yet. SCE406 adds it from the manufacturer's manual for this exact cart, battery and charger – we never guess intervals, torque, tire pressure or battery care.",
+  "maintenanceNote": "No manufacturer service schedule on file yet. SCE406 adds it from the manufacturer's manual for this exact cart, battery and charger \u2013 we never guess intervals, torque, tire pressure or battery care.",
   "parts": "Parts and accessories: ask SCE406 with your passport number.",
-  "photos": ["photos/26-041-01-4e52098a.jpg", "photos/26-041-02-30f1906f.jpg"]
+  "photos": [
+   "photos/26-041-01-4e52098a.jpg",
+   "photos/26-041-02-30f1906f.jpg"
+  ]
  },
  "unit": {
   "rpmItemId": "26-041",
-  "year": {"value": "2026", "source": "RPM listing", "verified": false},
-  "serialOrVin": {"value": null, "source": "not yet recorded in RPM", "verified": false},
-  "color": {"value": "White", "source": "RPM listing", "verified": false},
-  "hours": {"value": "0", "source": "RPM listing", "verified": false},
-  "charger": {"value": null, "source": "not yet recorded in RPM", "verified": false},
-  "equipment": ["Brush guard", "Windshield", "Canopy", "Storage rack", "9 in multimedia screen with backup camera", "Headlights, turn signals and horn"]
+  "year": {
+   "value": "2026",
+   "source": "RPM listing",
+   "verified": false
+  },
+  "serialOrVin": {
+   "value": null,
+   "source": "not yet recorded in RPM",
+   "verified": false
+  },
+  "color": {
+   "value": "White",
+   "source": "RPM listing",
+   "verified": false
+  },
+  "hours": {
+   "value": "0",
+   "source": "RPM listing",
+   "verified": false
+  },
+  "charger": {
+   "value": null,
+   "source": "not yet recorded in RPM",
+   "verified": false
+  },
+  "equipment": [
+   "Brush guard",
+   "Windshield",
+   "Canopy",
+   "Storage rack",
+   "9 in multimedia screen with backup camera",
+   "Headlights, turn signals and horn"
+  ]
  },
  "sale": {
   "orderId": "O-TEST01",
   "date": "2026-12-15",
-  "seller": {"value": null, "source": "legal entity for this unit not yet confirmed (IHC or MLO / Sweeney Creek Equipment)", "verified": false},
+  "seller": {
+   "value": null,
+   "source": "legal entity for this unit not yet confirmed (IHC or MLO / Sweeney Creek Equipment)",
+   "verified": false
+  },
   "sellerAddress": "Florence, Montana",
-  "buyer": {"value": "TEST Buyer", "source": "synthetic pilot", "verified": true},
-  "lines": [{"label": "Creekside 6 (item 26-041)", "amount": 6000}, {"label": "Pickup in Florence", "amount": 0}],
+  "buyer": {
+   "value": "TEST Buyer",
+   "source": "synthetic pilot",
+   "verified": true
+  },
+  "lines": [
+   {
+    "label": "Creekside 6 (item 26-041)",
+    "amount": 6000
+   },
+   {
+    "label": "Pickup in Florence",
+    "amount": 0
+   }
+  ],
   "salesTax": 0,
   "total": 6000,
-  "payment": "TEST – not a real sale",
+  "payment": "TEST \u2013 not a real sale",
   "titled": false
  },
  "inspection": {
-  "by": null, "date": null,
+  "by": null,
+  "date": null,
   "items": [
-   {"item": "Tires, wheels and lug nuts", "status": null},
-   {"item": "Seats, restraints and grab handles", "status": null},
-   {"item": "Steering", "status": null},
-   {"item": "Service brake and parking brake", "status": null},
-   {"item": "Direction selector, horn and reverse alarm", "status": null},
-   {"item": "Headlights, turn signals and brake lights", "status": null},
-   {"item": "Battery state of charge and connections", "status": null},
-   {"item": "Charger and cord condition", "status": null},
-   {"item": "Leaks, loose parts or damage", "status": null},
-   {"item": "Test drive", "status": null}
+   {
+    "item": "Tires, wheels and lug nuts",
+    "status": null
+   },
+   {
+    "item": "Seats, restraints and grab handles",
+    "status": null
+   },
+   {
+    "item": "Steering",
+    "status": null
+   },
+   {
+    "item": "Service brake and parking brake",
+    "status": null
+   },
+   {
+    "item": "Direction selector, horn and reverse alarm",
+    "status": null
+   },
+   {
+    "item": "Headlights, turn signals and brake lights",
+    "status": null
+   },
+   {
+    "item": "Battery state of charge and connections",
+    "status": null
+   },
+   {
+    "item": "Charger and cord condition",
+    "status": null
+   },
+   {
+    "item": "Leaks, loose parts or damage",
+    "status": null
+   },
+   {
+    "item": "Test drive",
+    "status": null
+   }
   ]
  }
 }

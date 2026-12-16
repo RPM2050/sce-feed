@@ -1,32 +1,30 @@
 @page{size:Letter}
 *{box-sizing:border-box}
-body{font:11.5pt/1.45 "Inter",Helvetica,Arial,sans-serif;color:#1d2126;margin:0;background:#fff}
-.page{page-break-after:always;padding:0 0 .2in;max-width:7.4in;margin:0 auto}
-.page:last-child{page-break-after:auto}
-h1{font:800 28pt/1.1 "Plus Jakarta Sans",Helvetica,Arial,sans-serif;margin:.1in 0 .05in;color:#14302a}
-h2{font:700 15pt/1.2 "Plus Jakarta Sans",Helvetica,Arial,sans-serif;color:#14302a;border-bottom:2px solid #b8862b;padding-bottom:4px;margin:.25in 0 .1in}
-h2 small{font-weight:400;font-size:10pt;color:#6b6b6b}
-h3{font-size:12pt;margin:.15in 0 .05in;color:#14302a}
-header{display:flex;align-items:center;gap:12px;border-bottom:3px solid #14302a;padding-bottom:10px}
-header .logo{height:64px}header b{display:block;font-size:18pt;letter-spacing:.06em;color:#14302a}header span{color:#555}
-.kicker{text-transform:uppercase;letter-spacing:.18em;color:#b8862b;font-weight:700;margin:.3in 0 0}
-.sub{color:#444;margin:0 0 .15in}
-.hero{width:100%;max-height:4.2in;object-fit:cover;border-radius:6px}
-.qrbox{display:flex;gap:16px;align-items:center;margin-top:.2in;border:1px solid #d8d2c4;border-radius:8px;padding:10px 14px;background:#faf7f0}
-.qr svg{width:1.35in;height:1.35in;display:block}
-.qrbox p{margin:.04in 0}
-.fine{font-size:9.5pt;color:#5d5d5d}
-table.grid{width:100%;border-collapse:collapse;margin:.05in 0}
-.grid th,.grid td{border:1px solid #d9d9d9;padding:5px 8px;text-align:left;vertical-align:top}
-.grid th{width:34%;background:#f4f2ed;font-weight:600}
-.grid thead th{width:auto;background:#14302a;color:#fff}
-.money td.r,.r{text-align:right;white-space:nowrap}.money .tot td{font-weight:800;border-top:2px solid #14302a}
-.insp td.box{width:16%;text-align:center}.ln{height:24px}
-.src{font-size:9pt;color:#666}
-.flag{display:inline-block;font-size:8.5pt;font-weight:700;color:#8a4b00;background:#fff1d6;border:1px solid #e9b860;border-radius:4px;padding:0 5px;margin-left:3px}
-.flag.missing{color:#8a1c12;background:#ffe3df;border-color:#e59a90}
-.flagrow{background:#fff7e6}
-.sign{display:flex;gap:24px;margin-top:.45in}.sign div{flex:1;border-top:1px solid #333;padding-top:4px;font-size:9.5pt;color:#555}
-.staff{border:2px dashed #b8862b;padding:10px 14px}
-body.draft .cover::before{content:"DRAFT – NOT FOR HANDOVER";display:block;text-align:center;font-weight:800;letter-spacing:.2em;color:#a33;border:2px solid #a33;padding:4px;margin-bottom:8px}
-ul{margin:.03in 0 .08in 1.1em;padding:0}li{margin:.03in 0}
+body{font:10pt/1.38 Helvetica,Arial,sans-serif;color:#1c2024;margin:0}
+.side{height:10.1in;page-break-after:always;position:relative;overflow:hidden}
+.side.back{page-break-after:auto}
+.band{display:flex;align-items:center;gap:14px;background:#14302a;color:#fff;border-radius:6px;padding:10px 14px}
+.band .logo svg{height:38px;width:auto;display:block}.band.thin .logo svg{height:26px}
+.band .bt b{display:block;font-size:13pt;letter-spacing:.12em}.band .bt span{font-size:8.5pt;opacity:.85;letter-spacing:.04em}
+.top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin:10px 0 2px}
+h1{font-size:19pt;line-height:1.12;margin:4px 0 2px;color:#14302a}
+.pid{margin:0;color:#555;font-size:9pt}
+.ph{width:3.3in;height:2.3in;object-fit:cover;border-radius:5px;flex:none}
+h2{font-size:10.5pt;letter-spacing:.06em;text-transform:uppercase;color:#14302a;border-bottom:2px solid #ff6d01;padding-bottom:2px;margin:12px 0 5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+table.t{width:100%;border-collapse:collapse}
+.t th,.t td{text-align:left;vertical-align:top;padding:3px 6px;border-bottom:1px solid #e2e2e2}
+.t th{width:42%;font-weight:600;color:#333}.t thead th{background:#14302a;color:#fff;width:auto}
+.lst{font-style:normal;font-size:7.5pt;color:#7a5a00;background:#fff4d6;border-radius:3px;padding:0 3px;white-space:nowrap}
+.note{font-size:8.5pt;color:#555;margin:4px 0}
+.inc{margin:0}
+.qrrow{position:absolute;left:0;right:0;bottom:0;display:flex;gap:14px;align-items:center;border:1.5px solid #14302a;border-radius:6px;padding:8px 12px}
+.qr svg{width:1.3in;height:1.3in;display:block}
+.qrrow b{font-size:11pt}.url{font-size:12pt;font-weight:700;color:#14302a;margin:2px 0}
+ul{margin:2px 0 4px 1.1em;padding:0}li{margin:2px 0}
+.foot{position:absolute;bottom:0;left:0;right:0;font-size:8pt;color:#666;border-top:1px solid #ddd;padding-top:4px}
+body.draft .side::after{content:"DRAFT – NOT VERIFIED FOR HANDOVER";position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-28deg);font:800 30pt Helvetica;color:rgba(200,40,40,.13);white-space:nowrap;pointer-events:none}
+.decal{width:3in;height:3in;border-radius:.18in;background:#14302a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:.12in;margin:.3in 0}
+.dlogo svg{height:.36in;width:auto;display:block}
+.dqr{background:#fff;border-radius:.06in;padding:.03in}.dqr svg{width:1.85in;height:1.85in;display:block}
+.did{font:700 10pt Helvetica;letter-spacing:.08em}.durl{font-size:7.5pt;opacity:.9}
