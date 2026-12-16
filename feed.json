@@ -862,7 +862,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 2,
+   "units": 1,
    "windowDays": 14
   },
   {
@@ -921,6 +921,6 @@
    "windowDays": 14
   }
  ],
- "generated": "2026-12-16T03:37:57.138Z",
+ "generated": "2026-12-16T13:57:50.507Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
