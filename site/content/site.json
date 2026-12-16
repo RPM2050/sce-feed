@@ -1,0 +1,321 @@
+{
+ "_note": "Timber406 content (Rob Dec 15 12:19: premium architectural timber). RPM will write this later; until then Rob's own uploads live in the page database (content/photos) and override these defaults. Labels: concept = drawn/rendered idea, inspiration = someone else's work shown as inspiration only, completed = Rob's real finished work, history = Rob's earlier work (1990s–2000s).",
+ "brand": {
+  "name": "Sweeney Creek Timber",
+  "mark": "TIMBER406",
+  "place": "Florence, Montana",
+  "phone": "406-646-6225",
+  "email": "hello@timber406.com",
+  "logo": {
+   "light": "img/brand/timber406-logo-light.png",
+   "dark": "img/brand/timber406-logo-dark.png",
+   "markLight": "img/brand/timber406-mark-light.png",
+   "_source": "ChatGPT Timber406-Primary-Approved-Proof.png (Drive, Dec 15) – approved per Rob 15:17"
+  },
+  "_email": "Cloudflare Email Routing → rob@rpm2050.com; Rob confirmed test delivered Dec 15 20:51"
+ },
+ "hero": {
+  "title": "Bring us your vision.",
+  "sub": "We'll work with you to create something extraordinary.",
+  "kicker": "Heavy timber & rustic mountain architecture",
+  "photo": "img/rob/hero.jpg",
+  "label": "rendering"
+ },
+ "statement": "Massive timbers, mantels, columns, staircases, railings and one-of-a-kind furniture – each piece cut from selected Montana logs on our own sawmill and finished by hand.",
+ "labels": {
+  "rendering": "Concept rendering",
+  "original": "Original design",
+  "inspiration": "Inspiration – not our work",
+  "completed": "Completed project",
+  "made_to_order": "Made to order",
+  "in_stock": "Available now",
+  "history": "Earlier work",
+  "concept": "Concept",
+  "draft": "Draft – not shown publicly"
+ },
+ "collections": [
+  {
+   "id": "timbers",
+   "name": "Massive timbers & beams",
+   "line": "Exposed trusses, beams and heavy structural timbers cut to your plans.",
+   "photo": "img/renders/tc-r02-greatroom.jpg",
+   "label": "rendering"
+  },
+  {
+   "id": "mantels",
+   "name": "Timber mantels",
+   "line": "Single-timber mantels, hand-hewn and sized to your hearth.",
+   "photo": "img/renders/tc-r04-mantel.jpg",
+   "label": "rendering"
+  },
+  {
+   "id": "posts",
+   "name": "Posts & columns",
+   "line": "Timber posts and columns with real presence – porches, decks and great rooms.",
+   "photo": "img/renders/tc-r01-portal.jpg",
+   "label": "rendering"
+  },
+  {
+   "id": "stairs",
+   "name": "Staircases & railings",
+   "line": "Grand entry stairs, interior staircases and railings built to your opening.",
+   "photo": "img/rob/stairs.jpg",
+   "label": "rendering"
+  },
+  {
+   "id": "interiors",
+   "name": "Rustic interiors & built-ins",
+   "line": "Timber ceilings, reclaimed-wood walls, islands, banquettes and built-in cabinetry.",
+   "photo": "img/rob/kitchen.jpg",
+   "label": "rendering"
+  },
+  {
+   "id": "furniture",
+   "name": "Distinctive furniture",
+   "line": "Dining tables, benches and statement pieces from massive timbers.",
+   "photo": "img/rob/furniture.jpg",
+   "label": "rendering"
+  }
+ ],
+ "process": [
+  {
+   "h": "Share your vision",
+   "p": "Send your idea, dimensions and inspiration photos. Rough sketches are welcome."
+  },
+  {
+   "h": "Design & quote",
+   "p": "We talk it through, choose the wood and finish, and send a written quote."
+  },
+  {
+   "h": "Milled & built",
+   "p": "We select the logs, mill them on our own sawmill and build your piece."
+  },
+  {
+   "h": "Pickup or delivery",
+   "p": "Pick up in Florence, Montana, or we quote delivery to your site."
+  }
+ ],
+ "story": [
+  "Sweeney Creek Timber is Rob Allen's woodworking shop in Florence, Montana. Rob spent twenty years building log furniture as Montana Log Outfitters – about 10,000 pieces.",
+  "Today we mill logs on our own Wood-Mizer sawmill and focus on architectural timber, staircases, railings and custom pieces – built to order, one project at a time."
+ ],
+ "history": [
+  {
+   "src": "img/history/log-bed.jpg",
+   "alt": "Log bed with matching nightstands",
+   "cap": "Log bed – Montana Log Outfitters"
+  },
+  {
+   "src": "img/history/log-dresser.jpg",
+   "alt": "Six-drawer pine log dresser",
+   "cap": "Log dresser – Montana Log Outfitters"
+  },
+  {
+   "src": "img/history/deck-railing.jpg",
+   "alt": "Log deck railing and stairs",
+   "cap": "Log deck railing"
+  },
+  {
+   "src": "img/history/spiral-stair.jpg",
+   "alt": "Curved spiral staircase",
+   "cap": "Spiral staircase"
+  },
+  {
+   "src": "img/history/log-home.jpg",
+   "alt": "Timber deck on a mountain home",
+   "cap": "Timber deck and railing"
+  },
+  {
+   "src": "img/history/log-yard.jpg",
+   "alt": "Peeled logs and posts in the yard",
+   "cap": "Logs and posts"
+  }
+ ],
+ "completed": [],
+ "_licenses": "Concept renderings: Rob's own design renderings (Sweeney Ideas album). Original designs: drawn by code (tools/concept_sheets.py). Inspiration: Unsplash License, credited. See LICENSES.md.",
+ "market": "Milled and built in Florence, Montana for mountain homes from Big Sky to Park City, Deer Valley and Sundance.",
+ "alsoBuild": [
+  {
+   "id": "swings",
+   "name": "Timber outdoor swings"
+  },
+  {
+   "id": "reclaimed",
+   "name": "Reclaimed & antiqued wood"
+  },
+  {
+   "id": "lumber",
+   "name": "Specialty lumber & wall products"
+  }
+ ],
+ "designs": [
+  {
+   "id": "T-C01",
+   "cat": "mantels",
+   "name": "Floating Hand-Hewn Mantel",
+   "photo": "img/design/mantel.jpg"
+  },
+  {
+   "id": "T-C02",
+   "cat": "stairs",
+   "name": "Heavy Timber Open-Riser Staircase",
+   "photo": "img/design/stairs.jpg"
+  },
+  {
+   "id": "T-C03",
+   "cat": "stairs",
+   "name": "Railing Collection – three styles",
+   "photo": "img/design/railings.jpg"
+  },
+  {
+   "id": "T-C04",
+   "cat": "swings",
+   "name": "Timber A-Frame Swing",
+   "photo": "img/design/swings.jpg"
+  },
+  {
+   "id": "T-C05",
+   "cat": "posts",
+   "name": "Grand Log Entry Portal",
+   "photo": "img/design/portal.jpg"
+  },
+  {
+   "id": "T-C06",
+   "cat": "timbers",
+   "name": "Hand-Hewn Great-Room Ceiling",
+   "photo": "img/design/ceiling.jpg"
+  },
+  {
+   "id": "T-C07",
+   "cat": "timbers",
+   "name": "King-Post Timber Truss",
+   "photo": "img/design/truss.jpg"
+  },
+  {
+   "id": "T-C08",
+   "cat": "posts",
+   "name": "Architectural Column Collection",
+   "photo": "img/design/columns.jpg"
+  },
+  {
+   "id": "T-C09",
+   "cat": "interiors",
+   "name": "Live-Edge Timber Kitchen Island",
+   "photo": "img/design/island.jpg"
+  },
+  {
+   "id": "T-C10",
+   "cat": "interiors",
+   "name": "Timber-Framed Range Hood",
+   "photo": "img/design/hood.jpg"
+  },
+  {
+   "id": "T-C11",
+   "cat": "interiors",
+   "name": "Live-Edge Double Vanity",
+   "photo": "img/design/vanity.jpg"
+  },
+  {
+   "id": "T-C12",
+   "cat": "furniture",
+   "name": "Heirloom Trestle Dining Table",
+   "photo": "img/design/table.jpg"
+  },
+  {
+   "id": "T-C13",
+   "cat": "furniture",
+   "name": "Lodge Log Bed",
+   "photo": "img/design/bed.jpg"
+  },
+  {
+   "id": "T-C14",
+   "cat": "timbers",
+   "name": "Timber-Frame Pavilion",
+   "photo": "img/design/pavilion.jpg"
+  },
+  {
+   "id": "T-C15",
+   "cat": "posts",
+   "name": "Ranch Entry Arch & Gate",
+   "photo": "img/design/gate.jpg"
+  },
+  {
+   "id": "T-C16",
+   "cat": "furniture",
+   "name": "Oversized Timber Bench",
+   "photo": "img/design/bench.jpg"
+  }
+ ],
+ "renderings": [
+  {
+   "photo": "img/renders/tc-r01-portal.jpg",
+   "name": "Grand log entry portal"
+  },
+  {
+   "photo": "img/renders/tc-r02-greatroom.jpg",
+   "name": "Hand-hewn great room"
+  },
+  {
+   "photo": "img/renders/tc-r04-mantel.jpg",
+   "name": "Floating timber mantel & stone hearth"
+  },
+  {
+   "photo": "img/renders/tc-r07-logstair.jpg",
+   "name": "Half-log staircase & peeled railing"
+  },
+  {
+   "photo": "img/renders/tc-r12-vanity.jpg",
+   "name": "Live-edge timber vanity"
+  },
+  {
+   "photo": "img/renders/tc-r19-swing.jpg",
+   "name": "Heavy timber A-frame swing"
+  },
+  {
+   "photo": "img/rob/benches.jpg",
+   "name": "Trestle table & banquette"
+  },
+  {
+   "photo": "img/rob/interiors.jpg",
+   "name": "Timber dining nook"
+  }
+ ],
+ "inquiryTypes": [
+  [
+   "timbers",
+   "Massive timbers & beams"
+  ],
+  [
+   "mantels",
+   "Timber mantels"
+  ],
+  [
+   "posts",
+   "Posts & columns"
+  ],
+  [
+   "stairs",
+   "Staircases & railings"
+  ],
+  [
+   "interiors",
+   "Rustic interiors & built-ins"
+  ],
+  [
+   "furniture",
+   "Distinctive furniture"
+  ],
+  [
+   "swings",
+   "Timber outdoor swings"
+  ],
+  [
+   "reclaimed",
+   "Reclaimed & antiqued wood"
+  ],
+  [
+   "lumber",
+   "Specialty lumber & wall products"
+  ]
+ ]
+}

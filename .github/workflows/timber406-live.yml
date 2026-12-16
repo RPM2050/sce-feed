@@ -1,0 +1,32 @@
+name: Timber406 public site
+# Rob approved Timber406 launch Dec 15 2026 20:52 MT. Static showcase (no ordering/payments). Deploys site/ to Cloudflare Pages
+# project "timber406". If the file DOMAIN exists, also attaches timber406.com + www.timber406.com to the project.
+on: {push: {branches: [timber406-live]}}
+permissions: {contents: read}
+concurrency: {group: timber406-live, cancel-in-progress: false}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Safety checks
+        run: |
+          ! grep -q "Preview – not yet public" site/index.html
+          ! grep -qi "checkout\|square" site/timber.js
+      - name: Deploy to Cloudflare Pages
+        run: |
+          npx -y wrangler@4 pages project create timber406 --production-branch=main 2>/dev/null || true
+          npx -y wrangler@4 pages deploy site --project-name=timber406 --branch=main --commit-dirty=true
+      - name: Attach timber406.com (only when DOMAIN file present)
+        if: ${{ hashFiles('DOMAIN') != '' }}
+        run: |
+          for d in timber406.com www.timber406.com; do
+            curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/timber406/domains" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"name\":\"$d\"}" | head -c 600; echo
+          done
+          curl -s "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/timber406/domains" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | head -c 1500
