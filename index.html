@@ -131,7 +131,7 @@ header{position:relative}
 .pv-below{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:30px;margin-top:22px}
 .pv-below h2{font-size:19px;margin:0 0 8px}.pv-below ul{columns:2;column-gap:28px;margin:6px 0 10px;padding-left:20px}.pv-below li{break-inside:avoid;margin:0 0 4px}
 .pv-fd{margin-top:10px}.pv-fd summary{cursor:pointer;font-weight:600;color:#2f5d3a;min-height:44px;display:flex;align-items:center}
-@media (max-width:860px){.pv-pg{grid-template-columns:1fr}.pv-below{grid-template-columns:1fr;gap:18px}.pv-below ul{columns:1}.pv-quick{grid-template-columns:1fr 1fr}.pv-name b{font-size:14px}.pv-mark{width:38px;height:38px;font-size:14px}}
+@media (max-width:860px){.pv-pg{grid-template-columns:minmax(0,1fr)}.pv-pg>*{min-width:0}.pv-below{grid-template-columns:1fr;gap:18px}.pv-below ul{columns:1}.pv-quick{grid-template-columns:1fr 1fr}.pv-name b{font-size:14px}.pv-mark{width:38px;height:38px;font-size:14px}}
 .pv-banner{background:var(--y);color:#1E2124;text-align:center;font:700 13px system-ui;padding:6px 10px}
 
 /* PREVIEW v2 (Rob Dec 13 09:22 – ChatGPT mobile review): dealership look */
@@ -579,7 +579,7 @@ html body .specs{border:1px solid var(--ln)!important;border-radius:12px!importa
 html body .specs th,html body .specs td{border-bottom:1px solid #EEF0F2!important}html body .specs th{color:var(--mut)!important}
 html body .specs caption{font:700 13px var(--disp)!important;color:var(--ink)!important}
 html body .pv-below a,html body .ask a{color:var(--eg2)!important}
-html body .reqs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}html body .reqs .cta{width:100%;min-height:50px;font-size:15.5px!important}
+html body .reqs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:14px 0 10px}@media (max-width:520px){html body .reqs .cta{white-space:normal!important;line-height:1.2;padding:6px 8px!important}}html body .reqs .cta{width:100%;min-height:50px;font-size:15.5px!important}
 html body .pinfo .contact .cta.ub{background:#fff!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--ln)}
 html body .addons,html body .opts{border:1px solid var(--ln)!important;border-radius:14px!important;background:#fff!important;padding:12px 16px!important}
 html body .addons legend,html body .opts legend{font:700 15px var(--disp)!important;padding:0 6px}
