@@ -36,25 +36,36 @@ export function loginEmail(brand, code) {
     "(This is a sign-in email only. We never send promotions from this address.)"].join("\r\n") };
 }
 
+// One provider call, used by owner-test (Rob only) and customers mode. Resend = sending-only key stored as a Worker SECRET
+// (RESEND_API_KEY) – never in the repo, the Hub, a log or chat.
+async function viaProvider(env, brand, to, m) {
+  const B = BRANDS[brand];
+  if (env.AUTH_PROVIDER === "cloudflare" && env.SEND_EMAIL) { await env.SEND_EMAIL.send({ to: [{ email: to }], from: { email: B.from, name: B.product }, subject: m.subject, text: m.text }); return true; }
+  if (env.AUTH_PROVIDER === "resend" && env.RESEND_API_KEY) {
+    const r = await (env.__fetch || fetch)("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ from: B.product + " <" + B.from + ">", to: [to], subject: m.subject, text: m.text, headers: { "Auto-Submitted": "auto-generated" } }) });
+    if (!r.ok) throw new Error("provider " + r.status); return true;
+  }
+  return false;   // no provider configured
+}
+
 export async function deliver(env, brand, to, code) {
   const mode = env.AUTH_EMAIL_MODE || env.GARAGE_EMAIL_MODE || "off", m = loginEmail(brand, code);
   if (mode === "owner-test") {
-    if (!env.MAIL || !env.MAIL_TO || to !== normEmail(env.MAIL_TO)) return { ok: false, status: 403, reason: "not open yet" };
+    // Only Rob's own address, whatever the provider. With the Resend key installed the email comes from the brand's real
+    // login sender (login@sce406.com) through Resend; without it, the locked Cloudflare binding (interim sender).
+    if (!env.MAIL_TO || to !== normEmail(env.MAIL_TO)) return { ok: false, status: 403, reason: "not open yet" };
+    if (await viaProvider(env, brand, to, m)) return { ok: true, via: env.AUTH_PROVIDER };
+    if (!env.MAIL) return { ok: false, status: 403, reason: "not open yet" };
     const { EmailMessage } = env.__EmailMessage ? { EmailMessage: env.__EmailMessage } : await import("cloudflare:email");
     const from = env.LOGIN_FROM || env.MAIL_FROM, id = "<" + rnd(12) + "@" + from.split("@")[1] + ">";
     const raw = ["From: " + BRANDS[brand].product + " <" + from + ">", "To: <" + to + ">", "Subject: " + m.subject, "Message-ID: " + id,
       "Date: " + new Date().toUTCString(), "MIME-Version: 1.0", "Content-Type: text/plain; charset=utf-8", "Auto-Submitted: auto-generated", "", m.text].join("\r\n");
-    await env.MAIL.send(new EmailMessage(from, to, raw)); return { ok: true };
+    await env.MAIL.send(new EmailMessage(from, to, raw)); return { ok: true, via: "cloudflare-binding" };
   }
   if (mode === "customers") {
     if (env.CUSTOMER_EMAIL_APPROVED !== "yes") return { ok: false, status: 503, reason: "not open yet" };   // second lock: Rob's approval flag
-    const from = BRANDS[brand].product + " <" + BRANDS[brand].from + ">";
-    if (env.AUTH_PROVIDER === "cloudflare" && env.SEND_EMAIL) { await env.SEND_EMAIL.send({ to: [{ email: to }], from: { email: BRANDS[brand].from, name: BRANDS[brand].product }, subject: m.subject, text: m.text }); return { ok: true }; }
-    if (env.AUTH_PROVIDER === "resend" && env.RESEND_API_KEY) {
-      const r = await (env.__fetch || fetch)("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
-        body: JSON.stringify({ from, to: [to], subject: m.subject, text: m.text, headers: { "Auto-Submitted": "auto-generated" } }) });
-      if (!r.ok) throw new Error("provider " + r.status); return { ok: true };
-    }
+    if (await viaProvider(env, brand, to, m)) return { ok: true, via: env.AUTH_PROVIDER };
     return { ok: false, status: 503, reason: "not open yet" };
   }
   return { ok: false, status: 503, reason: "not open yet" };
