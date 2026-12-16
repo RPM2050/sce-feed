@@ -26,3 +26,16 @@
 3. Publishing the site update.
 
 Rollback: set `PAY_ON=false` and republish. The order request flow keeps working.
+
+## Dec 15 21:30 – sandbox end-to-end #2 on the SANDBOX TEST SITE (sce406-preview.pages.dev, red banner) – PASSED
+- Real customer path in Chrome: FT-323TZ page → pickup (no extra questions) → $3,800, no sales tax → "Continue to secure payment" → Square sandbox page (O-PMFOOT) → simulated payment → worker: order **paid**, method card, unit 26-042 **sold** (~1 min KV delay) → re-buy refused 409 "sold" → showroom hides the unit immediately (reads worker /status).
+- Delivery on the same page: Hamilton address → "29 road miles ($75 covers the first 30 miles)", total $3,875 – exact road miles shown before payment.
+- Sandbox test sales cleared afterwards (workflow input reset_sandbox) so Rob can repeat the test.
+## Remaining gates before real payments
+| Gate | Owner | Status |
+|---|---|---|
+| Live-site order *requests* (no payment) reach RPM – production site has no Claude connection, so requests fall back to email/text; needs a worker /intake endpoint RPM reads | Eng 02 (+ Eng 01 to read) | open |
+| RPM reads worker /status (env=live only) for paid/held/sold | Eng 01 | in M3.32 plan |
+| Routing provider for real customer addresses (delivery) – pickup-only at launch avoids it | Rob decision | open |
+| Rob's iPhone run-through on sce406-preview.pages.dev | Rob | Dec 19 |
+| Production Square token + webhook key added by Rob as GitHub secrets; production worker deploy; PAY_ON on sce406.com | Rob approval | Dec 19–20 |
