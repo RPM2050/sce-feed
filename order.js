@@ -23,7 +23,7 @@ function miles(zip,factor){ if(!FR) return null; const p=(Z5&&Z5[String(zip)])||
   const R=3958.8, r=x=>x*Math.PI/180, a=FR.origin, dl=r(p[0]-a.lat), dn=r(p[1]-a.lon);
   const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(p[0]))*Math.sin(dn/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))*(factor||FR.roadFactor)); }
 // Local delivery (Rob Dec 15): $75 + $3 per one-way road mile from Florence, ≤100 road miles, one fee per delivery.
-function localFee(L,mi){ return mi<=(L.freeMiles||0)?0:L.base+L.perMile*Math.ceil(mi); }
+function localFee(L,mi){ const m=Math.ceil(mi); return m<=(L.freeMiles||0)?0:L.base+L.perMile*Math.max(0,m-(L.includedMiles||0)); }
 // Three options (Rob Dec 15 12:48): pickup (free, no MT sales tax) · SCE406 local delivery · commercial freight.
 // Rates are internal placeholders: a dollar figure reaches the customer ONLY when that option's rates are approved.
 // -> {mode, opt:"pickup"|"local"|"commercial"|"none", amount?(customer-visible), internal?(placeholder, never shown), miles?, label, ok}
@@ -72,7 +72,7 @@ function mount(m,box,api){ if(!box) return;
     const unitPrice=so?m.price:(sel[0]?sel[0].price:null), mainSub=typeof unitPrice==="number"?unitPrice*qty:null, sub=mainSub==null?null:mainSub+addSub;
     let fr=freight(m,qty,st.ful,st.zip);
     if(st.ful==="commercial"&&st.live&&st.live.key===[st.zip,st.loc,st.lift,qty].join("|")){ if(st.live.ok) fr={opt:"commercial",mode:"live",amount:st.live.amount,label:"Carrier estimate"+(st.live.carrier?" · "+st.live.carrier:"")+(st.live.transitDays?" · about "+st.live.transitDays+" days in transit":"")+" – confirmed before you pay",ok:true}; else if(st.live.pending) fr=Object.assign({},fr,{label:"Getting a live carrier quote…"}); }
-    if(st.ful==="local"&&st.lq&&st.lq.key===[st.zip,st.addr].join("|")){ if(st.lq.ok) fr={opt:"local",mode:"exact",amount:st.lq.amount,miles:st.lq.miles,label:"Local delivery · "+Math.ceil(st.lq.miles)+" road miles from Florence"+(st.lq.amount===0?" – free":" ($"+FR.local.base+" + $"+FR.local.perMile+" × "+Math.ceil(st.lq.miles)+" mi)"),ok:true};
+    if(st.ful==="local"&&st.lq&&st.lq.key===[st.zip,st.addr].join("|")){ if(st.lq.ok) fr={opt:"local",mode:"exact",amount:st.lq.amount,miles:st.lq.miles,label:"Local delivery · "+Math.ceil(st.lq.miles)+" road miles from Florence ("+(Math.ceil(st.lq.miles)<=FR.local.includedMiles?"$"+FR.local.base+" covers the first "+FR.local.includedMiles+" miles":"$"+FR.local.base+" + $"+FR.local.perMile+" × "+(Math.ceil(st.lq.miles)-FR.local.includedMiles)+" miles past "+FR.local.includedMiles)+")",ok:true};
       else if(st.lq.pending) fr=Object.assign({},fr,{label:"Checking road miles to your address…"});
       else if(st.lq.reason==="address") fr={opt:"local",mode:"quote",label:"We couldn't find that address – check it, or send the request and we'll confirm the delivery price.",ok:true};
       else if(st.lq.reason==="outside") fr={opt:"local",mode:"outside",miles:st.lq.miles,label:"Your address is "+st.lq.miles+" road miles away – beyond our 100-mile local area. Choose commercial freight and we'll quote it.",ok:false}; }
@@ -91,7 +91,7 @@ function mount(m,box,api){ if(!box) return;
       (AO.length?'<li><b>Add attachments &amp; extras <span class="ofine">(optional)</span></b><div class="oadd">'+AO.map(a=>'<label class="cchk oao'+((st.add||[]).includes(a.modelId)?' on':'')+'"><input type="checkbox" data-oadd="'+E(a.modelId)+'"'+((st.add||[]).includes(a.modelId)?' checked':'')+'> <span><b>'+E(a.name)+'</b> · '+$$(a.price)+'<small>'+E(a.group==="separate"?"Special order – ships separately, billed on its own linked invoice when it arrives":FITTXT[a.fit])+'</small></span></label>').join("")+'</div></li>':'')+
       '<li><b>Pickup or delivery</b><div class="ofl">'+
         opt("pickup","Free pickup in Florence, Montana",'<span class="notax">No sales tax</span>')+
-        (pickOnly?'':opt("local","We deliver","Within 100 road miles of Florence – priced by road miles."))+
+        (pickOnly?'':opt("local","We deliver","$75 within 30 road miles of Florence, then $3 a mile up to 100."))+
         (pickOnly?'':opt("commercial","Freight","Farther away – we quote a freight carrier."))+'</div>'+
         (st.ful==="local"?'<div class="oreq oaddr2"><label>Delivery street address<input data-oaddr autocomplete="street-address" value="'+E(st.addr||"")+'" placeholder="e.g. 123 Eastside Hwy, Corvallis"></label>'+
           '<label class="ozip">ZIP<input data-ozip inputmode="numeric" autocomplete="postal-code" maxlength="5" value="'+E(st.zip)+'"></label>'+

@@ -14,7 +14,7 @@
  "local": {
   "label": "SCE406 local delivery",
   "approved": true,
-  "_approved": "Rob Dec 15 (Hub G-SCE-1215-DELIVERY-RATE): $75 + $3 per ONE-WAY road mile from Florence, up to 100 road miles; beyond \u2192 commercial freight / manual quote",
+  "_approved": "Rob Dec 15 (Hub G-RPM-1215-DELIVERY-ALERTS): $75 covers the first 30 one-way road miles from Florence; +$3 per road mile beyond 30, through 100 miles; >100 \u2192 freight quote. 30=$75, 40=$105, 100=$285. Pickup free.",
   "pricing": "perMile",
   "base": 75,
   "perMile": 3,
@@ -31,7 +31,7 @@
    "Not sure \u2013 call me"
   ],
   "freeMiles": 0,
-  "_freeMiles": "Rob Dec 15 18:58: open to free delivery within a few miles \u2013 radius pending his number"
+  "includedMiles": 30
  },
  "commercial": {
   "label": "Commercial freight \u2013 regional & nationwide",

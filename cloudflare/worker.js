@@ -21,7 +21,7 @@ async function feed() { return safeJson(FEED, { inventory: [] }); }
 // Local delivery (Rob Dec 15): $75 + $3 per one-way road mile from Florence, ≤100 road miles, one fee per delivery.
 // Road miles come from the customer's street address: OpenRouteService when ORS_KEY is set (production), else – sandbox only –
 // the public Nominatim + OSRM demo services (low volume, not for production). If routing fails the order goes to Rob for a quote.
-export function localFee(L, miles) { return miles <= (L.freeMiles || 0) ? 0 : L.base + L.perMile * Math.ceil(miles); }
+export function localFee(L, miles) { const m = Math.ceil(miles); return m <= (L.freeMiles || 0) ? 0 : L.base + L.perMile * Math.max(0, m - (L.includedMiles || 0)); }   // $75 covers the first 30 road miles, +$3/mi after
 export async function roadMiles(env, address, zip) {
   const q = (String(address || "").trim() + ", " + zip + ", USA").slice(0, 200), UA = { "User-Agent": "SCE406-checkout/1.0 (sce406.com)" };
   const O = [-114.0945, 46.631];   // Florence, MT (lon, lat)

@@ -4,7 +4,7 @@ const links = { items: { "26-035": { id: "PL3", url: "https://sandbox.square.lin
 const feed = { inventory: [{ item: "26-035", availability: "in_stock", price: 400 }, { item: "26-033", availability: "in_stock", price: 400 },
   { item: "26-069", availability: "in_stock", price: 1400, webPrice: 1500, title: "Mats", freightClass: "pallet" }, { item: "26-070", availability: "in_stock", price: 1400, webPrice: 1500, title: "Mats", freightClass: "pallet" }] };
 let FRJ = { origin: { lat: 46.633, lon: -114.079 }, roadFactor: 1.25, rounding: 25,
-  local: { approved: false, pricing: "perMile", base: 75, perMile: 3, maxMiles: 100 },
+  local: { approved: false, pricing: "perMile", base: 75, includedMiles: 30, perMile: 3, maxMiles: 100 },
   commercial: { approved: false, maxMiles: 3000, rates: { pallet: { base: 125, perMile: 0.9, min: 175 } }, perUnit: { pallet: 0.35 } } };
 const posted = [];
 const calls = [];
@@ -46,8 +46,8 @@ FRJ.local.approved = true; r = await post({ ref: "O-DEL003", items: ["26-069"], 
 r = await post({ ref: "O-DEL004", items: ["26-069"], fulfillment: "commercial", zip: "84060" }); T("commercial without approved carrier rates → quote required", r.status === 409);
 r = await post({ ref: "O-DEL005", items: ["26-069"], fulfillment: "local", zip: "59801" }); T("local delivery needs a street address", r.status === 409);
 r = await post({ ref: "O-DEL002", items: ["26-069", "26-070"], fulfillment: "local", zip: "59801", address: "200 W Broadway, Missoula" }); o = await r.json();
-const fl = posted.at(-1).order.line_items.find(l => /delivery|Freight/.test(l.name)); T("local: $75 + $3 × 22 road mi = $141, ONE fee per delivery", !!o.url && fl && fl.base_price_money.amount === 14100 && /22 road miles/.test(fl.name), JSON.stringify(fl));
-const lq = await (await handle(new Request("https://w.example/local", { method: "POST", body: JSON.stringify({ items: ["26-069"], zip: "59801", address: "200 W Broadway" }) }), env)).json(); T("/local quote returns exact miles + fee", lq.ok && lq.miles === 22 && lq.amount === 141, JSON.stringify(lq));
+const fl = posted.at(-1).order.line_items.find(l => /delivery|Freight/.test(l.name)); T("local: 22 road mi is within the first 30 → $75, ONE fee per delivery", !!o.url && fl && fl.base_price_money.amount === 7500 && /22 road miles/.test(fl.name), JSON.stringify(fl));
+const lq = await (await handle(new Request("https://w.example/local", { method: "POST", body: JSON.stringify({ items: ["26-069"], zip: "59801", address: "200 W Broadway" }) }), env)).json(); T("/local quote returns exact miles + fee", lq.ok && lq.miles === 22 && lq.amount === 75, JSON.stringify(lq));
 const bad = await handle(new Request("https://w.example/local", { method: "POST", body: JSON.stringify({ items: ["26-069"], zip: "59801", address: "Nowhere" }) }), env); T("unknown address → 409, no guessed price", bad.status === 409);
 // owner override (waiver/adjustment) – RPM calls with ADMIN_TOKEN; original + reason kept; customer charged the adjusted fee
 const adm = (b, t) => handle(new Request("https://w.example/admin/override", { method: "POST", headers: t ? { authorization: "Bearer " + t } : {}, body: JSON.stringify(b) }), env);
@@ -101,4 +101,6 @@ r = await post({ ref: "O-RSV002", items: ["26-090"], fulfillment: "pickup" }); T
 r = await post({ ref: "O-RSV001", items: ["26-090"], fulfillment: "pickup" }); T("same buyer retry → same link", r.status === 200);
 FRJ.local.freeMiles = 25; r = await post({ ref: "O-FREE01", items: ["26-091"], fulfillment: "local", zip: "59801", address: "200 W Broadway" }); await r.json();
 T("free-delivery radius: 22 road mi within 25 → $0 delivery line", posted.at(-1).order.line_items.find(l => /delivery/.test(l.name)).base_price_money.amount === 0); FRJ.local.freeMiles = 0;
+{ const { localFee } = await import("./worker.js"); const L = { base: 75, includedMiles: 30, perMile: 3 };
+  T("Rob's examples: 30 mi=$75, 40 mi=$105, 100 mi=$285, 30.2 mi→31=$78", localFee(L, 30) === 75 && localFee(L, 40) === 105 && localFee(L, 100) === 285 && localFee(L, 30.2) === 78); }
 for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); process.exit(ok.every(x => x[1]) ? 0 : 1);
