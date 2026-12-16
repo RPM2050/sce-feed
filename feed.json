@@ -624,7 +624,7 @@
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Also sold by the mat.",
+   "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Sold as a complete bundle of 15.",
    "specs": {},
    "specList": [
     "15 mats per bundle",
@@ -663,7 +663,7 @@
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Also sold by the mat.",
+   "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Sold as a complete bundle of 15.",
    "specs": {},
    "specList": [
     "15 mats per bundle",
@@ -921,6 +921,6 @@
    "windowDays": 14
   }
  ],
- "generated": "2026-12-16T01:41:36.294Z",
+ "generated": "2026-12-16T03:37:57.138Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
