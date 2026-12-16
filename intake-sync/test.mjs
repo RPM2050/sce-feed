@@ -22,4 +22,7 @@ T("Parts request → part + passport; lines JSON", rows[2][col("part")] === "Air
 T("status defaults to new", rows.every(r => r[col("status")] === "new"));
 T("existing ids never re-added", ctx.newRows(H, ["T-1", "R-GAB12", "R-P1", "A-1"], reqs).length === 0);
 T("fingerprint = sha256 hex", ctx.sha256hex_("abc") === createHash("sha256").update("abc").digest("hex"));
+const S = ctx.summarize([{ requestId: "A" }, { requestId: "B" }, { requestId: "C" }], ["A", "B"], ["new", "done"]);
+T("summary: held 3, missing 1, pending 1", S.held === 3 && S.missing === 1 && S.newCount === 1);
+T("health keys fixed (13, unique)", ctx.HEALTH_KEYS.length === 13 && new Set(ctx.HEALTH_KEYS.map(k => k[0])).size === 13);
 for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); console.log(ok.filter(x => x[1]).length + "/" + ok.length); process.exit(ok.every(x => x[1]) ? 0 : 1);

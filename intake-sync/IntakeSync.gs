@@ -17,30 +17,38 @@ function setup() {
   var fp = sha256hex_(key);
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "syncIntake") ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger("syncIntake").timeBased().everyMinutes(10).create();
-  status_([["Fingerprint (give this to Claude – not secret)", fp], ["Installed", new Date()], ["Last sync", "waiting for Claude to enable the key"]]);
+  health_({ fingerprint: fp, installedAt: iso_(), enabled: "yes", lastResult: "waiting – Claude enables the key", consecutiveFailures: 0 });
 }
 
 function stop() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "syncIntake") ScriptApp.deleteTrigger(t); });
-  status_([["Stopped", new Date()]]);
+  health_({ enabled: "no", stoppedAt: iso_() });
 }
 
 function syncIntake() {
   var lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
+  var H = { lastAttemptAt: iso_() };
   try {
-    var key = PropertiesService.getScriptProperties().getProperty("SYNC_KEY"); if (!key) return;
+    var key = PropertiesService.getScriptProperties().getProperty("SYNC_KEY"); if (!key) throw new Error("no key – run setup");
     var sh = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
     var header = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
     var idCol = header.indexOf("requestId") + 1; if (idCol < 1) throw new Error("no requestId column");
     var n = sh.getLastRow(), ids = n > 1 ? sh.getRange(2, idCol, n - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
     var res = UrlFetchApp.fetch(INTAKE_URL, { headers: { authorization: "Bearer " + key }, muteHttpExceptions: true });
-    if (res.getResponseCode() !== 200) { status_([["Last sync", new Date()], ["Result", "intake answered " + res.getResponseCode()]]); return; }
+    if (res.getResponseCode() !== 200) throw new Error("intake answered " + res.getResponseCode());
     var reqs = JSON.parse(res.getContentText()).requests || [];
     var rows = newRows(header, ids, reqs);
     if (rows.length) sh.getRange(n + 1, 1, rows.length, header.length).setValues(rows);
-    status_([["Last sync", new Date()], ["Result", rows.length + " new request(s) added; " + reqs.length + " held by the intake"]]);
-  } catch (e) { status_([["Last sync", new Date()], ["Result", "error: " + String(e).slice(0, 200)]]); }
-  finally { lock.releaseLock(); }
+    var stCol = header.indexOf("status") + 1, last = sh.getLastRow();
+    var all = last > 1 ? sh.getRange(2, idCol, last - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
+    var st = stCol > 0 && last > 1 ? sh.getRange(2, stCol, last - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
+    var S = summarize(reqs, all, st);
+    H.lastSuccessAt = iso_(); H.lastResult = "ok"; H.lastError = ""; H.consecutiveFailures = 0;
+    H.heldByIntake = S.held; H.addedLastRun = rows.length; H.missingAfterSync = S.missing; H.newInSheet = S.newCount;
+  } catch (e) {
+    var f = Number(health_get_("consecutiveFailures") || 0) + 1;
+    H.lastResult = "error"; H.lastError = String(e).slice(0, 200); H.consecutiveFailures = f;
+  } finally { health_(H); lock.releaseLock(); }
 }
 
 // ---- pure helpers (unit-tested in node: intake-sync/test.mjs) ----
@@ -64,14 +72,30 @@ function newRows(header, existingIds, reqs) {
   return reqs.filter(function (r) { if (!r.requestId || seen[r.requestId]) return false; seen[r.requestId] = 1; return true; })
              .map(function (r) { return toRow(header, r); });
 }
+// counts for RPM's Operational health: held = requests the intake holds; missing = intake requests not in the Sheet after
+// this run (should be 0); newCount = Sheet rows still status "new" (pending for Rob).
+function summarize(reqs, sheetIds, statuses) {
+  var have = {}; sheetIds.forEach(function (i) { have[i] = 1; });
+  return { held: reqs.length, missing: reqs.filter(function (r) { return r.requestId && !have[r.requestId]; }).length,
+           newCount: statuses.filter(function (x) { return x === "new"; }).length };
+}
+function iso_() { return new Date().toISOString(); }
 function sha256hex_(s) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)
     .map(function (b) { return ((b + 256) % 256).toString(16).padStart(2, "0"); }).join("");
 }
-function status_(pairs) {
-  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName("Intake sync") || ss.insertSheet("Intake sync");
-  pairs.forEach(function (p) {
-    var f = sh.createTextFinder(p[0]).matchEntireCell(true).findNext();
-    var row = f ? f.getRow() : sh.getLastRow() + 1; sh.getRange(row, 1, 1, 2).setValues([p]);
-  });
+// "Intake sync" tab = fixed key/value block RPM reads by code (column A key, B value, C plain meaning). Never touched by hand.
+var HEALTH_KEYS = [["fingerprint", "read-key fingerprint (not secret)"], ["enabled", "yes / no"], ["installedAt", "setup run"], ["stoppedAt", "stop run"],
+  ["lastAttemptAt", "last try (UTC)"], ["lastSuccessAt", "last successful sync (UTC)"], ["lastResult", "ok / error"], ["lastError", "error text"],
+  ["consecutiveFailures", "failures in a row"], ["heldByIntake", "requests the intake holds (90 days)"], ["addedLastRun", "rows added last run"],
+  ["missingAfterSync", "intake requests not in the Sheet (should be 0)"], ["newInSheet", "rows still status new (pending)"]];
+function healthSheet_() {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName("Intake sync");
+  if (!sh) { sh = ss.insertSheet("Intake sync"); sh.getRange(1, 1, HEALTH_KEYS.length, 3).setValues(HEALTH_KEYS.map(function (k) { return [k[0], "", k[1]]; })); }
+  return sh;
+}
+function health_get_(key) { var i = HEALTH_KEYS.map(function (k) { return k[0]; }).indexOf(key); return i < 0 ? "" : healthSheet_().getRange(i + 1, 2).getValue(); }
+function health_(obj) {
+  var sh = healthSheet_();
+  HEALTH_KEYS.forEach(function (k, i) { if (k[0] in obj) sh.getRange(i + 1, 2).setValue(obj[k[0]]); });
 }
