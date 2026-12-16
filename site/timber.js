@@ -111,7 +111,7 @@ function studio(){ const box=$("studio"); box.hidden=false; const pl=Object.from
     await persist(); render(); }; }
 
 /* ---------- boot ---------- */
-fetch("content/site.json?v=934cb86b66",{cache:"no-store"}).then(r=>r.json()).then(d=>{ S=d; render(); window.timberReady=true; }).catch(()=>{ window.timberReady=true; });
+fetch("content/site.json?v=ce42837216",{cache:"no-store"}).then(r=>r.json()).then(d=>{ S=d; render(); window.timberReady=true; }).catch(()=>{ window.timberReady=true; });
 try{ if(window.claude&&window.claude.use){ const u=n=>window.claude.use(n).catch(()=>null);
   const dbP=u("db").then(async d=>{ if(!d) return; C.db=d; try{ const s=await d.doc("content/photos").get(); if(s.exists){ const v=s.data(); if(v&&Array.isArray(v.items)) P=v; render(); } }catch(e){} });
   u("mcp").then(m=>{ C.mcp=m; }); u("dictation").then(x=>{ C.dict=x; micWire(); });
