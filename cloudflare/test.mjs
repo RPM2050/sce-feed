@@ -118,4 +118,7 @@ env.INTAKE_TOKEN = "it0k"; T("read with wrong token → 401", (await handle(new 
 { const g = await (await handle(new Request("https://w.example/intake", { headers: { authorization: "Bearer it0k" } }), env)).json(); T("RPM reads requests (sanitised keys, env stamped)", g.requests.length === 1 && g.requests[0].requestId === "O-INT001" && !("bad key!" in g.requests[0]) && g.requests[0].env === "sandbox"); }
 for (let i = 0; i < 9; i++) await IN({ rec: { ...rec, requestId: "O-RL" + (1000 + i) } });
 T("rate limit: >10 per hour per IP → 429", (await IN({ rec: { ...rec, requestId: "O-RL9999" } })).status === 429);
+{ delete env.INTAKE_TOKEN; env.INTAKE_TOKEN_SHA256 = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("k3y")))).map(x => x.toString(16).padStart(2, "0")).join("");
+  T("hashed key: right key reads", (await handle(new Request("https://w.example/intake", { headers: { authorization: "Bearer k3y" } }), env)).status === 200);
+  T("hashed key: wrong key 401, empty 401", (await handle(new Request("https://w.example/intake", { headers: { authorization: "Bearer k3z" } }), env)).status === 401 && (await handle(new Request("https://w.example/intake"), env)).status === 401); }
 for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); process.exit(ok.every(x => x[1]) ? 0 : 1);

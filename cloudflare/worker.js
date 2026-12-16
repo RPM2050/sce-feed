@@ -208,8 +208,11 @@ export async function handle(req, env) {
     return J({ ok: true, ref: clean.requestId });
   }
   if (u.pathname === "/intake" && req.method === "GET") {
-    if (!env.INTAKE_TOKEN) return new Response('{"ok":false,"reason":"not_configured"}', { status: 503, headers: CORS });
-    if (req.headers.get("authorization") !== "Bearer " + env.INTAKE_TOKEN) return new Response('{"ok":false,"reason":"unauthorized"}', { status: 401, headers: CORS });
+    // The read key lives only in RPM's private settings; the worker keeps just its SHA-256 (public-safe), so no secret is stored here.
+    if (!env.INTAKE_TOKEN && !env.INTAKE_TOKEN_SHA256) return new Response('{"ok":false,"reason":"not_configured"}', { status: 503, headers: CORS });
+    const given = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
+    const hex = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(given)))).map(x => x.toString(16).padStart(2, "0")).join("");
+    if (!given || !((env.INTAKE_TOKEN && given === env.INTAKE_TOKEN) || (env.INTAKE_TOKEN_SHA256 && hex === env.INTAKE_TOKEN_SHA256))) return new Response('{"ok":false,"reason":"unauthorized"}', { status: 401, headers: CORS });
     const out = []; for (const k of (await env.CK.list({ prefix: "req:" })).keys) { const v = await env.CK.get(k.name); if (v) out.push(JSON.parse(v)); }
     out.sort((a, b) => String(a.receivedAtServer).localeCompare(String(b.receivedAtServer)));
     return new Response(JSON.stringify({ env: env.ENV_NAME || "sandbox", requests: out }), { headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
