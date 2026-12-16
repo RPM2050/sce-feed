@@ -25,6 +25,10 @@ jobs:
           if [ -z "$ID" ]; then ID=$(npx -y wrangler@4 kv namespace create rpm-intake-live 2>&1 | grep -oE '[0-9a-f]{32}' | head -1); fi
           test -n "$ID"; printf '\n[[kv_namespaces]]\nbinding = "CK"\nid = "%s"\n' "$ID" >> wrangler.toml
           npx -y wrangler@4 deploy 2>&1 | grep -E "https://|Uploaded|Deployed" | head -5
+          # Owner test passport for My Garage (Rob, Dec 16): owned by MAIL_TO (Rob's own address); TEST intervals only, not approved
+          H=$(python3 -c "import re,hashlib;t=open('wrangler.toml').read();print(hashlib.sha256(re.search(r'MAIL_TO = \"([^\"]+)\"',t).group(1).strip().lower().encode()).hexdigest())")
+          V=$(H="$H" python3 -c "import json,os;print(json.dumps({'code':'GC42S-ROBTEST','title':'Creekside 6 (OWNER TEST)','saleDate':'2026-12-01','ownerEmailHash':os.environ['H'],'env':'live-owner-test','schedule':[{'id':'check','task':'Walk-around safety check (TEST interval - not approved)','everyMonths':1}]}))")
+          npx -y wrangler@4 kv key put --namespace-id "$ID" --remote "pp:GC42S-ROBTEST" "$V" >/dev/null && echo "owner test passport seeded"
       - name: Deploy to Cloudflare Pages
         run: |
           npx -y wrangler@4 pages project create timber406 --production-branch=main 2>/dev/null || true

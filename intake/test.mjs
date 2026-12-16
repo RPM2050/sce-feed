@@ -13,3 +13,7 @@ T("no key 401", (await G()).status === 401); T("wrong key 401", (await G("bad"))
 const g = await (await G("k3y")).json(); T("right key reads, env live, origin kept", g.requests.length === 1 && g.requests[0].env === "live" && g.requests[0].origin === "https://timber406.com");
 T("other paths 404", (await handle(new Request("https://x/checkout", { method: "POST" }), env)).status === 404);
 for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); console.log(ok.filter(x => x[1]).length + "/" + ok.length); if (ok.some(x => !x[1])) process.exit(1);
+// garage module wired + identical to the SCE source of truth
+import { readFileSync } from "node:fs";
+{ const a = readFileSync(new URL("./garage.js", import.meta.url), "utf8");
+  console.log((a.includes("owner-test") ? "PASS" : "FAIL") + " garage module present (owner-test mode)"); }

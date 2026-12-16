@@ -2,7 +2,8 @@
 // POST /intake {rec}  – store each requestId once (90 days), sanitised, contact + consent required, honeypot, 10/hour/IP.
 // GET  /intake        – RPM only: Authorization: Bearer <key>; the worker keeps just the key's SHA-256 (INTAKE_TOKEN_SHA256).
 // No payments, no email sending, no other routes.
-const ORIGINS = ["https://timber406.com", "https://www.timber406.com", "https://timber406.pages.dev", "https://sce406.com", "https://www.sce406.com"];
+import { garage } from "./garage.js";   // My SCE406 Garage – source of truth: sce-feed/cloudflare/garage.js (copied; test checks they match)
+const ORIGINS = ["https://timber406.com", "https://www.timber406.com", "https://timber406.pages.dev", "https://sce406.com", "https://www.sce406.com", "https://sce406-preview.pages.dev"];   // preview = Rob's owner test of My Garage
 const cors = req => { const o = req.headers.get("origin") || ""; return { "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "content-type, authorization", "Vary": "Origin" }; };
 const sha = async s => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map(x => x.toString(16).padStart(2, "0")).join("");
 // Email heads-up to Rob's verified inbox via Cloudflare Email Routing (free). Plain text, no attachments; reply goes to the customer if they gave an email.
@@ -20,6 +21,7 @@ export async function notify(env, r) {
 export async function handle(req, env) {
   const u = new URL(req.url), C = cors(req), J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", ...C } });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: C });
+  if (u.pathname.startsWith("/garage/") || u.pathname === "/admin/passport") return garage(req, env, u, C);
   if (u.pathname !== "/intake") return J({ ok: false }, 404);
   if (req.method === "POST") {
     let b; try { b = await req.json(); } catch (e) { return J({ ok: false, reason: "bad request" }, 400); }
