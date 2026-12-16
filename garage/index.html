@@ -73,7 +73,7 @@ async function open(code){const r=await api("/garage/machine/"+encodeURIComponen
   '<form id="f4" novalidate><b>Log hours or service</b><label>Hour meter<input name="hours" inputmode="decimal"></label>'+items.map(i=>'<label class="ck"><input type="checkbox" name="done" value="'+E(i.id)+'"> Done: '+E(i.task)+'</label>').join("")+
   '<label>Note (optional)<input name="note" maxlength="300"></label><button class="full">Save</button><p class="err" role="alert"></p></form>'+
   (r.history.length?'<b>History</b><ul>'+r.history.slice().reverse().map(h=>'<li>'+E(h.date)+(h.hours!=null?" · "+E(h.hours)+" h":"")+(h.done&&h.done.length?" · "+E(h.done.join(", ")):"")+(h.note?" · "+E(h.note):"")+'</li>').join("")+'</ul>':'')+
-  '<p class="note"><a href="../p/'+encodeURIComponent(r.code)+'/">Passport, manuals &amp; parts</a></p>';
+  '<p class="note"><a href="../p/'+encodeURIComponent(r.code)+'/'+(API.indexOf("sce406-checkout-sandbox")<0?"?api="+encodeURIComponent(API):"")+'">Passport, manuals &amp; parts</a></p>';
  $("f4").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,err=f.querySelector(".err");
   const x=await api("/garage/log",{body:{passport:r.code,hours:f.hours.value===""?null:Number(f.hours.value),done:[...f.querySelectorAll("[name=done]:checked")].map(c=>c.value),note:f.note.value}});
   if(!x.ok){err.textContent=x.reason||"Couldn't save.";return;}open(r.code);});}

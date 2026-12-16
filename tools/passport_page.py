@@ -189,7 +189,7 @@ FALLBACK = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta 
 <script>(()=>{const RE=/%s/,$=i=>document.getElementById(i),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const seg=decodeURIComponent((location.pathname.split("/p/")[1]||"").split("/")[0]||"").trim().toUpperCase();
 if(!RE.test(seg)){$("t").textContent="Passport not found";$("st").innerHTML="That address doesn't contain a passport code. <a href=\"/p/\">Type your code</a> – it's printed under the QR code on your decal or passport card.";return;}
-$("pid").textContent="Passport "+seg;$("ga").href="/garage/?code="+encodeURIComponent(seg);$("sx").href="sms:%s?&body="+encodeURIComponent("Passport "+seg+": ");$("em").href="mailto:%s?subject="+encodeURIComponent("Passport "+seg);
+$("pid").textContent="Passport "+seg;const api=new URLSearchParams(location.search).get("api");$("ga").href="/garage/?code="+encodeURIComponent(seg)+(api?"&api="+encodeURIComponent(api):"");$("sx").href="sms:%s?&body="+encodeURIComponent("Passport "+seg+": ");$("em").href="mailto:%s?subject="+encodeURIComponent("Passport "+seg);
 const pre=seg.split("-")[0];
 fetch("/p/models.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(M=>{const m=M[pre];
  $("st").innerHTML="<b>This machine's own passport page isn't published yet.</b> We publish it once the machine's details are checked. Your Garage and service requests already work with code <b>"+esc(seg)+"</b>.";
