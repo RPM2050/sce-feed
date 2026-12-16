@@ -5,6 +5,18 @@
 const ORIGINS = ["https://timber406.com", "https://www.timber406.com", "https://timber406.pages.dev", "https://sce406.com", "https://www.sce406.com"];
 const cors = req => { const o = req.headers.get("origin") || ""; return { "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "content-type, authorization", "Vary": "Origin" }; };
 const sha = async s => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map(x => x.toString(16).padStart(2, "0")).join("");
+// Email heads-up to Rob's verified inbox via Cloudflare Email Routing (free). Plain text, no attachments; reply goes to the customer if they gave an email.
+export async function notify(env, r) {
+  const { EmailMessage } = await import("cloudflare:email");
+  const from = env.MAIL_FROM || "inquiries@timber406.com", to = env.MAIL_TO || "rob@rpm2050.com";
+  const site = /sce406/.test(r.origin || "") ? "SCE406" : "Timber406";
+  const subj = ("New " + site + " " + (r.kind || "request") + " " + r.requestId + " – " + r.customerName).replace(/[\r\n]+/g, " ").slice(0, 150);
+  const body = [site + " " + (r.kind || "request") + " – reference " + r.requestId, "", "Name: " + r.customerName, "Contact: " + r.customerContact,
+    r.productName ? "About: " + r.productName : "", r.total ? "Total: $" + r.total : "", r.notes ? r.notes : "", "", "It's also in RPM (website requests). Reply to the customer directly – this message was sent by your website."].filter(x => x !== "").join("\r\n");
+  const replyTo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.customerContact || "") ? "Reply-To: " + r.customerContact + "\r\n" : "";
+  const raw = "From: " + site + " website <" + from + ">\r\nTo: <" + to + ">\r\n" + replyTo + "Subject: " + subj + "\r\nMessage-ID: <" + r.requestId + "." + Date.now() + "@timber406.com>\r\nDate: " + new Date().toUTCString() + "\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n" + body + "\r\n";
+  await env.MAIL.send(new EmailMessage(from, to, raw));
+}
 export async function handle(req, env) {
   const u = new URL(req.url), C = cors(req), J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", ...C } });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: C });
@@ -21,6 +33,7 @@ export async function handle(req, env) {
     if (await env.CK.get("req:" + clean.requestId)) return J({ ok: true, duplicate: true, ref: clean.requestId });
     clean.env = env.ENV_NAME || "live"; clean.receivedAtServer = new Date().toISOString(); clean.status = "new"; clean.origin = req.headers.get("origin") || "";
     await env.CK.put("req:" + clean.requestId, JSON.stringify(clean), { expirationTtl: 90 * 86400 });
+    if (env.MAIL) { try { await notify(env, clean); } catch (e) { await env.CK.put("mailerr:" + clean.requestId, String(e).slice(0, 300), { expirationTtl: 30 * 86400 }); } }   // heads-up to Rob; RPM stays the record
     return J({ ok: true, ref: clean.requestId });
   }
   if (req.method === "GET") {

@@ -3,6 +3,12 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
+[[send_email]]
+name = "MAIL"
+destination_address = "rob@rpm2050.com"
+
 [vars]
+MAIL_FROM = "inquiries@timber406.com"
+MAIL_TO = "rob@rpm2050.com"
 ENV_NAME = "live"
 INTAKE_TOKEN_SHA256 = "a1986ebdf93e328319f3441e08625506b094411bd72bdf71216651da5bc2ca65"   # hash of RPM's live intake read key (key only in RPM settings/private)
