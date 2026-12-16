@@ -1,0 +1,8 @@
+name = "rpm-intake"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ENV_NAME = "live"
+INTAKE_TOKEN_SHA256 = "a1986ebdf93e328319f3441e08625506b094411bd72bdf71216651da5bc2ca65"   # hash of RPM's live intake read key (key only in RPM settings/private)

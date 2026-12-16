@@ -52,7 +52,10 @@ function micWire(root){ if(!C.dict) return; (root||document).querySelectorAll("[
 
 /* ---------- inquiry ---------- */
 const ref=()=>"T-"+Date.now().toString(36).toUpperCase().slice(-6);
+const INTAKE_URL="https://rpm-intake.rob-e21.workers.dev/intake";   // live site → RPM (Rob approved launch Dec 15)
 async function save(rec){ let dbOk=false, sheetOk=false; const codes=[];
+  if(!C.db&&!C.mcp){ try{ const hp=document.querySelector("#qf [name=website]"); const r=await fetch(INTAKE_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec,website:hp?hp.value:""})});
+      const j=await r.json(); return {ok:j.ok===true,codes:j.ok?[]:[j.reason||"intake"]}; }catch(e){ return {ok:false,codes:["intake"]}; } }
   if(C.db){ try{ const d=C.db.doc("requests_test/"+rec.requestId); const s=await d.get(); if(!s.exists) await d.set(rec); dbOk=true; }catch(e){ codes.push("db:"+((e&&e.code)||"error")); } }
   if(C.mcp){ try{ const g=await C.mcp.callTool("Google Sheets","get_values",{spreadsheetId:SHEET,range:"Sheet1!A:A"},{cache:false});
      if(JSON.stringify(g.payload||g.content||"").indexOf(rec.requestId)<0) await C.mcp.callTool("Google Sheets","append_values",{spreadsheetId:SHEET,range:"Sheet1!A1",values:[COLS.map(k=>T(rec[k]))]},{cache:false}); sheetOk=true; }catch(e){ codes.push("sheet:"+((e&&e.code)||"error")); } }

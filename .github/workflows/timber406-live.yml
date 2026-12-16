@@ -18,6 +18,13 @@ jobs:
         run: |
           ! grep -q "Preview – not yet public" site/index.html
           ! grep -qi "checkout\|square" site/timber.js
+      - name: Intake worker (RPM inquiries) – test and deploy
+        run: |
+          cd intake && node test.mjs
+          ID=$(npx -y wrangler@4 kv namespace list | python3 -c "import json,sys;print(next((n['id'] for n in json.load(sys.stdin) if n['title'] in ('rpm-intake-live','rpm-intake-CK')),''))")
+          if [ -z "$ID" ]; then ID=$(npx -y wrangler@4 kv namespace create rpm-intake-live 2>&1 | grep -oE '[0-9a-f]{32}' | head -1); fi
+          test -n "$ID"; printf '\n[[kv_namespaces]]\nbinding = "CK"\nid = "%s"\n' "$ID" >> wrangler.toml
+          npx -y wrangler@4 deploy 2>&1 | grep -E "https://|Uploaded|Deployed" | head -5
       - name: Deploy to Cloudflare Pages
         run: |
           npx -y wrangler@4 pages project create timber406 --production-branch=main 2>/dev/null || true
