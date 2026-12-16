@@ -42,7 +42,8 @@ export async function handle(req, env) {
     if (!given || await sha(given) !== env.INTAKE_TOKEN_SHA256) return J({ ok: false, reason: "unauthorized" }, 401);
     const out = []; for (const k of (await env.CK.list({ prefix: "req:" })).keys) { const v = await env.CK.get(k.name); if (v) out.push(JSON.parse(v)); }
     out.sort((a, c) => String(a.receivedAtServer).localeCompare(String(c.receivedAtServer)));
-    return J({ env: env.ENV_NAME || "live", requests: out });
+    const mailErrors = {}; for (const k of (await env.CK.list({ prefix: "mailerr:" })).keys) mailErrors[k.name.slice(8)] = await env.CK.get(k.name);
+    return J({ env: env.ENV_NAME || "live", requests: out, mailErrors });
   }
   return J({ ok: false }, 405);
 }
