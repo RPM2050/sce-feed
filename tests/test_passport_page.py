@@ -55,12 +55,15 @@ with sync_playwright() as pw:
         if w == 390:
             sent = []
             pg.route("https://sce406-checkout-sandbox.rob-e21.workers.dev/intake", lambda r: (sent.append(json.loads(r.request.post_data)), r.fulfill(status=200, content_type="application/json", body='{"ok":true,"ref":"R-TEST99"}')))
+            t("master logo (inline SVG) in header", pg.locator("header svg").count() == 1 and pg.locator("header img").count() == 0)
+            t("My Garage link carries the code", pg.locator("a.gbtn[href*='garage/?code=GC42S-TEST01']").count() == 1)
             pg.click("#gf button"); t("garage: empty form blocked", "Please add" in pg.inner_text("#gf .msg") and not sent)
             pg.fill("#gf input[name=name]", "TEST Owner"); pg.fill("#gf input[name=contact]", "test@example.com"); pg.check("#gf input[name=consent]")
             pg.click("#gf button"); pg.wait_for_timeout(500)
-            t("garage: registration sent", sent and sent[0]["rec"]["requestType"] == "Garage registration" and sent[0]["rec"]["passport"] == "GC42S-TEST01" and sent[0]["rec"]["consent"] == "yes")
+            t("part request sent", sent and sent[0]["rec"]["requestType"] == "Parts request" and sent[0]["rec"]["passport"] == "GC42S-TEST01" and sent[0]["rec"]["consent"] == "yes")
             t("garage: confirmation shown", "R-TEST99" in pg.inner_text("#gf .msg"))
             t("garage: no price/buyer in request", "TEST Buyer" not in json.dumps(sent))
+            mkd = lambda d: os.makedirs(d, exist_ok=True)
             lk = b.new_page(viewport={"width": 390, "height": 844}); lk.goto("http://127.0.0.1:%d/p/" % srv.server_port)
             lk.fill("#c", "hello"); lk.click("#lf button"); t("lookup: bad code explained", "doesn't look like" in lk.inner_text("#e"))
             lk.fill("#c", "gc42s-test01"); lk.click("#lf button"); lk.wait_for_load_state()

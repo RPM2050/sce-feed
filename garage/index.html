@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>My SCE406 Garage</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#16201b;background:#f6f8f7}
+header{background:#12382b;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}header svg{height:26px;width:auto;display:block}
+header span{font-size:11px;font-weight:700;letter-spacing:.14em;line-height:1.15}
+.test{background:#b3261e;color:#fff;text-align:center;font-weight:700;font-size:13px;padding:6px}
+main{max-width:620px;margin:0 auto;padding:16px 16px 40px}h1{font-size:24px;margin:8px 0 4px;color:#12382b}
+.card{background:#fff;border-radius:10px;padding:14px;margin:12px 0}label{display:block;font-size:14px;color:#4a5650;margin:8px 0}
+input:not([type=checkbox]){display:block;width:100%;min-height:46px;font-size:17px;border:1px solid #c9d2cd;border-radius:8px;padding:0 12px;margin-top:4px}
+button{min-height:46px;border:0;border-radius:8px;background:#ff6d01;color:#1a0f05;font-weight:700;font-size:16px;padding:0 16px;cursor:pointer}
+button.alt{background:#fff;border:1.5px solid #12382b;color:#12382b}.row{display:flex;gap:8px;flex-wrap:wrap}.full{width:100%}
+.note{font-size:14px;color:#5c6863}.err{color:#b3261e;font-size:14px}.code{font:700 22px/1 ui-monospace,monospace;letter-spacing:.2em;background:#fff4d6;border-radius:6px;padding:6px 10px;display:inline-block}
+.m{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #e6ebe8}.m:first-child{border-top:0}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}.due{background:#fde3e1;color:#8c1d16}.soon{background:#fff1d6;color:#7a5a00}.ok{background:#e4f1ea;color:#1f5a43}
+.pending{background:#eef2f0;color:#4a5650}.confirmed{background:#e4f1ea;color:#1f5a43}ul{padding-left:1.1em;margin:6px 0}.ck{display:flex;gap:8px;align-items:flex-start}
+[hidden]{display:none!important}
+</style></head><body>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 120" role="img" aria-label="SCE406" focusable="false"><g transform="translate(52 4) skewX(-23)" fill="#ff6d01"><path d="M99 0H25Q0 0 0 25V46Q0 68 23 68H63V82H0V112H70Q97 112 97 86V66Q97 43 74 43H34V30H99Z"/><path d="M197 0H134Q105 0 105 30V84Q105 112 132 112H197V82H143Q139 82 139 78V35Q139 30 144 30H197Z"/><path d="M205 0H297V29H239V43H290V68H239V83H297V112H205Z"/><g fill="#fff" fill-rule="evenodd"><path d="M302 64 351 0H387V64H399V90H387V112H355V90H302ZM332 64H355V33Z"/><path d="M430 0H471Q496 0 496 26V86Q496 112 471 112H430Q405 112 405 86V26Q405 0 430 0ZM443 29Q438 29 438 35V77Q438 83 443 83H458Q463 83 463 77V35Q463 29 458 29Z"/><path d="M594 0H532Q504 0 504 29V85Q504 112 531 112H569Q595 112 595 86V65Q595 43 572 43H537V35Q537 29 543 29H594ZM537 67H562V83H537Z"/></g></g></svg><span>SWEENEY CREEK<br>EQUIPMENT</span></header>
+<div class="test">SANDBOX TEST – My Garage is not live yet. No email is sent; test codes show on screen.</div>
+<main>
+<h1>My Garage</h1><p class="note">Your machines, service reminders and history – private to you.</p>
+<section id="s1" class="card"><form id="f1" novalidate><label>Email<input name="email" type="email" autocomplete="email" required></label>
+<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<button class="full">Send me a sign-in code</button><p class="err" role="alert"></p></form></section>
+<section id="s2" class="card" hidden><form id="f2" novalidate><p class="note" id="sentto"></p><p id="tcode" hidden>Sandbox test code: <span class="code"></span></p>
+<label>6-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label><button class="full">Sign in</button><p class="err" role="alert"></p></form></section>
+<section id="s3" hidden>
+ <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>My machines</b><button type="button" class="alt" id="out">Sign out</button></div><div id="list"></div></div>
+ <div class="card"><form id="f3" novalidate><b>Add a machine</b><label>Passport code (under the QR code)<input name="passport" autocapitalize="characters" required></label>
+ <label class="ck"><input type="checkbox" name="consent"> SCE406 may contact me about this machine. Nothing is shared or sold.</label><button class="full">Add to my Garage</button><p class="err" role="alert"></p></form></div>
+ <div class="card" id="mach" hidden></div>
+</section>
+</main>
+<script>(()=>{const API=new URLSearchParams(location.search).get("api")||"https://sce406-checkout-sandbox.rob-e21.workers.dev";
+const $=id=>document.getElementById(id),E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let email="",tok=sessionStorage.getItem("gtok")||"";const pre=(new URLSearchParams(location.search).get("code")||"").toUpperCase();
+const api=(p,o={})=>fetch(API+p,{method:o.body?"POST":"GET",headers:Object.assign({"content-type":"application/json"},tok?{authorization:"Bearer "+tok}:{}),body:o.body?JSON.stringify(o.body):undefined}).then(r=>r.json().then(j=>Object.assign(j,{_s:r.status})));
+const show=n=>["s1","s2","s3"].forEach(x=>$(x).hidden=x!==n);
+const why={email:"Please check the email address.","slow down":"Too many tries – please wait an hour or call 406-646-6225.",expired:"That code expired – ask for a new one.","wrong code":"That code isn't right.","unknown passport":"We don't recognise that passport code.","bad request":"Please fill in every field and tick the box."};
+$("f1").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,err=f.querySelector(".err");email=f.email.value.trim();err.textContent="";
+ if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){err.textContent=why.email;return;}const r=await api("/garage/start",{body:{email,website:f.website.value}}).catch(()=>({}));
+ if(!r.ok){err.textContent=why[r.reason]||"Couldn't send – please call 406-646-6225.";return;}
+ $("sentto").textContent="We made a code for "+email+".";if(r.sandboxCode){$("tcode").hidden=false;$("tcode").querySelector(".code").textContent=r.sandboxCode;}show("s2");$("f2").code.focus();});
+$("f2").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,err=f.querySelector(".err");const r=await api("/garage/verify",{body:{email,code:f.code.value}}).catch(()=>({}));
+ if(!r.ok){err.textContent=(why[r.reason]||"Couldn't sign in.")+(r.left!=null?" "+r.left+" tries left.":"");return;}tok=r.token;sessionStorage.setItem("gtok",tok);load();});
+$("out").addEventListener("click",async()=>{await api("/garage/signout",{body:{}}).catch(()=>{});tok="";sessionStorage.removeItem("gtok");show("s1");});
+$("f3").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,err=f.querySelector(".err");err.textContent="";
+ const r=await api("/garage/register",{body:{passport:f.passport.value.trim().toUpperCase(),consent:f.consent.checked?"yes":"no"}});
+ if(!r.ok){err.textContent=why[r.reason]||"Couldn't add it.";return;}f.reset();await load();open(r.code);});
+async function load(){const r=await api("/garage/me").catch(()=>({}));if(!r.ok){tok="";sessionStorage.removeItem("gtok");show("s1");return;}show("s3");
+ $("list").innerHTML=r.machines.length?r.machines.map(m=>'<div class="m"><span><b>'+E(m.title||m.code)+'</b><br><span class="note">'+E(m.code)+'</span></span><span class="row"><span class="pill '+E(m.status)+'">'+(m.status==="confirmed"?"Owner confirmed":"Waiting for SCE406")+'</span><button type="button" class="alt" data-open="'+E(m.code)+'">Open</button></span></div>').join(""):'<p class="note">No machines yet – add one with its passport code.</p>';
+ if(pre&&!r.machines.some(m=>m.code===pre))$("f3").passport.value=pre;}
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)open(b.dataset.open);});
+async function open(code){const r=await api("/garage/machine/"+encodeURIComponent(code)).catch(()=>({}));const box=$("mach");box.hidden=false;
+ if(!r.ok){box.innerHTML='<p class="err">Couldn\'t open that machine.</p>';return;}
+ if(r.status!=="confirmed"){box.innerHTML='<b>'+E(r.title||r.code)+'</b><p class="note">'+E(r.note)+'</p>';return;}
+ const items=r.rec.items;box.innerHTML='<b>'+E(r.title)+'</b><p class="note">Hours: '+(r.rec.hoursNow||"–")+(r.rec.hoursAsOf?" (as of "+E(r.rec.hoursAsOf)+")":"")+' · Bought '+E(r.saleDate||"–")+'</p>'+
+  '<b>Service reminders</b>'+(items.length?items.map(i=>'<div class="m"><span>'+E(i.task)+'<br><span class="note">'+E(i.why)+(i.verified?"":" · draft – not yet approved")+'</span></span><span class="pill '+i.status+'">'+({due:"Due",soon:"Soon",ok:"OK"}[i.status])+'</span></div>').join(""):'<p class="note">No approved service schedule yet for this model.</p>')+
+  '<form id="f4" novalidate><b>Log hours or service</b><label>Hour meter<input name="hours" inputmode="decimal"></label>'+items.map(i=>'<label class="ck"><input type="checkbox" name="done" value="'+E(i.id)+'"> Done: '+E(i.task)+'</label>').join("")+
+  '<label>Note (optional)<input name="note" maxlength="300"></label><button class="full">Save</button><p class="err" role="alert"></p></form>'+
+  (r.history.length?'<b>History</b><ul>'+r.history.slice().reverse().map(h=>'<li>'+E(h.date)+(h.hours!=null?" · "+E(h.hours)+" h":"")+(h.done&&h.done.length?" · "+E(h.done.join(", ")):"")+(h.note?" · "+E(h.note):"")+'</li>').join("")+'</ul>':'')+
+  '<p class="note"><a href="../p/'+encodeURIComponent(r.code)+'/">Passport, manuals &amp; parts</a></p>';
+ $("f4").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,err=f.querySelector(".err");
+  const x=await api("/garage/log",{body:{passport:r.code,hours:f.hours.value===""?null:Number(f.hours.value),done:[...f.querySelectorAll("[name=done]:checked")].map(c=>c.value),note:f.note.value}});
+  if(!x.ok){err.textContent=x.reason||"Couldn't save.";return;}open(r.code);});}
+if(tok)load();else if(pre)$("s1").insertAdjacentHTML("afterbegin",'<p class="note">Sign in to add passport <b>'+E(pre)+'</b> to your Garage.</p>');
+})();</script></body></html>

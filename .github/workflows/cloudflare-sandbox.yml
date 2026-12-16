@@ -21,12 +21,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - name: Worker tests
-        run: cd cloudflare && node test.mjs
+        run: cd cloudflare && node test.mjs && node test-garage.mjs
       - name: Preview site copy (Cloudflare Pages, *.pages.dev only)
         run: |
           mkdir -p /tmp/site && cp -r index.html feed.json checkout.json freight.json zip3.json zip5-local.json payments.json order.js order.css catalog.js catalog.css img media photos vin /tmp/site/ 2>/dev/null || true
           # SANDBOX TEST SITE (Rob's Dec 19 iPhone run-through): catalog feed + Buy wired to the SANDBOX checkout worker only.
           cp preview/feed-cat.json /tmp/site/feed.json
+          # Equipment Passport + My Garage (sandbox): TEST passports only, drafts visibly marked, Garage talks to the sandbox worker
+          cp -r garage /tmp/site/ && for F in passport/samples/*.json; do python3 tools/passport_page.py "$F" --out /tmp/site --show-drafts; done
           W=https://sce406-checkout-sandbox.rob-e21.workers.dev
           sed -i 's|^const PAY_ON=false;|const PAY_ON=true;   // SANDBOX TEST SITE ONLY|; s|^const CHECKOUT_URL="";|const CHECKOUT_URL="'"$W"'";|' /tmp/site/catalog.js
           grep -q 'CHECKOUT_URL="https://sce406-checkout-sandbox' /tmp/site/catalog.js
@@ -50,6 +52,16 @@ jobs:
           for P in sold: hold: ostat: ord: ref: rsv: ovr:; do
             npx -y wrangler@4 kv key list --namespace-id "$ID" --prefix "$P" --remote | python3 -c "import json,sys;[print(k['name']) for k in json.load(sys.stdin)]" > /tmp/k.txt || true
             while read -r K; do [ -n "$K" ] && npx -y wrangler@4 kv key delete --namespace-id "$ID" --remote "$K" >/dev/null && echo "cleared $K"; done < /tmp/k.txt
+          done
+      - name: Seed TEST passports for My Garage (sandbox KV only; test owner = owner@example.com)
+        run: |
+          cd cloudflare
+          ID=$(grep -A2 'kv_namespaces' wrangler.toml | grep -oE '[0-9a-f]{32}' | head -1); test -n "$ID"; grep -q 'sce406-checkout-sandbox' wrangler.toml
+          H=$(printf '%s' owner@example.com | sha256sum | cut -d' ' -f1)
+          for C in GC42S-TEST01 FT323-TEST02; do
+            T=$([ "$C" = GC42S-TEST01 ] && echo "Creekside 6 (TEST)" || echo "Future FT-323TZ (TEST)")
+            V=$(C="$C" T="$T" H="$H" python3 -c "import json,os;print(json.dumps({'code':os.environ['C'],'title':os.environ['T'],'saleDate':'2026-12-01','ownerEmailHash':os.environ['H'],'env':'sandbox','schedule':[{'id':'check','task':'Walk-around safety check (TEST interval – not approved)','everyMonths':1},{'id':'service','task':'SCE406 service visit (TEST interval – not approved)','everyHours':50,'firstAtHours':10}]}))")
+            npx -y wrangler@4 kv key put --namespace-id "$ID" --remote "pp:$C" "$V" >/dev/null && echo "seeded $C"
           done
       - name: Deploy Worker
         run: cd cloudflare && npx -y wrangler@4 deploy 2>&1 | tee /tmp/deploy.txt

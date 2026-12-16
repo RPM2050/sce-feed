@@ -1,6 +1,7 @@
 // SCE406 checkout Worker – SANDBOX ONLY (Rob Dec 14 07:47: Cloudflare steps 1–3). No DNS, no live payments.
 // Secrets (set by the deploy workflow from GitHub secrets, never in code): SQUARE_TOKEN (sandbox), SQUARE_SIG_KEY.
 // KV "CK": sold:<item> = ISO time once Square reports a payment.
+import { garage } from "./garage.js";
 const SQ = "https://connect.squareupsandbox.com/v2", VER = "2025-10-16";
 const SITE = "https://sce406.com", FEED = SITE + "/feed.json", LINKS = SITE + "/checkout.json";
 const sq = (env, method, path, body) => fetch(SQ + path, { method, headers: { Authorization: "Bearer " + env.SQUARE_TOKEN,
@@ -147,8 +148,9 @@ export async function handle(req, env) {
   }
   // Order checkout (Rob Dec 15 12:19): quantity + pickup/delivery in ONE Square payment link. The server never trusts the page:
   // it re-reads RPM stock (feed), the website price (webPrice, else price), sold flags and the APPROVED freight rules, then builds the order.
-  const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, GET, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400" };
+  const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, GET, OPTIONS", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "86400" };
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if (u.pathname.startsWith("/garage/") || u.pathname === "/admin/passport") return garage(req, env, u, Object.assign({}, CORS, { "access-control-allow-headers": "content-type, authorization" }));
   if (u.pathname === "/checkout" && req.method === "POST") {
     const j = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
     const cors = { "access-control-allow-origin": "*" };

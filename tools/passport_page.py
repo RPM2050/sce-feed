@@ -62,7 +62,7 @@ CSS = """*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#16201b;background:#f6f8f7}
 .wrap{max-width:640px;margin:0 auto;padding:0 14px 28px}
 header{background:#12382b;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px}
-header img{height:34px;width:auto}header b{display:block;letter-spacing:.1em;font-size:14px}header span{font-size:12px;opacity:.85}
+header svg{height:26px;width:auto;display:block;flex:none}.gbtn{display:block;text-align:center;min-height:44px;line-height:44px;background:#12382b;color:#fff;text-decoration:none;font-weight:700;border-radius:8px}header b{display:block;letter-spacing:.1em;font-size:14px}header span{font-size:12px;opacity:.85}
 .test{background:#b3261e;color:#fff;text-align:center;font-weight:700;font-size:13px;padding:6px}
 .ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin:14px 0 6px;background:#dde3e0}
 h1{font-size:23px;line-height:1.2;margin:8px 0 2px;color:#12382b}.pid{margin:0;color:#5c6863;font-size:13px}
@@ -84,6 +84,9 @@ ul{margin:0;padding-left:1.1em}li{margin:3px 0}
 footer{margin-top:24px;font-size:12px;color:#5c6863;text-align:center}
 @media (prefers-color-scheme:dark){body{background:#0d1411;color:#e7ece9}table,.card{background:#16201b}th{color:#a9b8b0}td,th{border-color:#26332c}
 h1,h2{color:#cfe7dc}.btns a.alt{background:#16201b;color:#cfe7dc;border-color:#cfe7dc}}"""
+
+
+MASTER_SVG = open(os.path.join(ROOT, "passport", "sce406-logo.svg")).read().replace(' role="img" aria-label="SCE406"', ' role="img" aria-label="SCE406 Sweeney Creek Equipment"')
 
 
 def build(V, depth="../../"):
@@ -114,7 +117,7 @@ def build(V, depth="../../"):
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>{E(title)} · SCE406 Equipment Passport</title><style>{CSS}</style></head><body>
-<header><img src="{depth}img/sce-logo-sm.png" alt="SCE406"><div><b>EQUIPMENT PASSPORT</b><span>Sweeney Creek Equipment · Florence, Montana</span></div></header>
+<header>{MASTER_SVG}<div><b>EQUIPMENT PASSPORT</b><span>Sweeney Creek Equipment · Florence, Montana</span></div></header>
 {'<div class="test">TEST PASSPORT – sample only, not a real machine record</div>' if V["test"] else ''}
 <main class="wrap">{photo}
 <h1>{E(title)}</h1><p class="pid">Passport {code}</p>
@@ -124,11 +127,12 @@ def build(V, depth="../../"):
 <h2>Care &amp; maintenance</h2>{maint}
 <h2>Manuals</h2>{manual}
 <h2>Parts &amp; attachments</h2>{parts_html}
-<h2>My Garage</h2><div class="card" id="gar"><p style="margin:0 0 8px">Own this machine? Register it (free) so we can send you service reminders and manual updates for <b>{code}</b>.</p>
+<h2>My Garage</h2><div class="card"><p style="margin:0 0 10px">Own this machine? Add it to your free Garage for service reminders, your hour log and history.</p><a class="gbtn" href="{depth}garage/?code={code}">Open My Garage</a></div>
+<h2>Request a part</h2><div class="card" id="gar"><p style="margin:0 0 8px">Tap <b>Request</b> on a part above, or tell us what you need for <b>{code}</b>.</p>
 <form id="gf" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
 <label>Your name<input name="name" autocomplete="name" required></label><label>Email or mobile<input name="contact" autocomplete="email" required></label>
 <label class="ck"><input type="checkbox" name="consent" required> SCE406 may contact me about this machine. Nothing is shared or sold.</label>
-<button type="submit">Register my machine</button><p class="msg" role="status"></p></form></div>
+<button type="submit">Send request</button><p class="msg" role="status"></p></form></div>
 <h2>Parts &amp; service</h2><div class="btns"><a href="tel:{PHONE}">Call</a><a class="alt" href="sms:{PHONE}?&amp;body=Passport%20{code}%3A%20">Text</a><a class="alt" href="mailto:{EMAIL}?subject=Passport%20{code}">Email</a></div>
 <p class="note">Mention passport <b>{code}</b> so we know exactly which machine you have. {E(PHONE_TXT)}</p>
 <footer>Sweeney Creek Equipment · Florence, Montana · sce406.com<br>This page shows machine information only – no owner details.</footer>
@@ -139,8 +143,8 @@ const send=(rec,hp)=>fetch(URL_,{{method:"POST",headers:{{"content-type":"applic
 const f=document.getElementById("gf"),msg=f.querySelector(".msg");
 f.addEventListener("submit",e=>{{e.preventDefault();const d=new FormData(f);
  if(!d.get("name")||!d.get("contact")||!d.get("consent")){{msg.textContent="Please add your name and email or mobile, and tick the box.";return;}}
- const pt=f.dataset.part||"";const rec={{requestId:id("R"),requestType:pt?"Parts request":"Garage registration",source:"SCE406 Passport",passport:CODE,itemId:ITEM,part:pt,customerName:d.get("name"),customerContact:d.get("contact"),consent:"yes",notes:(pt?"Part "+pt+" for":"Register")+" passport "+CODE}};
- msg.textContent="Sending…";send(rec,d.get("website")).then(j=>{{msg.textContent=j.ok?(pt?"Request sent":"Registered")+" – thank you. Reference "+j.ref+". We'll reply to you directly.":"Couldn't send. Please call or text (406) 646-6225.";if(j.ok)f.querySelector("button").disabled=true;}}).catch(()=>{{msg.textContent="Couldn't send. Please call or text (406) 646-6225.";}});}});
+ const pt=f.dataset.part||"";const rec={{requestId:id("R"),requestType:"Parts request",source:"SCE406 Passport",passport:CODE,itemId:ITEM,part:pt,customerName:d.get("name"),customerContact:d.get("contact"),consent:"yes",notes:(pt?"Part "+pt:"Part request")+" for passport "+CODE}};
+ msg.textContent="Sending…";send(rec,d.get("website")).then(j=>{{msg.textContent=j.ok?"Request sent"+" – thank you. Reference "+j.ref+". We'll reply to you directly.":"Couldn't send. Please call or text (406) 646-6225.";if(j.ok)f.querySelector("button").disabled=true;}}).catch(()=>{{msg.textContent="Couldn't send. Please call or text (406) 646-6225.";}});}});
 document.querySelectorAll(".pbtn").forEach(b=>b.addEventListener("click",()=>{{f.dataset.part=b.dataset.part;f.querySelector("button").textContent="Request "+b.dataset.part;f.querySelector("button").disabled=false;msg.textContent="Add your name and contact – we'll confirm price and availability before anything is charged.";document.getElementById("gar").scrollIntoView({{behavior:"smooth"}});}}));
 }})();</script></body></html>"""
 
@@ -149,7 +153,7 @@ LOOKUP = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta nam
 <meta name="robots" content="noindex"><title>Find your Equipment Passport · SCE406</title><style>%s
 #lf input{display:block;width:100%%;min-height:48px;font-size:18px;text-transform:uppercase;border:1px solid #c9d2cd;border-radius:8px;padding:0 12px;margin:8px 0}
 #lf button{width:100%%;min-height:48px;border:0;border-radius:8px;background:#ff6d01;color:#fff;font-weight:700;font-size:16px}</style></head><body>
-<header><img src="../img/sce-logo-sm.png" alt="SCE406"><div><b>EQUIPMENT PASSPORT</b><span>Sweeney Creek Equipment · Florence, Montana</span></div></header>
+<header>%s<div><b>EQUIPMENT PASSPORT</b><span>Sweeney Creek Equipment · Florence, Montana</span></div></header>
 <main class="wrap"><h1>Find your machine</h1><p>Type the passport code printed under the QR code on your decal or passport card.</p>
 <form id="lf" class="card"><label for="c">Passport code</label><input id="c" placeholder="e.g. GC42S-AB12" autocomplete="off" autocapitalize="characters" required>
 <button>Open my passport</button><p class="note" id="e" role="status"></p></form>
@@ -169,7 +173,7 @@ def main():
     page = build(V)
     d = os.path.join(out, "p", V["code"]); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w").write(page)
-    open(os.path.join(out, "p", "index.html"), "w").write(LOOKUP % (CSS, PHONE, PHONE_TXT, CODE_RE))
+    open(os.path.join(out, "p", "index.html"), "w").write(LOOKUP % (CSS, MASTER_SVG, PHONE, PHONE_TXT, CODE_RE))
     print(os.path.join(d, "index.html"))
 
 
