@@ -619,7 +619,7 @@
   {
    "item": "26-069",
    "title": "Ground Protection Mats – Bundle of 15, Unused",
-   "price": 1400,
+   "price": 1500,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
@@ -658,7 +658,7 @@
   {
    "item": "26-070",
    "title": "Ground Protection Mats – Bundle of 15, Unused",
-   "price": 1400,
+   "price": 1500,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
@@ -916,11 +916,11 @@
    "fuel": "",
    "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
+   "available": true,
+   "units": 17,
    "windowDays": 14
   }
  ],
- "generated": "2026-12-15T20:20:45.744Z",
+ "generated": "2026-12-16T01:41:36.294Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
