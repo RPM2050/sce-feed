@@ -112,7 +112,8 @@
 .cks.big{font-size:15px;margin:2px 0 6px}
 .crow{padding-top:6px;margin-top:auto}
 .cbtn{width:100%;margin-top:8px;min-height:44px;padding:8px 12px;font-size:15px}
-.clinks{margin:8px 0 0;display:flex;gap:8px;justify-content:center;font-size:13.5px}
+.clinks{margin:4px 0 0;display:flex;gap:4px;justify-content:center;align-items:center;font-size:13.5px}
+.clinks a,.clinks .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 8px} /* 44px tap targets (Apple HIG) – usability audit Dec 15 */
 .ccmpbar{left:12px;right:12px;transform:none;max-width:760px;margin:0 auto;flex-wrap:wrap;gap:8px}
 .ctl{font:700 13px var(--disp,system-ui);text-transform:uppercase;letter-spacing:.06em}
 .cchips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
