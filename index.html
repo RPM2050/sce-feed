@@ -777,7 +777,8 @@ function optUpdate(){ const fs=document.querySelector(".opts"); if(!fs) return; 
   const sel=X.map(x=>x.dataset.name).join(", "), extra=X.length?" Options: "+sel+" ("+(f==="ship"?"ship separately":f==="install"?"installed build":"pickup with cart")+"), quoted total "+money(t)+".":"";
   document.querySelectorAll(".reqs a[data-msg]").forEach(a=>{ const m=a.dataset.msg+extra; a.href=CONTACT.text?'sms:'+CONTACT.text+'?&body='+encodeURIComponent(m):'mailto:'+CONTACT.email+'?subject='+encodeURIComponent(m); }); }
 document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".opts")) optUpdate(); });
-function addonHtml(i){ if(CAT(i)!=="SCE Creekside Carts") return ''; const o=optHtml(i); if(o) return o;
+function addonHtml(i){ return '';   // Rob Dec 15: hide all cart extras/upgrades until available, fit-verified and owner-approved
+  if(CAT(i)!=="SCE Creekside Carts") return ''; const o=optHtml(i); if(o) return o;
   return '<fieldset class="addons"><legend>Ask about add-ons</legend>'+ADDONS.map(a=>'<label><input type="checkbox" class="addon" value="'+esc(a)+'"> '+esc(a)+'</label>').join('')+'<p class="note">Add-on prices quoted on request.</p></fieldset>'; }
 document.addEventListener("change",e=>{ if(!e.target.classList||!e.target.classList.contains("addon")) return;
   const sel=[...document.querySelectorAll(".addon:checked")].map(x=>x.value); const extra=sel.length?" Add-ons I'm interested in: "+sel.join(", ")+".":"";

@@ -23,7 +23,7 @@ function miles(zip,factor){ if(!FR) return null; const p=(Z5&&Z5[String(zip)])||
   const R=3958.8, r=x=>x*Math.PI/180, a=FR.origin, dl=r(p[0]-a.lat), dn=r(p[1]-a.lon);
   const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(p[0]))*Math.sin(dn/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))*(factor||FR.roadFactor)); }
 // Local delivery (Rob Dec 15): $75 + $3 per one-way road mile from Florence, ≤100 road miles, one fee per delivery.
-function localFee(L,mi){ return L.base+L.perMile*Math.ceil(mi); }
+function localFee(L,mi){ return mi<=(L.freeMiles||0)?0:L.base+L.perMile*Math.ceil(mi); }
 // Three options (Rob Dec 15 12:48): pickup (free, no MT sales tax) · SCE406 local delivery · commercial freight.
 // Rates are internal placeholders: a dollar figure reaches the customer ONLY when that option's rates are approved.
 // -> {mode, opt:"pickup"|"local"|"commercial"|"none", amount?(customer-visible), internal?(placeholder, never shown), miles?, label, ok}
@@ -31,12 +31,11 @@ function freight(m,qty,ful,zip){
   if(ful==="pickup") return {opt:"pickup",mode:"pickup",amount:0,label:(FR&&FR.pickup?FR.pickup.label:"Free pickup in Florence, Montana"),ok:true};
   const cls=FR&&FR.byCategory?FR.byCategory[m.category]:undefined;
   if(cls===null) return {opt:"none",mode:"none",label:"Pickup only for this item",ok:false};
+  if(ful==="local"&&FR&&FR.local&&FR.local.pricing==="perMile") return {opt:"local",mode:"quote",label:"We measure the road miles from Florence to your address and show the delivery price before you pay"+(FR.local.freeMiles?" (free within "+FR.local.freeMiles+" road miles)":"")+".",ok:true};
   if(!/^\d{5}$/.test(zip||"")) return {opt:ful,mode:"zip",label:"Enter your 5-digit ZIP code",ok:false};
   const L=FR&&FR.local;
-  if(ful==="local"&&L&&L.pricing==="perMile"){ const mi=miles(zip,L.estimateRoadFactor);
-    if(mi==null) return {opt:"local",mode:"quote",label:"We'll confirm the delivery price from your address within 1 business day",ok:true};
-    if(mi>L.maxMiles) return {opt:"local",mode:"outside",miles:mi,label:"That ZIP is more than "+L.maxMiles+" road miles from Florence – choose commercial freight and we'll quote it.",ok:false};
-    return {opt:"local",mode:"estimate",amount:localFee(L,mi),miles:mi,label:"Estimated by ZIP · about "+mi+" road miles from Florence ($"+L.base+" + $"+L.perMile+"/mile). Your exact price comes from your street address before you pay.",ok:true}; }
+  if(ful==="local"&&L&&L.pricing==="perMile")   // exact road miles from the street address only – no ZIP or straight-line guesses (Rob Dec 15)
+    return {opt:"local",mode:"quote",label:"Enter your address – we measure the road miles from Florence and show the delivery price before you pay"+(L.freeMiles?" (free within "+L.freeMiles+" road miles)":"")+".",ok:true};
   const mi=miles(zip), O=FR&&FR[ful==="local"?"local":"commercial"];
   if(mi==null||!O) return {opt:ful,mode:"quote",label:"We'll confirm delivery cost within 1 business day",ok:true};
   if(ful==="local"&&mi>O.maxMiles) return {opt:"local",mode:"outside",miles:mi,label:"That ZIP is outside our local delivery area (about "+O.maxMiles+" miles from Florence) – choose commercial freight.",ok:false};
@@ -49,7 +48,8 @@ function freight(m,qty,ful,zip){
 // (one reference, one payment when everything is in stock and fit is known). Unknown fit → we confirm before payment.
 const ADDON_FOR={"mini-skid-steers":["skid-attachments","ground-protection"],"compact-loaders":["skid-attachments","ground-protection"],
   "mini-excavators":["ex-attachments","ground-protection"],"crawler-dumpers":["ground-protection"],"carts":["cart-accessories"]};
-function addons(m){ const cats=ADDON_FOR[m.category]; if(!cats) return [];
+function addons(m){ return [];   // Rob Dec 15 (Hub G-SCE-1215-CHECKOUT-SIMPLIFY): no add-ons in checkout; only verified, owner-approved extras, shown on the product page
+  const cats=ADDON_FOR[m.category]; if(!cats) return [];
   return (window.sceCatalog||[]).filter(a=>a.modelId!==m.modelId&&cats.includes(a.category)&&typeof a.price==="number"&&(a.availability.state==="available_now"&&(a.inStock||[]).length||a.availability.state==="special_order"))
     .map(a=>{ const u=units(a)[0]; const known=(m.fits||[]).includes(a.modelId)||(a.fits||[]).includes(m.modelId);
       return {modelId:a.modelId,name:a.name,item:u?u.id:"",price:u?u.price:a.price,group:a.availability.state==="available_now"?"now":"separate",
@@ -72,8 +72,9 @@ function mount(m,box,api){ if(!box) return;
     const unitPrice=so?m.price:(sel[0]?sel[0].price:null), mainSub=typeof unitPrice==="number"?unitPrice*qty:null, sub=mainSub==null?null:mainSub+addSub;
     let fr=freight(m,qty,st.ful,st.zip);
     if(st.ful==="commercial"&&st.live&&st.live.key===[st.zip,st.loc,st.lift,qty].join("|")){ if(st.live.ok) fr={opt:"commercial",mode:"live",amount:st.live.amount,label:"Carrier estimate"+(st.live.carrier?" · "+st.live.carrier:"")+(st.live.transitDays?" · about "+st.live.transitDays+" days in transit":"")+" – confirmed before you pay",ok:true}; else if(st.live.pending) fr=Object.assign({},fr,{label:"Getting a live carrier quote…"}); }
-    if(st.ful==="local"&&st.lq&&st.lq.key===[st.zip,st.addr].join("|")){ if(st.lq.ok) fr={opt:"local",mode:"exact",amount:st.lq.amount,miles:st.lq.miles,label:"Local delivery · "+st.lq.miles+" road miles from Florence to your address",ok:true};
+    if(st.ful==="local"&&st.lq&&st.lq.key===[st.zip,st.addr].join("|")){ if(st.lq.ok) fr={opt:"local",mode:"exact",amount:st.lq.amount,miles:st.lq.miles,label:"Local delivery · "+Math.ceil(st.lq.miles)+" road miles from Florence"+(st.lq.amount===0?" – free":" ($"+FR.local.base+" + $"+FR.local.perMile+" × "+Math.ceil(st.lq.miles)+" mi)"),ok:true};
       else if(st.lq.pending) fr=Object.assign({},fr,{label:"Checking road miles to your address…"});
+      else if(st.lq.reason==="address") fr={opt:"local",mode:"quote",label:"We couldn't find that address – check it, or send the request and we'll confirm the delivery price.",ok:true};
       else if(st.lq.reason==="outside") fr={opt:"local",mode:"outside",miles:st.lq.miles,label:"Your address is "+st.lq.miles+" road miles away – beyond our 100-mile local area. Choose commercial freight and we'll quote it.",ok:false}; }
     const frAmt=typeof fr.amount==="number"?fr.amount:null;
     const total=sub!=null&&(st.ful==="pickup"||frAmt!=null)?sub+(frAmt||0):null;
@@ -86,23 +87,26 @@ function mount(m,box,api){ if(!box) return;
       :'<p class="ofine">1 available · item '+E(U[0].id)+'</p>';
     box.innerHTML='<section class="order" aria-labelledby="oh-'+E(m.modelId)+'"><h2 id="oh-'+E(m.modelId)+'">'+(so?"Request to order":"Buy this "+(api.MACHINE.has(m.category)?"machine":"item"))+'</h2>'+
      '<ol class="osteps">'+
-      '<li><b>'+(so?"How many?":(same?"Quantity":"Choose the unit"))+'</b>'+qtyCtl+'</li>'+
+      (so||same||U.length>1?'<li><b>'+(so?"How many?":(same?"Quantity":"Choose the unit"))+'</b>'+qtyCtl+'</li>':'')+
       (AO.length?'<li><b>Add attachments &amp; extras <span class="ofine">(optional)</span></b><div class="oadd">'+AO.map(a=>'<label class="cchk oao'+((st.add||[]).includes(a.modelId)?' on':'')+'"><input type="checkbox" data-oadd="'+E(a.modelId)+'"'+((st.add||[]).includes(a.modelId)?' checked':'')+'> <span><b>'+E(a.name)+'</b> · '+$$(a.price)+'<small>'+E(a.group==="separate"?"Special order – ships separately, billed on its own linked invoice when it arrives":FITTXT[a.fit])+'</small></span></label>').join("")+'</div></li>':'')+
       '<li><b>Pickup or delivery</b><div class="ofl">'+
-        opt("pickup","Free pickup in Florence, Montana",'<span class="notax">No sales tax</span> Montana has no general sales tax.')+
-        (pickOnly?'':opt("local","SCE406 local delivery","We deliver it ourselves – western Montana and nearby."))+
-        (pickOnly?'':opt("commercial","Commercial freight","Regional and nationwide by a freight carrier."))+'</div>'+
-        (st.ful!=="pickup"?'<label class="ozip">Delivery ZIP code<input data-ozip inputmode="numeric" autocomplete="postal-code" maxlength="5" value="'+E(st.zip)+'"></label>':'')+
-        (st.ful==="local"?'<div class="oreq"><label>Street address<input data-oaddr autocomplete="street-address" value="'+E(st.addr||"")+'" placeholder="e.g. 123 Eastside Hwy, Corvallis"></label>'+
+        opt("pickup","Free pickup in Florence, Montana",'<span class="notax">No sales tax</span>')+
+        (pickOnly?'':opt("local","We deliver","Within 100 road miles of Florence – priced by road miles."))+
+        (pickOnly?'':opt("commercial","Freight","Farther away – we quote a freight carrier."))+'</div>'+
+        (st.ful==="local"?'<div class="oreq oaddr2"><label>Delivery street address<input data-oaddr autocomplete="street-address" value="'+E(st.addr||"")+'" placeholder="e.g. 123 Eastside Hwy, Corvallis"></label>'+
+          '<label class="ozip">ZIP<input data-ozip inputmode="numeric" autocomplete="postal-code" maxlength="5" value="'+E(st.zip)+'"></label>'+
           '<label>Driveway and access<select data-olacc><option value="">Choose…</option>'+((FR&&FR.local.accessOptions)||[]).map(t=>'<option'+(st.lacc===t?' selected':'')+'>'+E(t)+'</option>').join("")+'</select></label>'+
           '<label>Unloading<select data-olun><option value="">Choose…</option>'+((FR&&FR.local.unloadOptions)||[]).map(t=>'<option'+(st.lun===t?' selected':'')+'>'+E(t)+'</option>').join("")+'</select></label></div>':'')+
+        (st.ful==="commercial"?'<label class="ozip">Delivery ZIP code<input data-ozip inputmode="numeric" autocomplete="postal-code" maxlength="5" value="'+E(st.zip)+'"></label>':'')+
         (st.ful==="commercial"?'<div class="oreq"><label>Delivery location<select data-oloc><option value="">Choose…</option>'+LT.map(t=>'<option'+(st.loc===t?' selected':'')+'>'+E(t)+'</option>').join("")+'</select></label>'+
           '<label class="cchk"><input type="checkbox" data-olift'+(st.lift?' checked':'')+'> Liftgate or unloading help needed</label>'+
           '<label>Access or timing notes <span class="ofine">(optional)</span><input data-oacc value="'+E(st.acc)+'" placeholder="e.g. gravel drive, call ahead, weekdays only"></label>'+
           (m.ship&&m.ship.weightLbs?'<p class="ofine">Shipping weight about '+E(m.ship.weightLbs)+' lb'+(m.ship.dims?' · '+E(m.ship.dims):'')+'.</p>':'<p class="ofine">We confirm shipping weight and size with the carrier.</p>')+'</div>':'')+
-        '<p class="ofr '+E(fr.mode)+'">'+E(fr.label)+'</p></li>'+
+        (st.ful==="pickup"?'':'<p class="ofr '+E(fr.mode)+'">'+E(fr.label)+'</p>')+'</li>'+
       (so?'<li><b>When do you need it?</b><input class="oneed" data-oneed placeholder="e.g. by spring, flexible" value="'+E(st.need)+'" aria-label="When do you need it"></li>':'')+
-      (so?'':'<li><b>How would you like to pay?</b><div class="ofl">'+["card","ach","zelle"].filter(k=>PM&&PM[k]).map(k=>'<label class="cchk ofo'+(st.pay===k?' on':'')+(PM[k].enabled?'':' dis')+'"><input type="radio" name="op-'+E(m.modelId)+'" value="'+k+'"'+(st.pay===k?' checked':'')+(PM[k].enabled?'':' disabled')+'> <span><b>'+E(PM[k].label)+'</b><small>'+E(PM[k].sub||"")+'</small></span></label>').join("")+'</div></li>')+
+      (so?'':(()=>{ const on=["card","ach","zelle"].filter(k=>PM&&PM[k]&&PM[k].enabled);   // only offered methods; no picker when there's one (Rob Dec 15)
+        if(on.length<2){ st.pay=on[0]||"card"; return ''; }
+        return '<li><b>How would you like to pay?</b><div class="ofl">'+on.map(k=>'<label class="cchk ofo'+(st.pay===k?' on':'')+'"><input type="radio" name="op-'+E(m.modelId)+'" value="'+k+'"'+(st.pay===k?' checked':'')+'> <span><b>'+E(PM[k].label)+'</b><small>'+E(PM[k].sub||"")+'</small></span></label>').join("")+'</div></li>'; })())+
       '<li><b>Review</b><table class="osum"><tbody>'+
         '<tr><th scope="row">'+E(m.name)+' × '+qty+'</th><td>'+(mainSub!=null?$$(mainSub):"Quoted")+'</td></tr>'+
         now.map(a=>'<tr class="oline"><th scope="row">+ '+E(a.name)+(a.fit==="check"?' <span class="ofine">(fit confirmed before payment)</span>':'')+'</th><td>'+$$(a.price)+'</td></tr>').join("")+
@@ -111,12 +115,13 @@ function mount(m,box,api){ if(!box) return;
         '<tr class="otot"><th scope="row">Total'+(later.length?' today':'')+'</th><td>'+(total!=null?$$(total):(sub!=null?$$(sub)+" + delivery":"Quoted"))+'</td></tr></tbody></table>'+
         (later.length?'<p class="ofine olater">Billed separately when it arrives (same order, linked invoice): '+later.map(a=>E(a.name)+' '+$$(a.price)).join(", ")+'. Nothing is charged for it today.</p>':'')+
         (needFit?'<p class="ofine">We check that the attachment fits your machine before sending the payment link – no surprises.</p>':'')+
-        (st.ful==="pickup"&&sub!=null?'<p class="ofine">Montana has no general sales tax, so there is no sales tax at pickup.</p>':'')+
+
         (so?'<p class="ofine">Special order price'+(m.availability.leadText?' · estimated lead time '+E(m.availability.leadText):'')+'. We confirm availability, final price and lead time with the supplier, then send you a written quote. Nothing is charged until you approve it.</p>':'')+'</li>'+
      '</ol>'+
      '<div class="ocontact"><label>Your name<input name="on" autocomplete="name"></label><label>Phone or email<input name="oc" autocomplete="email"></label><label class="cchk"><input type="checkbox" name="ook"> You may contact me about this order.</label></div>'+
      '<p class="cerr" role="alert" hidden></p>'+
-     '<div class="cfbtn">'+(payReady?'<button type="button" class="cact prim" data-ogo="pay">Continue to secure payment</button>':'<button type="button" class="cact prim" data-ogo="req">'+(so?"Send order request":"Send order request")+'</button>')+'</div>'+
+     '<div class="cfbtn">'+(payReady?'<button type="button" class="cact prim" data-ogo="pay">Continue to secure payment</button>':'<button type="button" class="cact prim" data-ogo="req">'+(so?"Send order request":"Request this order")+'</button>')+'</div>'+
+     (so||!payReady?'':'<p class="ofine">Card, Apple Pay or Google Pay through Square.</p>')+
      '<p class="ofine onext">'+E(nextText(so,st.ful,fr,api.PAY_ON))+'</p></section>';
     st._calc={qty,sel,unitPrice,sub,mainSub,now,later,needFit,fr,frAmt,total};
     const lkey=[st.zip,st.addr].join("|");
@@ -154,7 +159,7 @@ function nextText(so,ful,fr,pay){
   if(ful==="local"&&fr&&(fr.mode==="estimate"||fr.mode==="exact")) return "What happens next: we check the road miles to your address, confirm the delivery day and send you one secure Square payment link for equipment and delivery. Nothing is charged until you pay that link.";
   if(ful==="local") return "What happens next: we confirm the delivery price and day within 1 business day and send you one secure Square payment link for equipment and delivery. Nothing is charged until you pay that link.";
   if(ful==="commercial") return "What happens next: we get a carrier quote for your ZIP and delivery needs within 1 business day and send you one secure Square payment link for equipment and freight. Nothing is charged until you pay that link.";
-  return "What happens next: we confirm it's ready and send you a secure Square payment link, then set your pickup time in Florence. Nothing is charged until you pay that link."; }
+  return "What happens next: we confirm it's ready and send you a secure Square payment link (card, Apple Pay or Google Pay), then set your pickup time in Florence. Nothing is charged until you pay that link."; }
 
 function draftReply(so,rec,first){
   const hi="Hi "+(first||"there")+", thanks for your "+(so?"special order request":"order")+" "+rec.requestId+" – "+rec.quantity+" × "+rec.productName+". ";

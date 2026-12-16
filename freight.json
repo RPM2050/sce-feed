@@ -20,7 +20,6 @@
   "perMile": 3,
   "maxMiles": 100,
   "perDelivery": true,
-  "estimateRoadFactor": 1.2,
   "accessOptions": [
    "Paved or good gravel drive",
    "Dirt, steep or narrow drive",
@@ -30,7 +29,9 @@
    "You unload it (we bring ramps)",
    "You have a forklift or tractor with forks",
    "Not sure \u2013 call me"
-  ]
+  ],
+  "freeMiles": 0,
+  "_freeMiles": "Rob Dec 15 18:58: open to free delivery within a few miles \u2013 radius pending his number"
  },
  "commercial": {
   "label": "Commercial freight \u2013 regional & nationwide",

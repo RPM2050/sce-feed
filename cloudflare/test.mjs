@@ -40,6 +40,7 @@ r = await post({ ref: "O-ABC123", items: ["26-069", "26-070"], fulfillment: "pic
 T("pickup qty 2 → one Square link", o.url === "https://sandbox.square.link/u/ORD" && posted.length === 1);
 T("uses WEBSITE price $1,500 ×2, not Marketplace", posted[0].order.line_items.length === 2 && posted[0].order.line_items.every(l => l.base_price_money.amount === 150000));
 r = await post({ ref: "O-ABC123", items: ["26-069", "26-070"], fulfillment: "pickup" }); T("same reference → same link, no second order", (await r.json()).url === o.url && posted.length === 1);
+for (const k of ["26-069", "26-070"]) await env.CK.delete("rsv:" + k);
 r = await post({ ref: "O-DEL001", items: ["26-069"], fulfillment: "local", zip: "59801" }); T("local delivery with UNAPPROVED rates → quote required", r.status === 409 && (await r.json()).reason === "freight_quote_required");
 FRJ.local.approved = true; r = await post({ ref: "O-DEL003", items: ["26-069"], fulfillment: "local", zip: "84060", address: "1 Main St, Park City UT" }); T("local beyond 100 road miles → quote required", r.status === 409);
 r = await post({ ref: "O-DEL004", items: ["26-069"], fulfillment: "commercial", zip: "84060" }); T("commercial without approved carrier rates → quote required", r.status === 409);
@@ -53,6 +54,7 @@ const adm = (b, t) => handle(new Request("https://w.example/admin/override", { m
 T("override refused without token", (await adm({ ref: "O-OVR001", amount: 0, reason: "x" })).status === 401);
 env.ADMIN_TOKEN = "t0k"; T("override needs a reason", (await adm({ ref: "O-OVR001", amount: 0 }, "t0k")).status === 400);
 T("override saved (original kept)", (await (await adm({ ref: "O-OVR001", amount: 0, original: 141, miles: 22, reason: "Waived – repeat customer" }, "t0k")).json()).override.original === 141);
+for (const k of ["26-069", "26-070"]) await env.CK.delete("rsv:" + k);   // earlier test links' reservations (they'd expire after 60 min)
 r = await post({ ref: "O-OVR001", items: ["26-069"], fulfillment: "local", zip: "59801", address: "200 W Broadway" }); await r.json();
 T("checkout charges the overridden fee ($0)", posted.at(-1).order.line_items.find(l => /delivery/.test(l.name)).base_price_money.amount === 0);
 T("override refused once a payment link exists", (await adm({ ref: "O-OVR001", amount: 50, reason: "late change" }, "t0k")).status === 409);
@@ -91,4 +93,12 @@ r = await handle(new Request("https://w.example/freight", { method: "POST", body
 T("freight: cheapest carrier + 10% + $75, rounded to $25", fq.ok && fq.amount === 500 && fq.carrier === "Carrier A" && fq.estimatedDims === true, JSON.stringify(fq));
 T("freight request: grams/meters, residential + liftgate accessorials", ushipBody.items[0].weightInGrams === 158757 && Math.abs(ushipBody.items[0].lengthInMeters - 1.524) < 0.001 && ushipBody.route.items[1].accessorials.includes("LiftgateRequired") && ushipBody.route.items[1].address.type === "Residence");
 globalThis.fetch = f0;
+// Rob Dec 15: unknown/incompatible add-ons refused server-side even if submitted directly; units reserved per open link
+r = await post({ ref: "O-MIX001", items: ["26-069", "26-071"], fulfillment: "pickup" }); T("machine/mats + unrelated item in one checkout → 409 addon_not_verified", r.status === 409 && (await r.json()).reason === "addon_not_verified");
+feed.inventory.push({ item: "26-090", availability: "in_stock", price: 700, title: "Pallet forks" }, { item: "26-091", availability: "in_stock", price: 700, title: "Pallet forks" });
+r = await post({ ref: "O-RSV001", items: ["26-090"], fulfillment: "pickup" }); T("first buyer gets a link", r.status === 200);
+r = await post({ ref: "O-RSV002", items: ["26-090"], fulfillment: "pickup" }); T("second buyer refused while first link is open (no double-sale)", r.status === 409 && (await r.json()).reason === "reserved");
+r = await post({ ref: "O-RSV001", items: ["26-090"], fulfillment: "pickup" }); T("same buyer retry → same link", r.status === 200);
+FRJ.local.freeMiles = 25; r = await post({ ref: "O-FREE01", items: ["26-091"], fulfillment: "local", zip: "59801", address: "200 W Broadway" }); await r.json();
+T("free-delivery radius: 22 road mi within 25 → $0 delivery line", posted.at(-1).order.line_items.find(l => /delivery/.test(l.name)).base_price_money.amount === 0); FRJ.local.freeMiles = 0;
 for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); process.exit(ok.every(x => x[1]) ? 0 : 1);

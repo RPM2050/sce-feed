@@ -21,7 +21,7 @@ async function feed() { return safeJson(FEED, { inventory: [] }); }
 // Local delivery (Rob Dec 15): $75 + $3 per one-way road mile from Florence, ≤100 road miles, one fee per delivery.
 // Road miles come from the customer's street address: OpenRouteService when ORS_KEY is set (production), else – sandbox only –
 // the public Nominatim + OSRM demo services (low volume, not for production). If routing fails the order goes to Rob for a quote.
-export function localFee(L, miles) { return L.base + L.perMile * Math.ceil(miles); }
+export function localFee(L, miles) { return miles <= (L.freeMiles || 0) ? 0 : L.base + L.perMile * Math.ceil(miles); }
 export async function roadMiles(env, address, zip) {
   const q = (String(address || "").trim() + ", " + zip + ", USA").slice(0, 200), UA = { "User-Agent": "SCE406-checkout/1.0 (sce406.com)" };
   const O = [-114.0945, 46.631];   // Florence, MT (lon, lat)
@@ -50,7 +50,7 @@ async function freightQuote(F, items, zip, mode, env, b) {
     if (!b || !b.address || !/^[0-9]{5}$/.test(String(zip || ""))) return { ok: false, reason: "address_required" };
     const rm = await roadMiles(env, b.address, zip); if (!rm.ok) return { ok: false, reason: rm.reason };
     if (rm.miles > L.maxMiles) return { ok: false, reason: "outside", miles: rm.miles };
-    return { ok: true, amount: localFee(L, rm.miles), miles: rm.miles, provider: rm.provider };
+    return { ok: true, amount: localFee(L, rm.miles), miles: rm.miles, billedMiles: Math.ceil(rm.miles), provider: rm.provider };
   }
   if (!/^[0-9]{5}$/.test(String(zip || "")) || (mode !== "local" && mode !== "commercial")) return { ok: false };
   const [FR, Z3] = await Promise.all([safeJson(((env && env.RULES_URL) || SITE) + "/freight.json", null), safeJson(SITE + "/zip3.json", null)]);
@@ -118,12 +118,12 @@ export async function handle(req, env) {
     if (ordRec && pay && pay.order_id) {   // order-flow orders: act on payment events only (ACH = PENDING first, COMPLETED or FAILED later)
       const o = JSON.parse(ordRec); if (await env.CK.get("seen:" + ev.event_id)) return j({ ok: true, duplicate: true });
       const at = new Date().toISOString(), st = pay.status, ach = pay.source_type === "BANK_ACCOUNT";
-      if (st === "COMPLETED" || st === "APPROVED") { for (const it of o.items) { await env.CK.put("sold:" + it, at); await env.CK.delete("hold:" + it); }
+      if (st === "COMPLETED" || st === "APPROVED") { for (const it of o.items) { await env.CK.put("sold:" + it, at); await env.CK.delete("hold:" + it); await env.CK.delete("rsv:" + it); }
         await env.CK.put("ostat:" + o.ref, JSON.stringify({ status: "paid", method: ach ? "ach" : "card", items: o.items, at, payment: pay.id || "" }));
         if (o.link) await sq(env, "DELETE", "/online-checkout/payment-links/" + o.link); }
       else if (st === "PENDING") { for (const it of o.items) await env.CK.put("hold:" + it, JSON.stringify({ ref: o.ref, at }));
         await env.CK.put("ostat:" + o.ref, JSON.stringify({ status: "pending_bank_transfer", method: "ach", items: o.items, at })); }
-      else if (st === "FAILED" || st === "CANCELED") { for (const it of o.items) await env.CK.delete("hold:" + it);
+      else if (st === "FAILED" || st === "CANCELED") { for (const it of o.items) { await env.CK.delete("hold:" + it); await env.CK.delete("rsv:" + it); }
         await env.CK.put("ostat:" + o.ref, JSON.stringify({ status: "payment_failed", method: ach ? "ach" : "card", items: o.items, at })); }
       await env.CK.put("seen:" + ev.event_id, "1", { expirationTtl: 7 * 86400 });
       return j({ ok: true, ref: o.ref, status: st }); }
@@ -156,6 +156,12 @@ export async function handle(req, env) {
     if (!/^[OS]-[0-9A-Z]{4,8}$/.test(b.ref || "") || !items.length || items.length > 20 || !items.every(x => /^[0-9]{2}-[0-9]{3}$/.test(x))) return j({ ok: false, reason: "bad request" }, 400);
     const prior = await env.CK.get("ref:" + b.ref); if (prior) return j(JSON.parse(prior));                      // same reference → same link, never two orders
     const [F, L] = await Promise.all([feed(), links(env)]); const lines = [];
+    // Only the same product, or extras RPM lists as verified + owner-approved for it, can share one checkout (Rob Dec 15: never unknown/incompatible add-ons)
+    const main = (F.inventory || []).find(i => i.item === items[0]);
+    for (const it of items.slice(1)) { const inv = (F.inventory || []).find(i => i.item === it);
+      const ok = inv && main && ((inv.family && inv.family === main.family) || (!inv.family && !main.family && inv.title && inv.title === main.title) || (Array.isArray(main.verifiedAddons) && (main.verifiedAddons.includes(it) || main.verifiedAddons.includes(inv.family))));
+      if (!ok) return j({ ok: false, reason: "addon_not_verified", item: it }, 409); }
+    for (const it of items) { const r = await env.CK.get("rsv:" + it); if (r && r !== b.ref) return j({ ok: false, reason: "reserved", item: it }, 409); }   // another buyer's open payment link
     for (const it of items) {
       if (await env.CK.get("sold:" + it) || (L.items || {})[it]?.sold) return j({ ok: false, reason: "sold", item: it }, 409);
       if (await env.CK.get("hold:" + it)) return j({ ok: false, reason: "pending_payment", item: it }, 409);   // someone's bank transfer is clearing
@@ -168,7 +174,7 @@ export async function handle(req, env) {
     if (b.fulfillment === "local" || b.fulfillment === "commercial") {
       const fr = await freightQuote(F, items, b.zip, b.fulfillment, env, b);
       if (!fr.ok) return j({ ok: false, reason: "freight_quote_required" }, 409);                                // rates not approved / ZIP unknown → Rob quotes
-      lines.push({ name: (b.fulfillment === "local" ? "SCE406 local delivery – " + (fr.miles != null ? fr.miles + " road miles to " : "") : "Freight to ") + b.zip, quantity: "1", base_price_money: { amount: Math.round(fr.amount * 100), currency: "USD" } });
+      lines.push({ name: (b.fulfillment === "local" ? "SCE406 local delivery – " + (fr.miles != null ? Math.ceil(fr.miles) + " road miles to " : "") : "Freight to ") + b.zip, quantity: "1", base_price_money: { amount: Math.round(fr.amount * 100), currency: "USD" } });
     } else if (b.fulfillment !== "pickup") return j({ ok: false, reason: "bad request" }, 400);
     const loc = env.SQUARE_LOCATION || ((await sq(env, "GET", "/locations")).locations || []).find(l => l.status === "ACTIVE")?.id;
     const r = await sq(env, "POST", "/online-checkout/payment-links", { idempotency_key: b.ref,
@@ -177,6 +183,7 @@ export async function handle(req, env) {
     // ACH: Square refuses bank_account unless the seller's plan includes ACH on Payment Links (sandbox test Dec 15) – set ACH_ON once Rob's account has it
     const pl = r.payment_link; if (!pl || !pl.url) return j({ ok: false, reason: "square", detail: ((r.errors || [])[0] || {}).detail || "", field: ((r.errors || [])[0] || {}).field || "", loc: !!loc }, 502);
     const out = { ok: true, url: pl.url, ref: b.ref };
+    for (const it of items) await env.CK.put("rsv:" + it, b.ref, { expirationTtl: Number(env.RESERVE_MIN || 60) * 60 });   // reserved while this link is open; expires on its own
     await env.CK.put("ostat:" + b.ref, JSON.stringify({ status: "awaiting_payment", items, at: new Date().toISOString() }), { expirationTtl: 30 * 86400 });
     await env.CK.put("ord:" + pl.order_id, JSON.stringify({ items, ref: b.ref, link: pl.id }), { expirationTtl: 30 * 86400 });
     await env.CK.put("ref:" + b.ref, JSON.stringify(out), { expirationTtl: 30 * 86400 });
