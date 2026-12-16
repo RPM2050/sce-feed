@@ -44,7 +44,7 @@ with sync_playwright() as pw:
         t(f"[{W}] item page price comes from RPM feed (${live['price']:,})", f"${live['price']:,}" in body)
         t(f"[{W}] item page: Buy + Ask a question", "Buy" in body and "Ask a question" in body)
         pg.goto("http://127.0.0.1:8783/#buy/SCE-002"); pg.wait_for_timeout(1200); body = pg.inner_text("body")
-        t(f"[{W}] checkout: pickup default, delivery + freight, total", pg.is_checked("input[name=ful]") and "We deliver" in body and "Freight" in body and "Total" in body)
+        t(f"[{W}] checkout: pickup default, delivery + freight, total", "pickup" in (pg.evaluate("(document.querySelector('input[type=radio]:checked')||{}).value||''")).lower() and "We deliver" in body and "Freight" in body and "Total" in body)
         t(f"[{W}] checkout: request (no live payment)", pg.locator("[data-ogo=req], [data-ogo=pay]").count() >= 1)
         t(f"[{W}] checkout fits screen", pg.evaluate("document.documentElement.scrollWidth") <= W)
         t(f"[{W}] no JS errors", not errs)
