@@ -13,4 +13,5 @@ MAIL_TO = "rob@rpm2050.com"
 ENV_NAME = "live"
 GARAGE_EMAIL_MODE = "owner-test"   # sign-in emails ONLY to MAIL_TO (Rob) until customers are approved; the send_email binding is locked to that address too
 LOGIN_FROM = "garage@timber406.com"   # interim sender (domain with Email Routing); production sender for customers = sce406.com via a transactional provider
+AUTH_PROVIDER = "resend"   # Rob approved Resend Free (Dec 16 01:21). Key = Worker SECRET RESEND_API_KEY, set by Rob in the Cloudflare dashboard. Without it: interim binding.
 INTAKE_TOKEN_SHA256 = "a1986ebdf93e328319f3441e08625506b094411bd72bdf71216651da5bc2ca65"   # hash of RPM's live intake read key (key only in RPM settings/private)

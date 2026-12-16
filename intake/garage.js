@@ -13,6 +13,7 @@ const normEmail = e => String(e || "").trim().toLowerCase();
 const okEmail = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
 const CODE_RE = /^[A-Z0-9]{2,8}-[A-Z0-9]{4,8}$/;
 const DAY = 86400000;
+import { makeAuth, loginEmail } from "./auth.js";
 
 // ---------- service recommendations (pure; unit-tested) ----------
 // schedule item: {id, task, everyHours?, everyMonths?, firstAtHours?, source, verified}
@@ -48,21 +49,8 @@ export function recommend(schedule, saleDate, history, now = new Date()) {
   return { hoursNow, hoursAsOf: lastHoursDate ? lastHoursDate.date : null, items: out };
 }
 
-// ---------- login email (transactional; plain text; no links to click, no marketing) ----------
-export function loginEmailText(code) {
-  return ["Your SCE406 Garage sign-in code is:", "", "    " + code, "",
-    "It works once and expires in 10 minutes.",
-    "If you didn't ask to sign in, ignore this email – nobody can get in without this code.",
-    "SCE406 will never ask you for this code by phone or text.", "", "Sweeney Creek Equipment · Florence, Montana · 406-646-6225",
-    "(This is a sign-in email only. We never send promotions from this address.)"].join("\r\n");
-}
-async function sendLogin(env, to, code) {
-  const { EmailMessage } = env.__EmailMessage ? { EmailMessage: env.__EmailMessage } : await import("cloudflare:email");   // tests inject a fake
-  const from = env.LOGIN_FROM || env.MAIL_FROM, id = "<" + rnd(12) + "@" + from.split("@")[1] + ">";
-  const raw = ["From: SCE406 Garage <" + from + ">", "To: <" + to + ">", "Subject: Your SCE406 Garage sign-in code", "Message-ID: " + id,
-    "Date: " + new Date().toUTCString(), "MIME-Version: 1.0", "Content-Type: text/plain; charset=utf-8", "Auto-Submitted: auto-generated", "", loginEmailText(code)].join("\r\n");
-  await env.MAIL.send(new EmailMessage(from, to, raw));
-}
+// Login email + delivery now live in the shared RPM sign-in module (auth.js); kept here as a re-export for compatibility.
+export function loginEmailText(code) { return loginEmail("sce406", code).text; }
 
 // ---------- HTTP ----------
 export async function garage(req, env, u, CORS) {
@@ -72,8 +60,8 @@ export async function garage(req, env, u, CORS) {
   const limit = async (key, max) => { const k = "grl:" + key + ":" + new Date().toISOString().slice(0, 13); const n = Number(await env.CK.get(k) || 0);
     if (n >= max) return false; await env.CK.put(k, String(n + 1), { expirationTtl: 3700 }); return true; };
   const ip = req.headers.get("cf-connecting-ip") || "x";
-  const session = async () => { const t = (req.headers.get("authorization") || "").replace(/^Bearer /, ""); if (!/^[0-9a-f]{64}$/.test(t)) return null;
-    const s = await env.CK.get("gsess:" + await sha(t)); if (!s) return null; const o = JSON.parse(s); return o.exp > Date.now() ? o : null; };
+  const A = makeAuth(env, env.CK, "sce406");   // shared sign-in, SCE406 tenant, scope "garage"
+  const session = () => A.session(req, "garage");
   const owned = async eh => JSON.parse(await env.CK.get("gown:" + eh) || "[]");
 
   // RPM seeds a passport (machine facts it may share + buyer email HASH + maintenance schedule). Auth = RPM's intake read key.
@@ -89,46 +77,20 @@ export async function garage(req, env, u, CORS) {
     await env.CK.put("pp:" + b.code, JSON.stringify(rec)); return J({ ok: true, code: b.code });
   }
 
-  // 1) ask for a sign-in code
+  // 1) ask for a sign-in code  2) exchange it for a session  – both via the shared module (auth.js)
+  const out = r => J(Object.fromEntries(Object.entries(r).filter(([k]) => k !== "status")), r.status || 200);
   if (u.pathname === "/garage/start" && req.method === "POST") {
-    const b = await body(); const email = normEmail(b && b.email); if (!okEmail(email) || (b && b.website)) return J({ ok: false, reason: "email" }, 400);
-    const eh = await sha(email);
-    if (!await limit("ip:" + ip, 20) || !await limit("e:" + eh, 5)) return J({ ok: false, reason: "slow down" }, 429);
-    const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
-    await env.CK.put("gcode:" + eh, JSON.stringify({ h: await sha(eh + ":" + code), exp: Date.now() + 10 * 60000, tries: 0 }), { expirationTtl: 900 });
-    if (sandbox) return J({ ok: true, sandboxCode: code, note: "SANDBOX: no email is sent – the code is shown here for testing only." });
-    // LIVE. Login emails are transactional only (no marketing, ever). GARAGE_EMAIL_MODE:
-    //  "off"        – nothing sent (default)
-    //  "owner-test" – only the owner's own address (env.MAIL_TO) – Rob's test before customers (Dec 16). The Cloudflare
-    //                 send_email binding is ALSO locked to that one verified address, so a customer can't be emailed even by mistake.
-    //  "customers"  – needs a transactional email provider + Rob's approval; not built.
-    const mode = env.GARAGE_EMAIL_MODE || "off";
-    if (mode === "owner-test") {
-      if (!env.MAIL || !env.MAIL_TO || email !== normEmail(env.MAIL_TO)) { await env.CK.delete("gcode:" + eh); return J({ ok: false, reason: "not open yet" }, 403); }
-      try { await sendLogin(env, email, code); } catch (e) { await env.CK.delete("gcode:" + eh); await env.CK.put("gmailerr:" + Date.now(), String(e).slice(0, 300), { expirationTtl: 7 * 86400 }); return J({ ok: false, reason: "email failed" }, 502); }
-      return J({ ok: true, sent: true });
-    }
-    await env.CK.delete("gcode:" + eh);
-    return J({ ok: false, reason: "not open yet" }, 503);
+    const b = await body(); if (!b || b.website) return J({ ok: false, reason: "email" }, 400);
+    return out(await A.start(b.email, ip));
   }
-  // 2) exchange code for a session
-  if (u.pathname === "/garage/verify" && req.method === "POST") {
-    const b = await body(); const email = normEmail(b && b.email), code = String(b && b.code || "").replace(/\D/g, "");
-    if (!okEmail(email) || code.length !== 6) return J({ ok: false, reason: "bad request" }, 400);
-    const eh = await sha(email), raw = await env.CK.get("gcode:" + eh); if (!raw) return J({ ok: false, reason: "expired" }, 401);
-    const c = JSON.parse(raw);
-    if (c.exp < Date.now() || c.tries >= 5) { await env.CK.delete("gcode:" + eh); return J({ ok: false, reason: "expired" }, 401); }
-    if (c.h !== await sha(eh + ":" + code)) { c.tries++; await env.CK.put("gcode:" + eh, JSON.stringify(c), { expirationTtl: 900 }); return J({ ok: false, reason: "wrong code", left: 5 - c.tries }, 401); }
-    await env.CK.delete("gcode:" + eh);   // one code, one use
-    const token = rnd(32); await env.CK.put("gsess:" + await sha(token), JSON.stringify({ eh, exp: Date.now() + 30 * DAY }), { expirationTtl: 30 * 86400 });
-    return J({ ok: true, token, sandbox });
-  }
-  if (u.pathname === "/garage/signout" && req.method === "POST") {
-    const t = (req.headers.get("authorization") || "").replace(/^Bearer /, ""); if (/^[0-9a-f]{64}$/.test(t)) await env.CK.put("gsess:" + await sha(t), JSON.stringify({ exp: 0 }), { expirationTtl: 60 });
-    return J({ ok: true });
-  }
+  if (u.pathname === "/garage/verify" && req.method === "POST") { const b = await body() || {}; return out(await A.verify(b.email, b.code, ["garage"])); }
+  if (u.pathname === "/garage/signout" && req.method === "POST") return out(await A.signout(req));
+  if (u.pathname === "/garage/signout-all" && req.method === "POST") return out(await A.signoutAll(req));
   const s = await session(); if (!s) return J({ ok: false, reason: "sign in" }, 401);
 
+  // account: marketing preference (separate, dated consent – never implied by sign-in or registration of a machine)
+  if (u.pathname === "/garage/account" && req.method === "GET") return J({ ok: true, marketing: (await A.getMarketing(s)).optIn });
+  if (u.pathname === "/garage/marketing" && req.method === "POST") { const b = await body() || {}; await A.setMarketing(s, b.optIn === true, "garage account"); return J({ ok: true, marketing: b.optIn === true }); }
   // 3) register a machine by its passport code
   if (u.pathname === "/garage/register" && req.method === "POST") {
     const b = await body(); const code = String(b && b.passport || "").toUpperCase().trim();
@@ -137,8 +99,9 @@ export async function garage(req, env, u, CORS) {
     const P = JSON.parse(pp), confirmed = !!P.ownerEmailHash && P.ownerEmailHash === s.eh;
     const list = (await owned(s.eh)).filter(x => x.code !== code); list.push({ code, status: confirmed ? "confirmed" : "pending", at: new Date().toISOString() });
     await env.CK.put("gown:" + s.eh, JSON.stringify(list.slice(-20)));
+    if (b.marketing === "yes") await A.setMarketing(s, true, "garage registration");
     const rid = "R-G" + rnd(3).toUpperCase();   // RPM sees every registration once, without the email (hash only)
-    await env.CK.put("req:" + rid, JSON.stringify({ requestId: rid, requestType: "Garage registration", passport: code, status: confirmed ? "confirmed" : "pending owner check",
+    await env.CK.put("req:" + rid, JSON.stringify({ requestId: rid, requestType: "Garage registration", kind: "Garage registration", source: "SCE406 Passport – My Garage", passport: code, status: confirmed ? "confirmed" : "pending owner check",
       customerName: String(b.name || "").slice(0, 80), ownerEmailHash: s.eh, consent: "yes", marketingOptIn: b.marketing === "yes" ? "yes" : "no", env: env.ENV_NAME || "sandbox", receivedAtServer: new Date().toISOString() }), { expirationTtl: 90 * 86400 });
     return J({ ok: true, code, status: confirmed ? "confirmed" : "pending" });
   }

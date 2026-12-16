@@ -15,5 +15,6 @@ T("other paths 404", (await handle(new Request("https://x/checkout", { method: "
 for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); console.log(ok.filter(x => x[1]).length + "/" + ok.length); if (ok.some(x => !x[1])) process.exit(1);
 // garage module wired + identical to the SCE source of truth
 import { readFileSync } from "node:fs";
-{ const a = readFileSync(new URL("./garage.js", import.meta.url), "utf8");
-  console.log((a.includes("owner-test") ? "PASS" : "FAIL") + " garage module present (owner-test mode)"); }
+{ const g = readFileSync(new URL("./garage.js", import.meta.url), "utf8"), a = readFileSync(new URL("./auth.js", import.meta.url), "utf8");
+  const okW = g.includes('from "./auth.js"') && a.includes('mode === "owner-test"') && a.includes('CUSTOMER_EMAIL_APPROVED !== "yes"');
+  console.log((okW ? "PASS" : "FAIL") + " garage uses shared sign-in; owner-test + customer lock present"); if (!okW) process.exit(1); }
