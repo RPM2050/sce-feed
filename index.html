@@ -627,13 +627,81 @@ html body .note{color:var(--mut)!important}
 html body footer .fname{color:#fff}
 </style>
 <link rel="stylesheet" href="catalog.css"><link rel="stylesheet" href="order.css">
+<style id="big-sky">/* Design B "Big Sky" – Rob approved Dec 16 (Hub GPT-20261216-SCE-BIG-SKY-APPROVED). Preview only. */
+@font-face{font-family:"BSky";src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"BSky";src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--bs-bg:#f5f8fa;--bs-ink:#1d2a33;--bs-mut:#56646e;--bs-sky:#3d6b8a;--bs-ln:#dbe3e8;--bs-or:#ff6d01;--bs-or-ink:#1d1206;--bs-card:0 1px 3px rgba(29,42,51,.12)}
+html body{background:var(--bs-bg)!important;color:var(--bs-ink)}
+html body header,html body header .bar{background:var(--bs-ink)!important}
+html body #snav a{color:#e8eef2!important}html body #snav a:hover,html body #snav a[aria-current]{color:#fff!important;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--bs-or)}
+html body header #snav a.bs-gar{border:1.5px solid rgba(255,255,255,.6)!important;border-radius:999px!important;padding:7px 16px!important;line-height:1.2}
+html body h1,html body h2,html body h3,html body .price{font-family:"BSky",var(--disp)!important;letter-spacing:0}
+html body .v3s h2,html body #prod h1{color:var(--bs-ink)!important}
+html body .cta,html body .btn-buy,html body button.buy{border-radius:999px!important}
+html body .card,html body .cats .cat{border-radius:14px!important;box-shadow:var(--bs-card)!important}
+/* hero */
+.bsky{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:520px;background:var(--bs-bg);overflow:hidden}
+.bsky-t{display:flex;flex-direction:column;justify-content:center;padding:48px 40px 48px max(24px,calc((100vw - 1240px)/2 + 24px))}
+.bsky-k{margin:0 0 12px;font:600 14px/1.3 Inter,system-ui,sans-serif;color:var(--bs-sky);letter-spacing:.08em;text-transform:uppercase}
+.bsky h1{margin:0;font:700 clamp(40px,5vw,68px)/1.02 "BSky",var(--disp)!important;color:var(--bs-ink)!important}
+.bsky h1 em{font-style:normal;color:#b04600}
+.bsky-s{margin:18px 0 26px;font-size:18px;line-height:1.5;color:#45535d;max-width:480px}
+.bsky-b{display:flex;flex-wrap:wrap;gap:12px}
+.bsky-b a{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:999px;font-weight:700;font-size:17px;text-decoration:none}
+.bsky-b .p{background:var(--bs-or);color:var(--bs-or-ink)}.bsky-b .p:hover{background:#ff8a33}
+.bsky-b .g{background:#fff;color:var(--bs-ink);border:1.5px solid #c9d5dd}.bsky-b .g:hover{border-color:var(--bs-ink)}
+.bsky-b a:focus-visible{outline:3px solid var(--bs-ink);outline-offset:3px}
+.bsky-f{margin:22px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--bs-mut)}
+.bsky-f li::before{content:"✓";color:#1f7a4c;font-weight:700;margin-right:6px}
+.bsky-ph{position:relative;margin:0;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}
+.bsky-ph>picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%;display:block}
+.bsky-in{position:absolute;right:22px;bottom:22px;width:min(36%,210px);margin:0;background:#fff;border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(29,42,51,.28)}
+.bsky-in img{display:block;width:100%;height:auto!important;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.bsky-in figcaption{font:600 13px/1.3 Inter,system-ui,sans-serif;color:var(--bs-ink);padding:6px 4px 2px}
+.bsky-cap{position:absolute;left:12%;bottom:22px;margin:0;background:rgba(29,42,51,.86);color:#fff;font:600 12px Inter,system-ui,sans-serif;padding:6px 12px;border-radius:999px}
+html body .pv-cine{display:none!important}
+@media (max-width:860px){
+ .bsky{grid-template-columns:1fr;min-height:0}
+ .bsky-ph{order:-1;height:300px;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}
+ .bsky-t{padding:18px 18px 26px}
+ .bsky h1{font-size:40px!important}
+ .bsky-s{font-size:16px;margin:12px 0 18px}
+ .bsky-b a{flex:1 1 0;justify-content:center;padding:0 12px;font-size:16px}
+ .bsky-in{width:128px;right:12px;bottom:30px;padding:4px}.bsky-in figcaption{font-size:11.5px;padding:4px 2px 0}
+ .bsky-cap{left:12px;bottom:34px;font-size:11px}
+ html body #snav a.bs-gar{border:0;padding:0!important}
+}
+/* catalog + checkout in Big Sky */
+html body .cact{border-radius:999px!important;min-height:46px}
+html body .cact.prim{background:var(--bs-or)!important;color:var(--bs-or-ink)!important;border-color:var(--bs-or)!important}
+html body .cact.prim:hover{background:#ff8a33!important}
+html body .cact:focus-visible{outline:3px solid var(--bs-ink);outline-offset:2px}
+html body #catv input[type=radio],html body #catv input[type=checkbox]{accent-color:var(--bs-or)}
+html body #catv h1,html body #catv h2{font-family:"BSky",var(--disp)!important}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 
 
-<header><div class="bar"><a class="scebrand" href="./" aria-label="Sweeney Creek Equipment – SCE406 – home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 120" role="img" aria-label="SCE406" focusable="false"><g transform="translate(52 4) skewX(-23)" fill="#ff6d01"><path d="M99 0H25Q0 0 0 25V46Q0 68 23 68H63V82H0V112H70Q97 112 97 86V66Q97 43 74 43H34V30H99Z"/><path d="M197 0H134Q105 0 105 30V84Q105 112 132 112H197V82H143Q139 82 139 78V35Q139 30 144 30H197Z"/><path d="M205 0H297V29H239V43H290V68H239V83H297V112H205Z"/><g fill="#fff" fill-rule="evenodd"><path d="M302 64 351 0H387V64H399V90H387V112H355V90H302ZM332 64H355V33Z"/><path d="M430 0H471Q496 0 496 26V86Q496 112 471 112H430Q405 112 405 86V26Q405 0 430 0ZM443 29Q438 29 438 35V77Q438 83 443 83H458Q463 83 463 77V35Q463 29 458 29Z"/><path d="M594 0H532Q504 0 504 29V85Q504 112 531 112H569Q595 112 595 86V65Q595 43 572 43H537V35Q537 29 543 29H594ZM537 67H562V83H537Z"/></g></g></svg><span class="scetitle">SWEENEY CREEK<br><strong>EQUIPMENT</strong></span></a><nav class="top" id="snav" aria-label="Site"><a href="#showroom">Shop Equipment</a><a href="#find">Find a Machine</a><a href="#in-action">In Action</a><a href="#about">About</a><a href="#visit">Contact</a></nav><div class="hic"><a class="ic" href="#shop" id="hsearch" aria-label="Search equipment"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a><a class="ic" href="tel:+14066466225" aria-label="Call 406-646-6225"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><span class="pht">406-646-6225</span></a><button type="button" class="ic mbtn" id="mbtn" aria-expanded="false" aria-controls="snav" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></div></header>
+<header><div class="bar"><a class="scebrand" href="./" aria-label="Sweeney Creek Equipment – SCE406 – home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 120" role="img" aria-label="SCE406" focusable="false"><g transform="translate(52 4) skewX(-23)" fill="#ff6d01"><path d="M99 0H25Q0 0 0 25V46Q0 68 23 68H63V82H0V112H70Q97 112 97 86V66Q97 43 74 43H34V30H99Z"/><path d="M197 0H134Q105 0 105 30V84Q105 112 132 112H197V82H143Q139 82 139 78V35Q139 30 144 30H197Z"/><path d="M205 0H297V29H239V43H290V68H239V83H297V112H205Z"/><g fill="#fff" fill-rule="evenodd"><path d="M302 64 351 0H387V64H399V90H387V112H355V90H302ZM332 64H355V33Z"/><path d="M430 0H471Q496 0 496 26V86Q496 112 471 112H430Q405 112 405 86V26Q405 0 430 0ZM443 29Q438 29 438 35V77Q438 83 443 83H458Q463 83 463 77V35Q463 29 458 29Z"/><path d="M594 0H532Q504 0 504 29V85Q504 112 531 112H569Q595 112 595 86V65Q595 43 572 43H537V35Q537 29 543 29H594ZM537 67H562V83H537Z"/></g></g></svg><span class="scetitle">SWEENEY CREEK<br><strong>EQUIPMENT</strong></span></a><nav class="top" id="snav" aria-label="Site"><a href="#top">Home</a><a href="#showroom">Shop</a><a href="#find">Find</a><a href="#visit">Contact</a><a class="bs-gar" href="garage/">My Garage</a></nav><div class="hic"><a class="ic" href="#shop" id="hsearch" aria-label="Search equipment"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a><a class="ic" href="tel:+14066466225" aria-label="Call 406-646-6225"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><span class="pht">406-646-6225</span></a><button type="button" class="ic mbtn" id="mbtn" aria-expanded="false" aria-controls="snav" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></div></header>
 
 <main id="home">
+<section class="bsky" id="bsky" aria-labelledby="bsky-h">
+ <div class="bsky-t">
+  <p class="bsky-k">Sweeney Creek Equipment · Florence, Montana</p>
+  <h1 id="bsky-h">Built for Montana.<br><em>Ready for Work.</em></h1>
+  <p class="bsky-s">Mini skid steers, mini excavators, attachments and SCE Creekside carts for Bitterroot properties. Real prices online, free pickup in Florence, local delivery from $75.</p>
+  <div class="bsky-b"><a class="p" href="#showroom">Shop in stock</a><a class="g" href="#find">Find me a machine</a></div>
+  <ul class="bsky-f"><li>No Montana sales tax</li><li>Equipment Passport with every machine</li><li>Local help after the sale</li></ul>
+ </div>
+ <figure class="bsky-ph">
+  <picture><source type="image/webp" srcset="img/bsky-machines-900.webp 900w, img/bsky-machines-1600.webp 1600w" sizes="(max-width:860px) 100vw, 55vw"><img src="img/bsky-machines-900.jpg" srcset="img/bsky-machines-900.jpg 900w, img/bsky-machines-1600.jpg 1600w" sizes="(max-width:860px) 100vw, 55vw" alt="SCE mini skid steers in the Bitterroot, with the mountains behind" width="1600" height="900" fetchpriority="high"></picture>
+  <p class="bsky-cap">Our machines · Bitterroot Valley</p>
+  <figure class="bsky-in"><img src="img/bsky-carts-480.webp" alt="SCE Creekside carts, white and red" width="480" height="360" loading="lazy"><figcaption>SCE Creekside carts</figcaption></figure>
+ </figure>
+</section>
+
 <section class="xh" id="xhero" aria-labelledby="xh-h">
 <div class="xh-bg" aria-hidden="true"></div>
 <div class="xh-stage">
