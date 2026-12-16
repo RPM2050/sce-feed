@@ -1,7 +1,10 @@
 name: Cloudflare sandbox (preview site + checkout Worker)
 # Rob Dec 14 07:47 approved Cloudflare steps 1-3: private test copy + sandbox checkout Worker. NO DNS / custom domain, NO live payments.
 # Needs repo secrets CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID (Rob adds) and SQUARE_SANDBOX_TOKEN. Run by hand.
-on: {workflow_dispatch: {}}
+on:
+  workflow_dispatch:
+    inputs:
+      reset_sandbox: {description: "Clear SANDBOX test sales/holds/orders (before Rob's run-through). Sandbox KV only.", type: boolean, default: false}
 permissions: {contents: read}
 concurrency: {group: cloudflare-sandbox, cancel-in-progress: false}
 jobs:
@@ -38,6 +41,16 @@ jobs:
           ID=$(npx -y wrangler@4 kv namespace list | python3 -c "import json,sys;print(next((n['id'] for n in json.load(sys.stdin) if n['title'].endswith('sce406-checkout-sandbox-CK') or n['title']=='sce406-checkout-sandbox-CK'),''))")
           if [ -z "$ID" ]; then ID=$(npx -y wrangler@4 kv namespace create sce406-checkout-sandbox-CK 2>&1 | grep -oE '[0-9a-f]{32}' | head -1); fi
           test -n "$ID"; printf '\n[[kv_namespaces]]\nbinding = "CK"\nid = "%s"\n' "$ID" >> wrangler.toml
+      - name: Reset sandbox test sales (only when asked)
+        if: ${{ inputs.reset_sandbox }}
+        run: |
+          cd cloudflare
+          ID=$(grep -A2 'kv_namespaces' wrangler.toml | grep -oE '[0-9a-f]{32}' | head -1); test -n "$ID"
+          grep -q 'sce406-checkout-sandbox' wrangler.toml
+          for P in sold: hold: ostat: ord: ref: rsv: ovr:; do
+            npx -y wrangler@4 kv key list --namespace-id "$ID" --prefix "$P" --remote | python3 -c "import json,sys;[print(k['name']) for k in json.load(sys.stdin)]" > /tmp/k.txt || true
+            while read -r K; do [ -n "$K" ] && npx -y wrangler@4 kv key delete --namespace-id "$ID" --remote "$K" >/dev/null && echo "cleared $K"; done < /tmp/k.txt
+          done
       - name: Deploy Worker
         run: cd cloudflare && npx -y wrangler@4 deploy 2>&1 | tee /tmp/deploy.txt
       - name: Square sandbox webhook + Worker secrets
