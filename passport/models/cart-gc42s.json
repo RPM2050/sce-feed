@@ -4,14 +4,70 @@
  "updated": "2026-12-15",
  "updatedBy": "Eng 02 (draft for Rob's review)",
  "manuals": [
-  {"title": "Owner's manual (manufacturer)", "url": null, "source": "searched manufacturer + web Dec 15 2026 – not found online; ask supplier", "verified": false}
+  {
+   "title": "Owner's manual (manufacturer)",
+   "url": null,
+   "source": "Not online (web search Dec 15). Supplier: futurecontact@foxmail.com – request drafted for Rob, see passport/research/2026-12-15-pilot-research.md",
+   "verified": false
+  }
  ],
  "maintenance": [
-  {"interval": "Before each use", "task": "Walk around: tires, brakes, steering, lights and horn. Don't drive it if anything is wrong.", "source": "SCE406 general care", "verified": false},
-  {"interval": "After each use", "task": "Plug in the charger. Don't store the cart with a flat battery.", "source": "SCE406 general care", "verified": false},
-  {"interval": "Monthly", "task": "Check tire pressure against the number printed on the tire sidewall.", "source": "SCE406 general care", "verified": false},
-  {"interval": "Monthly", "task": "Check battery cables and terminals are clean and tight (key off first).", "source": "SCE406 general care", "verified": false},
-  {"interval": "Every season", "task": "Bring it to SCE406 for a brake, steering and suspension check.", "source": "SCE406 general care", "verified": false}
+  {
+   "interval": "Before each use",
+   "task": "Walk around: tires, brakes, steering, lights and horn. Don't drive it if anything is wrong.",
+   "source": "SCE406 general care",
+   "verified": false
+  },
+  {
+   "interval": "After each use",
+   "task": "Plug in the charger. Don't store the cart with a flat battery.",
+   "source": "SCE406 general care",
+   "verified": false
+  },
+  {
+   "interval": "Monthly",
+   "task": "Check tire pressure against the number printed on the tire sidewall.",
+   "source": "SCE406 general care",
+   "verified": false
+  },
+  {
+   "interval": "Monthly",
+   "task": "Check battery cables and terminals are clean and tight (key off first).",
+   "source": "SCE406 general care",
+   "verified": false
+  },
+  {
+   "interval": "Every season",
+   "task": "Bring it to SCE406 for a brake, steering and suspension check.",
+   "source": "SCE406 general care",
+   "verified": false
+  }
  ],
- "parts": []
+ "parts": [],
+ "specsSourced": [
+  {
+   "label": "Charger",
+   "value": "On-board, built-in, automatic shut-off",
+   "source": "supplier flyer (J Stout lot 1057)",
+   "verified": false
+  },
+  {
+   "label": "Tires",
+   "value": "16-in off-road on alloy wheels (listing says 14-in – check)",
+   "source": "supplier flyer (J Stout lot 1057)",
+   "verified": false
+  },
+  {
+   "label": "Ground clearance",
+   "value": "About 7 in (180 mm)",
+   "source": "supplier flyer",
+   "verified": false
+  },
+  {
+   "label": "Turning radius",
+   "value": "About 16 ft (5 m)",
+   "source": "supplier flyer",
+   "verified": false
+  }
+ ]
 }
