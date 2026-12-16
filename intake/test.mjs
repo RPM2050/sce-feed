@@ -18,6 +18,7 @@ const g = await (await G("k3y")).json(); T("right key reads, env live, origin ke
   T("RPM key still reads", (await G("k3y")).status === 200); T("random key still 401", (await G("sync-x")).status === 401);
   const gs = await (await handle(new Request("https://x/intake?since=2999-01-01", { headers: { authorization: "Bearer sync-k" } }), env)).json(); T("since filter returns only newer", gs.requests.length === 0);
   T("site labels", siteOf({ source: "SCE406 Passport" }) === "SCE406 Passport" && siteOf({ source: "Trading406 preview" }) === "406 Trading" && siteOf({ origin: "https://timber406.com" }) === "Timber406" && siteOf({ origin: "https://sce406.com" }) === "SCE406"); }
+T("record says heads-up off when no mail binding", JSON.parse(m.get("req:T-ABC123")).notified === "off");
 T("other paths 404", (await handle(new Request("https://x/checkout", { method: "POST" }), env)).status === 404);
 for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); console.log(ok.filter(x => x[1]).length + "/" + ok.length); if (ok.some(x => !x[1])) process.exit(1);
 // garage module wired + identical to the SCE source of truth

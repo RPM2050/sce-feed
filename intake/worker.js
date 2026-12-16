@@ -38,7 +38,9 @@ export async function handle(req, env) {
     if (await env.CK.get("req:" + clean.requestId)) return J({ ok: true, duplicate: true, ref: clean.requestId });
     clean.env = env.ENV_NAME || "live"; clean.receivedAtServer = new Date().toISOString(); clean.status = "new"; clean.origin = req.headers.get("origin") || "";
     await env.CK.put("req:" + clean.requestId, JSON.stringify(clean), { expirationTtl: 90 * 86400 });
-    if (env.MAIL) { try { await notify(env, clean); } catch (e) { await env.CK.put("mailerr:" + clean.requestId, String(e).slice(0, 300), { expirationTtl: 30 * 86400 }); } }   // heads-up to Rob; RPM stays the record
+    if (env.MAIL) { try { await notify(env, clean); clean.notified = "sent " + new Date().toISOString(); } catch (e) { clean.notified = "failed"; await env.CK.put("mailerr:" + clean.requestId, String(e).slice(0, 300), { expirationTtl: 30 * 86400 }); } }   // heads-up to Rob; RPM stays the record
+    else clean.notified = "off";
+    await env.CK.put("req:" + clean.requestId, JSON.stringify(clean), { expirationTtl: 90 * 86400 });   // keep the heads-up result on the record (shows in RPM via the Sheet)
     return J({ ok: true, ref: clean.requestId });
   }
   if (req.method === "GET") {
