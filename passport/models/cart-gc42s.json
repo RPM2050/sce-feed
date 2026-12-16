@@ -1,0 +1,17 @@
+{
+ "_note": "Model knowledge for the Equipment Passport (one file per model family). OWNER: RPM Model record (Eng 01 writes this file from RPM; Rob edits it in RPM). Only entries with verified:true appear on the public scan page. Never guess intervals, torque, tire pressure or battery care – manufacturer figures need the manual; SCE406 general care must be approved by Rob.",
+ "family": "cart-gc42s",
+ "updated": "2026-12-15",
+ "updatedBy": "Eng 02 (draft for Rob's review)",
+ "manuals": [
+  {"title": "Owner's manual (manufacturer)", "url": null, "source": "searched manufacturer + web Dec 15 2026 – not found online; ask supplier", "verified": false}
+ ],
+ "maintenance": [
+  {"interval": "Before each use", "task": "Walk around: tires, brakes, steering, lights and horn. Don't drive it if anything is wrong.", "source": "SCE406 general care", "verified": false},
+  {"interval": "After each use", "task": "Plug in the charger. Don't store the cart with a flat battery.", "source": "SCE406 general care", "verified": false},
+  {"interval": "Monthly", "task": "Check tire pressure against the number printed on the tire sidewall.", "source": "SCE406 general care", "verified": false},
+  {"interval": "Monthly", "task": "Check battery cables and terminals are clean and tight (key off first).", "source": "SCE406 general care", "verified": false},
+  {"interval": "Every season", "task": "Bring it to SCE406 for a brake, steering and suspension check.", "source": "SCE406 general care", "verified": false}
+ ],
+ "parts": []
+}

@@ -16,6 +16,20 @@ PHONE, PHONE_TXT, EMAIL = "+14066466225", "(406) 646-6225", "sales@sce406.com"
 E = lambda s: html.escape(str(s if s is not None else ""))
 has = lambda f: isinstance(f, dict) and f.get("value") not in (None, "")
 PRIVATE_KEYS = ("sale", "inspection", "buyer", "price", "orderId", "customer")
+INTAKE = {"live": "https://rpm-intake.rob-e21.workers.dev/intake", "test": "https://sce406-checkout-sandbox.rob-e21.workers.dev/intake"}
+CODE_RE = r"^[A-Z0-9]{2,8}-[A-Z0-9]{4,8}$"
+
+
+SHOW_DRAFTS = False   # --show-drafts: TEST passports only, for Rob's review – drafts get a visible "draft" tag
+
+
+def knowledge(family):
+    """Model knowledge (manuals, care, compatible parts) – RPM Model record, one file per family. Only verified entries are public."""
+    f = os.path.join(ROOT, "passport", "models", str(family) + ".json")
+    K = json.load(open(f)) if family and os.path.exists(f) else {}
+    pub = lambda xs: [dict(x, source=(x.get("source") or "") + ("" if x.get("verified") else " · DRAFT, not approved")) for x in xs or [] if x.get("verified") or SHOW_DRAFTS]
+    return {"manuals": [x for x in pub(K.get("manuals")) if x.get("url")], "maintenance": pub(K.get("maintenance")),
+            "parts": [x for x in pub(K.get("parts")) if family in (x.get("fits") or [])]}
 
 
 def val(f, tag="maker's listing"):
@@ -32,7 +46,15 @@ def serial_last4(f):
 def public_view(P):
     """Strip everything private. The page builder only ever sees this."""
     m, u = P["model"], P["unit"]
-    return {"code": P["publicCode"], "test": P.get("env") != "live", "model": m,
+    import re
+    if not re.match(CODE_RE, str(P.get("publicCode", ""))): raise ValueError("bad passport code")
+    if SHOW_DRAFTS and P.get("env") == "live": raise ValueError("drafts are never shown on a live passport")
+    K = knowledge(m.get("family"))
+    mm = dict(m)
+    if not mm.get("maintenance"): mm["maintenance"] = K["maintenance"]
+    mm["manuals"] = K["manuals"] + ([{"title": "Owner's manual (manufacturer)", "url": m["oemManual"]["value"]}] if has(m.get("oemManual")) and m["oemManual"].get("verified") else [])
+    mm["parts"] = [dict({k: x.get(k) for k in ("sku", "name", "kind", "price")}, draft="DRAFT" in (x.get("source") or "")) for x in K["parts"]]
+    return {"code": P["publicCode"], "test": P.get("env") != "live", "model": mm,
             "unit": {k: u.get(k) for k in ("year", "color", "serialOrVin", "charger", "equipment", "rpmItemId")}}
 
 
@@ -54,6 +76,11 @@ ul{margin:0;padding-left:1.1em}li{margin:3px 0}
 .btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .btns a{display:block;text-align:center;background:#12382b;color:#fff;text-decoration:none;font-weight:700;border-radius:8px;padding:12px 4px;font-size:15px}
 .btns a.alt{background:#fff;color:#12382b;border:1.5px solid #12382b}
+.src{font-style:normal;font-size:11px;color:#1f5a43;background:#e4f1ea;border-radius:4px;padding:1px 5px;white-space:nowrap}
+.parts{list-style:none;padding:0;margin:0}.parts li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #e6ebe8}
+.pbtn,#gf button{min-height:44px;border:0;border-radius:8px;background:#ff6d01;color:#fff;font-weight:700;font-size:15px;padding:0 14px}
+#gf label{display:block;font-size:14px;margin:8px 0;color:#4a5650}#gf input:not([type=checkbox]){display:block;width:100%;min-height:44px;font-size:16px;border:1px solid #c9d2cd;border-radius:8px;padding:0 10px;margin-top:4px}
+#gf .ck{display:flex;gap:8px;align-items:flex-start}#gf button{width:100%;margin-top:6px}.hp{position:absolute;left:-9999px}.msg{font-size:14px;margin:8px 0 0}
 footer{margin-top:24px;font-size:12px;color:#5c6863;text-align:center}
 @media (prefers-color-scheme:dark){body{background:#0d1411;color:#e7ece9}table,.card{background:#16201b}th{color:#a9b8b0}td,th{border-color:#26332c}
 h1,h2{color:#cfe7dc}.btns a.alt{background:#16201b;color:#cfe7dc;border-color:#cfe7dc}}"""
@@ -71,15 +98,19 @@ def build(V, depth="../../"):
     inc = "".join("<li>%s</li>" % E(x) for x in u.get("equipment") or [])
     mt = m.get("maintenance") or []
     maint = ("<table><tr><th>When</th><td><b>What</b></td></tr>" +
-             "".join("<tr><th>%s</th><td>%s</td></tr>" % (E(x["interval"]), E(x["task"])) for x in mt) + "</table>"
+             "".join("<tr><th>%s</th><td>%s%s</td></tr>" % (E(x["interval"]), E(x["task"]), ' <i class="src">' + E(x["source"]) + '</i>' if x.get("source") else "") for x in mt) + "</table>"
              if mt else '<div class="card">%s</div>' % E(m.get("maintenanceNote") or "Service schedule coming soon."))
-    man = m.get("oemManual") or {}
-    manual = ('<div class="card"><a href="%s" rel="noopener">Owner\'s manual (manufacturer)</a></div>' % E(man["value"])
-              if has(man) and man.get("verified") else
-              '<div class="card">Owner\'s manual: not yet on file. We add it here as soon as we have the manufacturer\'s copy for this exact machine.</div>')
+    mans = m.get("manuals") or []
+    manual = ('<div class="card"><ul>' + "".join('<li><a href="%s" rel="noopener">%s</a></li>' % (E(x["url"]), E(x.get("title") or "Manual")) for x in mans) + '</ul></div>'
+              if mans else '<div class="card">Owner\'s manual: not yet on file. We add it here as soon as we have the manufacturer\'s copy for this exact machine.</div>')
+    parts = m.get("parts") or []
+    parts_html = ('<div class="card"><p class="note" style="margin-top:0">Checked to fit this machine. Tap to request – we confirm price and availability before anything is charged.</p><ul class="parts">' +
+                  "".join('<li><span>%s%s%s</span><button type="button" class="pbtn" data-part="%s">Request</button></li>' % (E(x["name"]), ' <i class="lst">DRAFT – fit not checked</i>' if x.get("draft") else "", (' · $' + format(x["price"], ",")) if isinstance(x.get("price"), (int, float)) else "", E(x.get("sku") or x["name"])) for x in parts) + '</ul></div>') if parts else \
+                 '<div class="card">Need a part or attachment? Call, text or email with your passport number and we\'ll find what fits.</div>'
     photo = ('<img class="ph" src="%s%s" alt="%s">' % (depth, E(m["photos"][0]), E(title))) if m.get("photos") else ""
     listed = any(not s.get("verified") for s in m.get("specs", []) if has(s))
     code = E(V["code"])
+    intake = INTAKE["test" if V["test"] else "live"]
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>{E(title)} · SCE406 Equipment Passport</title><style>{CSS}</style></head><body>
@@ -92,20 +123,53 @@ def build(V, depth="../../"):
 {('<h2>Included equipment</h2><div class="card"><ul>' + inc + '</ul></div>') if inc else ''}
 <h2>Care &amp; maintenance</h2>{maint}
 <h2>Manuals</h2>{manual}
+<h2>Parts &amp; attachments</h2>{parts_html}
+<h2>My Garage</h2><div class="card" id="gar"><p style="margin:0 0 8px">Own this machine? Register it (free) so we can send you service reminders and manual updates for <b>{code}</b>.</p>
+<form id="gf" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+<label>Your name<input name="name" autocomplete="name" required></label><label>Email or mobile<input name="contact" autocomplete="email" required></label>
+<label class="ck"><input type="checkbox" name="consent" required> SCE406 may contact me about this machine. Nothing is shared or sold.</label>
+<button type="submit">Register my machine</button><p class="msg" role="status"></p></form></div>
 <h2>Parts &amp; service</h2><div class="btns"><a href="tel:{PHONE}">Call</a><a class="alt" href="sms:{PHONE}?&amp;body=Passport%20{code}%3A%20">Text</a><a class="alt" href="mailto:{EMAIL}?subject=Passport%20{code}">Email</a></div>
 <p class="note">Mention passport <b>{code}</b> so we know exactly which machine you have. {E(PHONE_TXT)}</p>
 <footer>Sweeney Creek Equipment · Florence, Montana · sce406.com<br>This page shows machine information only – no owner details.</footer>
-</main></body></html>"""
+</main>
+<script>(()=>{{const CODE="{code}",URL_="{intake}",ITEM="{E(u.get('rpmItemId') or '')}";
+const id=p=>p+"-"+Date.now().toString(36).toUpperCase().slice(-6)+Math.random().toString(36).slice(2,4).toUpperCase();
+const send=(rec,hp)=>fetch(URL_,{{method:"POST",headers:{{"content-type":"application/json"}},body:JSON.stringify({{rec,website:hp||""}})}}).then(r=>r.json());
+const f=document.getElementById("gf"),msg=f.querySelector(".msg");
+f.addEventListener("submit",e=>{{e.preventDefault();const d=new FormData(f);
+ if(!d.get("name")||!d.get("contact")||!d.get("consent")){{msg.textContent="Please add your name and email or mobile, and tick the box.";return;}}
+ const pt=f.dataset.part||"";const rec={{requestId:id("R"),requestType:pt?"Parts request":"Garage registration",source:"SCE406 Passport",passport:CODE,itemId:ITEM,part:pt,customerName:d.get("name"),customerContact:d.get("contact"),consent:"yes",notes:(pt?"Part "+pt+" for":"Register")+" passport "+CODE}};
+ msg.textContent="Sending…";send(rec,d.get("website")).then(j=>{{msg.textContent=j.ok?(pt?"Request sent":"Registered")+" – thank you. Reference "+j.ref+". We'll reply to you directly.":"Couldn't send. Please call or text (406) 646-6225.";if(j.ok)f.querySelector("button").disabled=true;}}).catch(()=>{{msg.textContent="Couldn't send. Please call or text (406) 646-6225.";}});}});
+document.querySelectorAll(".pbtn").forEach(b=>b.addEventListener("click",()=>{{f.dataset.part=b.dataset.part;f.querySelector("button").textContent="Request "+b.dataset.part;f.querySelector("button").disabled=false;msg.textContent="Add your name and contact – we'll confirm price and availability before anything is charged.";document.getElementById("gar").scrollIntoView({{behavior:"smooth"}});}}));
+}})();</script></body></html>"""
+
+
+LOOKUP = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Find your Equipment Passport · SCE406</title><style>%s
+#lf input{display:block;width:100%%;min-height:48px;font-size:18px;text-transform:uppercase;border:1px solid #c9d2cd;border-radius:8px;padding:0 12px;margin:8px 0}
+#lf button{width:100%%;min-height:48px;border:0;border-radius:8px;background:#ff6d01;color:#fff;font-weight:700;font-size:16px}</style></head><body>
+<header><img src="../img/sce-logo-sm.png" alt="SCE406"><div><b>EQUIPMENT PASSPORT</b><span>Sweeney Creek Equipment · Florence, Montana</span></div></header>
+<main class="wrap"><h1>Find your machine</h1><p>Type the passport code printed under the QR code on your decal or passport card.</p>
+<form id="lf" class="card"><label for="c">Passport code</label><input id="c" placeholder="e.g. GC42S-AB12" autocomplete="off" autocapitalize="characters" required>
+<button>Open my passport</button><p class="note" id="e" role="status"></p></form>
+<p class="note">Can't find the code? Call or text <a href="tel:%s">%s</a>.</p></main>
+<script>document.getElementById("lf").addEventListener("submit",e=>{e.preventDefault();const v=document.getElementById("c").value.trim().toUpperCase().replace(/\\s+/g,"");
+if(!/%s/.test(v)){document.getElementById("e").textContent="That doesn't look like a passport code – it's letters and numbers with one dash.";return;}
+location.href="./"+encodeURIComponent(v)+"/";});</script></body></html>"""
 
 
 def main():
+    global SHOW_DRAFTS
     a = sys.argv[1:]
+    SHOW_DRAFTS = "--show-drafts" in a
     out = a[a.index("--out") + 1] if "--out" in a else ROOT
     src = [x for x in a if x.endswith(".json")][0]
     V = public_view(json.load(open(src)))
     page = build(V)
     d = os.path.join(out, "p", V["code"]); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w").write(page)
+    open(os.path.join(out, "p", "index.html"), "w").write(LOOKUP % (CSS, PHONE, PHONE_TXT, CODE_RE))
     print(os.path.join(d, "index.html"))
 
 

@@ -1,0 +1,145 @@
+{
+ "_note": "PILOT SAMPLE (synthetic sale). In production this record comes from Engineering 01's RPM Model/Unit/Order/Inspection records through the shared API. Every field carries {value, source, verified}. A field without a verified value prints as a flag, never as a guess.",
+ "passportId": "SCE-P-TEST-0002",
+ "publicCode": "FT323-TEST02",
+ "env": "test",
+ "model": {
+  "modelId": "SCE-FT323TZ",
+  "family": "skid-ft323tz",
+  "category": "mini-skid",
+  "make": {
+   "value": "Future",
+   "source": "RPM listing",
+   "verified": false
+  },
+  "model": {
+   "value": "FT-323TZ",
+   "source": "RPM listing",
+   "verified": false
+  },
+  "displayName": "Future FT-323TZ stand-on mini skid steer",
+  "specs": [
+   {
+    "label": "Engine",
+    "value": "420cc gas",
+    "source": "RPM listing",
+    "verified": false
+   }
+  ],
+  "oemManual": {
+   "value": null,
+   "source": "not on file",
+   "verified": false
+  },
+  "maintenance": [],
+  "maintenanceNote": "No manufacturer service schedule on file yet. SCE406 adds it from the manufacturer's manual for this exact cart, battery and charger \u2013 we never guess intervals, torque, tire pressure or battery care.",
+  "parts": "Parts and accessories: ask SCE406 with your passport number.",
+  "photos": [
+   "photos/26-042-01-b35d28fc.jpg"
+  ]
+ },
+ "unit": {
+  "rpmItemId": "26-042",
+  "year": {
+   "value": "2026",
+   "source": "RPM listing",
+   "verified": false
+  },
+  "serialOrVin": {
+   "value": null,
+   "source": "not yet recorded in RPM",
+   "verified": false
+  },
+  "color": {
+   "value": "Red",
+   "source": "RPM listing",
+   "verified": false
+  },
+  "hours": {
+   "value": "0",
+   "source": "RPM listing",
+   "verified": false
+  },
+  "charger": {
+   "value": null,
+   "source": "n/a",
+   "verified": false
+  },
+  "equipment": []
+ },
+ "sale": {
+  "orderId": "O-TEST02",
+  "date": "2026-12-15",
+  "seller": {
+   "value": null,
+   "source": "legal entity for this unit not yet confirmed (IHC or MLO / Sweeney Creek Equipment)",
+   "verified": false
+  },
+  "sellerAddress": "Florence, Montana",
+  "buyer": {
+   "value": "TEST Buyer",
+   "source": "synthetic pilot",
+   "verified": true
+  },
+  "lines": [
+   {
+    "label": "Creekside 6 (item 26-041)",
+    "amount": 6000
+   },
+   {
+    "label": "Pickup in Florence",
+    "amount": 0
+   }
+  ],
+  "salesTax": 0,
+  "total": 6000,
+  "payment": "TEST \u2013 not a real sale",
+  "titled": false
+ },
+ "inspection": {
+  "by": null,
+  "date": null,
+  "items": [
+   {
+    "item": "Tires, wheels and lug nuts",
+    "status": null
+   },
+   {
+    "item": "Seats, restraints and grab handles",
+    "status": null
+   },
+   {
+    "item": "Steering",
+    "status": null
+   },
+   {
+    "item": "Service brake and parking brake",
+    "status": null
+   },
+   {
+    "item": "Direction selector, horn and reverse alarm",
+    "status": null
+   },
+   {
+    "item": "Headlights, turn signals and brake lights",
+    "status": null
+   },
+   {
+    "item": "Battery state of charge and connections",
+    "status": null
+   },
+   {
+    "item": "Charger and cord condition",
+    "status": null
+   },
+   {
+    "item": "Leaks, loose parts or damage",
+    "status": null
+   },
+   {
+    "item": "Test drive",
+    "status": null
+   }
+  ]
+ }
+}
