@@ -1,4 +1,4 @@
-import { handle } from "./worker.js";
+import { handle, siteOf } from "./worker.js";
 const m = new Map(); const KV = { get: async k => m.get(k) ?? null, put: async (k, v) => m.set(k, v), list: async ({ prefix }) => ({ keys: [...m.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })) }) };
 const H = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("k3y")))).map(x => x.toString(16).padStart(2, "0")).join("");
 const env = { CK: KV, ENV_NAME: "live", INTAKE_TOKEN_SHA256: H }; const ok = []; const T = (n, v) => ok.push([n, !!v]);
@@ -11,6 +11,13 @@ T("honeypot rejected", (await P({ rec: { ...rec, requestId: "T-ABC124" }, websit
 T("missing consent rejected", (await P({ rec: { ...rec, requestId: "T-ABC125", consent: "" } })).status === 400);
 T("no key 401", (await G()).status === 401); T("wrong key 401", (await G("bad")).status === 401);
 const g = await (await G("k3y")).json(); T("right key reads, env live, origin kept", g.requests.length === 1 && g.requests[0].env === "live" && g.requests[0].origin === "https://timber406.com");
+{ // sync key (intake Sheet script) – separate read-only key, hash only
+  const HS = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("sync-k")))).map(x => x.toString(16).padStart(2, "0")).join("");
+  env.SYNC_TOKEN_SHA256 = HS;
+  const g2 = await (await G("sync-k")).json(); T("sync key reads", g2.requests.length >= 1);
+  T("RPM key still reads", (await G("k3y")).status === 200); T("random key still 401", (await G("sync-x")).status === 401);
+  const gs = await (await handle(new Request("https://x/intake?since=2999-01-01", { headers: { authorization: "Bearer sync-k" } }), env)).json(); T("since filter returns only newer", gs.requests.length === 0);
+  T("site labels", siteOf({ source: "SCE406 Passport" }) === "SCE406 Passport" && siteOf({ source: "Trading406 preview" }) === "406 Trading" && siteOf({ origin: "https://timber406.com" }) === "Timber406" && siteOf({ origin: "https://sce406.com" }) === "SCE406"); }
 T("other paths 404", (await handle(new Request("https://x/checkout", { method: "POST" }), env)).status === 404);
 for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); console.log(ok.filter(x => x[1]).length + "/" + ok.length); if (ok.some(x => !x[1])) process.exit(1);
 // garage module wired + identical to the SCE source of truth
