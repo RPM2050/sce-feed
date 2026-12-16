@@ -310,7 +310,12 @@ document.addEventListener("change",ev=>{ const c=ev.target.closest("[data-f]"); 
 
 /* ---------- data ---------- */
 const q=new URLSearchParams(location.search), src=q.get("catalog")==="mock"?"tests/catalog-mock.json":"feed.json";
-fetch(src,{cache:"no-store"}).then(r=>r.json()).then(d=>{
+// Units the checkout service has sold, or is holding for a buyer, disappear from stock straight away (no waiting for the RPM feed refresh).
+const liveSold=CHECKOUT_URL?fetch(CHECKOUT_URL+"/status",{cache:"no-store"}).then(r=>r.json()).catch(()=>null):Promise.resolve(null);
+Promise.all([fetch(src,{cache:"no-store"}).then(r=>r.json()),liveSold]).then(([d,st])=>{
+  if(st&&(st.sold||st.holds)){ const gone=new Set(Object.keys(st.sold||{}).concat(Object.keys(st.holds||{})));
+    (d.inventory||[]).forEach(i=>{ if(gone.has(i.item)) i.availability="sold"; });
+    (d.catalog||[]).forEach(m=>{ if(!m.inStock) return; m.inStock=m.inStock.filter(x=>!gone.has(x)); if(m.availability&&m.availability.state==="available_now"&&!m.inStock.length) m.availability={state:"sold_out"}; }); }
   MODELS=(Array.isArray(d.catalog)&&d.catalog.length?d.catalog.map(m=>Object.assign({inStock:[],specs:[],photos:[]},m)):derive(d))
     .filter(m=>m.availability&&STATES[m.availability.state]&&CATNAME[m.category]);
   MODELS.forEach(m=>{ if(m.availability.state==="arriving"&&!m.availability.ownerApproved) delete m.availability.date;   // never show an unapproved date
