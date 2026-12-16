@@ -17,7 +17,7 @@ button.alt{background:#fff;border:1.5px solid #12382b;color:#12382b}.row{display
 [hidden]{display:none!important}
 </style></head><body>
 <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 120" role="img" aria-label="SCE406" focusable="false"><g transform="translate(52 4) skewX(-23)" fill="#ff6d01"><path d="M99 0H25Q0 0 0 25V46Q0 68 23 68H63V82H0V112H70Q97 112 97 86V66Q97 43 74 43H34V30H99Z"/><path d="M197 0H134Q105 0 105 30V84Q105 112 132 112H197V82H143Q139 82 139 78V35Q139 30 144 30H197Z"/><path d="M205 0H297V29H239V43H290V68H239V83H297V112H205Z"/><g fill="#fff" fill-rule="evenodd"><path d="M302 64 351 0H387V64H399V90H387V112H355V90H302ZM332 64H355V33Z"/><path d="M430 0H471Q496 0 496 26V86Q496 112 471 112H430Q405 112 405 86V26Q405 0 430 0ZM443 29Q438 29 438 35V77Q438 83 443 83H458Q463 83 463 77V35Q463 29 458 29Z"/><path d="M594 0H532Q504 0 504 29V85Q504 112 531 112H569Q595 112 595 86V65Q595 43 572 43H537V35Q537 29 543 29H594ZM537 67H562V83H537Z"/></g></g></svg><span>SWEENEY CREEK<br>EQUIPMENT</span></header>
-<div class="test">SANDBOX TEST – My Garage is not live yet. No email is sent; test codes show on screen.</div>
+<div class="test" id="tbar">SANDBOX TEST – My Garage is not live yet. No email is sent; test codes show on screen.</div>
 <main>
 <h1>My Garage</h1><p class="note">Your machines, service reminders and history – private to you.</p>
 <section id="s1" class="card"><form id="f1" novalidate><label>Email<input name="email" type="email" autocomplete="email" required></label>
@@ -28,7 +28,8 @@ button.alt{background:#fff;border:1.5px solid #12382b;color:#12382b}.row{display
 <section id="s3" hidden>
  <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>My machines</b><button type="button" class="alt" id="out">Sign out</button></div><div id="list"></div></div>
  <div class="card"><form id="f3" novalidate><b>Add a machine</b><label>Passport code (under the QR code)<input name="passport" autocapitalize="characters" required></label>
- <label class="ck"><input type="checkbox" name="consent"> SCE406 may contact me about this machine. Nothing is shared or sold.</label><button class="full">Add to my Garage</button><p class="err" role="alert"></p></form></div>
+ <label class="ck"><input type="checkbox" name="consent"> SCE406 may contact me about this machine (service and safety only). Nothing is shared or sold.</label>
+ <label class="ck"><input type="checkbox" name="marketing"> Optional: send me occasional news and offers. (Separate from sign-in and service emails; leave unticked to get none.)</label><button class="full">Add to my Garage</button><p class="err" role="alert"></p></form></div>
  <div class="card" id="mach" hidden></div>
 </section>
 </main>
@@ -37,16 +38,16 @@ const $=id=>document.getElementById(id),E=s=>String(s==null?"":s).replace(/[&<>"
 let email="",tok=sessionStorage.getItem("gtok")||"";const pre=(new URLSearchParams(location.search).get("code")||"").toUpperCase();
 const api=(p,o={})=>fetch(API+p,{method:o.body?"POST":"GET",headers:Object.assign({"content-type":"application/json"},tok?{authorization:"Bearer "+tok}:{}),body:o.body?JSON.stringify(o.body):undefined}).then(r=>r.json().then(j=>Object.assign(j,{_s:r.status})));
 const show=n=>["s1","s2","s3"].forEach(x=>$(x).hidden=x!==n);
-const why={email:"Please check the email address.","slow down":"Too many tries – please wait an hour or call 406-646-6225.",expired:"That code expired – ask for a new one.","wrong code":"That code isn't right.","unknown passport":"We don't recognise that passport code.","bad request":"Please fill in every field and tick the box."};
+const why={"not open yet":"My Garage sign-in isn't open to customers yet – call 406-646-6225.","email failed":"We couldn't send the email – please try again.",email:"Please check the email address.","slow down":"Too many tries – please wait an hour or call 406-646-6225.",expired:"That code expired – ask for a new one.","wrong code":"That code isn't right.","unknown passport":"We don't recognise that passport code.","bad request":"Please fill in every field and tick the box."};
 $("f1").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,err=f.querySelector(".err");email=f.email.value.trim();err.textContent="";
  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){err.textContent=why.email;return;}const r=await api("/garage/start",{body:{email,website:f.website.value}}).catch(()=>({}));
  if(!r.ok){err.textContent=why[r.reason]||"Couldn't send – please call 406-646-6225.";return;}
- $("sentto").textContent="We made a code for "+email+".";if(r.sandboxCode){$("tcode").hidden=false;$("tcode").querySelector(".code").textContent=r.sandboxCode;}show("s2");$("f2").code.focus();});
+ $("sentto").textContent=r.sent?"We emailed a 6-digit code to "+email+". It expires in 10 minutes.":"We made a code for "+email+".";if(r.sandboxCode){$("tcode").hidden=false;$("tcode").querySelector(".code").textContent=r.sandboxCode;}show("s2");$("f2").code.focus();});
 $("f2").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,err=f.querySelector(".err");const r=await api("/garage/verify",{body:{email,code:f.code.value}}).catch(()=>({}));
  if(!r.ok){err.textContent=(why[r.reason]||"Couldn't sign in.")+(r.left!=null?" "+r.left+" tries left.":"");return;}tok=r.token;sessionStorage.setItem("gtok",tok);load();});
 $("out").addEventListener("click",async()=>{await api("/garage/signout",{body:{}}).catch(()=>{});tok="";sessionStorage.removeItem("gtok");show("s1");});
 $("f3").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,err=f.querySelector(".err");err.textContent="";
- const r=await api("/garage/register",{body:{passport:f.passport.value.trim().toUpperCase(),consent:f.consent.checked?"yes":"no"}});
+ const r=await api("/garage/register",{body:{passport:f.passport.value.trim().toUpperCase(),consent:f.consent.checked?"yes":"no",marketing:f.marketing.checked?"yes":"no"}});
  if(!r.ok){err.textContent=why[r.reason]||"Couldn't add it.";return;}f.reset();await load();open(r.code);});
 async function load(){const r=await api("/garage/me").catch(()=>({}));if(!r.ok){tok="";sessionStorage.removeItem("gtok");show("s1");return;}show("s3");
  $("list").innerHTML=r.machines.length?r.machines.map(m=>'<div class="m"><span><b>'+E(m.title||m.code)+'</b><br><span class="note">'+E(m.code)+'</span></span><span class="row"><span class="pill '+E(m.status)+'">'+(m.status==="confirmed"?"Owner confirmed":"Waiting for SCE406")+'</span><button type="button" class="alt" data-open="'+E(m.code)+'">Open</button></span></div>').join(""):'<p class="note">No machines yet – add one with its passport code.</p>';
@@ -64,5 +65,6 @@ async function open(code){const r=await api("/garage/machine/"+encodeURIComponen
  $("f4").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,err=f.querySelector(".err");
   const x=await api("/garage/log",{body:{passport:r.code,hours:f.hours.value===""?null:Number(f.hours.value),done:[...f.querySelectorAll("[name=done]:checked")].map(c=>c.value),note:f.note.value}});
   if(!x.ok){err.textContent=x.reason||"Couldn't save.";return;}open(r.code);});}
+if(/rpm-intake/.test(API))$("tbar").textContent="OWNER TEST – live sign-in emails go only to the owner's address until customers are approved.";
 if(tok)load();else if(pre)$("s1").insertAdjacentHTML("afterbegin",'<p class="note">Sign in to add passport <b>'+E(pre)+'</b> to your Garage.</p>');
 })();</script></body></html>

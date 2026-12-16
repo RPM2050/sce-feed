@@ -22,7 +22,7 @@ try:
             pg.fill("#f2 [name=code]", code); pg.click("#f2 button"); pg.wait_for_selector("#s3:not([hidden])")
             t(f"[{W}] signed in; passport prefilled", pg.input_value("#f3 [name=passport]") == "GC42S-TEST01" or "GC42S-TEST01" in pg.inner_text("#list"))
             if pg.input_value("#f3 [name=passport]"):
-                pg.click("#f3 button"); t(f"[{W}] consent required", "tick the box" in pg.inner_text("#f3 .err"))
+                pg.click("#f3 button"); pg.wait_for_timeout(400); t(f"[{W}] consent required", "tick the box" in pg.inner_text("#f3 .err"))
                 pg.check("#f3 [name=consent]"); pg.click("#f3 button")
             pg.wait_for_timeout(600)
             if not pg.locator("#f4").count(): pg.click("[data-open='GC42S-TEST01']")

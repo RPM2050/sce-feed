@@ -48,6 +48,22 @@ export function recommend(schedule, saleDate, history, now = new Date()) {
   return { hoursNow, hoursAsOf: lastHoursDate ? lastHoursDate.date : null, items: out };
 }
 
+// ---------- login email (transactional; plain text; no links to click, no marketing) ----------
+export function loginEmailText(code) {
+  return ["Your SCE406 Garage sign-in code is:", "", "    " + code, "",
+    "It works once and expires in 10 minutes.",
+    "If you didn't ask to sign in, ignore this email – nobody can get in without this code.",
+    "SCE406 will never ask you for this code by phone or text.", "", "Sweeney Creek Equipment · Florence, Montana · 406-646-6225",
+    "(This is a sign-in email only. We never send promotions from this address.)"].join("\r\n");
+}
+async function sendLogin(env, to, code) {
+  const { EmailMessage } = env.__EmailMessage ? { EmailMessage: env.__EmailMessage } : await import("cloudflare:email");   // tests inject a fake
+  const from = env.LOGIN_FROM || env.MAIL_FROM, id = "<" + rnd(12) + "@" + from.split("@")[1] + ">";
+  const raw = ["From: SCE406 Garage <" + from + ">", "To: <" + to + ">", "Subject: Your SCE406 Garage sign-in code", "Message-ID: " + id,
+    "Date: " + new Date().toUTCString(), "MIME-Version: 1.0", "Content-Type: text/plain; charset=utf-8", "Auto-Submitted: auto-generated", "", loginEmailText(code)].join("\r\n");
+  await env.MAIL.send(new EmailMessage(from, to, raw));
+}
+
 // ---------- HTTP ----------
 export async function garage(req, env, u, CORS) {
   const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
@@ -81,7 +97,19 @@ export async function garage(req, env, u, CORS) {
     const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
     await env.CK.put("gcode:" + eh, JSON.stringify({ h: await sha(eh + ":" + code), exp: Date.now() + 10 * 60000, tries: 0 }), { expirationTtl: 900 });
     if (sandbox) return J({ ok: true, sandboxCode: code, note: "SANDBOX: no email is sent – the code is shown here for testing only." });
-    return J({ ok: false, reason: "email sending not enabled (needs Rob's approval)" }, 503);
+    // LIVE. Login emails are transactional only (no marketing, ever). GARAGE_EMAIL_MODE:
+    //  "off"        – nothing sent (default)
+    //  "owner-test" – only the owner's own address (env.MAIL_TO) – Rob's test before customers (Dec 16). The Cloudflare
+    //                 send_email binding is ALSO locked to that one verified address, so a customer can't be emailed even by mistake.
+    //  "customers"  – needs a transactional email provider + Rob's approval; not built.
+    const mode = env.GARAGE_EMAIL_MODE || "off";
+    if (mode === "owner-test") {
+      if (!env.MAIL || !env.MAIL_TO || email !== normEmail(env.MAIL_TO)) { await env.CK.delete("gcode:" + eh); return J({ ok: false, reason: "not open yet" }, 403); }
+      try { await sendLogin(env, email, code); } catch (e) { await env.CK.delete("gcode:" + eh); await env.CK.put("gmailerr:" + Date.now(), String(e).slice(0, 300), { expirationTtl: 7 * 86400 }); return J({ ok: false, reason: "email failed" }, 502); }
+      return J({ ok: true, sent: true });
+    }
+    await env.CK.delete("gcode:" + eh);
+    return J({ ok: false, reason: "not open yet" }, 503);
   }
   // 2) exchange code for a session
   if (u.pathname === "/garage/verify" && req.method === "POST") {
@@ -111,7 +139,7 @@ export async function garage(req, env, u, CORS) {
     await env.CK.put("gown:" + s.eh, JSON.stringify(list.slice(-20)));
     const rid = "R-G" + rnd(3).toUpperCase();   // RPM sees every registration once, without the email (hash only)
     await env.CK.put("req:" + rid, JSON.stringify({ requestId: rid, requestType: "Garage registration", passport: code, status: confirmed ? "confirmed" : "pending owner check",
-      customerName: String(b.name || "").slice(0, 80), ownerEmailHash: s.eh, consent: "yes", env: env.ENV_NAME || "sandbox", receivedAtServer: new Date().toISOString() }), { expirationTtl: 90 * 86400 });
+      customerName: String(b.name || "").slice(0, 80), ownerEmailHash: s.eh, consent: "yes", marketingOptIn: b.marketing === "yes" ? "yes" : "no", env: env.ENV_NAME || "sandbox", receivedAtServer: new Date().toISOString() }), { expirationTtl: 90 * 86400 });
     return J({ ok: true, code, status: confirmed ? "confirmed" : "pending" });
   }
   // 4) my machines

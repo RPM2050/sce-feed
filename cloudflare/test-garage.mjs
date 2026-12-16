@@ -56,4 +56,27 @@ T("RPM gets one registration request (no email in it)", [...env.CK.m.entries()].
 [s, b] = await call("/garage/signout", { method: "POST", token: tok2 }); [s, b] = await call("/garage/me", { token: tok2 }); T("signed out → 401", s === 401);
 let last; for (let i = 0; i < 6; i++) last = await call("/garage/start", { method: "POST", body: { email: "flood@example.org" }, ip: "9.9.9." + i }); T("5 codes per email per hour", last[0] === 429);
 env.ENV_NAME = "live"; [s, b] = await call("/garage/start", { method: "POST", body: { email: "x@example.org" } }); T("live: never shows a code; email sending off until approved", s === 503 && !b.sandboxCode);
+// --- security: expiry, lockout, session expiry, marketing separate ---
+env.ENV_NAME = "sandbox";
+[s, b] = await call("/garage/start", { method: "POST", body: { email: "exp@example.org" }, ip: "7.7.7.1" }); const ce = b.sandboxCode;
+const ek = "gcode:" + await sha("exp@example.org"); const rec = JSON.parse(env.CK.m.get(ek)); rec.exp = Date.now() - 1; env.CK.m.set(ek, JSON.stringify(rec));
+[s, b] = await call("/garage/verify", { method: "POST", body: { email: "exp@example.org", code: ce } }); T("expired code refused (10-minute limit)", s === 401 && b.reason === "expired");
+[s, b] = await call("/garage/start", { method: "POST", body: { email: "lock@example.org" }, ip: "7.7.7.2" }); const cl = b.sandboxCode;
+for (let i = 0; i < 5; i++) await call("/garage/verify", { method: "POST", body: { email: "lock@example.org", code: cl === "111111" ? "222222" : "111111" } });
+[s, b] = await call("/garage/verify", { method: "POST", body: { email: "lock@example.org", code: cl } }); T("after 5 wrong tries even the right code is refused", s === 401);
+[s, b] = await call("/garage/start", { method: "POST", body: { email: owner }, ip: "7.7.7.3" }); [s, b] = await call("/garage/verify", { method: "POST", body: { email: owner, code: b.sandboxCode } }); const tok3 = b.token;
+const sk = "gsess:" + await sha(tok3); const sv = JSON.parse(env.CK.m.get(sk)); sv.exp = Date.now() - 1; env.CK.m.set(sk, JSON.stringify(sv));
+[s, b] = await call("/garage/me", { token: tok3 }); T("expired session refused", s === 401);
+const regs = [...env.CK.m.entries()].filter(([k]) => k.startsWith("req:R-G")).map(([, v]) => JSON.parse(v)); T("marketing opt-in is separate and defaults to no", regs.length && regs.every(r => r.marketingOptIn === "no"));
+// --- live owner-test mode (email locked to the owner's own address) ---
+const sent = []; class FakeMsg { constructor(f, t, r) { this.f = f; this.t = t; this.r = r; } }
+Object.assign(env, { ENV_NAME: "live", GARAGE_EMAIL_MODE: "owner-test", MAIL_TO: "Rob.Test@Example.com", LOGIN_FROM: "garage@timber406.com", __EmailMessage: FakeMsg, MAIL: { send: async m => sent.push(m) } });
+[s, b] = await call("/garage/start", { method: "POST", body: { email: "someone.else@example.org" }, ip: "8.8.8.1" });
+T("owner-test: any other address refused, nothing sent", s === 403 && sent.length === 0 && !env.CK.m.get("gcode:" + await sha("someone.else@example.org")));
+[s, b] = await call("/garage/start", { method: "POST", body: { email: "rob.test@example.com" }, ip: "8.8.8.2" });
+T("owner-test: owner gets ONE email, code NOT returned to the browser", s === 200 && b.sent && !b.sandboxCode && sent.length === 1 && sent[0].t === "rob.test@example.com");
+const body = sent[0].r, mcode = (body.match(/\n\s{4}(\d{6})\r/) || [])[1];
+T("login email: code, 10-minute expiry, ignore-if-not-you, no links or promotions", /^\d{6}$/.test(mcode || "") && /expires in 10 minutes/.test(body) && /ignore this email/.test(body) && !/https?:\/\//.test(body) && /never send promotions/.test(body) && /Subject: Your SCE406 Garage sign-in code/.test(body));
+[s, b] = await call("/garage/verify", { method: "POST", body: { email: "rob.test@example.com", code: mcode } }); T("owner signs in with the emailed code", s === 200 && /^[0-9a-f]{64}$/.test(b.token || ""));
+env.GARAGE_EMAIL_MODE = "off"; [s, b] = await call("/garage/start", { method: "POST", body: { email: "rob.test@example.com" }, ip: "8.8.8.3" }); T("mode off: nothing sent", s === 503 && sent.length === 1);
 const fail = ok.filter(x => !x[1]); for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); console.log(ok.length - fail.length + "/" + ok.length); process.exit(fail.length ? 1 : 0);
