@@ -11,14 +11,13 @@
    "dark": "img/brand/timber406-logo-dark.png",
    "markLight": "img/brand/timber406-mark-light.png",
    "_source": "ChatGPT Timber406-Primary-Approved-Proof.png (Drive, Dec 15) – approved per Rob 15:17"
-  },
-  "_email": "Cloudflare Email Routing → rob@rpm2050.com; Rob confirmed test delivered Dec 15 20:51"
+  }
  },
  "hero": {
   "title": "Bring us your vision.",
   "sub": "We'll work with you to create something extraordinary.",
   "kicker": "Heavy timber & rustic mountain architecture",
-  "photo": "img/rob/hero.jpg",
+  "photo": "img/renders/tc-r02-greatroom.jpg",
   "label": "rendering"
  },
  "statement": "Massive timbers, mantels, columns, staircases, railings and one-of-a-kind furniture – each piece cut from selected Montana logs on our own sawmill and finished by hand.",
@@ -38,8 +37,8 @@
    "id": "timbers",
    "name": "Massive timbers & beams",
    "line": "Exposed trusses, beams and heavy structural timbers cut to your plans.",
-   "photo": "img/renders/tc-r02-greatroom.jpg",
-   "label": "rendering"
+   "photo": "img/design/truss.jpg",
+   "label": "original"
   },
   {
    "id": "mantels",
@@ -59,22 +58,22 @@
    "id": "stairs",
    "name": "Staircases & railings",
    "line": "Grand entry stairs, interior staircases and railings built to your opening.",
-   "photo": "img/rob/stairs.jpg",
+   "photo": "img/renders/tc-r07-logstair.jpg",
    "label": "rendering"
   },
   {
    "id": "interiors",
    "name": "Rustic interiors & built-ins",
    "line": "Timber ceilings, reclaimed-wood walls, islands, banquettes and built-in cabinetry.",
-   "photo": "img/rob/kitchen.jpg",
+   "photo": "img/renders/tc-r12-vanity.jpg",
    "label": "rendering"
   },
   {
    "id": "furniture",
    "name": "Distinctive furniture",
    "line": "Dining tables, benches and statement pieces from massive timbers.",
-   "photo": "img/rob/furniture.jpg",
-   "label": "rendering"
+   "photo": "img/design/table.jpg",
+   "label": "original"
   }
  ],
  "process": [
@@ -270,14 +269,6 @@
   {
    "photo": "img/renders/tc-r19-swing.jpg",
    "name": "Heavy timber A-frame swing"
-  },
-  {
-   "photo": "img/rob/benches.jpg",
-   "name": "Trestle table & banquette"
-  },
-  {
-   "photo": "img/rob/interiors.jpg",
-   "name": "Timber dining nook"
   }
  ],
  "inquiryTypes": [
