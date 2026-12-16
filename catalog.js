@@ -188,12 +188,19 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
   box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a><span aria-hidden="true">/</span><a href="#showroom" data-setcat="'+E(m.category)+'">'+E(CATNAME[m.category]||"")+'</a></p>'+
    '<div class="mgrid"><div class="mph">'+modelPic(m,1).replace('<span class="xmp">Example photo</span>','')+(photoTag(m)?'<span class="ptag">'+E(photoTag(m))+'</span>':'')+'</div><div class="minfo">'+seriesBadge(m)+'<h1>'+E(m.name)+'</h1>'+(m.maker?'<p class="ccat">'+E(m.maker)+'</p>':'')+(m.subtitle?'<p class="ccat">'+E(m.subtitle)+'</p>':'')+(keySpec(m)?'<p class="cks big">'+E(keySpec(m))+'</p>':'')+
-   '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(note)+'</p></div><div class="crow big">'+priceHtml(m)+(m.availability.state==="available_now"&&m.inStock.length>1?'<span class="cqty">'+m.inStock.length+' in stock</span>':'')+'</div><div class="macts">'+actions(m)+'</div><div id="cat-order"></div>'+
+   '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(note)+'</p></div><div class="crow big">'+priceHtml(m)+(m.availability.state==="available_now"&&m.inStock.length>1?'<span class="cqty">'+m.inStock.length+' in stock</span>':'')+'</div><div class="macts">'+actions(m)+'</div>'+
    '<p class="clinks"><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+cmp.includes(m.modelId)+'"'+(cmp.length>=3&&!cmp.includes(m.modelId)?' disabled':'')+'>'+(cmp.includes(m.modelId)?'Comparing ✓ (tap to remove)':'Add to compare')+'</button></p>'+
    (m.specs&&m.specs.length?'<h2>Key specifications</h2><ul class="mspec">'+m.specs.slice(0,12).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>'+(m.specSource&&!/RPM/.test(m.specSource)?'<p class="cfine">Specifications as stated by the '+E(m.specSource.toLowerCase())+'; we confirm each machine before sale.</p>':''):'<h2>Key specifications</h2><p class="cmu">Full specifications are being verified. <button type="button" class="lnk" data-act="quote" data-m="'+E(m.modelId)+'">Ask us for the spec sheet</button></p>')+
    units+(compat.length?'<h2>Fits this machine</h2><div class="mcomp">'+compat.map(cardHtml).join("")+'</div>':'')+'</div></div>';
-  if(window.SCEOrder&&primary(m)[0]==="order") window.SCEOrder.mount(m,$("cat-order"),{PAY_ON,CHECKOUT:CHECKOUT_URL,MACHINE,CT,save:saveRecord});
   try{ document.title=m.name+" – Sweeney Creek Equipment"; }catch(e){} }
+
+/* ---------- buy screen (Rob Dec 15 23:10: purchasing separate from the product page, minimal scrolling) ---------- */
+function buyPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model");
+  if(!m||!window.SCEOrder){ box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a></p><h1>Product not found</h1>'; return; }
+  box.innerHTML='<div class="bwrap"><p class="crumb"><a href="#model/'+E(m.modelId)+'">← Back to product</a></p>'+
+   '<div class="bhead"><span class="bph">'+modelPic(m).replace(/<span class="xmp">.*?<\/span>/,'')+'</span>'+'<div><b>'+E(shortTitle(m))+'</b><span>'+priceHtml(m)+'</span></div></div><div id="cat-order"></div></div>';
+  window.SCEOrder.mount(m,$("cat-order"),{PAY_ON,CHECKOUT:CHECKOUT_URL,MACHINE,CT,save:saveRecord});
+  try{ document.title="Buy – "+m.name+" – Sweeney Creek Equipment"; }catch(e){} }
 
 /* ---------- compare ---------- */
 function comparePage(ids){ const ms=ids.map(id=>MODELS.find(m=>m.modelId===id)).filter(Boolean), box=$("cat-model");
@@ -209,7 +216,7 @@ function comparePage(ids){ const ms=ids.map(id=>MODELS.find(m=>m.modelId===id)).
 const KIND={availability:["Request availability","Availability request"],quote:["Request a quote","Quote request"],reserve:["Request a reservation","Reservation request (nonbinding)"],interest:["Request this machine","Interest – sourcing request (nonbinding)"],
   notify:["Notify me","Notify-me request"],freight:["Freight quote","Freight quote request"],demo:["Schedule a demo","Demo request"]};
 window.sceRequest=(kind,item,title)=>{ const m=MODELS.find(x=>(x.inStock||[]).includes(item));
-  if(kind==="order"&&m){ window.__sceOrderFocus=true; window.__sceOrderUnit=item; location.hash="#model/"+m.modelId; return; } openForm(kind,m?m.modelId:"",m?null:(title+" (item "+item+")")); };
+  if(kind==="order"&&m){ window.__sceOrderUnit=item; location.hash="#buy/"+m.modelId; return; } openForm(kind,m?m.modelId:"",m?null:(title+" (item "+item+")")); };
 function refCode(){ return "R-"+Date.now().toString(36).toUpperCase().slice(-6); }
 function openForm(kind,id,label){ const m=MODELS.find(x=>x.modelId===id), k=KIND[kind]||KIND.quote, d=$("cat-dlg");
   const what=m?m.name:(label||"");
@@ -286,17 +293,18 @@ async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('butt
 
 /* ---------- routing (runs after the page's own router) ---------- */
 const OLDCAT={"mini-skid-steers":"mini-skid-steers","mini-excavators":"mini-excavators","attachments":"skid-attachments","property-carts":"carts","trucks":"trucks","site-supplies":"ground-protection","snow-pushers":"skid-attachments","parts-upgrades":"tracks"};
-function mine(h){ return /^#(showroom|model\/|compare\/|shop$|cat\/)/.test(h); }
+function mine(h){ return /^#(showroom|model\/|buy\/|compare\/|shop$|cat\/)/.test(h); }
 function route(){ const h=decodeURIComponent(location.hash||""), v=$("catv"); if(!v) return;
   { const dl=$("cat-dlg"); if(dl&&dl.open) dl.close(); }   // a page change never leaves a form open
-  if(!mine(h)){ v.hidden=true; return; }
+  if(!mine(h)){ v.hidden=true; document.body.classList.remove("sce-buy"); return; }
   ["home","prod","shopv"].forEach(x=>{ const el=$(x); if(el) el.hidden=true; }); v.hidden=false;
   document.querySelectorAll("#bnav a").forEach(a=>a.setAttribute("aria-current",String(a.dataset.v==="shop")));
   const oc=h.match(/^#cat\/(.+)$/); if(h==="#shop"||oc){ f.cat=oc?(OLDCAT[oc[1]]||"all"):"all"; f.series=f.state="all"; history.replaceState(null,"","#showroom"); }
-  const mm=h.match(/^#model\/(.+)$/), cc=h.match(/^#compare\/(.+)$/);
-  $("cat-show").hidden=!!(mm||cc); $("cat-model").hidden=!(mm||cc); drawCmpBar();
+  const mm=h.match(/^#model\/(.+)$/), cc=h.match(/^#compare\/(.+)$/), bb=h.match(/^#buy\/(.+)$/);
+  document.body.classList.toggle("sce-buy",!!bb);
+  $("cat-show").hidden=!!(mm||cc||bb); $("cat-model").hidden=!(mm||cc||bb); drawCmpBar();
   if(!ready){ ($("cat-grid")||{}).innerHTML='<p class="cempty">Loading…</p>'; return; }
-  if(mm) modelPage(mm[1]); else if(cc) comparePage(cc[1].split(",")); else { drawShow(); try{ document.title="Showroom – Sweeney Creek Equipment"; }catch(e){} }
+  if(bb) buyPage(bb[1]); else if(mm) modelPage(mm[1]); else if(cc) comparePage(cc[1].split(",")); else { drawShow(); try{ document.title="Showroom – Sweeney Creek Equipment"; }catch(e){} }
   window.scrollTo(0,0); }
 window.addEventListener("hashchange",()=>setTimeout(route,0));
 // The page's own router may run later (e.g. after its feed loads) and re-show home; keep the showroom on top for its routes.
@@ -304,7 +312,7 @@ if(typeof window.show==="function"){ const orig=window.show; window.show=functio
   if(mine(decodeURIComponent(location.hash||""))){ ["home","prod","shopv"].forEach(x=>{ const el=$(x); if(el) el.hidden=true; }); const c=$("catv"); if(c) c.hidden=false; document.querySelectorAll("#bnav a").forEach(a=>a.setAttribute("aria-current",String(a.dataset.v==="shop"))); } }; }
 
 document.addEventListener("click",ev=>{ const t=ev.target.closest("[data-act],[data-tcmp],[data-reset],[data-setcat],[data-sser]"); if(!t||!$("catv")||$("catv").hidden) return;
-  if(t.dataset.act==="order"){ const id=t.dataset.m; if(location.hash==="#model/"+id){ const o=$("cat-order"); if(o){ o.scrollIntoView({block:"start"}); const h=o.querySelector("h2"); if(h){ h.tabIndex=-1; h.focus(); } } } else { window.__sceOrderFocus=true; location.hash="#model/"+id; } }
+  if(t.dataset.act==="order"){ location.hash="#buy/"+t.dataset.m; }
   else if(t.dataset.act){ openForm(t.dataset.act,t.dataset.m); }
   else if(t.dataset.tcmp){ const id=t.dataset.tcmp; cmp=cmp.includes(id)?cmp.filter(x=>x!==id):cmp.concat(id).slice(0,3); cmpSave();
     if($("cat-show").hidden){ drawCmpBar(); const mt=location.hash.match(/^#model\/(.+)$/); if(mt) modelPage(decodeURIComponent(mt[1])); } else drawShow(); }

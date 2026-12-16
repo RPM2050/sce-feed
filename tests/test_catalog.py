@@ -32,7 +32,10 @@ with sync_playwright() as p:
     ok(tag+"unapproved date never shown","December 30" not in pg.inner_text("#cat-model") and "date to be confirmed" in pg.inner_text("#cat-model"))
     pg.goto(B+"?catalog=mock#model/M-SKID-SL1050K"); pg.wait_for_function("document.querySelector('#cat-model h1')")
     t=pg.inner_text("#cat-model"); ok(tag+"SL-1050K Professional + special order 2–3 weeks","PROFESSIONAL SERIES" in t.upper() and "2–3 weeks" in t)
-    ok(tag+"special order: demo button + request-to-order panel (pickup/delivery inside)",pg.locator("[data-act=demo]").count()==1 and pg.locator("#cat-order .order").count()==1 and pg.locator("#cat-order input[value=commercial]").count()==1)
+    ok(tag+"special order: demo button + request-to-order button",pg.locator("[data-act=demo]").count()==1 and pg.locator("#cat-model [data-act=order]").count()>=1)
+    pg.click("#cat-model .macts [data-act=order]"); pg.wait_for_selector("#cat-order .order")
+    ok(tag+"request-to-order screen (pickup/delivery inside)",pg.locator("#cat-order input[value=commercial]").count()==1 and "#buy/M-SKID-SL1050K" in pg.url)
+    pg.goto(B+"?catalog=mock#model/M-SKID-SL1050K"); pg.wait_for_function("document.querySelector('#cat-model h1')")
     # interest form validation + compose
     pg.goto(B+"?catalog=mock#model/M-SKID-SSL1200"); pg.wait_for_function("document.querySelector('#cat-model h1')")
     pg.evaluate("window.open=()=>null"); pg.route("sms:*",lambda r:r.abort())

@@ -20,6 +20,8 @@ with sync_playwright() as p:
       if mock:
         btn=pg.locator("#cat-grid article:has(a[href='#model/SCE-043']) .cbtn"); ok(tag+"card primary action is Buy",btn.inner_text().strip()=="Buy")
         btn.click(); pg.wait_for_selector("#cat-order .order")
+        ok(tag+"Buy opens its own screen (not the product page)","#buy/SCE-043" in pg.url and pg.locator("#cat-model .mspec").count()==0 and pg.locator("#cat-model .bhead").count()==1)
+        ok(tag+"buy screen: sticky action, bottom nav hidden",pg.evaluate("getComputedStyle(document.querySelector('#cat-order .cfbtn')).position")=="sticky" and not pg.is_visible("#bnav"))
         t=pg.inner_text("#cat-order"); ok(tag+"mats: website price $1,500 (not Marketplace $1,400)","$1,500" in t and "$1,400" not in pg.inner_text("#cat-model"),t[:300])
         ok(tag+"3 steps (qty, pickup/delivery, review) – no payment picker (cards/wallets only)",pg.locator("#cat-order .osteps>li").count()==3 and "Review" in t and "Pickup or delivery" in t and "How would you like to pay" not in t and "ACH" not in t and "Zelle" not in t)
         pg.click("#cat-order [data-oq='1']"); ok(tag+"qty 2 → $3,000",pg.inner_text("#cat-order output")=="2" and "$3,000" in pg.inner_text("#cat-order .otot"))
@@ -45,7 +47,7 @@ with sync_playwright() as p:
         ok(tag+"sheet row has 30 columns in fixed order",len(rows[0])==30 and rows[0][0]=="'"+r["requestId"] and rows[0][15]=="'2")
         ok(tag+"nothing charged / no payment link (Buy Now off)","Nothing was sent" in pg.inner_text("#cat-order") and pg.evaluate("location.protocol")=="http:")
         # pickup single machine
-        pg.goto(B+"#model/SCE-002"); pg.wait_for_selector("#cat-order .order"); t=pg.inner_text("#cat-order")
+        pg.goto(B+"#buy/SCE-002"); pg.wait_for_selector("#cat-order .order"); t=pg.inner_text("#cat-order")
         ok(tag+"FT-323TZ pickup: free, $0 sales tax, total $3,800","Free" in pg.inner_text("#cat-order .osum") and "$0" in pg.inner_text("#cat-order .osum") and "$3,800" in pg.inner_text("#cat-order .otot"))
         ok(tag+"FT-323TZ (1 unit): no 'choose unit' step, no add-ons in checkout",pg.locator("#cat-order .osteps>li").count()==2 and "Choose the unit" not in t and pg.locator("#cat-order [data-oadd]").count()==0 and "Concrete" not in t and "LandHonor" not in t and "GIYI" not in t,t[:500])
         pg.check("#cat-order input[value=local]"); pg.fill("#cat-order [data-ozip]","59801"); pg.wait_for_timeout(100)
@@ -59,20 +61,22 @@ with sync_playwright() as p:
         r=[v for k,v in pg.evaluate("window.__db").items() if v.get("deliveryType")=="local"]
         ok(tag+"local record: address, access, unloading + estimate kept internally",len(r)==1 and "TEST 1 Main St" in r[0]["deliveryNeeds"] and r[0]["freightMode"]=="local-quote",r and r[0])
         # special order
-        pg.goto(B+"#model/SCE-007"); pg.wait_for_selector("#cat-order .order"); t=pg.inner_text("#cat-order")
+        pg.goto(B+"#buy/SCE-007"); pg.wait_for_selector("#cat-order .order"); t=pg.inner_text("#cat-order")
         ok(tag+"special order: request-to-order panel, nothing charged","Request to order" in t and "Nothing is charged" in t)
         pg.fill("#cat-order [name=on]","TEST"); pg.fill("#cat-order [name=oc]","t@x.com"); pg.check("#cat-order [name=ook]"); pg.click("#cat-order [data-ogo]"); pg.wait_for_selector("#cat-order .done")
         r=[v for k,v in pg.evaluate("window.__db").items() if k.startswith("requests_test/S-")]
         ok(tag+"special order record S- with supplier next step",len(r)==1 and "supplier" in r[0]["nextStep"].lower() and r[0]["kind"]=="Special order request")
         # trucks: no Buy
-        pg.goto(B+"#model/U-25-052"); pg.wait_for_selector("#cat-model h1"); ok(tag+"trucks: quote only, no order panel",pg.locator("#cat-order .order").count()==0)
+        pg.goto(B+"#model/U-25-052"); pg.wait_for_selector("#cat-model h1"); ok(tag+"trucks: quote only, no order panel",pg.locator("#cat-order .order").count()==0 and pg.locator("#cat-model [data-act=order]").count()==0)
+        pg.goto(B+"#model/SCE-002"); pg.wait_for_selector("#cat-model h1"); ok(tag+"product page has no embedded checkout",pg.locator("#cat-order").count()==0 and pg.locator("#cat-model [data-act=order]").count()>=1)
+        pg.click("#cat-model .macts [data-act=order]"); pg.wait_for_selector("#cat-order .order"); ok(tag+"product Buy → buy screen; back link returns",pg.locator("#cat-model .bwrap a[href='#model/SCE-002']").count()==1)
         # item page Buy button
         pg.goto(B+"#item/26-069"); pg.wait_for_timeout(600)
         bb=pg.locator("button:has-text('Buy – pickup or delivery')")
-        if bb.count(): bb.first.click(); pg.wait_for_selector("#cat-order .order"); ok(tag+"item page Buy opens order panel",pg.url.endswith("#model/SCE-043"))
+        if bb.count(): bb.first.click(); pg.wait_for_selector("#cat-order .order"); ok(tag+"item page Buy opens the buy screen",pg.url.endswith("#buy/SCE-043"))
         else: ok(tag+"item page Buy button present",False)
       else:
-        pg.goto(B+"#model/SCE-043"); pg.wait_for_selector("#cat-order .order")
+        pg.goto(B+"#buy/SCE-043"); pg.wait_for_selector("#cat-order .order")
         pg.add_script_tag(content=src); v=pg.evaluate("axe.run(document.getElementById('cat-model'),{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>v.id+':'+v.nodes.length))"); ok(tag+"axe clean on product + order panel",not v,v)
         ok(tag+"no sideways scroll",pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         pg.check("#cat-order input[value=commercial]"); pg.fill("#cat-order [data-ozip]","00012"); pg.wait_for_timeout(100)
