@@ -1,15 +1,15 @@
-From 357a3ad94e3a49b2ffd9919cad49491d1f49cfb8 Mon Sep 17 00:00:00 2001
+From dc0002ca2d482569734cdc9345150f1c9c280014 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 01:22:14 -0700
-Subject: [PATCH] Shared sign-in on live intake; Resend owner-test (Rob only)
- from login@mail.sce406.com once the secret is set; Garage account controls
+Subject: [PATCH] x
 
+Shared sign-in on live intake; Resend owner-test (Rob only) from login@mail.sce406.com once the secret is set; Garage account controls; registration carries source/kind
 ---
  intake/auth.js       | 146 +++++++++++++++++++++++++++++++++++++++++++
- intake/garage.js     |  69 +++++---------------
+ intake/garage.js     |  71 +++++----------------
  intake/test.mjs      |   5 +-
  intake/wrangler.toml |   1 +
- 4 files changed, 166 insertions(+), 55 deletions(-)
+ 4 files changed, 167 insertions(+), 56 deletions(-)
  create mode 100644 intake/auth.js
 
 diff --git a/intake/auth.js b/intake/auth.js
@@ -165,7 +165,7 @@ index 0000000..88252cb
 +  return J({ ok: false, reason: "not found" }, 404);
 +}
 diff --git a/intake/garage.js b/intake/garage.js
-index 651975a..01bf8c5 100644
+index 651975a..32d3fd5 100644
 --- a/intake/garage.js
 +++ b/intake/garage.js
 @@ -13,6 +13,7 @@ const normEmail = e => String(e || "").trim().toLowerCase();
@@ -268,14 +268,17 @@ index 651975a..01bf8c5 100644
    // 3) register a machine by its passport code
    if (u.pathname === "/garage/register" && req.method === "POST") {
      const b = await body(); const code = String(b && b.passport || "").toUpperCase().trim();
-@@ -137,6 +99,7 @@ export async function garage(req, env, u, CORS) {
+@@ -137,8 +99,9 @@ export async function garage(req, env, u, CORS) {
      const P = JSON.parse(pp), confirmed = !!P.ownerEmailHash && P.ownerEmailHash === s.eh;
      const list = (await owned(s.eh)).filter(x => x.code !== code); list.push({ code, status: confirmed ? "confirmed" : "pending", at: new Date().toISOString() });
      await env.CK.put("gown:" + s.eh, JSON.stringify(list.slice(-20)));
 +    if (b.marketing === "yes") await A.setMarketing(s, true, "garage registration");
      const rid = "R-G" + rnd(3).toUpperCase();   // RPM sees every registration once, without the email (hash only)
-     await env.CK.put("req:" + rid, JSON.stringify({ requestId: rid, requestType: "Garage registration", passport: code, status: confirmed ? "confirmed" : "pending owner check",
+-    await env.CK.put("req:" + rid, JSON.stringify({ requestId: rid, requestType: "Garage registration", passport: code, status: confirmed ? "confirmed" : "pending owner check",
++    await env.CK.put("req:" + rid, JSON.stringify({ requestId: rid, requestType: "Garage registration", kind: "Garage registration", source: "SCE406 Passport – My Garage", passport: code, status: confirmed ? "confirmed" : "pending owner check",
        customerName: String(b.name || "").slice(0, 80), ownerEmailHash: s.eh, consent: "yes", marketingOptIn: b.marketing === "yes" ? "yes" : "no", env: env.ENV_NAME || "sandbox", receivedAtServer: new Date().toISOString() }), { expirationTtl: 90 * 86400 });
+     return J({ ok: true, code, status: confirmed ? "confirmed" : "pending" });
+   }
 diff --git a/intake/test.mjs b/intake/test.mjs
 index 6acf2ca..7708fe0 100644
 --- a/intake/test.mjs

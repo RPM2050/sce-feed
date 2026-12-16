@@ -101,7 +101,7 @@ export async function garage(req, env, u, CORS) {
     await env.CK.put("gown:" + s.eh, JSON.stringify(list.slice(-20)));
     if (b.marketing === "yes") await A.setMarketing(s, true, "garage registration");
     const rid = "R-G" + rnd(3).toUpperCase();   // RPM sees every registration once, without the email (hash only)
-    await env.CK.put("req:" + rid, JSON.stringify({ requestId: rid, requestType: "Garage registration", passport: code, status: confirmed ? "confirmed" : "pending owner check",
+    await env.CK.put("req:" + rid, JSON.stringify({ requestId: rid, requestType: "Garage registration", kind: "Garage registration", source: "SCE406 Passport – My Garage", passport: code, status: confirmed ? "confirmed" : "pending owner check",
       customerName: String(b.name || "").slice(0, 80), ownerEmailHash: s.eh, consent: "yes", marketingOptIn: b.marketing === "yes" ? "yes" : "no", env: env.ENV_NAME || "sandbox", receivedAtServer: new Date().toISOString() }), { expirationTtl: 90 * 86400 });
     return J({ ok: true, code, status: confirmed ? "confirmed" : "pending" });
   }
