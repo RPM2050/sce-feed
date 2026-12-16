@@ -176,6 +176,41 @@ if(!/%s/.test(v)){document.getElementById("e").textContent="That doesn't look li
 location.href="./"+encodeURIComponent(v)+"/";});</script></body></html>"""
 
 
+FALLBACK = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Equipment Passport · SCE406</title><style>%s</style></head><body>
+<header>%s<div><b>EQUIPMENT PASSPORT</b><span>Sweeney Creek Equipment · Florence, Montana</span></div></header>
+<main class="wrap"><h1 id="t">Equipment Passport</h1><p class="pid" id="pid"></p>
+<div class="card" id="st" role="status" style="margin-top:12px">Loading…</div>
+<div id="mk"></div>
+<h2>My Garage</h2><div class="card"><p style="margin:0 0 10px">Own this machine? Your Garage keeps your service reminders, hour log and history.</p><a class="gbtn" id="ga" href="/garage/">Open My Garage</a></div>
+<h2>Parts &amp; service</h2><div class="btns"><a href="tel:%s">Call</a><a class="alt" id="sx" href="sms:%s">Text</a><a class="alt" id="em" href="mailto:%s">Email</a></div>
+<p class="note">Mention your passport code so we know exactly which machine you have. %s · <a href="/p/">Look up another code</a></p>
+<footer>Sweeney Creek Equipment · Florence, Montana · sce406.com<br>This page shows machine information only – no owner details.</footer></main>
+<script>(()=>{const RE=/%s/,$=i=>document.getElementById(i),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const seg=decodeURIComponent((location.pathname.split("/p/")[1]||"").split("/")[0]||"").trim().toUpperCase();
+if(!RE.test(seg)){$("t").textContent="Passport not found";$("st").innerHTML="That address doesn't contain a passport code. <a href=\"/p/\">Type your code</a> – it's printed under the QR code on your decal or passport card.";return;}
+$("pid").textContent="Passport "+seg;$("ga").href="/garage/?code="+encodeURIComponent(seg);$("sx").href="sms:%s?&body="+encodeURIComponent("Passport "+seg+": ");$("em").href="mailto:%s?subject="+encodeURIComponent("Passport "+seg);
+const pre=seg.split("-")[0];
+fetch("/p/models.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(M=>{const m=M[pre];
+ $("st").innerHTML="<b>This machine's own passport page isn't published yet.</b> We publish it once the machine's details are checked. Your Garage and service requests already work with code <b>"+esc(seg)+"</b>.";
+ if(!m){return;}
+ $("t").textContent=m.title;
+ let h="<h2>About this model</h2><div class=\"card\">General information for the "+esc(m.title)+". Details for your exact machine (year, serial, included equipment) appear here once published.</div>";
+ if(m.maintenance&&m.maintenance.length)h+="<h2>Care &amp; maintenance</h2><table><tr><th>When</th><td><b>What</b></td></tr>"+m.maintenance.map(x=>"<tr><th>"+esc(x.interval)+"</th><td>"+esc(x.task)+(x.source?" <i class=\"src\">"+esc(x.source)+"</i>":"")+"</td></tr>").join("")+"</table>";
+ h+="<h2>Manuals</h2><div class=\"card\">"+(m.manuals&&m.manuals.length?"<ul>"+m.manuals.map(x=>"<li><a rel=\"noopener\" href=\""+esc(x.url)+"\">"+esc(x.title||"Manual")+"</a></li>").join("")+"</ul>":"Owner's manual: not yet on file. We add it as soon as we have the manufacturer's copy.")+"</div>";
+ if(m.parts&&m.parts.length)h+="<h2>Parts &amp; attachments</h2><div class=\"card\"><ul>"+m.parts.map(x=>"<li>"+esc(x.name)+(x.draft?" <i class=\"lst\">DRAFT – fit not checked</i>":"")+"</li>").join("")+"</ul><p class=\"note\">Call, text or email with your passport code to request a part – we confirm fit, price and availability first.</p></div>";
+ $("mk").innerHTML=h;});
+})();</script></body></html>"""
+
+
+def model_entry(V):
+    m = V["model"]
+    title = m.get("displayName") or " ".join(str(m[k]["value"]) for k in ("make", "model") if has(m.get(k)))
+    return {"title": title, "maintenance": [{k: x.get(k) for k in ("interval", "task", "source")} for x in (m.get("maintenance") or [])],
+            "manuals": [{"title": x.get("title"), "url": x["url"]} for x in (m.get("manuals") or []) if x.get("url")],
+            "parts": [{"name": x.get("name"), "draft": bool(x.get("draft"))} for x in (m.get("parts") or [])]}
+
+
 def main():
     global SHOW_DRAFTS, FEED_MODELS
     a = sys.argv[1:]
@@ -189,6 +224,16 @@ def main():
     d = os.path.join(out, "p", V["code"]); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w").write(page)
     open(os.path.join(out, "p", "index.html"), "w").write(LOOKUP % (CSS, MASTER_SVG, PHONE, PHONE_TXT, CODE_RE))
+    # Unknown code (e.g. a registered machine whose own page isn't published yet): Cloudflare Pages serves p/404.html
+    # instead of silently falling back to the storefront. Model-level facts only (same public rules), never unit data.
+    mj = os.path.join(out, "p", "models.json")
+    M = json.load(open(mj)) if os.path.exists(mj) else {}
+    M[V["code"].split("-")[0]] = model_entry(V)
+    json.dump(M, open(mj, "w"), indent=1)
+    open(os.path.join(out, "p", "404.html"), "w").write(FALLBACK % (CSS, MASTER_SVG, PHONE, PHONE, EMAIL, E(PHONE_TXT), CODE_RE, PHONE, EMAIL))
+    root404 = os.path.join(out, "404.html")
+    if not os.path.exists(root404):
+        open(root404, "w").write('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found · SCE406</title><body style="font:16px/1.5 system-ui;max-width:560px;margin:40px auto;padding:0 16px"><h1>Page not found</h1><p>That page isn\'t here. <a href="/">Go to the SCE406 home page</a> or call (406) 646-6225.</p></body>')
     print(os.path.join(d, "index.html"))
 
 

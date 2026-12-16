@@ -29,11 +29,11 @@ button.alt{background:#fff;border:1.5px solid #12382b;color:#12382b}.row{display
 <section id="s3" hidden>
  <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>My machines</b><button type="button" class="alt" id="out">Sign out</button></div><div id="list"></div></div>
  <div class="card"><form id="f3" novalidate><b>Add a machine</b><label>Passport code (under the QR code)<input name="passport" autocapitalize="characters" required></label>
- <label class="ck"><input type="checkbox" name="consent"> SCE406 may contact me about this machine (service and safety only). Nothing is shared or sold.</label>
- <label class="ck"><input type="checkbox" name="marketing"> Optional: send me occasional news and offers. (Separate from sign-in and service emails; leave unticked to get none.)</label><button class="full">Add to my Garage</button><p class="err" role="alert"></p></form></div>
+ <label class="ck"><input type="checkbox" name="consent"> Register this machine to me. SCE406 may contact me about it for service and safety notices only. Nothing is shared or sold.</label>
+ <p class="note" style="margin:2px 0 8px">Needed to register: it's how we confirm you own the machine and reach you if there's a safety notice. News and offers are a separate choice under My account.</p><button class="full">Add to my Garage</button><p class="err" role="alert"></p></form></div>
  <div class="card" id="mach" hidden></div>
  <div class="card" id="acct"><b>My account</b>
-  <label class="ck"><input type="checkbox" id="mkt"> Send me occasional news and offers (optional – sign-in and service emails are separate)</label>
+  <label class="ck"><input type="checkbox" id="mkt"> Optional: send me occasional news and offers. Leave unticked to get none – sign-in and service messages are separate.</label>
   <p class="muted" id="mktsaved" aria-live="polite"></p>
   <button type="button" class="alt full" id="outall">Sign out on all my devices</button></div>
 </section>
@@ -54,8 +54,12 @@ $("mkt").addEventListener("change",async e=>{const r=await api("/garage/marketin
 $("outall").addEventListener("click",async()=>{await api("/garage/signout-all",{body:{}}).catch(()=>{});tok="";sessionStorage.removeItem("gtok");show("s1");});
 $("out").addEventListener("click",async()=>{await api("/garage/signout",{body:{}}).catch(()=>{});tok="";sessionStorage.removeItem("gtok");show("s1");});
 $("f3").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,err=f.querySelector(".err");err.textContent="";
- const r=await api("/garage/register",{body:{passport:f.passport.value.trim().toUpperCase(),consent:f.consent.checked?"yes":"no",marketing:f.marketing.checked?"yes":"no"}});
- if(!r.ok){err.textContent=why[r.reason]||"Couldn't add it.";return;}f.reset();await load();open(r.code);});
+ const pc=f.passport.value.trim().toUpperCase().replace(/\s+/g,"");
+ if(!pc){err.textContent="Enter the passport code – it's printed under the QR code on the decal or passport card.";f.passport.focus();return;}
+ if(!/^[A-Z0-9]{2,8}-[A-Z0-9]{4,8}$/.test(pc)){err.textContent="That doesn't look like a passport code – letters and numbers with one dash, e.g. GC42S-AB12.";f.passport.focus();return;}
+ if(!f.consent.checked){err.textContent="Tick the box to register this machine to you (service and safety contact only – no news or offers).";f.consent.focus();return;}
+ const r=await api("/garage/register",{body:{passport:pc,consent:"yes"}}).catch(()=>({}));
+ if(!r.ok){err.textContent=r.reason==="bad request"?"Couldn't register – check the passport code and tick the box.":(why[r.reason]||"Couldn't add it – please call 406-646-6225.");return;}f.reset();await load();open(r.code);});
 async function load(){const r=await api("/garage/me").catch(()=>({}));if(!r.ok){tok="";sessionStorage.removeItem("gtok");show("s1");return;}show("s3");
  api("/garage/account").then(a=>{if(a.ok)$("mkt").checked=!!a.marketing;}).catch(()=>{});
  $("list").innerHTML=r.machines.length?r.machines.map(m=>'<div class="m"><span><b>'+E(m.title||m.code)+'</b><br><span class="note">'+E(m.code)+'</span></span><span class="row"><span class="pill '+E(m.status)+'">'+(m.status==="confirmed"?"Owner confirmed":"Waiting for SCE406")+'</span><button type="button" class="alt" data-open="'+E(m.code)+'">Open</button></span></div>').join(""):'<p class="note">No machines yet – add one with its passport code.</p>';
