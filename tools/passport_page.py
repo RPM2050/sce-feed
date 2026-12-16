@@ -23,13 +23,26 @@ CODE_RE = r"^[A-Z0-9]{2,8}-[A-Z0-9]{4,8}$"
 SHOW_DRAFTS = False   # --show-drafts: TEST passports only, for Rob's review – drafts get a visible "draft" tag
 
 
+FEED_MODELS = {}   # --feed <feed.json>: RPM's approved model knowledge (Eng 01 M3.38 passportModels) wins over the repo drafts
+
+
+def _norm(x):
+    """RPM writes {src, Verified}; repo files use {source, verified}. Accept both."""
+    y = dict(x); y["source"] = y.get("source") or y.get("src") or ""
+    y["verified"] = bool(y.get("verified", y.get("Verified", False))); return y
+
+
 def knowledge(family):
-    """Model knowledge (manuals, care, compatible parts) – RPM Model record, one file per family. Only verified entries are public."""
-    f = os.path.join(ROOT, "passport", "models", str(family) + ".json")
-    K = json.load(open(f)) if family and os.path.exists(f) else {}
-    pub = lambda xs: [dict(x, source=(x.get("source") or "") + ("" if x.get("verified") else " · DRAFT, not approved")) for x in xs or [] if x.get("verified") or SHOW_DRAFTS]
+    """Model knowledge (manuals, care, compatible parts). Source of truth = RPM Model record (feed passportModels);
+    repo file passport/models/<family>.json is the fallback/draft. Public = verified AND sourced only."""
+    if family and family in FEED_MODELS: K = FEED_MODELS[family]
+    else:
+        f = os.path.join(ROOT, "passport", "models", str(family) + ".json")
+        K = json.load(open(f)) if family and os.path.exists(f) else {}
+    ok = lambda x: (x["verified"] and x["source"].strip()) or SHOW_DRAFTS
+    pub = lambda xs: [dict(x, source=x["source"] + ("" if x["verified"] else " · DRAFT, not approved")) for x in map(_norm, xs or []) if ok(x)]
     return {"manuals": [x for x in pub(K.get("manuals")) if x.get("url")], "maintenance": pub(K.get("maintenance")),
-            "parts": [x for x in pub(K.get("parts")) if family in (x.get("fits") or [])]}
+            "parts": [x for x in pub(K.get("parts")) if family in (x.get("fits") or [family] if family in FEED_MODELS else x.get("fits") or [])]}
 
 
 def val(f, tag="maker's listing"):
@@ -164,11 +177,13 @@ location.href="./"+encodeURIComponent(v)+"/";});</script></body></html>"""
 
 
 def main():
-    global SHOW_DRAFTS
+    global SHOW_DRAFTS, FEED_MODELS
     a = sys.argv[1:]
     SHOW_DRAFTS = "--show-drafts" in a
+    if "--feed" in a:
+        FEED_MODELS.update(json.load(open(a[a.index("--feed") + 1])).get("passportModels") or {})
     out = a[a.index("--out") + 1] if "--out" in a else ROOT
-    src = [x for x in a if x.endswith(".json")][0]
+    src = [x for i, x in enumerate(a) if x.endswith(".json") and (i == 0 or a[i - 1] != "--feed")][0]
     V = public_view(json.load(open(src)))
     page = build(V)
     d = os.path.join(out, "p", V["code"]); os.makedirs(d, exist_ok=True)
