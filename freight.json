@@ -31,7 +31,9 @@
    "Not sure \u2013 call me"
   ],
   "freeMiles": 0,
-  "includedMiles": 30
+  "includedMiles": 30,
+  "payOnline": false,
+  "_payOnline": "Rob Dec 15 21:40: online payment for PICKUP only at launch; delivery = 'Request this order' (price still shown) until a road-mile service for real addresses is approved"
  },
  "commercial": {
   "label": "Commercial freight \u2013 regional & nationwide",

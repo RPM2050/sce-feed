@@ -261,7 +261,9 @@ async function saveRecord(rec){ let dbOk=false, sheetOk=false; const codes=[];
       if(JSON.stringify(got.payload||got.content||"").indexOf(rec.requestId)<0)
         await INTAKE.mcp.callTool("Google Sheets","append_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A1",values:[COLS.map(k=>T(rec[k]))]},{cache:false});
       sheetOk=true; }catch(e){ codes.push("sheet:"+((e&&e.code)||"error")); } }
-  return {ok:dbOk||sheetOk,dbOk,sheetOk,codes}; }
+  let wOk=false;
+  if(!INTAKE.db&&!INTAKE.mcp&&CHECKOUT_URL){ try{ const r=await fetch(CHECKOUT_URL+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); wOk=(await r.json()).ok===true; }catch(e){ codes.push("intake"); } }   // public site → RPM via the checkout service
+  return {ok:dbOk||sheetOk||wOk,dbOk,sheetOk,wOk,codes}; }
 window.sceSaveRecord=saveRecord;
 async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('button[value="rpm"]'), st=fm.querySelector(".cerr");
   b.disabled=true; b.textContent="Saving…"; st.hidden=true;
@@ -273,6 +275,9 @@ async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('butt
       if(JSON.stringify(got.payload||got.content||"").indexOf(ref)<0)
         await INTAKE.mcp.callTool("Google Sheets","append_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A1",values:[Object.values(rec).map(T)]},{cache:false});
       sheetOk=true; }catch(e){ codes.push("sheet:"+((e&&e.code)||"error")); } }
+  if(!INTAKE.db&&!INTAKE.mcp&&CHECKOUT_URL){ try{ const r=await fetch(CHECKOUT_URL+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); if((await r.json()).ok){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,worker:true};
+      d.innerHTML='<div class="cform"><h2>Request received</h2><p>Reference <b>'+E(ref)+'</b>. We reply personally, usually within one business day. Nothing was charged.</p><div class="cfbtn"><button type="button" class="cact prim" data-x="1">Close</button></div></div>';
+      d.querySelector("[data-x]").onclick=()=>d.close(); return; } }catch(e){ codes.push("intake"); } }
   if(dbOk||sheetOk){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,dbOk,sheetOk};
     d.innerHTML='<div class="cform"><h2>Test request saved</h2><p>Reference <b>'+E(ref)+'</b> was saved for RPM'+(sheetOk?' (test sheet)':' (preview record – Claude copies it to the test sheet)')+'. Nothing was sent to anyone and nothing was charged.</p><div class="cfbtn"><button type="button" class="cact prim" data-x="1">Close</button></div></div>';
     d.querySelector("[data-x]").onclick=()=>d.close(); return; }

@@ -45,6 +45,7 @@ export async function roadMiles(env, address, zip) {
 async function freightQuote(F, items, zip, mode, env, b) {
   if (mode === "local") {
     const FR = await safeJson(((env && env.RULES_URL) || SITE) + "/freight.json", null), L = FR && FR.local; if (!L || !L.approved || L.pricing !== "perMile") return { ok: false };
+    if (b && b.forPayment && !L.payOnline) return { ok: false, reason: "delivery_by_request" };   // Rob Dec 15: pickup-only online payment at launch
     for (const it of items) { const inv = (F.inventory || []).find(i => i.item === it); if (inv && FR.byCategory && FR.byCategory[inv.category] === null) return { ok: false, reason: "pickup_only" }; }
     const ov = b && b.ref && await env.CK.get("ovr:" + b.ref); if (ov) { const o = JSON.parse(ov); return { ok: true, amount: o.amount, miles: o.miles ?? null, override: o }; }
     if (!b || !b.address || !/^[0-9]{5}$/.test(String(zip || ""))) return { ok: false, reason: "address_required" };
@@ -172,7 +173,7 @@ export async function handle(req, env) {
       lines.push({ name: (inv.title || "Item " + it).slice(0, 120) + " (" + it + ")", quantity: "1", base_price_money: { amount: Math.round(price * 100), currency: "USD" } });
     }
     if (b.fulfillment === "local" || b.fulfillment === "commercial") {
-      const fr = await freightQuote(F, items, b.zip, b.fulfillment, env, b);
+      const fr = await freightQuote(F, items, b.zip, b.fulfillment, env, Object.assign({}, b, { forPayment: true }));
       if (!fr.ok) return j({ ok: false, reason: "freight_quote_required" }, 409);                                // rates not approved / ZIP unknown → Rob quotes
       lines.push({ name: (b.fulfillment === "local" ? "SCE406 local delivery – " + (fr.miles != null ? Math.ceil(fr.miles) + " road miles to " : "") : "Freight to ") + b.zip, quantity: "1", base_price_money: { amount: Math.round(fr.amount * 100), currency: "USD" } });
     } else if (b.fulfillment !== "pickup") return j({ ok: false, reason: "bad request" }, 400);
@@ -188,6 +189,30 @@ export async function handle(req, env) {
     await env.CK.put("ord:" + pl.order_id, JSON.stringify({ items, ref: b.ref, link: pl.id }), { expirationTtl: 30 * 86400 });
     await env.CK.put("ref:" + b.ref, JSON.stringify(out), { expirationTtl: 30 * 86400 });
     return new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": "no-store", ...cors } });
+  }
+  // Order requests / quotes / inquiries from the public static sites (no Claude connectors there). Stored once per requestId;
+  // RPM reads them with GET /intake + Bearer INTAKE_TOKEN (a secret only RPM and GitHub hold). Never public.
+  if (u.pathname === "/intake" && req.method === "POST") {
+    const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
+    let b; try { b = await req.json(); } catch (e) { return J({ ok: false, reason: "bad request" }, 400); }
+    const r = b && b.rec;
+    if (!r || !/^[ROSTA]-[0-9A-Z]{4,10}$/.test(String(r.requestId || "")) || b.website) return J({ ok: false, reason: "bad request" }, 400);   // 'website' = honeypot field
+    const clean = {}; for (const [k, v] of Object.entries(r).slice(0, 40)) if (/^[a-zA-Z]{1,30}$/.test(k)) clean[k] = typeof v === "number" ? v : String(v == null ? "" : v).slice(0, k === "lines" || k === "notes" || k === "replyDraft" ? 3000 : 400);
+    if (!clean.customerName || !clean.customerContact || clean.consent !== "yes") return J({ ok: false, reason: "contact required" }, 400);
+    const ip = req.headers.get("cf-connecting-ip") || "x", rk = "rl:" + ip + ":" + new Date().toISOString().slice(0, 13);
+    const n = Number(await env.CK.get(rk) || 0); if (n >= 10) return J({ ok: false, reason: "slow down" }, 429);
+    await env.CK.put(rk, String(n + 1), { expirationTtl: 3700 });
+    if (await env.CK.get("req:" + clean.requestId)) return J({ ok: true, duplicate: true, ref: clean.requestId });
+    clean.env = env.ENV_NAME || "sandbox"; clean.receivedAtServer = new Date().toISOString(); clean.status = "new";
+    await env.CK.put("req:" + clean.requestId, JSON.stringify(clean), { expirationTtl: 90 * 86400 });
+    return J({ ok: true, ref: clean.requestId });
+  }
+  if (u.pathname === "/intake" && req.method === "GET") {
+    if (!env.INTAKE_TOKEN) return new Response('{"ok":false,"reason":"not_configured"}', { status: 503, headers: CORS });
+    if (req.headers.get("authorization") !== "Bearer " + env.INTAKE_TOKEN) return new Response('{"ok":false,"reason":"unauthorized"}', { status: 401, headers: CORS });
+    const out = []; for (const k of (await env.CK.list({ prefix: "req:" })).keys) { const v = await env.CK.get(k.name); if (v) out.push(JSON.parse(v)); }
+    out.sort((a, b) => String(a.receivedAtServer).localeCompare(String(b.receivedAtServer)));
+    return new Response(JSON.stringify({ env: env.ENV_NAME || "sandbox", requests: out }), { headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
   }
   if (u.pathname === "/local" && req.method === "POST") {      // customer-facing exact local delivery price from street address
     let b; try { b = await req.json(); } catch (e) { return new Response('{"ok":false}', { status: 400, headers: CORS }); }

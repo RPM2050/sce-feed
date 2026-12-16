@@ -78,7 +78,7 @@ function mount(m,box,api){ if(!box) return;
       else if(st.lq.reason==="outside") fr={opt:"local",mode:"outside",miles:st.lq.miles,label:"Your address is "+st.lq.miles+" road miles away – beyond our 100-mile local area. Choose commercial freight and we'll quote it.",ok:false}; }
     const frAmt=typeof fr.amount==="number"?fr.amount:null;
     const total=sub!=null&&(st.ful==="pickup"||frAmt!=null)?sub+(frAmt||0):null;
-    const payReady=!so&&!needFit&&!later.length&&api.PAY_ON&&(st.ful==="pickup"||(st.ful==="local"&&fr.mode==="exact"));
+    const payReady=!so&&!needFit&&!later.length&&api.PAY_ON&&(st.ful==="pickup"||(st.ful==="local"&&fr.mode==="exact"&&FR&&FR.local&&FR.local.payOnline));   // Rob Dec 15: pickup-only online payment at launch
     const opt=(v,l,sub2,dis)=>'<label class="cchk ofo'+(st.ful===v?' on':'')+'"><input type="radio" name="of-'+E(m.modelId)+'" value="'+v+'"'+(st.ful===v?' checked':'')+(dis?' disabled':'')+'> <span><b>'+l+'</b><small>'+sub2+'</small></span></label>';
     const LT=(FR&&FR.locationTypes)||[];
     const qtyCtl=so?'<div class="oq"><button type="button" data-oq="-1" aria-label="One less">−</button><output aria-live="polite">'+qty+'</output><button type="button" data-oq="1" aria-label="One more">+</button></div>'
@@ -209,10 +209,10 @@ async function submit(m,box,st,so,how,api,draw){
   const body=rec.kind+" "+ref+"\n"+rec.quantity+" × "+rec.productName+(c.now.length?" + "+c.now.map(a=>a.name).join(" + "):"")+(rec.rpmItemIds?" (items "+rec.rpmItemIds+")":"")+"\n"+rec.fulfillment+(rec.zip?" to "+rec.zip:"")+(rec.deliveryNeeds?" ("+rec.deliveryNeeds+")":"")+"\nTotal: "+(rec.total!==""?"$"+rec.total:(rec.subtotal!==""?"$"+rec.subtotal+" + freight":"quote"))+(rec.notes?"\n"+rec.notes:"")+"\nName: "+rec.customerName+"\nContact: "+rec.customerContact;
   window.sceLastOrder={ref,rec,saved:res.ok};
   if(res.ok){ st.ref=null; st.add=[]; st.lq=null; st.live=null; }   // next visit starts a NEW order (same ref only guards double-taps of this one)
-  box.innerHTML='<section class="order done" tabindex="-1"><h2>'+(res.ok?(PREVIEW?"Test order request saved":"Order request received"):"One more tap")+'</h2><p>Reference <b>'+E(ref)+'</b> · '+E(rec.quantity+" × "+rec.productName+(c.now.length?" + "+c.now.map(a=>a.name).join(" + "):""))+'</p>'+
+  box.innerHTML='<section class="order done" tabindex="-1"><h2>'+(res.ok?(PREVIEW&&!res.wOk?"Test order request saved":"Order request received"):"One more tap")+'</h2><p>Reference <b>'+E(ref)+'</b> · '+E(rec.quantity+" × "+rec.productName+(c.now.length?" + "+c.now.map(a=>a.name).join(" + "):""))+'</p>'+
     '<table class="osum"><tbody><tr><th scope="row">Equipment</th><td>'+(rec.subtotal!==""?$$(rec.subtotal):"Quoted")+'</td></tr><tr><th scope="row">'+E(rec.fulfillment)+'</th><td>'+(rec.deliveryType==="pickup"?"Free · no sales tax":rec.freightEstimate!==""?$$(rec.freightEstimate):"To be quoted")+'</td></tr><tr class="otot"><th scope="row">Total</th><td>'+(rec.total!==""?$$(rec.total):"After freight quote")+'</td></tr></tbody></table>'+
     '<p>'+E(nextText(so,st.ful,c.fr,false))+'</p>'+
-    (res.ok?(PREVIEW?'<p class="ofine">Preview test: saved for RPM'+(res.sheetOk?" (test sheet)":" (preview record)")+'. Nothing was sent to anyone and nothing was charged.</p>':'')
+    (res.ok?(PREVIEW&&!res.wOk?'<p class="ofine">Preview test: saved for RPM'+(res.sheetOk?" (test sheet)":" (preview record)")+'. Nothing was sent to anyone and nothing was charged.</p>':'')
       :'<p>Tap to send it to us:</p><div class="cfbtn"><a class="cact prim" target="_blank" rel="noopener" href="'+E("sms:"+api.CT.text+"?&body="+encodeURIComponent(body))+'">Send by text</a><a class="cact" target="_blank" rel="noopener" href="'+E("mailto:"+api.CT.email+"?subject="+encodeURIComponent(rec.kind+" "+ref)+"&body="+encodeURIComponent(body))+'">Send by email</a></div>'+(res.codes&&res.codes.length?'<p class="ofine">Code: '+E(res.codes.join(", "))+'</p>':''))+'</section>';
   box.querySelector("section").focus(); }
 

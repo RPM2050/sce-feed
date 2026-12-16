@@ -4,7 +4,7 @@ const links = { items: { "26-035": { id: "PL3", url: "https://sandbox.square.lin
 const feed = { inventory: [{ item: "26-035", availability: "in_stock", price: 400 }, { item: "26-033", availability: "in_stock", price: 400 },
   { item: "26-069", availability: "in_stock", price: 1400, webPrice: 1500, title: "Mats", freightClass: "pallet" }, { item: "26-070", availability: "in_stock", price: 1400, webPrice: 1500, title: "Mats", freightClass: "pallet" }] };
 let FRJ = { origin: { lat: 46.633, lon: -114.079 }, roadFactor: 1.25, rounding: 25,
-  local: { approved: false, pricing: "perMile", base: 75, includedMiles: 30, perMile: 3, maxMiles: 100 },
+  local: { approved: false, payOnline: true, pricing: "perMile", base: 75, includedMiles: 30, perMile: 3, maxMiles: 100 },
   commercial: { approved: false, maxMiles: 3000, rates: { pallet: { base: 125, perMile: 0.9, min: 175 } }, perUnit: { pallet: 0.35 } } };
 const posted = [];
 const calls = [];
@@ -103,4 +103,19 @@ FRJ.local.freeMiles = 25; r = await post({ ref: "O-FREE01", items: ["26-091"], f
 T("free-delivery radius: 22 road mi within 25 → $0 delivery line", posted.at(-1).order.line_items.find(l => /delivery/.test(l.name)).base_price_money.amount === 0); FRJ.local.freeMiles = 0;
 { const { localFee } = await import("./worker.js"); const L = { base: 75, includedMiles: 30, perMile: 3 };
   T("Rob's examples: 30 mi=$75, 40 mi=$105, 100 mi=$285, 30.2 mi→31=$78", localFee(L, 30) === 75 && localFee(L, 40) === 105 && localFee(L, 100) === 285 && localFee(L, 30.2) === 78); }
+FRJ.local.payOnline = false; for (const k of ["26-091"]) await env.CK.delete("rsv:" + k);
+r = await post({ ref: "O-DPAY01", items: ["26-091"], fulfillment: "local", zip: "59801", address: "200 W Broadway" }); T("delivery can't be paid online while payOnline=false (pickup-only launch)", r.status === 409);
+r = await handle(new Request("https://w.example/local", { method: "POST", body: JSON.stringify({ items: ["26-091"], zip: "59801", address: "200 W Broadway" }) }), env); T("…but the delivery PRICE is still quoted", (await r.json()).amount === 75); FRJ.local.payOnline = true;
+// public-site intake → RPM reads with token
+const IN = (body, h = {}) => handle(new Request("https://w.example/intake", { method: "POST", headers: h, body: JSON.stringify(body) }), env);
+const rec = { requestId: "O-INT001", kind: "Order request", customerName: "TEST", customerContact: "t@x.com", consent: "yes", rpmItemIds: "26-042", total: 3800, "bad key!": "x" };
+T("intake saves a request", (await (await IN({ rec })).json()).ok === true);
+T("same requestId twice → stored once (duplicate)", (await (await IN({ rec })).json()).duplicate === true);
+T("honeypot filled → rejected", (await IN({ rec: { ...rec, requestId: "O-INT002" }, website: "spam" })).status === 400);
+T("no contact/consent → rejected", (await IN({ rec: { requestId: "O-INT003" } })).status === 400);
+T("read without token configured → 503", (await handle(new Request("https://w.example/intake"), env)).status === 503);
+env.INTAKE_TOKEN = "it0k"; T("read with wrong token → 401", (await handle(new Request("https://w.example/intake", { headers: { authorization: "Bearer nope" } }), env)).status === 401);
+{ const g = await (await handle(new Request("https://w.example/intake", { headers: { authorization: "Bearer it0k" } }), env)).json(); T("RPM reads requests (sanitised keys, env stamped)", g.requests.length === 1 && g.requests[0].requestId === "O-INT001" && !("bad key!" in g.requests[0]) && g.requests[0].env === "sandbox"); }
+for (let i = 0; i < 9; i++) await IN({ rec: { ...rec, requestId: "O-RL" + (1000 + i) } });
+T("rate limit: >10 per hour per IP → 429", (await IN({ rec: { ...rec, requestId: "O-RL9999" } })).status === 429);
 for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); process.exit(ok.every(x => x[1]) ? 0 : 1);
