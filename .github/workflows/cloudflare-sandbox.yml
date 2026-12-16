@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - name: Worker tests
-        run: cd cloudflare && node test.mjs && node test-garage.mjs
+        run: cd cloudflare && node test.mjs && node test-garage.mjs && node test-auth.mjs
       - name: Preview site copy (Cloudflare Pages, *.pages.dev only)
         run: |
           mkdir -p /tmp/site && cp -r index.html feed.json checkout.json freight.json zip3.json zip5-local.json payments.json order.js order.css catalog.js catalog.css img media photos vin /tmp/site/ 2>/dev/null || true

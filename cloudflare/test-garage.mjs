@@ -59,20 +59,20 @@ env.ENV_NAME = "live"; [s, b] = await call("/garage/start", { method: "POST", bo
 // --- security: expiry, lockout, session expiry, marketing separate ---
 env.ENV_NAME = "sandbox";
 [s, b] = await call("/garage/start", { method: "POST", body: { email: "exp@example.org" }, ip: "7.7.7.1" }); const ce = b.sandboxCode;
-const ek = "gcode:" + await sha("exp@example.org"); const rec = JSON.parse(env.CK.m.get(ek)); rec.exp = Date.now() - 1; env.CK.m.set(ek, JSON.stringify(rec));
+const ek = "a:sce406:code:" + await sha("sce406:exp@example.org"); const rec = JSON.parse(env.CK.m.get(ek)); rec.exp = Date.now() - 1; env.CK.m.set(ek, JSON.stringify(rec));
 [s, b] = await call("/garage/verify", { method: "POST", body: { email: "exp@example.org", code: ce } }); T("expired code refused (10-minute limit)", s === 401 && b.reason === "expired");
 [s, b] = await call("/garage/start", { method: "POST", body: { email: "lock@example.org" }, ip: "7.7.7.2" }); const cl = b.sandboxCode;
 for (let i = 0; i < 5; i++) await call("/garage/verify", { method: "POST", body: { email: "lock@example.org", code: cl === "111111" ? "222222" : "111111" } });
 [s, b] = await call("/garage/verify", { method: "POST", body: { email: "lock@example.org", code: cl } }); T("after 5 wrong tries even the right code is refused", s === 401);
 [s, b] = await call("/garage/start", { method: "POST", body: { email: owner }, ip: "7.7.7.3" }); [s, b] = await call("/garage/verify", { method: "POST", body: { email: owner, code: b.sandboxCode } }); const tok3 = b.token;
-const sk = "gsess:" + await sha(tok3); const sv = JSON.parse(env.CK.m.get(sk)); sv.exp = Date.now() - 1; env.CK.m.set(sk, JSON.stringify(sv));
+const sk = "a:sce406:sess:" + await sha(tok3); const sv = JSON.parse(env.CK.m.get(sk)); sv.exp = Date.now() - 1; env.CK.m.set(sk, JSON.stringify(sv));
 [s, b] = await call("/garage/me", { token: tok3 }); T("expired session refused", s === 401);
 const regs = [...env.CK.m.entries()].filter(([k]) => k.startsWith("req:R-G")).map(([, v]) => JSON.parse(v)); T("marketing opt-in is separate and defaults to no", regs.length && regs.every(r => r.marketingOptIn === "no"));
 // --- live owner-test mode (email locked to the owner's own address) ---
 const sent = []; class FakeMsg { constructor(f, t, r) { this.f = f; this.t = t; this.r = r; } }
 Object.assign(env, { ENV_NAME: "live", GARAGE_EMAIL_MODE: "owner-test", MAIL_TO: "Rob.Test@Example.com", LOGIN_FROM: "garage@timber406.com", __EmailMessage: FakeMsg, MAIL: { send: async m => sent.push(m) } });
 [s, b] = await call("/garage/start", { method: "POST", body: { email: "someone.else@example.org" }, ip: "8.8.8.1" });
-T("owner-test: any other address refused, nothing sent", s === 403 && sent.length === 0 && !env.CK.m.get("gcode:" + await sha("someone.else@example.org")));
+T("owner-test: any other address refused, nothing sent", s === 403 && sent.length === 0 && !env.CK.m.get("a:sce406:code:" + await sha("sce406:someone.else@example.org")));
 [s, b] = await call("/garage/start", { method: "POST", body: { email: "rob.test@example.com" }, ip: "8.8.8.2" });
 T("owner-test: owner gets ONE email, code NOT returned to the browser", s === 200 && b.sent && !b.sandboxCode && sent.length === 1 && sent[0].t === "rob.test@example.com");
 const body = sent[0].r, mcode = (body.match(/\n\s{4}(\d{6})\r/) || [])[1];
