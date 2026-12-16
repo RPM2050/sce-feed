@@ -1,15 +1,15 @@
-From a9d769da2cefb0634b50f1a5092f42c122e6bd9e Mon Sep 17 00:00:00 2001
+From 357a3ad94e3a49b2ffd9919cad49491d1f49cfb8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 01:22:14 -0700
 Subject: [PATCH] Shared sign-in on live intake; Resend owner-test (Rob only)
- from login@mail.sce406.com once the secret is set
+ from login@mail.sce406.com once the secret is set; Garage account controls
 
 ---
  intake/auth.js       | 146 +++++++++++++++++++++++++++++++++++++++++++
- intake/garage.js     |  65 ++++---------------
+ intake/garage.js     |  69 +++++---------------
  intake/test.mjs      |   5 +-
  intake/wrangler.toml |   1 +
- 4 files changed, 162 insertions(+), 55 deletions(-)
+ 4 files changed, 166 insertions(+), 55 deletions(-)
  create mode 100644 intake/auth.js
 
 diff --git a/intake/auth.js b/intake/auth.js
@@ -165,7 +165,7 @@ index 0000000..88252cb
 +  return J({ ok: false, reason: "not found" }, 404);
 +}
 diff --git a/intake/garage.js b/intake/garage.js
-index 651975a..a1ea2a5 100644
+index 651975a..01bf8c5 100644
 --- a/intake/garage.js
 +++ b/intake/garage.js
 @@ -13,6 +13,7 @@ const normEmail = e => String(e || "").trim().toLowerCase();
@@ -211,7 +211,7 @@ index 651975a..a1ea2a5 100644
    const owned = async eh => JSON.parse(await env.CK.get("gown:" + eh) || "[]");
  
    // RPM seeds a passport (machine facts it may share + buyer email HASH + maintenance schedule). Auth = RPM's intake read key.
-@@ -89,44 +77,15 @@ export async function garage(req, env, u, CORS) {
+@@ -89,46 +77,20 @@ export async function garage(req, env, u, CORS) {
      await env.CK.put("pp:" + b.code, JSON.stringify(rec)); return J({ ok: true, code: b.code });
    }
  
@@ -262,7 +262,20 @@ index 651975a..a1ea2a5 100644
 +  if (u.pathname === "/garage/signout-all" && req.method === "POST") return out(await A.signoutAll(req));
    const s = await session(); if (!s) return J({ ok: false, reason: "sign in" }, 401);
  
++  // account: marketing preference (separate, dated consent – never implied by sign-in or registration of a machine)
++  if (u.pathname === "/garage/account" && req.method === "GET") return J({ ok: true, marketing: (await A.getMarketing(s)).optIn });
++  if (u.pathname === "/garage/marketing" && req.method === "POST") { const b = await body() || {}; await A.setMarketing(s, b.optIn === true, "garage account"); return J({ ok: true, marketing: b.optIn === true }); }
    // 3) register a machine by its passport code
+   if (u.pathname === "/garage/register" && req.method === "POST") {
+     const b = await body(); const code = String(b && b.passport || "").toUpperCase().trim();
+@@ -137,6 +99,7 @@ export async function garage(req, env, u, CORS) {
+     const P = JSON.parse(pp), confirmed = !!P.ownerEmailHash && P.ownerEmailHash === s.eh;
+     const list = (await owned(s.eh)).filter(x => x.code !== code); list.push({ code, status: confirmed ? "confirmed" : "pending", at: new Date().toISOString() });
+     await env.CK.put("gown:" + s.eh, JSON.stringify(list.slice(-20)));
++    if (b.marketing === "yes") await A.setMarketing(s, true, "garage registration");
+     const rid = "R-G" + rnd(3).toUpperCase();   // RPM sees every registration once, without the email (hash only)
+     await env.CK.put("req:" + rid, JSON.stringify({ requestId: rid, requestType: "Garage registration", passport: code, status: confirmed ? "confirmed" : "pending owner check",
+       customerName: String(b.name || "").slice(0, 80), ownerEmailHash: s.eh, consent: "yes", marketingOptIn: b.marketing === "yes" ? "yes" : "no", env: env.ENV_NAME || "sandbox", receivedAtServer: new Date().toISOString() }), { expirationTtl: 90 * 86400 });
 diff --git a/intake/test.mjs b/intake/test.mjs
 index 6acf2ca..7708fe0 100644
 --- a/intake/test.mjs

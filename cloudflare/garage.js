@@ -88,6 +88,9 @@ export async function garage(req, env, u, CORS) {
   if (u.pathname === "/garage/signout-all" && req.method === "POST") return out(await A.signoutAll(req));
   const s = await session(); if (!s) return J({ ok: false, reason: "sign in" }, 401);
 
+  // account: marketing preference (separate, dated consent – never implied by sign-in or registration of a machine)
+  if (u.pathname === "/garage/account" && req.method === "GET") return J({ ok: true, marketing: (await A.getMarketing(s)).optIn });
+  if (u.pathname === "/garage/marketing" && req.method === "POST") { const b = await body() || {}; await A.setMarketing(s, b.optIn === true, "garage account"); return J({ ok: true, marketing: b.optIn === true }); }
   // 3) register a machine by its passport code
   if (u.pathname === "/garage/register" && req.method === "POST") {
     const b = await body(); const code = String(b && b.passport || "").toUpperCase().trim();
@@ -96,6 +99,7 @@ export async function garage(req, env, u, CORS) {
     const P = JSON.parse(pp), confirmed = !!P.ownerEmailHash && P.ownerEmailHash === s.eh;
     const list = (await owned(s.eh)).filter(x => x.code !== code); list.push({ code, status: confirmed ? "confirmed" : "pending", at: new Date().toISOString() });
     await env.CK.put("gown:" + s.eh, JSON.stringify(list.slice(-20)));
+    if (b.marketing === "yes") await A.setMarketing(s, true, "garage registration");
     const rid = "R-G" + rnd(3).toUpperCase();   // RPM sees every registration once, without the email (hash only)
     await env.CK.put("req:" + rid, JSON.stringify({ requestId: rid, requestType: "Garage registration", passport: code, status: confirmed ? "confirmed" : "pending owner check",
       customerName: String(b.name || "").slice(0, 80), ownerEmailHash: s.eh, consent: "yes", marketingOptIn: b.marketing === "yes" ? "yes" : "no", env: env.ENV_NAME || "sandbox", receivedAtServer: new Date().toISOString() }), { expirationTtl: 90 * 86400 });

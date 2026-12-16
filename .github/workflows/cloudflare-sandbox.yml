@@ -28,7 +28,7 @@ jobs:
           # SANDBOX TEST SITE (Rob's Dec 19 iPhone run-through): catalog feed + Buy wired to the SANDBOX checkout worker only.
           cp preview/feed-cat.json /tmp/site/feed.json
           # Equipment Passport + My Garage (sandbox): TEST passports only, drafts visibly marked, Garage talks to the sandbox worker
-          cp -r garage /tmp/site/ && for F in passport/samples/*.json; do python3 tools/passport_page.py "$F" --out /tmp/site --show-drafts; done
+          cp -r garage /tmp/site/ && (git fetch -q --depth=1 origin main && git show FETCH_HEAD:feed.json > /tmp/feed.json) || echo "{}" > /tmp/feed.json; for F in passport/samples/*.json; do python3 tools/passport_page.py "$F" --out /tmp/site --show-drafts --feed /tmp/feed.json; done
           W=https://sce406-checkout-sandbox.rob-e21.workers.dev
           sed -i 's|^const PAY_ON=false;|const PAY_ON=true;   // SANDBOX TEST SITE ONLY|; s|^const CHECKOUT_URL="";|const CHECKOUT_URL="'"$W"'";|' /tmp/site/catalog.js
           grep -q 'CHECKOUT_URL="https://sce406-checkout-sandbox' /tmp/site/catalog.js

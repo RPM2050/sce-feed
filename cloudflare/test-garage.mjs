@@ -79,4 +79,13 @@ const body = sent[0].r, mcode = (body.match(/\n\s{4}(\d{6})\r/) || [])[1];
 T("login email: code, 10-minute expiry, ignore-if-not-you, no links or promotions", /^\d{6}$/.test(mcode || "") && /expires in 10 minutes/.test(body) && /ignore this email/.test(body) && !/https?:\/\//.test(body) && /never send promotions/.test(body) && /Subject: Your SCE406 Garage sign-in code/.test(body));
 [s, b] = await call("/garage/verify", { method: "POST", body: { email: "rob.test@example.com", code: mcode } }); T("owner signs in with the emailed code", s === 200 && /^[0-9a-f]{64}$/.test(b.token || ""));
 env.GARAGE_EMAIL_MODE = "off"; [s, b] = await call("/garage/start", { method: "POST", body: { email: "rob.test@example.com" }, ip: "8.8.8.3" }); T("mode off: nothing sent", s === 503 && sent.length === 1);
+// account controls: marketing separate, sign out everywhere
+{ env.ENV_NAME = "sandbox"; delete env.GARAGE_EMAIL_MODE;
+  let [, a] = await call("/garage/start", { method: "POST", body: { email: "acct@example.org" }, ip: "6.6.6.1" }); let [, v] = await call("/garage/verify", { method: "POST", body: { email: "acct@example.org", code: a.sandboxCode } }); const t1 = v.token;
+  [, a] = await call("/garage/start", { method: "POST", body: { email: "acct@example.org" }, ip: "6.6.6.2" }); [, v] = await call("/garage/verify", { method: "POST", body: { email: "acct@example.org", code: a.sandboxCode } }); const t2 = v.token;
+  let [s1, m1] = await call("/garage/account", { token: t1 }); T("account: marketing off by default", s1 === 200 && m1.marketing === false);
+  await call("/garage/marketing", { method: "POST", token: t1, body: { optIn: true } }); let [, m2] = await call("/garage/account", { token: t2 }); T("account: opt-in saved (seen from 2nd device)", m2.marketing === true);
+  await call("/garage/marketing", { method: "POST", token: t1, body: { optIn: false } }); let [, m3] = await call("/garage/account", { token: t1 }); T("account: opt-out works", m3.marketing === false);
+  let [so] = await call("/garage/signout-all", { method: "POST", token: t1 }); let [x1] = await call("/garage/me", { token: t1 }), [x2] = await call("/garage/me", { token: t2 });
+  T("sign out on all devices ends both sessions", so === 200 && x1 === 401 && x2 === 401); }
 const fail = ok.filter(x => !x[1]); for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); console.log(ok.length - fail.length + "/" + ok.length); process.exit(fail.length ? 1 : 0);
