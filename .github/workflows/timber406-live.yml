@@ -30,3 +30,14 @@ jobs:
               -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"name\":\"$d\"}" | head -c 600; echo
           done
           curl -s "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/timber406/domains" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | head -c 1500
+      - name: DNS records for timber406.com (only when DNS file present; adds, never deletes)
+        if: ${{ hashFiles('DNS') != '' }}
+        run: |
+          Z=$(curl -s "https://api.cloudflare.com/client/v4/zones?name=timber406.com" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | python3 -c "import sys,json;r=json.load(sys.stdin);print((r.get('result') or [{}])[0].get('id',''))")
+          echo "zone found: $([ -n "$Z" ] && echo yes || echo no)"
+          [ -n "$Z" ] || exit 0
+          curl -s "https://api.cloudflare.com/client/v4/zones/$Z/dns_records?per_page=100" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | python3 -c "import sys,json;r=json.load(sys.stdin);print('existing:',[(x['type'],x['name']) for x in r.get('result',[])],r.get('errors'))"
+          for n in timber406.com www.timber406.com; do
+            curl -s -X POST "https://api.cloudflare.com/client/v4/zones/$Z/dns_records" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+              --data "{\"type\":\"CNAME\",\"name\":\"$n\",\"content\":\"timber406.pages.dev\",\"proxied\":true,\"comment\":\"Timber406 site (Rob approved launch Dec 15)\"}" | python3 -c "import sys,json;r=json.load(sys.stdin);print('$n',r.get('success'),r.get('errors'))"
+          done
