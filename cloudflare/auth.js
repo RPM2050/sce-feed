@@ -22,9 +22,9 @@ const DAY = 86400000;
 
 // Brand registry. "from" is the production login sender per brand (needs that domain verified with the provider).
 export const BRANDS = {
-  sce406:     { name: "SCE406",              product: "SCE406 Garage",  from: "login@sce406.com",     footer: "Sweeney Creek Equipment · Florence, Montana · 406-646-6225", scopes: ["garage", "orders"] },
-  timber406:  { name: "Timber406",           product: "Timber406",      from: "login@timber406.com",  footer: "Timber406 · Florence, Montana", scopes: ["projects"] },
-  trading406: { name: "406 Trading Company", product: "406 Trading",    from: "login@trading406.com", footer: "406 Trading Company · Florence, Montana", scopes: ["orders"] },
+  sce406:     { name: "SCE406",              product: "SCE406 Garage",  from: "login@mail.sce406.com",     footer: "Sweeney Creek Equipment · Florence, Montana · 406-646-6225", scopes: ["garage", "orders"] },
+  timber406:  { name: "Timber406",           product: "Timber406",      from: "login@mail.timber406.com",  footer: "Timber406 · Florence, Montana", scopes: ["projects"] },
+  trading406: { name: "406 Trading Company", product: "406 Trading",    from: "login@mail.trading406.com", footer: "406 Trading Company · Florence, Montana", scopes: ["orders"] },
 };
 
 export function loginEmail(brand, code) {

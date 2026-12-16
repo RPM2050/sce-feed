@@ -43,7 +43,7 @@ T("customers mode WITHOUT Rob's approval flag: nothing sent", s === 503 && sent.
 env.CUSTOMER_EMAIL_APPROVED = "yes";
 [s, b] = await call("/auth/sce406/start", { method: "POST", body: { email: "cust@example.org" }, ip: "3.3.3.2" });
 const p = sent[0] && JSON.parse(sent[0].o.body);
-T("approved + provider: one email via provider, from login@sce406.com, code not in reply", s === 200 && b.sent && !b.sandboxCode && sent.length === 1 && /login@sce406\.com/.test(p.from) && p.to[0] === "cust@example.org", p);
+T("approved + provider: one email via provider, from login@mail.sce406.com, code not in reply", s === 200 && b.sent && !b.sandboxCode && sent.length === 1 && /login@mail\.sce406\.com/.test(p.from) && p.to[0] === "cust@example.org", p);
 env.__fetch = async () => ({ ok: false, status: 500 });
 [s, b] = await call("/auth/sce406/start", { method: "POST", body: { email: "cust2@example.org" }, ip: "3.3.3.3" });
 T("provider failure → 502, code discarded, error logged", s === 502 && !kv.m.has("a:sce406:code:" + await sha("sce406:cust2@example.org")) && [...kv.m.keys()].some(k => k.startsWith("a:sce406:mailerr:")));
@@ -53,7 +53,7 @@ env.AUTH_EMAIL_MODE = "off"; [s, b] = await call("/auth/trading406/start", { met
   let [s1] = await call("/auth/sce406/start", { method: "POST", body: { email: "customer@example.org" }, ip: "4.4.4.1" });
   T("owner-test + Resend: customer address refused, nothing sent", s1 === 403 && got.length === 0);
   let [s2, b2] = await call("/auth/sce406/start", { method: "POST", body: { email: "rob@example.net" }, ip: "4.4.4.2" });
-  T("owner-test + Resend: Rob gets one email from login@sce406.com via Resend", s2 === 200 && got.length === 1 && got[0].to[0] === "rob@example.net" && /login@sce406\.com/.test(got[0].from) && !b2.sandboxCode, got);
+  T("owner-test + Resend: Rob gets one email from login@mail.sce406.com via Resend", s2 === 200 && got.length === 1 && got[0].to[0] === "rob@example.net" && /login@mail\.sce406\.com/.test(got[0].from) && !b2.sandboxCode, got);
   delete env.RESEND_API_KEY; env.MAIL = undefined; let [s3] = await call("/auth/sce406/start", { method: "POST", body: { email: "rob@example.net" }, ip: "4.4.4.3" });
   T("owner-test without key or binding: refused, nothing sent", s3 === 403 && got.length === 1); }
 const fail = ok.filter(x => !x[1]); for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); console.log(ok.length - fail.length + "/" + ok.length); process.exit(fail.length ? 1 : 0);

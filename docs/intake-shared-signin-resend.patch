@@ -1,7 +1,8 @@
-From 6d927152d84c29c79cab9d603bc6860acec89c8c Mon Sep 17 00:00:00 2001
+From a9d769da2cefb0634b50f1a5092f42c122e6bd9e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 01:22:14 -0700
-Subject: [PATCH] intake test: check shared sign-in wiring
+Subject: [PATCH] Shared sign-in on live intake; Resend owner-test (Rob only)
+ from login@mail.sce406.com once the secret is set
 
 ---
  intake/auth.js       | 146 +++++++++++++++++++++++++++++++++++++++++++
@@ -13,7 +14,7 @@ Subject: [PATCH] intake test: check shared sign-in wiring
 
 diff --git a/intake/auth.js b/intake/auth.js
 new file mode 100644
-index 0000000..f913430
+index 0000000..88252cb
 --- /dev/null
 +++ b/intake/auth.js
 @@ -0,0 +1,146 @@
@@ -41,9 +42,9 @@ index 0000000..f913430
 +
 +// Brand registry. "from" is the production login sender per brand (needs that domain verified with the provider).
 +export const BRANDS = {
-+  sce406:     { name: "SCE406",              product: "SCE406 Garage",  from: "login@sce406.com",     footer: "Sweeney Creek Equipment · Florence, Montana · 406-646-6225", scopes: ["garage", "orders"] },
-+  timber406:  { name: "Timber406",           product: "Timber406",      from: "login@timber406.com",  footer: "Timber406 · Florence, Montana", scopes: ["projects"] },
-+  trading406: { name: "406 Trading Company", product: "406 Trading",    from: "login@trading406.com", footer: "406 Trading Company · Florence, Montana", scopes: ["orders"] },
++  sce406:     { name: "SCE406",              product: "SCE406 Garage",  from: "login@mail.sce406.com",     footer: "Sweeney Creek Equipment · Florence, Montana · 406-646-6225", scopes: ["garage", "orders"] },
++  timber406:  { name: "Timber406",           product: "Timber406",      from: "login@mail.timber406.com",  footer: "Timber406 · Florence, Montana", scopes: ["projects"] },
++  trading406: { name: "406 Trading Company", product: "406 Trading",    from: "login@mail.trading406.com", footer: "406 Trading Company · Florence, Montana", scopes: ["orders"] },
 +};
 +
 +export function loginEmail(brand, code) {
