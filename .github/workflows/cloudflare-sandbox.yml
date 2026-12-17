@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir -p /tmp/site && cp -r index.html feed.json checkout.json freight.json zip3.json zip5-local.json payments.json order.js order.css catalog.js catalog.css theme.json img media photos vin fonts promo /tmp/site/ 2>/dev/null || true
           # SANDBOX TEST SITE (Rob's Dec 19 iPhone run-through): catalog feed + Buy wired to the SANDBOX checkout worker only.
-          cp preview/feed-cat.json /tmp/site/feed.json
+          git fetch -q --depth=1 origin main && git show FETCH_HEAD:feed.json > /tmp/rpm-feed.json && python3 tools/build_preview_feed.py /tmp/rpm-feed.json preview/feed-cat.json /tmp/site/feed.json || cp preview/feed-cat.json /tmp/site/feed.json   # catalog straight from RPM (Rob Dec 17)
           # Equipment Passport + My Garage (sandbox): TEST passports only, drafts visibly marked, Garage talks to the sandbox worker
           cp -r garage /tmp/site/ && (git fetch -q --depth=1 origin main && git show FETCH_HEAD:feed.json > /tmp/feed.json) || echo "{}" > /tmp/feed.json; for F in passport/samples/*.json; do python3 tools/passport_page.py "$F" --out /tmp/site --show-drafts --feed /tmp/feed.json; done
           W=https://sce406-checkout-sandbox.rob-e21.workers.dev
@@ -34,6 +34,7 @@ jobs:
           grep -q 'CHECKOUT_URL="https://sce406-checkout-sandbox' /tmp/site/catalog.js
           ! grep -rq "connect.squareup.com\|squareup.com/v2" /tmp/site/catalog.js /tmp/site/order.js
           sed -i 's|<body\([^>]*\)>|<body\1><div class="sbx" style="background:#b00020;color:#fff;font:600 12px/1.35 system-ui;padding:5px 10px;text-align:center">SANDBOX TEST SITE – test payments only, no real money · card 4111 1111 1111 1111, any future date/CVV</div>|' /tmp/site/index.html
+          cp preview-live.js /tmp/site/ && sed -i '0,/<head>/s|<head>|<head><script src="preview-live.js"></script>|' /tmp/site/index.html   # test site reads RPM's live feed (Rob Dec 17)
           grep -q "SANDBOX TEST SITE" /tmp/site/index.html
           npx -y wrangler@4 pages project create sce406-preview --production-branch=main 2>/dev/null || true
           npx -y wrangler@4 pages deploy /tmp/site --project-name=sce406-preview --branch=main --commit-dirty=true
