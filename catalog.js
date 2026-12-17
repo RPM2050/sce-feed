@@ -225,11 +225,11 @@ function buyPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model")
 /* ---------- compare ---------- */
 function comparePage(ids){ const ms=ids.map(id=>MODELS.find(m=>m.modelId===id)).filter(Boolean), box=$("cat-model");
   if(ms.length<2){ box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a></p><h1>Pick two or three products to compare</h1>'; return; }
-  const rows=[["Series",m=>m.series?SERIES[m.series][0]:"–"],["Category",m=>CATNAME[m.category]||"–"],["Availability",avText],["Price",m=>typeof m.price==="number"?$$(m.price):"Quoted"],["Fuel",m=>m.fuel||"–"]];
+  const rows=[["Series",m=>m.series?SERIES[m.series][0]:"Not assigned yet"],["Best for",m=>m.series?SERIES[m.series][1]:"–"],["Category",m=>CATNAME[m.category]||"–"],["Availability",avText],["Price",m=>typeof m.price==="number"?$$(m.price):"Quoted"],["Fuel",m=>m.fuel?m.fuel[0].toUpperCase()+m.fuel.slice(1):"–"]];
   const nspec=Math.max(...ms.map(m=>(m.specs||[]).length));
   box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a></p><h1>Compare</h1><div class="ctab"><table><thead><tr><th scope="col"><span class="sr">Feature</span></th>'+ms.map(m=>'<th scope="col"><a href="#model/'+E(m.modelId)+'">'+E(m.name)+'</a></th>').join("")+'</tr></thead><tbody>'+
    rows.map(([l,fn])=>'<tr><th scope="row">'+l+'</th>'+ms.map(m=>'<td>'+E(fn(m))+'</td>').join("")+'</tr>').join("")+
-   (nspec?'<tr><th scope="row">Specifications</th>'+ms.map(m=>'<td>'+((m.specs||[]).length?'<ul>'+m.specs.slice(0,10).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>':'–')+'</td>').join("")+'</tr>':'')+
+   (nspec?'<tr><th scope="row">Specifications</th>'+ms.map(m=>'<td>'+((m.specs||[]).length?'<ul>'+m.specs.slice(0,10).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>':(m.specsPending?'Being verified':'–'))+'</td>').join("")+'</tr>':'')+
    '</tbody></table></div>'; }
 
 /* ---------- nonbinding request form ---------- */
