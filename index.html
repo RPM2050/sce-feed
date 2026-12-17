@@ -911,10 +911,12 @@ function openO(o){ $("dlg-t").textContent=o.name;
   $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Available to source</span></p><p>'+esc(o.body)+'</p><p>All our snow pushers have steel cutting edges. Price and timing are confirmed with you before anything is ordered.</p><div class="contact">'+contactHtml("Snow pusher quote: "+o.name)+'</div>';
   $("dlg").showModal(); }
 /* Eng 02 (item 5): source-on-request cards show a photo of the same model that Rob has owned, clearly labelled as an example – never presented as the unit for sale */
-const FAM_PH={"skid-sl1050k":["img/brand-1050.jpg","Example photo – same model"],"cart-gc42s":["img/whitecart.jpg","Example photo – same model"]};
+const FAM_PH={"skid-sl1050k":["img/brand-1050.jpg","Illustration – not the exact machine"],"cart-gc42s":["img/whitecart.jpg","Example photo – same model"]};
 function famPic(f){ const x=FAM_PH[f.family]; return x?'<img src="'+x[0]+'" alt="'+esc(clean(f.name))+' – example photo" loading="lazy" decoding="async">':NOPH; }
 const famNote=f=>FAM_PH[f.family]?'<p class="phnote">'+esc(FAM_PH[f.family][1])+'</p>':'';
-function scard(f){ return '<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph">'+famPic(f)+'<span class="lbl src">Available to source</span></div>'+famNote(f)+'<div class="cb"><h3>'+esc(HOME[f.family]?HOME[f.family].name:clean(f.name))+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row">'+(typeof f.specialOrderPrice==="number"?'<span class="price">'+money(f.specialOrderPrice)+'</span>'+(f.specialOrderLeadDays?'<span class="muted">Estimated availability in '+(+f.specialOrderLeadDays)+' days</span>':''):'<span class="muted">Price quoted</span>')+'</div><span class="cbtn">'+(typeof f.specialOrderPrice==="number"?'Try it here · Order yours':'Request a quote')+'</span></div></button>'; }
+function scard(f){ const pm=window.sceFamilyModel&&window.sceFamilyModel(f.family);
+  if(pm) return '<a class="card" href="#model/'+esc(pm.id)+'"><div class="ph">'+famPic(f)+'<span class="lbl src">'+(typeof f.specialOrderPrice==="number"?'Special order':'Available to source')+'</span></div>'+famNote(f)+'<div class="cb"><h3>'+esc(pm.name)+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row">'+(typeof f.specialOrderPrice==="number"?'<span class="price">'+money(f.specialOrderPrice)+'</span>'+(f.specialOrderLeadText?'<span class="muted">Estimated '+esc(f.specialOrderLeadText)+'</span>':''):'<span class="muted">Price quoted</span>')+'</div><span class="cbtn">See details</span></div></a>';
+  return '<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph">'+famPic(f)+'<span class="lbl src">Available to source</span></div>'+famNote(f)+'<div class="cb"><h3>'+esc(HOME[f.family]?HOME[f.family].name:clean(f.name))+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row">'+(typeof f.specialOrderPrice==="number"?'<span class="price">'+money(f.specialOrderPrice)+'</span>'+(f.specialOrderLeadDays?'<span class="muted">Estimated availability in '+(+f.specialOrderLeadDays)+' days</span>':''):'<span class="muted">Price quoted</span>')+'</div><span class="cbtn">'+(typeof f.specialOrderPrice==="number"?'Try it here · Order yours':'Request a quote')+'</span></div></button>'; }
 const ICO=c=>{ const P={"Mini Skid Steers":'<path d="M3 17h11l3-5h3v5"/><path d="M6 12V7h5l2 5"/><circle cx="6" cy="18" r="2"/><circle cx="13" cy="18" r="2"/>',
  "Mini Excavators":'<path d="M3 18h10"/><rect x="4" y="12" width="8" height="5" rx="1"/><path d="M12 13l5-6 3 3-2 4"/>',
  "Attachments":'<path d="M4 8h16l-2 9H6z"/><path d="M6 17l-1 2M10 17v2M14 17v2M18 17l1 2"/>',
@@ -1098,7 +1100,7 @@ function srcReq(f){ const m=clean(f.name), b=encodeURIComponent("Request: "+m+".
   return '<div class="reqs"><a class="cta req" href="'+go+'">Request this model</a><a class="cta req alt" href="#find" onclick="document.getElementById(\'dlg\').close()">Find Me Equipment</a></div>'; }
 /* SL-1050K demo + order (Rob Dec 14 09:51 wording) */
 function demoHtml(f){ const m=clean(f.name).replace(/ diesel mini skid$/i,''), go=t=>CONTACT.text?'sms:'+esc(CONTACT.text)+'?&body='+encodeURIComponent(t):'mailto:'+esc(CONTACT.email)+'?subject='+encodeURIComponent(t);
-  return '<div class="demo"><p class="dh">Try It Here. Order Yours Today.</p><p class="dp">'+money(f.specialOrderPrice)+(f.specialOrderLeadDays?' <span>| Estimated availability in '+(+f.specialOrderLeadDays)+' days</span>':'')+'</p>'+
+  return '<div class="demo"><p class="dh">Try It Here. Order Yours Today.</p><p class="dp">'+money(f.specialOrderPrice)+(f.specialOrderLeadText?' <span>| Estimated availability '+esc(f.specialOrderLeadText)+'</span>':(f.specialOrderLeadDays?' <span>| Estimated availability in '+(+f.specialOrderLeadDays)+' days</span>':''))+'</p>'+
     '<p>Experience our SL-1050K demonstration machine in Florence, Montana. Schedule a hands-on demonstration and order your own.</p>'+
     '<div class="reqs"><a class="cta req" href="'+go("I'd like to schedule a demo of the SL-1050K in Florence.")+'">Schedule a Demo</a><a class="cta req alt" href="'+go("I'd like to order an SL-1050K ("+money(f.specialOrderPrice)+"). Pickup or freight? ZIP: ")+'">Request an Order</a></div>'+
     '<p class="note">Our demonstration unit is retained by SCE.</p></div>'; }
@@ -1110,7 +1112,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-f],[data-
   if(t.dataset.o) return openO(ORDER.find(o=>o.id===t.dataset.o));
   if(t.dataset.gal) return galGo(galIdx()+ +t.dataset.gal);
   if(t.dataset.thumb) return galGo(+t.dataset.thumb);
-  if(t.dataset.f) return openF(fams.find(f=>f.family===t.dataset.f)); });
+  if(t.dataset.f){ const pm=window.sceFamilyModel&&window.sceFamilyModel(t.dataset.f); if(pm){ location.hash="#model/"+pm.id; return; } return openF(fams.find(f=>f.family===t.dataset.f)); } });
 document.addEventListener("keydown",e=>{ if(e.target&&e.target.id==="track"&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){ e.preventDefault(); galGo(galIdx()+(e.key==="ArrowRight"?1:-1)); } });
 let gr=0; document.addEventListener("scroll",e=>{ if(e.target&&e.target.id==="track"){ cancelAnimationFrame(gr); gr=requestAnimationFrame(galSync); } },true);
 

@@ -47,6 +47,11 @@ with sync_playwright() as pw:
         t(f"[{W}] home 'Attachments' shows skid AND excavator attachments", pg.inner_text("#cat-show h1") == "Attachments" and any("GY-K302" in x for x in cats) and any("GY-ML45" in x for x in cats))
         pg.goto(B + "#cat/snow-pushers"); pg.wait_for_timeout(600)
         t(f"[{W}] 'Snow pushers' never shows unrelated attachments", pg.inner_text("#cat-show h1") == "Snow pushers" and not any("GY-" in x for x in pg.locator("#cat-grid .ccard h3").all_inner_texts()))
+        pg.goto(B); pg.wait_for_timeout(1800)
+        c1050 = pg.locator('#ordg [data-f="skid-sl1050k"], #ordg a[href="#model/SCE-007"]').first
+        if c1050.count():
+            c1050.scroll_into_view_if_needed(); c1050.click(); pg.wait_for_timeout(800)
+            t(f"[{W}] home SL-1050K card opens its full product page", "#model/SCE-007" in pg.url and "How ordering works" in pg.inner_text("#cat-model"))
         # 2) SL-1050K full page
         pg.goto(B + "#model/SCE-007"); pg.wait_for_timeout(800); mp = pg.inner_text("#cat-model")
         t(f"[{W}] 1050K: confirmed price + lead + demo + how ordering works", all(k in mp for k in ("$13,500", "2–3 weeks", "How ordering works", "Confirmed details", "demonstration machine")))
