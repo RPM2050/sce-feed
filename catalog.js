@@ -107,7 +107,7 @@ const CMPKEY="sce-cmp"; function cmpLoad(){ try{ const v=JSON.parse(sessionStora
 function cmpSave(){ try{ sessionStorage.setItem(CMPKEY,JSON.stringify(cmp)); }catch(e){} }
 
 /* ---------- state ---------- */
-let MODELS=[], ready=false, f={series:"all",cat:"all",state:"all",fuel:"all",max:"all",sort:"rec"}, cmp=cmpLoad();
+let MODELS=[], ready=false, showThin=false, f={series:"all",cat:"all",state:"all",fuel:"all",max:"all",sort:"rec"}, cmp=cmpLoad();
 function modelPic(m,big){
   const p=m.photos&&m.photos[0];
   if(p&&p.url) return '<img '+(typeof SMI==="function"?SMI(p.url):'src="'+E(p.url)+'"')+' alt="'+E(m.name)+'" loading="lazy" decoding="async">';
@@ -172,9 +172,12 @@ function drawShow(){ const box=$("cat-grid"); if(!box) return;
   const ct=$("cat-tiles"); if(ct){ ct.innerHTML=CATS.map(([k,v])=>{ const ms=MODELS.filter(m=>m.category===k); if(!ms.length) return "";
      const ph=ms.find(m=>m.photos&&m.photos[0]&&m.photos[0].url&&m.availability.state==="available_now")||ms.find(m=>m.photos&&m.photos[0]&&m.photos[0].url), pr=ms.filter(m=>typeof m.price==="number").map(m=>m.price), st=ms.filter(m=>m.availability.state==="available_now").length;
      return '<button type="button" class="ctile'+(f.cat===k?' on':'')+'" data-tcat="'+E(k)+'" aria-pressed="'+(f.cat===k)+'"><span class="ctph">'+(ph?modelPic(ph).replace('<span class="xmp">Example photo</span>',''):'<span class="noph ctico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17h13l2-5h3v5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Photos coming</span></span>')+'</span><b>'+E(v)+'</b><span>'+ms.length+(ms.length===1?' product':' products')+(st?' · '+st+' in stock':'')+'</span>'+(pr.length?'<span class="ctfrom">From '+$$(Math.min(...pr))+'</span>':'<span class="ctfrom">Price on request</span>')+'</button>'; }).join(""); }
-  const list=MODELS.filter(m=>pass(m)).sort(sortFn), act=["cat","series","state","fuel","max"].filter(k=>f[k]!=="all").length;
+  // Credible-first (Rob Dec 17 #3): models we can't offer now AND have no verified photo/specs stay out of the default view.
+  const thin=m=>m.availability.state==="notify"&&!(m.photos&&m.photos[0]&&m.photos[0].url)&&!(m.specs&&m.specs.length);
+  const all=MODELS.filter(m=>pass(m)).sort(sortFn), hidden=all.filter(thin).length;
+  const list=(showThin||f.state==="notify")?all:all.filter(m=>!thin(m)), act=["cat","series","state","fuel","max"].filter(k=>f[k]!=="all").length;
   box.innerHTML=list.length?list.map(cardHtml).join(""):'<p class="cempty">Nothing matches these filters yet. <button type="button" class="cact" data-act="notify" data-m="">Tell us what you need</button></p>';
-  $("cat-n").innerHTML=list.length+(list.length===1?" product":" products")+(act?' · <button type="button" class="lnk" data-reset="1">Clear filters</button>':'');
+  $("cat-n").innerHTML=list.length+(list.length===1?" product":" products")+(hidden?' · <button type="button" class="lnk" data-thin="1">'+(showThin?'Hide':'Show')+' '+hidden+' more we can look for</button>':'')+(act?' · <button type="button" class="lnk" data-reset="1">Clear filters</button>':'');
   const gen=window.sceFeed&&window.sceFeed.generated, gd=gen?new Date(gen):null;   // inventory freshness – straight from RPM's last published feed
   if(gd&&!isNaN(gd)) $("cat-n").insertAdjacentHTML("beforeend",'<span class="csync"> · Stock updated '+E(gd.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+gd.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}))+'</span>');
   drawCmpBar(); }
@@ -334,12 +337,13 @@ window.addEventListener("hashchange",()=>setTimeout(route,0));
 if(typeof window.show==="function"){ const orig=window.show; window.show=function(v){ orig.apply(this,arguments);
   if(mine(decodeURIComponent(location.hash||""))){ ["home","prod","shopv"].forEach(x=>{ const el=$(x); if(el) el.hidden=true; }); const c=$("catv"); if(c) c.hidden=false; document.querySelectorAll("#bnav a").forEach(a=>a.setAttribute("aria-current",String(a.dataset.v==="shop"))); } }; }
 
-document.addEventListener("click",ev=>{ const t=ev.target.closest("[data-act],[data-tcmp],[data-reset],[data-setcat],[data-sser],[data-tcat]"); if(!t||!$("catv")||$("catv").hidden) return;
+document.addEventListener("click",ev=>{ const t=ev.target.closest("[data-act],[data-tcmp],[data-reset],[data-setcat],[data-sser],[data-tcat],[data-thin]"); if(!t||!$("catv")||$("catv").hidden) return;
   if(t.dataset.act==="order"){ location.hash="#buy/"+t.dataset.m; }
   else if(t.dataset.act){ openForm(t.dataset.act,t.dataset.m); }
   else if(t.dataset.tcmp){ const id=t.dataset.tcmp; cmp=cmp.includes(id)?cmp.filter(x=>x!==id):cmp.concat(id).slice(0,3); cmpSave();
     if($("cat-show").hidden){ drawCmpBar(); const mt=location.hash.match(/^#model\/(.+)$/); if(mt) modelPage(decodeURIComponent(mt[1])); } else drawShow(); }
   else if(t.dataset.sser){ f.series=f.series===t.dataset.sser?"all":t.dataset.sser; drawShow(); }
+  else if(t.dataset.thin){ showThin=!showThin; drawShow(); }
   else if(t.dataset.tcat){ const k=f.cat===t.dataset.tcat?"all":t.dataset.tcat; location.hash=k==="all"?"#showroom":"#cat/"+k; setTimeout(()=>{ const g=$("cat-filters"); if(g&&k!=="all") g.scrollIntoView({block:"start"}); },60); }
   else if(t.dataset.reset){ f.cat=f.series=f.state=f.fuel=f.max="all"; if(location.hash!=="#showroom") history.replaceState(null,"","#showroom"); const hh=document.querySelector("#cat-show h1"); if(hh) hh.textContent="Find the right machine"; drawShow(); }
   else if(t.dataset.setcat){ f.cat=t.dataset.setcat; } });

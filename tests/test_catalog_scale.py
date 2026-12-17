@@ -20,6 +20,11 @@ with sync_playwright() as pw:
     for W in (1440, 390):
         pg = b.new_page(viewport={"width": W, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto("http://127.0.0.1:8785/#showroom"); pg.wait_for_timeout(1500)
+        t(f"[{W}] default view: no empty 'Not available now' cards without photo/specs", pg.locator("#cat-grid .ccard:has(.cst.nt):has(.noph)").count() == 0)
+        thin = pg.locator("[data-thin]")
+        if thin.count():
+            before = pg.locator("#cat-grid .ccard").count(); thin.click(); pg.wait_for_timeout(300)
+            t(f"[{W}] 'Show more we can look for' reveals them, toggle back hides", pg.locator("#cat-grid .ccard").count() > before and (pg.click("[data-thin]") or pg.wait_for_timeout(300) or True) and pg.locator("#cat-grid .ccard").count() == before)
         tiles = pg.locator("#cat-tiles .ctile"); nt = tiles.count()
         t(f"[{W}] category tiles shown (one per category with products)", nt >= 4)
         t(f"[{W}] tiles carry count + price/‘on request’", all(("product" in x and ("From $" in x or "Price on request" in x)) for x in tiles.all_inner_texts()))
