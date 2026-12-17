@@ -119,10 +119,15 @@ function avText(m){ const a=m.availability||{}, s=a.state;
   if(s==="arriving") return (a.ownerApproved&&a.date)?"Arriving about "+fmtDate(a.date):"Arriving soon · date to be confirmed";
   if(s==="special_order") return "Special order"+(a.leadText?" · estimated "+a.leadText:"");
   if(s==="upcoming_sourcing") return "Request availability · we see this model at auctions regularly; not secured until we confirm with you";
-  return "Not currently available – request availability"; }
+  return m.unavailable?"Not currently available":"Not currently available – request availability"; }
+/* quantity: grouped TEST listings carry availability.quantity (Listed units) + incoming (awaiting pickup) – E01 C-0313/0314 */
+function qtyHtml(m){ const a=m.availability||{}, q=typeof a.quantity==="number"?a.quantity:null, inc=a.incoming>0?a.incoming:0;
+  const parts=[]; if(a.state==="available_now"){ const n=q!=null?q:m.inStock.length; if(q!=null||n>1) parts.push(n+(q!=null?' available':' in stock')); }
+  if(inc) parts.push(inc+' more arriving');
+  return parts.length?'<span class="cqty">'+E(parts.join(' · '))+'</span>':''; }
 function fmtDate(iso){ const d=new Date(iso+"T12:00:00"); return isNaN(d)?E(iso):d.toLocaleDateString("en-US",{month:"long",day:"numeric"}); }
 function priceHtml(m){ if(typeof m.price!=="number") return '<span class="cmu">Price on request</span>';
-  return '<span class="cpr">'+(m.availability.state==="available_now"&&m.inStock.length>1?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''); }
+  return '<span class="cpr">'+(m.fromPrice||(m.availability.state==="available_now"&&m.inStock.length>1)?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''); }
 /* RPM inventory[].tier (Eng 01 C-0306): Rob sets it per item; absent = render nothing */
 window.sceTier=function(t,small){ const k=String(t||"").trim().toLowerCase(); if(!SERIES[k]) return "";
   return small?'<p class="cser ser-'+k+'">'+STARS(k)+' '+E(SERIES[k][0].replace(" Series",""))+'</p>':'<p class="itier ser-'+k+'">'+STARS(k)+' <b>'+E(SERIES[k][0])+'</b> <span>'+E(SERIES[k][1])+'</span></p>'; };
@@ -156,10 +161,10 @@ const CATGROUP={attachments:["skid-attachments","ex-attachments"],"snow-pushers"
 function inCat(m,c){ return c==="all"||m.category===c||(CATGROUP[c]||[]).includes(m.category); }
 function pass(m,skip){ return (skip==="fuel"||f.fuel==="all"||fuelOf(m)===f.fuel)&&(skip==="max"||f.max==="all"||(typeof m.price==="number"&&m.price<=+f.max))&&(skip==="series"||f.series==="all"||m.series===f.series)&&(skip==="cat"||inCat(m,f.cat))&&(skip==="state"||f.state==="all"||m.availability.state===f.state); }
 function cardHtml(m){ const st=STATES[m.availability.state]||STATES.notify, on=cmp.includes(m.modelId), [pk,pl]=primary(m), tag=photoTag(m), ks=keySpec(m);
-  const qty=m.availability.state==="available_now"&&m.inStock.length>1?'<span class="cqty">'+m.inStock.length+' in stock</span>':'';
+  const qty=qtyHtml(m);
   const price=typeof m.price==="number"?'<span class="cpr">'+(qty?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''):'<span class="cmu">Price on request</span>';
   return '<article class="ccard'+(on?' sel':'')+'"><a class="cph" href="#model/'+E(m.modelId)+'" tabindex="-1" aria-hidden="true">'+modelPic(m).replace('<span class="xmp">Example photo</span>','')+(tag?'<span class="ptag">'+E(tag)+'</span>':'')+'</a>'+
-   '<div class="cbd"><div class="ctop"><span class="cst '+st.cls+'">'+E(st.lab)+'</span>'+qty+(m.draft?'<span class="cdraft">Draft</span>':'')+'</div>'+(m.series&&SERIES[m.series]?'<p class="cser ser-'+m.series+'">'+STARS(m.series)+' '+E(SERIES[m.series][0].replace(" Series",""))+'</p>':'')+
+   '<div class="cbd"><div class="ctop"><span class="cst '+st.cls+'">'+E(m.unavailable?'Not currently available':st.lab)+'</span>'+qty+(m.draft?'<span class="cdraft">Draft</span>':'')+'</div>'+(m.series&&SERIES[m.series]?'<p class="cser ser-'+m.series+'">'+STARS(m.series)+' '+E(SERIES[m.series][0].replace(" Series",""))+'</p>':'')+
    '<h3><a href="#model/'+E(m.modelId)+'">'+E(shortTitle(m))+'</a></h3>'+(ks&&ks.trim()?'<p class="cks">'+E(ks)+'</p>':'')+(m.specsPending?'<p class="cks miss">Specs being verified</p>':(ks&&ks.trim()?'':'<p class="cks miss">Specs coming</p>'))+
    '<div class="crow">'+price+'</div><button type="button" class="cact prim cbtn" data-act="'+pk+'" data-m="'+E(m.modelId)+'">'+pl+'</button>'+
    '<p class="clinks"><a href="#model/'+E(m.modelId)+'">View specs</a><span aria-hidden="true">·</span><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+on+'"'+(cmp.length>=3&&!on?' disabled':'')+'>'+(on?'Comparing ✓':'Compare')+'</button></p></div></article>'; }
@@ -221,9 +226,9 @@ const isAtt=m=>/attachments$/.test(m.category||"");
 function fitPartners(m){ const ids=new Set((m.attachments||[]).concat(m.compatibleWith||[]));
   MODELS.forEach(x=>{ if((x.attachments||[]).includes(m.modelId)||(x.compatibleWith||[]).includes(m.modelId)) ids.add(x.modelId); });
   ids.delete(m.modelId); return [...ids].map(id=>MODELS.find(y=>y.modelId===id)).filter(x=>x&&isAtt(x)!==isAtt(m)); }
-function fitRow(x,owner){ const st=STATES[x.availability.state]||STATES.notify, inC=CART.some(l=>l.id===x.modelId), can=x.availability.state!=="notify";
+function fitRow(x,owner){ const st=STATES[x.availability.state]||STATES.notify, inC=CART.some(l=>l.id===x.modelId), can=["available_now","special_order","upcoming_sourcing"].includes(x.availability.state)&&!(x.availability.state==="available_now"&&x.availability.quantity===0);
   return '<li class="fitr"><a class="fitph" href="#model/'+E(x.modelId)+'">'+modelPic(x).replace(/<span class="xmp">[^<]*<\/span>/,'')+'</a><div class="fitb"><a href="#model/'+E(x.modelId)+'"><b>'+E(shortTitle(x))+'</b></a>'+
-   '<span class="fitm"><span class="cst '+st.cls+'">'+E(st.lab)+'</span> '+(typeof x.price==="number"?'<span class="cpx">'+$$(x.price)+'</span>':'<span class="cmu">Price on request</span>')+'</span></div>'+
+   '<span class="fitm"><span class="cst '+st.cls+'">'+E(x.unavailable?'Not currently available':st.lab)+'</span> '+(typeof x.price==="number"?'<span class="cpx">'+$$(x.price)+'</span>':'<span class="cmu">Price on request</span>')+'</span></div>'+
    (owner?'':can?'<button type="button" class="fitadd'+(inC?' done':'')+'" data-act="fitadd" data-m="'+E(x.modelId)+'"'+(inC?' aria-pressed="true"':'')+'>'+(inC?'Added ✓':'Add<span class="fitlong"> to request</span>')+'</button>':'<a class="fitadd alt" href="#model/'+E(x.modelId)+'">Ask</a>')+'</li>'; }
 function fitsHtml(m){ const have=fitPartners(m), att=!isAtt(m);
   let h=have.length?'<section class="mfits" aria-label="'+(att?'Attachments for this machine':'Machines this fits')+'"><h2>'+(att?'Attachments for this machine':'Fits these machines')+'</h2>'+
@@ -252,7 +257,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
   box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a><span aria-hidden="true">/</span><a href="#cat/'+E(m.category)+'">'+E(CATNAME[m.category]||"")+'</a></p>'+
    '<div class="mgrid"><div class="mph">'+modelPic(m,1).replace('<span class="xmp">Example photo</span>','')+(photoTag(m)?'<span class="ptag">'+E(photoTag(m))+'</span>':'')+'</div><div class="minfo">'+(m.draft?'<p class="cdraft big">Draft – Catalog Workshop TEST data, not live'+(m.categoryPending?' · category not set yet':'')+'</p>':'')+seriesBadge(m)+'<h1>'+E(m.name)+'</h1>'+(m.maker?'<p class="ccat">'+E(m.maker)+'</p>':'')+(m.subtitle?'<p class="ccat">'+E(m.subtitle)+'</p>':'')+(keySpec(m)?'<p class="cks big">'+E(keySpec(m))+'</p>':'')+
-   '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(note)+'</p></div><div class="crow big">'+priceHtml(m)+(m.availability.state==="available_now"&&m.inStock.length>1?'<span class="cqty">'+m.inStock.length+' in stock</span>':'')+'</div><div class="macts">'+actions(m)+'</div>'+
+   '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(note)+'</p></div><div class="crow big">'+priceHtml(m)+qtyHtml(m)+'</div><div class="macts">'+actions(m)+'</div>'+
    '<p class="clinks"><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+cmp.includes(m.modelId)+'"'+(cmp.length>=3&&!cmp.includes(m.modelId)?' disabled':'')+'>'+(cmp.includes(m.modelId)?'Comparing ✓ (tap to remove)':'Add to compare')+'</button></p>'+
    (m.specs&&m.specs.length?'<h2>Key specifications</h2><ul class="mspec">'+m.specs.slice(0,12).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>'+(m.specSource&&!/RPM/.test(m.specSource)?'<p class="cfine">Specifications as stated by the '+E(m.specSource.toLowerCase())+'; we confirm each machine before sale.</p>':''):'<h2>Key specifications</h2><p class="cmu">Full specifications are being verified. <button type="button" class="lnk" data-act="quote" data-m="'+E(m.modelId)+'">Ask us for the spec sheet</button></p>')+
    (m.description&&m.description.length?'<h2>About this machine</h2>'+m.description.map((x,i)=>i===0&&m.demo?'<p class="mlead">'+E(x)+'</p>':'<p>'+E(x)+'</p>').join(""):"")+
@@ -413,6 +418,8 @@ const OLDCAT={"mini-skid-steers":"mini-skid-steers","mini-excavators":"mini-exca
 const GROUPNAME={attachments:"Attachments","snow-pushers":"Snow pushers"};
 function mine(h){ return /^#(showroom|model\/|buy\/|compare\/|shop$|cat\/|request$)/.test(h); }
 function route(){ const h=decodeURIComponent(location.hash||""), v=$("catv"); if(!v) return;
+  // TEST data (grouped listings, E01 C-0313): a unit's #item/<unit> link opens its product listing
+  if(window.sceTestMode&&ready&&/^#item\//.test(h)){ const u=h.slice(6), pm=MODELS.find(m=>(m.units||[]).some(x=>String(x.unit)===u)); if(pm){ location.replace("#model/"+encodeURIComponent(pm.modelId)); return; } }
   { const dl=$("cat-dlg"); if(dl&&dl.open) dl.close(); }   // a page change never leaves a form open
   if(!mine(h)){ v.hidden=true; document.body.classList.remove("sce-buy"); return; }
   ["home","prod","shopv"].forEach(x=>{ const el=$(x); if(el) el.hidden=true; }); v.hidden=false;

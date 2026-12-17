@@ -24,10 +24,18 @@ def send(rev, attach):
          "description": ["Rob's \"exact\" wording, with commas, quotes and\na line break."], "availability": {"state": "special_order", "leadText": "2–3 weeks"}, "price": 13500,
          "specs": [{"name": "Engine", "value": "Kubota D722", "unit": ""}, {"name": "Operating weight", "value": 1050, "unit": "kg"}], "specsVerified": False,
          "attachments": ["att-pallet-forks"] if attach else []},
-        {"modelId": "sdlool-gc42s", "name": "SDLOOL GC42S (edited)", "category": "cart", "status": "draft", "availability": {"state": "notify"}},
+        {"modelId": "sdlool-gc42s", "name": "SDLOOL GC42S (edited)", "category": "cart", "status": "draft",
+         "availability": {"state": "upcoming_sourcing", "quantity": 0, "incoming": 2, "leadText": "Arriving soon"},
+         "units": [{"unit": "26-166", "state": "awaiting_pickup", "available": False}, {"unit": "26-167", "state": "awaiting_pickup", "available": False}]},
+        {"modelId": "sdlool-sl-gc22s-red", "name": "SDLOOL SL-GC22S red", "category": "cart", "status": "approved", "price": 5000,
+         "availability": {"state": "available_now", "quantity": 2, "incoming": 1},
+         "units": [{"unit": "26-046", "state": "sale_ready", "available": True}, {"unit": "26-047", "state": "sale_ready", "available": True},
+                   {"unit": "26-168", "state": "awaiting_pickup", "available": False}, {"unit": "26-999", "state": "kept", "available": False}]},
+        {"modelId": "old-bucket", "name": "Sold bucket", "category": "attachment", "availability": {"state": "sold"}, "price": 300, "compatibleWith": ["sdlool-1050k-skid"]},
         {"modelId": "future-36c", "name": "Future 36C", "category": "", "status": "draft", "availability": {"state": "notify"}},
         {"modelId": "hidden-one", "name": "Hidden model", "category": "skid", "hidden": True, "availability": {"state": "notify"}},
-        {"modelId": "att-pallet-forks", "name": "Pallet forks", "category": "attachment", "status": "approved", "availability": {"state": "upcoming_sourcing"},
+        {"modelId": "att-pallet-forks", "name": "Pallet forks", "category": "attachment", "status": "approved", "price": 400,
+         "availability": {"state": "available_now", "quantity": 3}, "units": [{"unit": u, "state": "sale_ready", "available": True} for u in ("26-033", "26-034", "26-035")],
          "compatibleWith": ["sdlool-1050k-skid"] if attach else []}]}
     s = json.dumps(d); chunks = [s[i:i + 300] for i in range(0, len(s), 300)]
     buf = io.StringIO(); w = csv.writer(buf, quoting=csv.QUOTE_ALL, lineterminator="\n")
@@ -60,6 +68,15 @@ with sync_playwright() as pw:
         t(f"[{W}] 1050K draft page: draft note, Professional, Rob's wording intact", "Draft – Catalog Workshop TEST data" in mp and "professional" in mp.lower() and 'Rob\'s "exact" wording, with commas' in mp)
         t(f"[{W}] 1050K approved attachment shown (Pallet forks)", "Attachments for this machine" in mp and "Pallet forks" in mp)
         t(f"[{W}] unverified specs stay hidden ('being verified')", "Kubota D722" not in mp and "being verified" in mp)
+        t(f"[{W}] sold attachment: 'Not currently available', no add, no price", "Sold bucket" in mp and pg.locator('#cat-model .fitr:has-text("Sold bucket") [data-act=fitadd]').count() == 0 and "Not currently available" in pg.inner_text('#cat-model .fitr:has-text("Sold bucket")') and "$300" not in mp)
+        t(f"[{W}] pallet forks grouped: one row, $400, Add offered", pg.locator('#cat-model .fitr:has-text("Pallet forks")').count() == 1 and "$400" in pg.inner_text('#cat-model .fitr:has-text("Pallet forks")') and pg.locator('#cat-model .fitr:has-text("Pallet forks") [data-act=fitadd]').count() == 1)
+        pg.goto(U + "?feed=test#cat/carts"); pg.wait_for_timeout(600)
+        g = pg.inner_text("#cat-grid")
+        t(f"[{W}] red GC22S: ONE listing, '2 available · 1 more arriving', $5,000 (kept unit not counted)", g.count("SL-GC22S") == 1 and "2 available · 1 more arriving" in g and "$5,000" in g)
+        card42 = pg.locator('#cat-grid .ccard:has-text("GC42S")')
+        t(f"[{W}] GC42S: Coming soon, '2 more arriving', no add-to-request", "Coming soon" in card42.inner_text() and "2 more arriving" in card42.inner_text() and card42.locator('[data-act=rqadd]').count() == 0)
+        pg.goto(U + "?feed=test#item/26-047"); pg.wait_for_timeout(900)
+        t(f"[{W}] #item/26-047 (a unit) opens its product listing", pg.evaluate("location.hash") == "#model/sdlool-sl-gc22s-red" and "SL-GC22S" in pg.inner_text("#cat-model"))
         pg.goto(U + "?feed=test#cat/mini-skid-steers"); pg.wait_for_timeout(500)
         t(f"[{W}] category mapping: skid -> Mini skid steers page lists 1050K", "SDLOOL 1050K" in pg.inner_text("#cat-grid"))
         send(4, False)   # Rob removes the attachment and sends again
