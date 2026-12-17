@@ -154,7 +154,7 @@ function cardHtml(m){ const st=STATES[m.availability.state]||STATES.notify, on=c
   const price=typeof m.price==="number"?'<span class="cpr">'+(qty?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''):'<span class="cmu">Price on request</span>';
   return '<article class="ccard'+(on?' sel':'')+'"><a class="cph" href="#model/'+E(m.modelId)+'" tabindex="-1" aria-hidden="true">'+modelPic(m).replace('<span class="xmp">Example photo</span>','')+(tag?'<span class="ptag">'+E(tag)+'</span>':'')+'</a>'+
    '<div class="cbd"><div class="ctop"><span class="cst '+st.cls+'">'+E(st.lab)+'</span>'+qty+'</div>'+(m.series&&SERIES[m.series]?'<p class="cser ser-'+m.series+'">'+STARS(m.series)+' '+E(SERIES[m.series][0].replace(" Series",""))+'</p>':'')+
-   '<h3><a href="#model/'+E(m.modelId)+'">'+E(shortTitle(m))+'</a></h3>'+(ks?'<p class="cks">'+E(ks)+'</p>':'<p class="cks miss">Specs coming</p>')+
+   '<h3><a href="#model/'+E(m.modelId)+'">'+E(shortTitle(m))+'</a></h3>'+(ks&&ks.trim()?'<p class="cks">'+E(ks)+'</p>':'')+(m.specsPending?'<p class="cks miss">Specs being verified</p>':(ks&&ks.trim()?'':'<p class="cks miss">Specs coming</p>'))+
    '<div class="crow">'+price+'</div><button type="button" class="cact prim cbtn" data-act="'+pk+'" data-m="'+E(m.modelId)+'">'+pl+'</button>'+
    '<p class="clinks"><a href="#model/'+E(m.modelId)+'">View specs</a><span aria-hidden="true">·</span><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+on+'"'+(cmp.length>=3&&!on?' disabled':'')+'>'+(on?'Comparing ✓':'Compare')+'</button></p></div></article>'; }
 function sortFn(a,b){ if(f.sort==="plh"||f.sort==="phl"){ const pa=typeof a.price==="number"?a.price:Infinity, pb=typeof b.price==="number"?b.price:Infinity; if(pa!==pb) return f.sort==="plh"?pa-pb:(pb===Infinity?-1:pa===Infinity?1:pb-pa); }
@@ -185,6 +185,14 @@ function drawCmpBar(){ const b=$("cat-cmpbar"); if(!b) return; const v=$("catv")
   b.innerHTML='<span class="ctl">Compare <span class="cnum">'+ms.length+'/3</span></span><span class="cchips">'+ms.map(m=>'<span class="cchip">'+E(shortTitle(m))+'<button type="button" data-tcmp="'+E(m.modelId)+'" aria-label="Remove '+E(shortTitle(m))+'">×</button></span>').join("")+'</span>'+
    (ms.length>=2?'<a class="cact prim" href="#compare/'+cmp.map(encodeURIComponent).join(",")+'">Compare '+ms.length+'</a>':'<span class="chint">Pick '+(2-ms.length)+' more</span>'); }
 
+/* ---------- compare by job (Rob Dec 17 #2): same category, grouped by capability series – no quality ranking ---------- */
+function capCompare(m){ if(!MACHINE.has(m.category)) return "";
+  const peers=MODELS.filter(x=>x.category===m.category); if(peers.length<2) return "";
+  const rows=Object.keys(SERIES).map(k=>{ const ms=peers.filter(x=>x.series===k).sort(sortFn); if(!ms.length) return "";
+    return '<tr><th scope="row">'+STARS(k)+' <b>'+E(SERIES[k][0].replace(" Series",""))+'</b><span>'+E(SERIES[k][1])+'</span></th><td>'+ms.map(x=>'<a href="#model/'+E(x.modelId)+'"'+(x.modelId===m.modelId?' aria-current="page"':'')+'>'+E(shortTitle(x))+'</a> <span class="cst '+(STATES[x.availability.state]||STATES.notify).cls+'">'+E((STATES[x.availability.state]||STATES.notify).lab)+'</span>'+(typeof x.price==="number"?' <span class="cpx">'+$$(x.price)+'</span>':'')).join("<br>")+'</td></tr>'; }).join("");
+  const other=peers.filter(x=>!x.series).length;
+  return rows?'<h2>Compare by job</h2><p class="cmu">Same safety and quality standard across every series – pick the series that fits the work.</p><table class="capcmp"><tbody>'+rows+'</tbody></table>'+(other?'<p class="cfine">'+other+' more '+E((CATNAME[m.category]||"").toLowerCase())+' not yet assigned to a series. <a href="#showroom" data-setcat="'+E(m.category)+'">See all</a></p>':''):""; }
+
 /* ---------- model page ---------- */
 function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model");
   if(!m){ box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a></p><h1>Product not found</h1><p>It may have been removed. <a href="#showroom">Browse the showroom</a>.</p>'; return; }
@@ -200,7 +208,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
    '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(note)+'</p></div><div class="crow big">'+priceHtml(m)+(m.availability.state==="available_now"&&m.inStock.length>1?'<span class="cqty">'+m.inStock.length+' in stock</span>':'')+'</div><div class="macts">'+actions(m)+'</div>'+
    '<p class="clinks"><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+cmp.includes(m.modelId)+'"'+(cmp.length>=3&&!cmp.includes(m.modelId)?' disabled':'')+'>'+(cmp.includes(m.modelId)?'Comparing ✓ (tap to remove)':'Add to compare')+'</button></p>'+
    (m.specs&&m.specs.length?'<h2>Key specifications</h2><ul class="mspec">'+m.specs.slice(0,12).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>'+(m.specSource&&!/RPM/.test(m.specSource)?'<p class="cfine">Specifications as stated by the '+E(m.specSource.toLowerCase())+'; we confirm each machine before sale.</p>':''):'<h2>Key specifications</h2><p class="cmu">Full specifications are being verified. <button type="button" class="lnk" data-act="quote" data-m="'+E(m.modelId)+'">Ask us for the spec sheet</button></p>')+
-   units+(compat.length?'<h2>Fits this machine</h2><div class="mcomp">'+compat.map(cardHtml).join("")+'</div>':'')+'</div></div>';
+   units+capCompare(m)+(compat.length?'<h2>Fits this machine</h2><div class="mcomp">'+compat.map(cardHtml).join("")+'</div>':'')+'</div></div>';
   try{ document.title=m.name+" – Sweeney Creek Equipment"; }catch(e){} }
 
 /* ---------- buy screen (Rob Dec 15 23:10: purchasing separate from the product page, minimal scrolling) ---------- */
@@ -344,6 +352,11 @@ Promise.all([fetch(src,{cache:"no-store"}).then(r=>r.json()),liveSold]).then(([d
     (d.catalog||[]).forEach(m=>{ if(!m.inStock) return; m.inStock=m.inStock.filter(x=>!gone.has(x)); if(m.availability&&m.availability.state==="available_now"&&!m.inStock.length) m.availability={state:"sold_out"}; }); }
   MODELS=(Array.isArray(d.catalog)&&d.catalog.length?d.catalog.map(m=>Object.assign({inStock:[],specs:[],photos:[]},m)):derive(d))
     .filter(m=>m.availability&&STATES[m.availability.state]&&CATNAME[m.category]);
+  // Accuracy gate (Rob Dec 17 #3, ChatGPT row 758): only RPM-verified specs reach customers. Models with no unit in stock and no
+  // RPM/owner spec source keep their research notes internally (m.researchNotes) but show "being verified" instead of seller claims.
+  MODELS.forEach(m=>{ const verified=m.inStock.length>0||m.specsVerified===true;   // specsVerified: set by RPM (Eng 01) only after owner/manufacturer check
+    if(!verified){ const rn=(m.specs||[]).join(" ")+" "+(m.name||""); if(!m.fuel){ const dz=/diesel|kubota|yanmar|perkins/i.test(rn), gz=/\bgas\b|\d{3}cc|rato|loncin|zongshen|b&s/i.test(rn); if(dz!==gz) m.fuel=dz?"diesel":"gas"; }
+      m.researchNotes=m.specs; m.specs=[]; m.keySpec=[m.subtitle||"",(m.fuel?m.fuel[0].toUpperCase()+m.fuel.slice(1):"")].filter(Boolean).join(" · ")||" "; m.specsPending=true; } });
   MODELS.forEach(m=>{ if(m.availability.state==="arriving"&&!m.availability.ownerApproved) delete m.availability.date;   // never show an unapproved date
     // price shown only for verified stock or an RPM-approved special order; anything else needs priceApproved (row 576 QA)
     if(!["available_now","special_order"].includes(m.availability.state)&&!m.availability.priceApproved){ m.price=null; m.retail=null; } });
