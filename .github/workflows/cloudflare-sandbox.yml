@@ -33,7 +33,7 @@ jobs:
           sed -i 's|^const PAY_ON=false;|const PAY_ON=true;   // SANDBOX TEST SITE ONLY|; s|^const CHECKOUT_URL="";|const CHECKOUT_URL="'"$W"'";|' /tmp/site/catalog.js
           grep -q 'CHECKOUT_URL="https://sce406-checkout-sandbox' /tmp/site/catalog.js
           ! grep -rq "connect.squareup.com\|squareup.com/v2" /tmp/site/catalog.js /tmp/site/order.js
-          sed -i 's|<body\([^>]*\)>|<body\1><div style="position:sticky;top:0;z-index:9999;background:#b00020;color:#fff;font:600 13px/1.4 system-ui;padding:6px 10px;text-align:center">SANDBOX TEST SITE – Square test payments only, no real money. Test card 4111 1111 1111 1111, any future date, any CVV.</div>|' /tmp/site/index.html
+          sed -i 's|<body\([^>]*\)>|<body\1><div class="sbx" style="background:#b00020;color:#fff;font:600 12px/1.35 system-ui;padding:5px 10px;text-align:center">SANDBOX TEST SITE – test payments only, no real money · card 4111 1111 1111 1111, any future date/CVV</div>|' /tmp/site/index.html
           grep -q "SANDBOX TEST SITE" /tmp/site/index.html
           npx -y wrangler@4 pages project create sce406-preview --production-branch=main 2>/dev/null || true
           npx -y wrangler@4 pages deploy /tmp/site --project-name=sce406-preview --branch=main --commit-dirty=true

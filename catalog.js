@@ -21,9 +21,12 @@ const CATS=[
  ["crawler-dumpers","Crawler dumpers"],["carts","Golf & property carts"],["skid-attachments","Skid steer attachments"],
  ["ex-attachments","Excavator attachments"],["ground-protection","Ground protection"],["tracks","Rubber tracks"],["filter-kits","Maintenance & filter kits"],["trucks","Work trucks"],["other","Other equipment"]];
 const CATNAME=Object.fromEntries(CATS);
-// Rob 19:14: stars = equipment CAPABILITY level, not a quality rating
-const SERIES={homestead:["Homestead Series","Residential and occasional use","★"],landowner:["Landowner Series","Acreage, farms, ranches and frequent use","★★"],professional:["Professional Series","Commercial and contractor use","★★★"]};
-const STARS=k=>'<span class="stars" aria-label="Capability level '+SERIES[k][2].length+' of 3">'+SERIES[k][2]+'</span>';
+// Capability by JOB, not quality (Rob Dec 16, Hub 731/733): one distinct, equal-weight symbol per series – no stars, no counts.
+const SERIES={homestead:["Homestead Series","Residential and occasional use","home"],landowner:["Landowner Series","Acreage, farms, ranches and frequent use","land"],professional:["Professional Series","Commercial and contractor use","pro"]};
+const ICONS={home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/>',
+ land:'<path d="M2 19 9 8l4 6 2.5-3.5L22 19z"/><path d="m7.4 10.6 1.6 1.4 1.6-1.4"/><circle cx="17.5" cy="6" r="1.8"/>',
+ pro:'<path d="M4 16.5a8 8 0 0 1 16 0"/><path d="M2.5 16.5h19v2.5h-19z"/><path d="M10 8.7V6.2h4v2.5"/><path d="M12 6.2v4"/>'};
+const STARS=k=>'<span class="capi capi-'+k+'" role="img" aria-label="'+E(SERIES[k][0])+' – '+E(SERIES[k][1])+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[SERIES[k][2]]+'</svg></span>';
 // Owner-decided series only (never guessed). Rob Dec 14 17:08: SL-1050K = Professional.
 const SERIES_DECIDED={"skid-sl1050k":"professional","skid-ysrt14":"homestead","skid-mrt14":"homestead","skid-drxd14":"homestead","skid-ll1200":"landowner"};   // Rob Dec 14 17:08 + 19:16
 const STATES={   // short card labels (Rob 17:44); full wording stays on the product page
@@ -162,7 +165,7 @@ function drawShow(){ const box=$("cat-grid"); if(!box) return;
    '<label><span>Series</span><select data-f="series">'+opt("all","All series",f.series)+Object.entries(SERIES).map(([k,v])=>opt(k,v[2]+" "+v[0].replace(" Series","")+" ("+cnt("series",k)+")",f.series)).join("")+'</select></label>'+
    '<label><span>Availability</span><select data-f="state">'+opt("all","Any",f.state)+["available_now","arriving","special_order","upcoming_sourcing"].map(k=>opt(k,STATES[k].lab+" ("+cnt("state",k)+")",f.state)).join("")+'</select></label>'+
    '<label><span>Sort</span><select data-f="sort">'+opt("rec","Recommended",f.sort)+opt("plh","Price: low to high",f.sort)+opt("phl","Price: high to low",f.sort)+opt("name","Name",f.sort)+'</select></label>';
-  const ss=$("cat-series"); if(ss) ss.innerHTML=Object.entries(SERIES).map(([k,v])=>'<button type="button" class="sbox ser-'+k+'" data-sser="'+k+'" aria-pressed="'+(f.series===k)+'"><span class="sb-st">'+STARS(k)+'</span><b>'+E(v[0].replace(" Series",""))+'</b><span class="sb-d">'+E(v[1])+'</span><span class="sb-n">'+cnt("series",k)+' products</span></button>').join("")+'<p class="sb-note">Stars show capability, not quality.</p>';
+  const ss=$("cat-series"); if(ss) ss.innerHTML=Object.entries(SERIES).map(([k,v])=>'<button type="button" class="sbox ser-'+k+'" data-sser="'+k+'" aria-pressed="'+(f.series===k)+'"><span class="sb-st">'+STARS(k)+'</span><b>'+E(v[0].replace(" Series",""))+'</b><span class="sb-d">'+E(v[1])+'</span><span class="sb-n">'+cnt("series",k)+' products</span></button>').join("")+'<p class="sb-note">Choose by job and capability, not quality. Every machine meets the same SCE safety and quality standard.</p>';
   const list=MODELS.filter(m=>pass(m)).sort(sortFn), act=["cat","series","state"].filter(k=>f[k]!=="all").length;
   box.innerHTML=list.length?list.map(cardHtml).join(""):'<p class="cempty">Nothing matches these filters yet. <button type="button" class="cact" data-act="notify" data-m="">Tell us what you need</button></p>';
   $("cat-n").innerHTML=list.length+(list.length===1?" product":" products")+(act?' · <button type="button" class="lnk" data-reset="1">Clear filters</button>':'');
