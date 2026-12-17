@@ -16,7 +16,7 @@ subprocess.run([sys.executable, os.path.join(ROOT, "tools/build_preview_feed.py"
 h = open(os.path.join(OUT, "index.html")).read().replace("<head>", '<head><script src="preview-live.js"></script>', 1)
 h = h.replace("<body", '<body><div class="sbx">SANDBOX TEST SITE</div><span hidden', 1).replace('<span hidden>', '<span hidden></span>', 1) if False else h
 open(os.path.join(OUT, "index.html"), "w").write(h)
-js = open(os.path.join(OUT, "preview-live.js")).read().replace("https://rpm2050.github.io/sce-feed/feed.json", "/rpm/feed.json")
+js = open(os.path.join(OUT, "preview-live.js")).read().replace("https://raw.githubusercontent.com/RPM2050/sce-feed/main/feed.json", "/rpm/feed.json").replace("https://sce406.com/feed.json", "/rpm/none.json")
 open(os.path.join(OUT, "preview-live.js"), "w").write(js)
 os.makedirs(os.path.join(OUT, "rpm"))
 live = json.loads(json.dumps(main))

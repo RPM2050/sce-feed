@@ -6,7 +6,7 @@
    If RPM's feed can't be read, the baked copy is used and a note says so. Read-only: nothing is written anywhere. */
 (function () {
   "use strict";
-  var LIVE = "https://rpm2050.github.io/sce-feed/feed.json";
+  var LIVE = ["https://raw.githubusercontent.com/RPM2050/sce-feed/main/feed.json", "https://sce406.com/feed.json"];   // RPM's published feed (main), then the live site copy
   var of = window.fetch.bind(window), cache = null;
   function merge(baked, live) {
     if (Array.isArray(live.catalog) && live.catalog.length) { live.catalogSource = "rpm"; return live; }
@@ -31,7 +31,7 @@
     if (cache) return cache;
     cache = Promise.all([
       of("feed.json", { cache: "no-store" }).then(function (r) { return r.json(); }),
-      of(LIVE + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return null; })
+      LIVE.reduce(function (p, u) { return p.then(function (got) { return got || of(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return null; }); }); }, Promise.resolve(null))
     ]).then(function (a) {
       var d = a[1] ? merge(a[0], a[1]) : a[0];
       window.scePreviewSource = a[1] ? ("RPM live feed " + (a[1].generated || "")) : "copy baked at deploy (RPM feed not reachable)";
@@ -41,7 +41,7 @@
   }
   window.fetch = function (u, o) {
     var s = typeof u === "string" ? u : (u && u.url) || "";
-    if (/(^|\/)feed\.json(\?|$)/.test(s) && s.indexOf("rpm2050.github.io") < 0) {
+    if (/(^|\/)feed\.json(\?|$)/.test(s) && !/raw\.githubusercontent\.com|sce406\.com/.test(s)) {
       return load().then(function (d) { return new Response(JSON.stringify(d), { status: 200, headers: { "Content-Type": "application/json" } }); });
     }
     return of(u, o);
