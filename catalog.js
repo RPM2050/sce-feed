@@ -191,7 +191,7 @@ function capCompare(m){ if(!MACHINE.has(m.category)) return "";
   const rows=Object.keys(SERIES).map(k=>{ const ms=peers.filter(x=>x.series===k).sort(sortFn); if(!ms.length) return "";
     return '<tr><th scope="row">'+STARS(k)+' <b>'+E(SERIES[k][0].replace(" Series",""))+'</b><span>'+E(SERIES[k][1])+'</span></th><td>'+ms.map(x=>'<a href="#model/'+E(x.modelId)+'"'+(x.modelId===m.modelId?' aria-current="page"':'')+'>'+E(shortTitle(x))+'</a> <span class="cst '+(STATES[x.availability.state]||STATES.notify).cls+'">'+E((STATES[x.availability.state]||STATES.notify).lab)+'</span>'+(typeof x.price==="number"?' <span class="cpx">'+$$(x.price)+'</span>':'')).join("<br>")+'</td></tr>'; }).join("");
   const other=peers.filter(x=>!x.series).length;
-  return rows?'<h2>Compare by job</h2><p class="cmu">Same safety and quality standard across every series – pick the series that fits the work.</p><table class="capcmp"><tbody>'+rows+'</tbody></table>'+(other?'<p class="cfine">'+other+' more '+E((CATNAME[m.category]||"").toLowerCase())+' not yet assigned to a series. <a href="#showroom" data-setcat="'+E(m.category)+'">See all</a></p>':''):""; }
+  return rows?'<h2>Compare by job</h2><p class="cmu">Same safety and quality standard across every series – pick the series that fits the work.</p><table class="capcmp"><tbody>'+rows+'</tbody></table>'+(other?'<p class="cfine">'+other+' more '+E((CATNAME[m.category]||"").toLowerCase())+' not yet assigned to a series. <a href="#cat/'+E(m.category)+'">See all</a></p>':''):""; }
 
 /* ---------- model page ---------- */
 function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model");
@@ -203,7 +203,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
     special_order:"Ordered for you from a verified supplier. Lead times are estimates until confirmed with the supplier.",
     upcoming_sourcing:"We've found this model at an upcoming auction, but it is not secured yet. Registering interest is free and nonbinding – there is no deposit and no delivery commitment. We'll contact you if we secure one.",
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
-  box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a><span aria-hidden="true">/</span><a href="#showroom" data-setcat="'+E(m.category)+'">'+E(CATNAME[m.category]||"")+'</a></p>'+
+  box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a><span aria-hidden="true">/</span><a href="#cat/'+E(m.category)+'">'+E(CATNAME[m.category]||"")+'</a></p>'+
    '<div class="mgrid"><div class="mph">'+modelPic(m,1).replace('<span class="xmp">Example photo</span>','')+(photoTag(m)?'<span class="ptag">'+E(photoTag(m))+'</span>':'')+'</div><div class="minfo">'+seriesBadge(m)+'<h1>'+E(m.name)+'</h1>'+(m.maker?'<p class="ccat">'+E(m.maker)+'</p>':'')+(m.subtitle?'<p class="ccat">'+E(m.subtitle)+'</p>':'')+(keySpec(m)?'<p class="cks big">'+E(keySpec(m))+'</p>':'')+
    '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(note)+'</p></div><div class="crow big">'+priceHtml(m)+(m.availability.state==="available_now"&&m.inStock.length>1?'<span class="cqty">'+m.inStock.length+' in stock</span>':'')+'</div><div class="macts">'+actions(m)+'</div>'+
    '<p class="clinks"><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+cmp.includes(m.modelId)+'"'+(cmp.length>=3&&!cmp.includes(m.modelId)?' disabled':'')+'>'+(cmp.includes(m.modelId)?'Comparing ✓ (tap to remove)':'Add to compare')+'</button></p>'+
@@ -319,12 +319,15 @@ function route(){ const h=decodeURIComponent(location.hash||""), v=$("catv"); if
   if(!mine(h)){ v.hidden=true; document.body.classList.remove("sce-buy"); return; }
   ["home","prod","shopv"].forEach(x=>{ const el=$(x); if(el) el.hidden=true; }); v.hidden=false;
   document.querySelectorAll("#bnav a").forEach(a=>a.setAttribute("aria-current",String(a.dataset.v==="shop")));
-  const oc=h.match(/^#cat\/(.+)$/); if(h==="#shop"||oc){ f.cat=oc?(OLDCAT[oc[1]]||"all"):"all"; f.series=f.state="all"; history.replaceState(null,"","#showroom"); }
+  const oc=h.match(/^#cat\/(.+)$/);
+  if(oc&&CATNAME[oc[1]]){ f.cat=oc[1]; }                                   // shareable category page (Rob Dec 17 #2) – back button works
+  else if(h==="#shop"||oc){ f.cat=oc?(OLDCAT[oc[1]]||"all"):"all"; f.series=f.state="all"; history.replaceState(null,"",f.cat==="all"?"#showroom":"#cat/"+f.cat); }
+  else if(h==="#showroom") f.cat="all";
   const mm=h.match(/^#model\/(.+)$/), cc=h.match(/^#compare\/(.+)$/), bb=h.match(/^#buy\/(.+)$/);
   document.body.classList.toggle("sce-buy",!!bb);
   $("cat-show").hidden=!!(mm||cc||bb); $("cat-model").hidden=!(mm||cc||bb); drawCmpBar();
   if(!ready){ ($("cat-grid")||{}).innerHTML='<p class="cempty">Loading…</p>'; return; }
-  if(bb) buyPage(bb[1]); else if(mm) modelPage(mm[1]); else if(cc) comparePage(cc[1].split(",")); else { drawShow(); try{ document.title="Showroom – Sweeney Creek Equipment"; }catch(e){} }
+  if(bb) buyPage(bb[1]); else if(mm) modelPage(mm[1]); else if(cc) comparePage(cc[1].split(",")); else { drawShow(); try{ document.title=(f.cat!=="all"?CATNAME[f.cat]+" – ":"")+"Showroom – Sweeney Creek Equipment"; }catch(e){} const hh=document.querySelector("#cat-show h1"); if(hh) hh.textContent=f.cat!=="all"?CATNAME[f.cat]:"Find the right machine"; }
   window.scrollTo(0,0); }
 window.addEventListener("hashchange",()=>setTimeout(route,0));
 // The page's own router may run later (e.g. after its feed loads) and re-show home; keep the showroom on top for its routes.
@@ -337,10 +340,11 @@ document.addEventListener("click",ev=>{ const t=ev.target.closest("[data-act],[d
   else if(t.dataset.tcmp){ const id=t.dataset.tcmp; cmp=cmp.includes(id)?cmp.filter(x=>x!==id):cmp.concat(id).slice(0,3); cmpSave();
     if($("cat-show").hidden){ drawCmpBar(); const mt=location.hash.match(/^#model\/(.+)$/); if(mt) modelPage(decodeURIComponent(mt[1])); } else drawShow(); }
   else if(t.dataset.sser){ f.series=f.series===t.dataset.sser?"all":t.dataset.sser; drawShow(); }
-  else if(t.dataset.tcat){ f.cat=f.cat===t.dataset.tcat?"all":t.dataset.tcat; drawShow(); const g=$("cat-filters"); if(g) g.scrollIntoView({block:"start"}); }
-  else if(t.dataset.reset){ f.cat=f.series=f.state=f.fuel=f.max="all"; drawShow(); }
+  else if(t.dataset.tcat){ const k=f.cat===t.dataset.tcat?"all":t.dataset.tcat; location.hash=k==="all"?"#showroom":"#cat/"+k; setTimeout(()=>{ const g=$("cat-filters"); if(g&&k!=="all") g.scrollIntoView({block:"start"}); },60); }
+  else if(t.dataset.reset){ f.cat=f.series=f.state=f.fuel=f.max="all"; if(location.hash!=="#showroom") history.replaceState(null,"","#showroom"); const hh=document.querySelector("#cat-show h1"); if(hh) hh.textContent="Find the right machine"; drawShow(); }
   else if(t.dataset.setcat){ f.cat=t.dataset.setcat; } });
-document.addEventListener("change",ev=>{ const c=ev.target.closest("[data-f]"); if(!c||!$("catv")||$("catv").hidden) return; f[c.dataset.f]=c.value; drawShow(); });
+document.addEventListener("change",ev=>{ const c=ev.target.closest("[data-f]"); if(!c||!$("catv")||$("catv").hidden) return; f[c.dataset.f]=c.value;
+  if(c.dataset.f==="cat"){ history.replaceState(null,"",c.value==="all"?"#showroom":"#cat/"+c.value); const hh=document.querySelector("#cat-show h1"); if(hh) hh.textContent=c.value!=="all"?CATNAME[c.value]:"Find the right machine"; } drawShow(); });
 
 /* ---------- data ---------- */
 const q=new URLSearchParams(location.search), src=q.get("catalog")==="mock"?"tests/catalog-mock.json":"feed.json";
