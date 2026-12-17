@@ -20,7 +20,7 @@ with sync_playwright() as p:
     st=pg.evaluate("[...new Set(window.sceCatalog.map(m=>m.availability.state))].sort().join()")
     ok(tag+"all four states + notify present",st=="arriving,available_now,notify,special_order,upcoming_sourcing",st)
     pg.select_option("select[data-f=state]","upcoming_sourcing"); pg.wait_for_timeout(200)
-    txt=pg.inner_text("#cat-grid"); ok(tag+"state filter works",pg.evaluate("[...document.querySelectorAll('#cat-grid .cst')].every(e=>e.textContent==='We can source')"))
+    txt=pg.inner_text("#cat-grid"); ok(tag+"state filter works",pg.evaluate("[...document.querySelectorAll('#cat-grid .cst')].every(e=>e.textContent==='Request availability')"))
     ok(tag+"unapproved price hidden on unsecured lot","$9,999" not in txt)
     pg.select_option("select[data-f=state]","all"); pg.select_option("select[data-f=series]","professional"); pg.wait_for_timeout(200)
     ok(tag+"series filter",pg.evaluate("[...document.querySelectorAll('#cat-grid .cser')].every(e=>e.textContent.trim()==='Professional'&&e.querySelector('.capi-professional'))&&document.querySelectorAll('#cat-grid .ccard').length>0"))

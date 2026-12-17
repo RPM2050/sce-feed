@@ -160,3 +160,14 @@
 .cpick{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#12382b;color:#fff;font:600 13.5px var(--disp,system-ui)}
 .cpick span::before{content:"✓ ";color:#ffb37a}
 .csync{color:#5a665f;font-size:13px}
+
+/* Category tiles – image-first browsing (Hub 731) */
+.ctiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin:18px 0 22px}
+.ctile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff;border:1.5px solid #dbe3e8;border-radius:14px;padding:0 0 12px;overflow:hidden;cursor:pointer;font:inherit;color:#1d2a33;box-shadow:0 1px 3px rgba(29,42,51,.12)}
+.ctile:hover{border-color:#1d2a33}.ctile.on{border-color:#ff6d01;box-shadow:0 0 0 2px #ff6d01}
+.ctile:focus-visible{outline:3px solid #1d2a33;outline-offset:2px}
+.ctph{display:block;width:100%;aspect-ratio:4/3;background:#eef2f5;margin-bottom:8px;position:relative;overflow:hidden}
+.ctph img{width:100%;height:100%;object-fit:cover;display:block}.ctph .noph{position:absolute;inset:0}
+.ctile b{padding:0 12px;font-size:16px;line-height:1.2}.ctile span{padding:0 12px;font-size:13px;color:#56646e}.ctile .ctfrom{font-weight:700;color:#1d2a33}
+.cx2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media (max-width:520px){.ctiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ctile b{font-size:14.5px}.ctile span{font-size:12px}}
