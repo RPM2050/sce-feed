@@ -203,7 +203,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
   const units=m.inStock.length?'<div class="cunits"><h2>In stock in Florence</h2><ul>'+m.inStock.map(n=>'<li><a href="#item/'+E(n)+'">Item '+E(n)+'</a></li>').join("")+'</ul></div>':'';
   const compat=(m.compatibleWith||[]).map(x=>MODELS.find(y=>y.modelId===x)).filter(Boolean);
   const note={available_now:"Ready now at our Florence, Montana location.",arriving:"This equipment is secured and on its way. Request a reservation and we'll confirm the details with you personally.",
-    special_order:"Ordered for you from a verified supplier. Lead times are estimates until confirmed with the supplier.",
+    special_order:"Ordered for you from our supplier. Before anything is ordered we confirm with you the exact model, engine, options and delivered price; the lead time is an estimate until the supplier confirms it. Nothing is charged online.",
     upcoming_sourcing:"We've found this model at an upcoming auction, but it is not secured yet. Registering interest is free and nonbinding – there is no deposit and no delivery commitment. We'll contact you if we secure one.",
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
   box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a><span aria-hidden="true">/</span><a href="#cat/'+E(m.category)+'">'+E(CATNAME[m.category]||"")+'</a></p>'+
