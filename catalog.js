@@ -123,6 +123,9 @@ function avText(m){ const a=m.availability||{}, s=a.state;
 function fmtDate(iso){ const d=new Date(iso+"T12:00:00"); return isNaN(d)?E(iso):d.toLocaleDateString("en-US",{month:"long",day:"numeric"}); }
 function priceHtml(m){ if(typeof m.price!=="number") return '<span class="cmu">Price on request</span>';
   return '<span class="cpr">'+(m.availability.state==="available_now"&&m.inStock.length>1?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''); }
+/* RPM inventory[].tier (Eng 01 C-0306): Rob sets it per item; absent = render nothing */
+window.sceTier=function(t,small){ const k=String(t||"").trim().toLowerCase(); if(!SERIES[k]) return "";
+  return small?'<p class="cser ser-'+k+'">'+STARS(k)+' '+E(SERIES[k][0].replace(" Series",""))+'</p>':'<p class="itier ser-'+k+'">'+STARS(k)+' <b>'+E(SERIES[k][0])+'</b> <span>'+E(SERIES[k][1])+'</span></p>'; };
 function seriesBadge(m){ return m.series&&SERIES[m.series]?'<span class="ser ser-'+m.series+'">'+STARS(m.series)+' '+E(SERIES[m.series][0])+'</span><p class="serdesc">'+E(SERIES[m.series][1])+'</p>':''; }
 
 /* ---------- actions per state ---------- */
@@ -205,11 +208,32 @@ function capCompare(m){ if(!MACHINE.has(m.category)) return "";
   return rows?'<h2>Compare by job</h2><p class="cmu">Same safety and quality standard across every series – pick the series that fits the work.</p><table class="capcmp"><tbody>'+rows+'</tbody></table>'+(other?'<p class="cfine">'+other+' more '+E((CATNAME[m.category]||"").toLowerCase())+' not yet assigned to a series. <a href="#cat/'+E(m.category)+'">See all</a></p>':''):""; }
 
 /* ---------- model page ---------- */
+/* ---------- attachments that fit a machine (Rob Dec 17): customers see ONLY Rob-approved pairs from RPM
+   (machine.attachments[] and/or attachment.compatibleWith[] – either side, read both ways). Category-based
+   suggestions are shown to the owner on the TEST site only (window.SCE_OWNER), labelled "fit not confirmed". ---------- */
+const isAtt=m=>/attachments$/.test(m.category||"");
+const FITCAT={"mini-skid-steers":["skid-attachments"],"mini-excavators":["ex-attachments"],"skid-attachments":["mini-skid-steers"],"ex-attachments":["mini-excavators"]};
+function fitPartners(m){ const ids=new Set((m.attachments||[]).concat(m.compatibleWith||[]));
+  MODELS.forEach(x=>{ if((x.attachments||[]).includes(m.modelId)||(x.compatibleWith||[]).includes(m.modelId)) ids.add(x.modelId); });
+  ids.delete(m.modelId); return [...ids].map(id=>MODELS.find(y=>y.modelId===id)).filter(x=>x&&isAtt(x)!==isAtt(m)); }
+function fitCandidates(m,have){ const cats=FITCAT[m.category]||[], got=new Set(have.map(x=>x.modelId)), rank=x=>(x.availability.state==="available_now"?0:x.availability.state==="notify"?2:1)+(x.photos&&x.photos[0]?0:.5);
+  return MODELS.filter(x=>cats.includes(x.category)&&!got.has(x.modelId)).sort((a,b)=>rank(a)-rank(b)||String(a.name).localeCompare(b.name)); }
+function fitRow(x,owner){ const st=STATES[x.availability.state]||STATES.notify, inC=CART.some(l=>l.id===x.modelId), can=x.availability.state!=="notify";
+  return '<li class="fitr"><a class="fitph" href="#model/'+E(x.modelId)+'">'+modelPic(x).replace(/<span class="xmp">[^<]*<\/span>/,'')+'</a><div class="fitb"><a href="#model/'+E(x.modelId)+'"><b>'+E(shortTitle(x))+'</b></a>'+
+   '<span class="fitm"><span class="cst '+st.cls+'">'+E(st.lab)+'</span> '+(typeof x.price==="number"?'<span class="cpx">'+$$(x.price)+'</span>':'<span class="cmu">Price on request</span>')+'</span></div>'+
+   (owner?'':can?'<button type="button" class="fitadd'+(inC?' done':'')+'" data-act="fitadd" data-m="'+E(x.modelId)+'"'+(inC?' aria-pressed="true"':'')+'>'+(inC?'Added ✓':'Add to request')+'</button>':'<a class="fitadd alt" href="#model/'+E(x.modelId)+'">Ask</a>')+'</li>'; }
+function fitsHtml(m){ const have=fitPartners(m), att=!isAtt(m);
+  let h=have.length?'<section class="mfits" aria-label="'+(att?'Attachments for this machine':'Machines this fits')+'"><h2>'+(att?'Attachments for this machine':'Fits these machines')+'</h2>'+
+    (att?'<p class="cmu">Add them to the same order request – we confirm fit, options and price with you before anything is ordered.</p>':'')+'<ul class="fitl">'+have.map(x=>fitRow(x)).join("")+'</ul></section>':'';
+  if(window.SCE_OWNER&&FITCAT[m.category]){ const c=fitCandidates(m,have).slice(0,12);
+    h+='<section class="mfits own" aria-label="Owner suggestions"><h2>'+(att?'Suggested attachments':'Suggested machines')+' <span class="fitnc">Fit not confirmed</span></h2>'+
+     '<p class="cmu"><b>Owner · test site only – customers never see this list.</b> Suggested by category only'+(att?' (same machine type; plate, pins and hydraulic flow not checked)':'')+'. Approve the ones that really fit in RPM; approved pairs then appear above for customers.'+
+     (typeof window.SCE_FITLINK==="function"?' '+window.SCE_FITLINK(m):'')+'</p>'+(c.length?'<ul class="fitl">'+c.map(x=>fitRow(x,1)).join("")+'</ul>':'<p class="cmu">No other '+(att?'attachments':'machines')+' of a matching type in the catalog yet.</p>')+'</section>'; }
+  return h; }
 function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model");
   if(!m){ box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a></p><h1>Product not found</h1><p>It may have been removed. <a href="#showroom">Browse the showroom</a>.</p>'; return; }
   const a=m.availability, st=STATES[a.state]||STATES.notify;
   const units=m.inStock.length?'<div class="cunits"><h2>In stock in Florence</h2><ul>'+m.inStock.map(n=>'<li><a href="#item/'+E(n)+'">Item '+E(n)+'</a></li>').join("")+'</ul></div>':'';
-  const compat=(m.compatibleWith||[]).map(x=>MODELS.find(y=>y.modelId===x)).filter(Boolean);
   const note={available_now:"Ready now at our Florence, Montana location.",arriving:"This equipment is secured and on its way. Request a reservation and we'll confirm the details with you personally.",
     special_order:"Ordered for you from our supplier. Before anything is ordered we confirm with you the exact model, engine, options and delivered price; the lead time is an estimate until the supplier confirms it. Nothing is charged online.",
     upcoming_sourcing:"We've found this model at an upcoming auction, but it is not secured yet. Registering interest is free and nonbinding – there is no deposit and no delivery commitment. We'll contact you if we secure one.",
@@ -222,7 +246,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
    (m.description&&m.description.length?'<h2>About this machine</h2>'+m.description.map((x,i)=>i===0&&m.demo?'<p class="mlead">'+E(x)+'</p>':'<p>'+E(x)+'</p>').join(""):"")+
    (m.facts&&m.facts.length?'<h2>Confirmed details</h2><dl class="mfacts">'+m.facts.map(([k,v])=>'<dt>'+E(k)+'</dt><dd>'+E(v)+'</dd>').join("")+'</dl>':"")+
    (a.state==="special_order"?'<h2>How ordering works</h2><ol class="msteps"><li><b>Add it to your order request</b> – no payment, no obligation.</li><li><b>We confirm with you</b> the exact model, engine, options, delivered price and timing.</li><li><b>You decide.</b> Only then do we order it'+(a.leadText?' – estimated '+E(a.leadText):'')+'.</li><li><b>Pick up in Florence</b> or we deliver ($75 within 30 road miles, then $3 a mile up to 100) or quote freight.</li></ol>'+(m.demo?'<p class="cfine">Want to try one first? Our demonstration machine is in Florence, Montana – <button type="button" class="lnk" data-act="demo" data-m="'+E(m.modelId)+'">schedule a demo</button>.</p>':''):"")+
-   units+(typeof window.SCE_EDIT==="function"?window.SCE_EDIT(m):"")+capCompare(m)+(compat.length?'<h2>Fits this machine</h2><div class="mcomp">'+compat.map(cardHtml).join("")+'</div>':'')+'</div></div>';
+   units+(typeof window.SCE_EDIT==="function"?window.SCE_EDIT(m):"")+fitsHtml(m)+capCompare(m)+'</div></div>';
   try{ document.title=m.name+" – Sweeney Creek Equipment"; }catch(e){} }
 
 /* ---------- buy screen (Rob Dec 15 23:10: purchasing separate from the product page, minimal scrolling) ---------- */
@@ -396,6 +420,7 @@ if(typeof window.show==="function"){ const orig=window.show; window.show=functio
 document.addEventListener("click",ev=>{ const t=ev.target.closest("[data-act],[data-tcmp],[data-reset],[data-setcat],[data-sser],[data-tcat],[data-thin]"); if(!t||!$("catv")||$("catv").hidden) return;
   if(t.dataset.act==="order"){ location.hash="#buy/"+t.dataset.m; }
   else if(t.dataset.act==="rqadd"){ cartAdd(t.dataset.m); location.hash="#request"; }
+  else if(t.dataset.act==="fitadd"){ if(!CART.some(l=>l.id===t.dataset.m)) cartAdd(t.dataset.m); t.textContent="Added ✓"; t.classList.add("done"); t.setAttribute("aria-pressed","true"); }
   else if(t.dataset.act){ openForm(t.dataset.act,t.dataset.m); }
   else if(t.dataset.tcmp){ const id=t.dataset.tcmp; cmp=cmp.includes(id)?cmp.filter(x=>x!==id):cmp.concat(id).slice(0,3); cmpSave();
     if($("cat-show").hidden){ drawCmpBar(); const mt=location.hash.match(/^#model\/(.+)$/); if(mt) modelPage(decodeURIComponent(mt[1])); } else drawShow(); }
