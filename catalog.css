@@ -227,3 +227,6 @@
 .fitb b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
 @media (max-width:520px){.fitr{grid-template-columns:56px minmax(0,1fr) auto;gap:8px}.fitph{width:56px;height:44px}.fitadd{padding:8px 12px;font-size:13px}}
 @media (max-width:520px){.fitlong{display:none}}
+
+.cdraft{display:inline-block;margin-left:6px;background:#fff3cd;color:#6b4e00;border:1px dashed #b38600;border-radius:999px;padding:2px 9px;font:700 11px var(--sans,system-ui);letter-spacing:.05em;text-transform:uppercase}
+.cdraft.big{display:block;margin:0 0 8px;border-radius:10px;padding:6px 10px;font-size:12px;text-transform:none;letter-spacing:0}

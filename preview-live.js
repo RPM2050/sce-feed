@@ -9,7 +9,9 @@
   var LIVE = ["https://raw.githubusercontent.com/RPM2050/sce-feed/main/feed.json", "https://sce406.com/feed.json"];   // RPM's published feed (main), then the live site copy
   var of = window.fetch.bind(window), cache = null;
   function merge(baked, live) {
-    if (Array.isArray(live.catalog) && live.catalog.length) { live.catalogSource = "rpm"; return live; }
+    // a full RPM catalog (product records) is used as-is; a fit-only/sparse list never replaces product records (ChatGPT 778)
+    var full = Array.isArray(live.catalog) && live.catalog.length && live.catalog.every(function (m) { return m && m.modelId && m.category && m.availability; });
+    if (full) { live.catalogSource = "rpm"; return live; }
     var inv = {}; (live.inventory || []).forEach(function (i) { if (i.availability === "in_stock") inv[i.item] = i; });
     var so = {}; (live.sourcing || []).forEach(function (f) { if (typeof f.specialOrderPrice === "number") so[f.specialOrderPrice] = 1; });
     var cat = (baked.catalog || []).map(function (m0) {
@@ -27,9 +29,68 @@
     ["inventory", "sourcing", "generated"].forEach(function (k) { if (live[k] !== undefined) out[k] = live[k]; });
     return out;
   }
+  /* ---- TEST data switch (Eng 01 C-0308/C-0309): ?feed=test reads the Catalog Workshop's 'TEST catalog' tab directly (read-only,
+     link-shared hand-off Sheet). Never on sce406.com, never used by the live pull. B4.. = JSON chunks; rev/at come from the JSON. ---- */
+  var SHEET = "1LOVoO4w71L2DGJ0xly3-MYo7CQDzy6oiMWcUyhSLbOs", TAB = "TEST catalog";
+  var qs = (location.search || "").match(/[?&]feed=(test|live)\b/);
+  try { if (qs) sessionStorage.setItem("sce-feed-mode", qs[1]); } catch (e) {}
+  var TESTMODE = (function () { try { return (qs ? qs[1] : sessionStorage.getItem("sce-feed-mode")) === "test"; } catch (e) { return !!qs && qs[1] === "test"; } })();
+  window.sceTestMode = TESTMODE;
+  function csvCol(t) { var out = [], cell = "", q = false, i, c;   // first column of a CSV, quotes and embedded newlines handled
+    for (i = 0; i < t.length; i++) { c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true; else if (c === "\n") { out.push(cell); cell = ""; } else if (c !== "\r") cell += c; }
+    if (cell || t.length) out.push(cell); return out; }
+  window.sceCsvCol = csvCol;
+  var CATMAP = { skid: "mini-skid-steers", excavator: "mini-excavators", cart: "carts" };
+  function normTest(d) {
+    var cat = (d.catalog || []).filter(function (m) { return m && m.modelId && !m.hidden; });
+    var byId = {}; cat.forEach(function (m) { byId[m.modelId] = m; });
+    return cat.map(function (m0) {
+      var m = JSON.parse(JSON.stringify(m0)), c = String(m.category || "").toLowerCase();
+      if (CATMAP[c]) m.category = CATMAP[c];
+      else if (c === "attachment") {   // skid or excavator attachment, from the machines it is approved for
+        var ex = (m.compatibleWith || []).some(function (x) { return byId[x] && /excavator/.test(String(byId[x].category)); });
+        m.category = ex ? "ex-attachments" : "skid-attachments";
+      } else { m.category = "other"; m.categoryPending = true; }
+      if (m.series) m.series = String(m.series).toLowerCase();
+      if (Array.isArray(m.specs)) m.specs = m.specs.map(function (x) { return typeof x === "string" ? x : [x.name, [x.value, x.unit].filter(function (v) { return v != null && v !== ""; }).join(" ")].filter(Boolean).join(": "); });
+      if (!m.availability || !m.availability.state) m.availability = { state: "notify" };
+      if (m.availability.leadText && !m.availability.lead) m.availability.lead = m.availability.leadText;
+      m.inStock = m.inStock || []; m.photos = m.photos || [];
+      m.draft = m.status === "draft";
+      return m;
+    });
+  }
+  function loadTest() {
+    var u = "https://docs.google.com/spreadsheets/d/" + SHEET + "/gviz/tq?tqx=out:csv&headers=0&sheet=" + encodeURIComponent(TAB) + "&range=B4:B2000&t=" + Date.now();
+    return of(u, { cache: "no-store", credentials: "omit" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).then(function (t) {
+      var parts = csvCol(t), js = "";
+      for (var i = 0; i < parts.length && parts[i] !== ""; i++) js += parts[i];
+      if (!js) throw new Error("nothing sent yet");
+      var d = JSON.parse(js);
+      if (!/^sce-feed\/1/.test(String(d.format || "")) || d.test !== true || !Array.isArray(d.catalog)) throw new Error("not a TEST catalog");
+      return d;
+    });
+  }
   function load() {
     if (cache) return cache;
-    cache = Promise.all([
+    if (TESTMODE) {
+      cache = Promise.all([loadBase(), loadTest().catch(function (e) { return { error: e.message || String(e) }; })]).then(function (a) {
+        var base = a[0], t = a[1];
+        if (t.error) { window.sceTestFeed = { error: t.error }; return base; }
+        var out = JSON.parse(JSON.stringify(base)); out.catalog = normTest(t); out.catalogSource = "TEST"; out.testFeed = { rev: t.rev, at: t.at };
+        window.sceTestFeed = { rev: t.rev, at: t.at, n: out.catalog.length };
+        return out;
+      });
+      return cache;
+    }
+    return loadBase();
+  }
+  var baseP = null;
+  function loadBase() {
+    if (baseP) return baseP;
+    baseP = Promise.all([
       of("feed.json", { cache: "no-store" }).then(function (r) { return r.json(); }),
       LIVE.reduce(function (p, u) { return p.then(function (got) { return got || of(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return null; }); }); }, Promise.resolve(null))
     ]).then(function (a) {
@@ -37,7 +98,7 @@
       window.scePreviewSource = a[1] ? ("RPM live feed " + (a[1].generated || "")) : "copy baked at deploy (RPM feed not reachable)";
       return d;
     });
-    return cache;
+    return baseP;
   }
   window.fetch = function (u, o) {
     var s = typeof u === "string" ? u : (u && u.url) || "";
@@ -59,7 +120,12 @@
     load().then(function () {
       var b = document.createElement("div"); b.id = "pvsrc";
       b.setAttribute("style", "background:#1d2a33;color:#e8eef2;font:600 12px/1.4 system-ui;padding:4px 10px;text-align:center");
-      b.textContent = "Test site · products from " + window.scePreviewSource;
+      var tf = window.sceTestFeed, mt = function (x) { try { return new Date(x).toLocaleString("en-US", { timeZone: "America/Denver", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " MT"; } catch (e) { return x; } };
+      if (TESTMODE) {
+        b.setAttribute("style", "background:#ff6d01;color:#1a0d00;font:700 13px/1.4 system-ui;padding:6px 10px;text-align:center");
+        b.innerHTML = tf && !tf.error ? "TEST data – Catalog Workshop rev " + tf.rev + ", sent " + mt(tf.at) + " · drafts, not live · <a href=\"?feed=live\" style=\"color:inherit\">Normal test site</a>"
+          : "TEST data could not be read (" + String(tf && tf.error || "unknown").replace(/[<>&]/g, "") + ") – showing the normal test site · <a href=\"?feed=live\" style=\"color:inherit\">Normal test site</a>";
+      } else b.textContent = "Test site · products from " + window.scePreviewSource;
       var top = document.querySelector(".sbx"); (top && top.parentNode ? top.parentNode.insertBefore(b, top.nextSibling) : document.body.insertBefore(b, document.body.firstChild));
     });
   });
