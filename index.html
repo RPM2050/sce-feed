@@ -982,19 +982,14 @@ function specMissing(c,rows,desc){ const have=rows.map(r=>(r[0]+" "+r[1]).toLowe
    "thumb / coupler":/thumb|coupler|hitch/,"seats":/seat/,"battery":/battery|ah\b/,"top speed":/speed|mph/,"street-legal status":/street|road legal|lsv/,"mileage":/mile/,"drive":/drive|4x|2wd|awd/,"gvwr":/gvwr/,"title":/title/,
    "cutting edge":/edge/,"size":/size|\bx\b|"/,"material":/hdpe|steel|poly|material/,"load rating":/psi|load|rated/};
   return (CORE[c]||[]).filter(k=>{ const re=syn[k.toLowerCase()]; return !(re&&have.some(h=>re.test(h))); }); }
-function relatedHtml(i,c){ const t=(i.title||"")+" "+(i.description||""), me=groups.find(g=>g.items.includes(i));
-  const fitsSkid=/skid/i.test(t), fitsEx=/excavator/i.test(t);
-  let want=[], wantSrc=[];
-  if(c==="Mini Skid Steers"){ want=groups.filter(g=>g.cat==="Attachments"&&/skid/i.test(g.title)); wantSrc=fams.filter(f=>SRC_CAT(f)==="Mini Skid Steers"); }
-  else if(c==="Mini Excavators"){ want=groups.filter(g=>g.cat==="Attachments"&&/excavator/i.test(g.title)); }
-  else if(c==="Attachments"){ want=groups.filter(g=>(fitsSkid&&g.cat==="Mini Skid Steers")||(fitsEx&&g.cat==="Mini Excavators")||(g.cat==="Attachments"&&((fitsSkid&&/skid/i.test(g.title))||(fitsEx&&/excavator/i.test(g.title)))));
-    wantSrc=fams.filter(f=>(fitsSkid&&SRC_CAT(f)==="Mini Skid Steers")); }
-  else { want=groups.filter(g=>g.cat===c); wantSrc=fams.filter(f=>SRC_CAT(f)===c); }
-  want=want.filter(g=>g!==me&&(g.inStock||g.pending)).slice(0,4); wantSrc=wantSrc.filter(f=>FAM_PH[f.family]).slice(0,Math.max(0,4-want.length));   // Rob 11:49: no 'Photos coming' placeholders
-  const ord=c==="Snow Pushers"||/pusher/i.test(t)?ORDER:[];
-  if(!want.length&&!wantSrc.length&&!ord.length) return "";
-  const head=c==="Mini Skid Steers"||c==="Mini Excavators"?"Attachments that go with it":c==="Attachments"?"Machines and attachments it goes with":"More like this";
-  return '<section class="rel"><h2>'+esc(head)+'</h2><p class="muted">In stock in Florence, plus models we can source or order. Ask us to confirm fit for your machine.</p><div class="grid">'+want.map(card).join("")+wantSrc.map(scard).join("")+ord.slice(0,3).map(ocard).join("")+'</div></section>'; }
+function relatedHtml(i,c){ const me=groups.find(g=>g.items.includes(i));
+  // Rob Dec 17 11:41: no category-based attachment guesses. Machines and attachments show ONLY Rob-approved fits (from RPM, via the
+  // catalog), and alternative machines go in their own "Need a more capable machine?" section. Filled by catalog.js once it is ready.
+  if(c==="Mini Skid Steers"||c==="Mini Excavators"||c==="Attachments") return '<div id="rel-fit" data-item="'+esc(i.item)+'"></div>';
+  const t=(i.title||"")+" "+(i.description||""), ord=c==="Snow Pushers"||/pusher/i.test(t)?ORDER:[];
+  const want=groups.filter(g=>g.cat===c&&g!==me&&(g.inStock||g.pending)).slice(0,4);
+  if(!want.length&&!ord.length) return "";
+  return '<section class="rel"><h2>More like this</h2><div class="grid">'+want.map(card).join("")+ord.slice(0,3).map(ocard).join("")+'</div></section>'; }
 /* ===== Pickup, shipping and delivery (Hub G-SCE-PARCEL-1214 / G-SCE-DELIVERY-1214 / G-SCE-CART-DELIVERY-1214, Rob Dec 14) =====
    Florence pickup for everything. Machines with a selling price strictly above $3,000 (Creekside carts included): delivery by individual quote,
    Montana and surrounding states. Verified small parcels up to $500 per item: shipping calculated ONLY from RPM-saved package data and rates –
@@ -1043,6 +1038,7 @@ document.addEventListener("submit",e=>{ const f=e.target; if(!f.classList||!f.cl
   const go=f.querySelector(".sf-go"), body=encodeURIComponent(r.msg);
   go.innerHTML='<p class="sf-ok">Your request is ready – it is not sent yet. Tap Send by text or Send by email; your messages or email app opens with it filled in. Press Send there to reach us.</p>'+(CONTACT.text?'<a class="cta" href="sms:'+esc(CONTACT.text)+'?&body='+body+'">Send by text</a>':'')+(CONTACT.email?'<a class="cta alt" href="mailto:'+esc(CONTACT.email)+'?subject='+encodeURIComponent(r.subject)+'&body='+body+'">Send by email</a>':''); });
 function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
+  setTimeout(()=>{ if(window.sceFillRel) window.sceFillRel(); },0);
   if(!i){ setMeta("Item not available – "+SITE,META0);
     box.innerHTML='<div class="crumbs"><a href="#showroom">← All equipment</a></div><h1>That item isn\'t available</h1><p>It may have sold, or the link is out of date. <a href="#shop">Browse current equipment</a>, or ask us to find one.</p><div class="contact">'+contactHtml("Equipment request – Sweeney Creek Equipment")+'</div>'; return; }
   const g=groups.find(x=>x.items.includes(i)), title=dispTitle(i), c=CAT(i), wv=typeof i.was==="number"?i.was:i.retail, sale=typeof wv==="number"&&typeof i.price==="number"&&wv>i.price?wv:null;

@@ -213,3 +213,17 @@
 .mfits.own{border:1.5px dashed #3d6b8a;border-radius:12px;padding:12px;background:#f1f6f9}
 .fitnc{font:700 11px var(--sans,system-ui);letter-spacing:.06em;text-transform:uppercase;background:#fff3cd;color:#6b4e00;border-radius:999px;padding:3px 8px}
 .minfo,.mfits,.fitl,.fitr{min-width:0;max-width:100%}.fitb a{display:block;min-width:0;overflow:hidden}
+
+.cfbtn{display:inline-flex;align-items:center;gap:8px;margin:2px 0 12px;border:1.5px solid #1d2a33;background:#fff;color:#1d2a33;border-radius:999px;padding:9px 16px;min-height:44px;font:700 15px var(--sans,system-ui);cursor:pointer}
+.cfbtn[hidden]{display:none}
+.cfbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.cfbtn .cnum{background:#ff6d01;color:#1a0d00;border-radius:999px;padding:1px 8px;font-size:13px}.cfbtn .cfx{font-size:13px;color:#56646e}
+.cfbtn[aria-expanded="true"]{background:#1d2a33;color:#fff}.cfbtn[aria-expanded="true"] .cfx{color:#c9d5dd}
+.cfbtn:focus-visible{outline:3px solid #ff6d01;outline-offset:2px}
+.cflt[hidden]{display:none!important}
+.cjob{margin:22px 0 6px;border-top:1px solid #dbe3e8;padding-top:12px}.cjob summary{cursor:pointer;font:700 18px var(--disp,system-ui);min-height:44px;display:flex;align-items:center}
+.mcap .cser{margin:0}
+.sstrip[hidden]{display:none!important}
+.fitb b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+@media (max-width:520px){.fitr{grid-template-columns:56px minmax(0,1fr) auto;gap:8px}.fitph{width:56px;height:44px}.fitadd{padding:8px 12px;font-size:13px}}
+@media (max-width:520px){.fitlong{display:none}}

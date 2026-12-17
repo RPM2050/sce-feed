@@ -48,11 +48,6 @@
   };
   // Owner shortcut on the TEST site only: open the matching record in RPM to edit it (RPM is where edits are made; this page only reads).
   var RPM = "https://claude.ai/artifact/QrftBgo3ky6Fg7pzcxjmAQ";
-  window.SCE_OWNER = true;   // owner-only extras (attachment suggestions) – test site only
-  window.SCE_FITLINK = function (m) {
-    var u = (m.inStock || [])[0];
-    return '<a href="' + RPM + (u ? '#inventory?item=' + encodeURIComponent(u) : '#websites') + '" target="_blank" rel="noopener">Open in RPM</a>';
-  };
   window.SCE_EDIT = function (m) {
     var esc = function (x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
     var units = (m.inStock || []).map(function (u) { return '<a href="' + RPM + '#inventory?item=' + encodeURIComponent(u) + '" target="_blank" rel="noopener">Item ' + esc(u) + '</a>'; }).join(" · ");
