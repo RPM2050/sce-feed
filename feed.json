@@ -921,6 +921,17 @@
    "windowDays": 14
   }
  ],
- "generated": "2026-12-17T00:58:45.152Z",
+ "passportModels": {
+  "cart-gc42s": {
+   "rev": 1,
+   "approved": "2026-12-17T20:58:45.733Z",
+   "facts": {},
+   "maintenance": [],
+   "manuals": [],
+   "parts": []
+  }
+ },
+ "passports": [],
+ "generated": "2026-12-17T21:05:18.349Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
