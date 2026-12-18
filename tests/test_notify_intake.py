@@ -65,6 +65,14 @@ with sync_playwright() as pw:
         r = GOT[before] if len(GOT) > before else {}
         t(f"[{W}] arriving-soon notification reached the intake once (product sdlool-gc42s, state arriving)", len(GOT) == before + 1 and r.get("catalogId") == "sdlool-gc42s" and r.get("availabilityState") == "arriving" and r.get("kind") == "Notify-me request")
         t(f"[{W}] no deposit/payment wording in the confirmation", "eposit" not in pg.inner_text("dialog[open]") and "Nothing was charged" in pg.inner_text("dialog[open]"))
+        before = len(GOT)
+        pg.goto(B + "?feed=live#find"); pg.wait_for_timeout(800); pg.evaluate("window.sceFind()"); pg.wait_for_timeout(300)
+        t(f"[{W}] Find a machine form is titled 'Find a machine' (not Notify me)", "Find a machine" in pg.inner_text("dialog[open] h2") and "Notify" not in pg.inner_text("dialog[open] h2"))
+        f = pg.locator("dialog[open] form")
+        if f.locator('[name="w"]').count(): f.locator('[name="w"]').fill("Diesel mini skid, auger")
+        fill_and_send(pg)
+        r = GOT[before] if len(GOT) > before else {}
+        t(f"[{W}] Find request reaches the intake as 'Find-a-machine request'", len(GOT) == before + 1 and r.get("kind") == "Find-a-machine request")
         t(f"[{W}] no page errors", not errs)
         ctx.close()
     b.close()
