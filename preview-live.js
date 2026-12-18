@@ -63,7 +63,9 @@
       if (a.state === "available_now" && m.inStock && !m.inStock.length && !(a.quantity > 0)) m.availability = a = { state: "notify" };
       if (a.state === "available_now" && Array.isArray(m.units)) a.quantity = m.inStock.length;   // never more than the Listed units we can link
       if (a.state === "upcoming_sourcing" && a.incoming > 0) { a.state = "arriving"; }            // units awaiting pickup: Coming soon, no add-to-request
-      if (["pending", "sold", "not_for_sale", "unavailable", "kept", "missing"].indexOf(a.state) >= 0) { m.availability = a = { state: "notify" }; m.unavailable = true; m.price = null; }
+      var FIN = { sold: "Sold", discontinued: "Discontinued", parts_only: "Parts & service only" };   // Eng 01 C-0318: shown, no price/quote/request
+      if (FIN[a.state]) { m.unavailLabel = FIN[a.state]; m.finalState = a.state; }
+      if (["pending", "sold", "not_for_sale", "unavailable", "kept", "missing", "discontinued", "parts_only"].indexOf(a.state) >= 0) { m.availability = a = { state: "notify" }; m.unavailable = true; m.price = null; m.retail = null; delete m.order; m.inStock = []; }
       if (typeof m.price !== "number" && typeof m.priceFrom === "number") { m.price = m.priceFrom; m.fromPrice = true; }
       m.inStock = m.inStock || []; m.photos = m.photos || [];
       m.draft = m.status === "draft";

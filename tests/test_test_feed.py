@@ -33,6 +33,10 @@ def send(rev, attach):
                    {"unit": "26-168", "state": "awaiting_pickup", "available": False}, {"unit": "26-999", "state": "kept", "available": False}]},
         {"modelId": "old-bucket", "name": "Sold bucket", "category": "attachment", "availability": {"state": "sold"}, "price": 300, "compatibleWith": ["sdlool-1050k-skid"]},
         {"modelId": "future-36c", "name": "Future 36C", "category": "", "status": "draft", "availability": {"state": "notify"}},
+        {"modelId": "cfg-kj27-skid", "name": "CFG KJ27 skid", "category": "skid", "series": "Professional", "status": "approved", "availability": {"state": "special_order"}, "order": {"mode": "quote", "deposit": None}},
+        {"modelId": "sold-skid", "name": "Sold Skid X1", "category": "skid", "status": "approved", "availability": {"state": "sold", "quantity": 0}},
+        {"modelId": "disc-skid", "name": "Discontinued Skid X2", "category": "skid", "status": "approved", "availability": {"state": "discontinued", "quantity": 0}},
+        {"modelId": "parts-skid", "name": "Parts Skid X3", "category": "skid", "status": "approved", "availability": {"state": "parts_only", "quantity": 0}},
         {"modelId": "hidden-one", "name": "Hidden model", "category": "skid", "hidden": True, "availability": {"state": "notify"}},
         {"modelId": "att-pallet-forks", "name": "Pallet forks", "category": "attachment", "status": "approved", "price": 400,
          "availability": {"state": "available_now", "quantity": 3}, "units": [{"unit": u, "state": "sale_ready", "available": True} for u in ("26-033", "26-034", "26-035")],
@@ -70,8 +74,13 @@ with sync_playwright() as pw:
         t(f"[{W}] representative photo labelled as not the exact machine", "Representative image – not the exact machine" in mp)
         t(f"[{W}] 1050K approved attachment shown (Pallet forks)", "Attachments for this machine" in mp and "Pallet forks" in mp)
         t(f"[{W}] unverified specs stay hidden ('being verified')", "Kubota D722" not in mp and "being verified" in mp)
-        t(f"[{W}] sold attachment: 'Not currently available', no add, no price", "Sold bucket" in mp and pg.locator('#cat-model .fitr:has-text("Sold bucket") [data-act=fitadd]').count() == 0 and "Not currently available" in pg.inner_text('#cat-model .fitr:has-text("Sold bucket")') and "$300" not in mp)
+        t(f"[{W}] sold attachment: 'Not currently available', no add, no price", "Sold bucket" in mp and pg.locator('#cat-model .fitr:has-text("Sold bucket") [data-act=fitadd]').count() == 0 and "Sold" in pg.inner_text('#cat-model .fitr:has-text("Sold bucket") .cst') and "$300" not in mp)
         t(f"[{W}] pallet forks grouped: one row, $400, Add offered", pg.locator('#cat-model .fitr:has-text("Pallet forks")').count() == 1 and "$400" in pg.inner_text('#cat-model .fitr:has-text("Pallet forks")') and pg.locator('#cat-model .fitr:has-text("Pallet forks") [data-act=fitadd]').count() == 1)
+        pg.goto(U + "?feed=test#model/cfg-kj27-skid"); pg.wait_for_timeout(600); kp = pg.inner_text("#cat-model")
+        t(f"[{W}] deposit null: 'Deposit confirmed in your quote', Request a quote", "Deposit confirmed in your quote" in kp and "Request a quote" in kp)
+        for mid, lab in (("sold-skid", "Sold"), ("disc-skid", "Discontinued"), ("parts-skid", "Parts & service only")):
+            pg.goto(U + "?feed=test#model/" + mid); pg.wait_for_timeout(500); tx = pg.inner_text("#cat-model")
+            t(f"[{W}] {mid}: label '{lab}', no price, no quote, no add-to-request", lab in tx and "$" not in pg.inner_text("#cat-model .minfo .mav") + pg.inner_text("#cat-model .macts") and pg.locator("#cat-model .crow.big").count() == 0 and "Request a quote" not in pg.inner_text("#cat-model .macts") and pg.locator('#cat-model [data-act=rqadd]').count() == 0)
         pg.goto(U + "?feed=test#cat/carts"); pg.wait_for_timeout(600)
         g = pg.inner_text("#cat-grid")
         t(f"[{W}] red GC22S: ONE listing, '2 available · 1 more arriving', $5,000 (kept unit not counted)", g.count("SL-GC22S") == 1 and "2 available · 1 more arriving" in g and "$5,000" in g)

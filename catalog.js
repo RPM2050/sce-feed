@@ -121,7 +121,7 @@ function avText(m){ const a=m.availability||{}, s=a.state;
   if(s==="arriving") return (a.ownerApproved&&a.date)?"Arriving about "+fmtDate(a.date):"Arriving soon · date to be confirmed";
   if(s==="special_order") return "Special order"+(a.leadText?" · estimated "+a.leadText:"");
   if(s==="upcoming_sourcing") return "Request availability · we see this model at auctions regularly; not secured until we confirm with you";
-  return m.unavailable?"Not currently available":"Not currently available – request availability"; }
+  return m.unavailable?(m.unavailLabel||"Not currently available"):"Not currently available – request availability"; }
 /* quantity: grouped TEST listings carry availability.quantity (Listed units) + incoming (awaiting pickup) – E01 C-0313/0314 */
 function qtyHtml(m){ const a=m.availability||{}, q=typeof a.quantity==="number"?a.quantity:null, inc=a.incoming>0?a.incoming:0;
   const parts=[]; if(a.state==="available_now"){ const n=q!=null?q:m.inStock.length; if(q!=null||n>1) parts.push(n+(q!=null?' available':' in stock')); }
@@ -140,6 +140,7 @@ function seriesBadge(m){ return m.series&&SERIES[m.series]?'<span class="ser ser
 function primary(m){ const s=m.availability.state;
   if(s==="available_now") return typeof m.price==="number"&&m.category!=="trucks"?["order","Buy"]:["quote","Request a quote"];
   if(s==="arriving") return ["reserve","Reserve this machine"];
+  if(m.finalState) return ["quote","Ask a question"];   // sold / discontinued / parts & service only: no quote, no request, no price
   if(m.order&&m.order.mode==="quote"&&(s==="special_order"||s==="upcoming_sourcing")) return ["rqadd","Request a quote"];   // Workshop order mode
   if(s==="special_order") return ["rqadd","Add to order request"];   // Rob Dec 17: request cart, no payment
   if(s==="upcoming_sourcing") return ["interest","Request this machine"];
@@ -154,7 +155,7 @@ function actions(m){ const s=m.availability.state, a=[], mach=MACHINE.has(m.cate
   if(s==="special_order") a.push(btn("quote","Ask a question"));
   if(s==="upcoming_sourcing") a.push(btn("rqadd","Add to request"));
   if(m.demo) a.push(btn("demo","Schedule a demo"));
-  if(mach&&pk!=="order") a.push(btn("freight","Freight quote"));
+  if(mach&&pk!=="order"&&!m.finalState) a.push(btn("freight","Freight quote"));
   return a.join(""); }
 
 /* ---------- showroom ---------- */
@@ -167,7 +168,7 @@ function cardHtml(m){ const st=STATES[m.availability.state]||STATES.notify, on=c
   const qty=qtyHtml(m);
   const price=typeof m.price==="number"?'<span class="cpr">'+(qty?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''):'<span class="cmu">Price on request</span>';
   return '<article class="ccard'+(on?' sel':'')+'"><a class="cph" href="#model/'+E(m.modelId)+'" tabindex="-1" aria-hidden="true">'+modelPic(m).replace('<span class="xmp">Example photo</span>','')+(tag?'<span class="ptag">'+E(tag)+'</span>':'')+'</a>'+
-   '<div class="cbd"><div class="ctop"><span class="cst '+st.cls+'">'+E(m.unavailable?'Not currently available':st.lab)+'</span>'+qty+(m.draft?'<span class="cdraft">Draft</span>':'')+'</div>'+(m.series&&SERIES[m.series]?'<p class="cser ser-'+m.series+'">'+STARS(m.series)+' '+E(SERIES[m.series][0].replace(" Series",""))+'</p>':'')+
+   '<div class="cbd"><div class="ctop"><span class="cst '+st.cls+'">'+E(m.unavailable?(m.unavailLabel||'Not currently available'):st.lab)+'</span>'+qty+(m.draft?'<span class="cdraft">Draft</span>':'')+'</div>'+(m.series&&SERIES[m.series]?'<p class="cser ser-'+m.series+'">'+STARS(m.series)+' '+E(SERIES[m.series][0].replace(" Series",""))+'</p>':'')+
    '<h3><a href="#model/'+E(m.modelId)+'">'+E(shortTitle(m))+'</a></h3>'+(ks&&ks.trim()?'<p class="cks">'+E(ks)+'</p>':'')+(m.specsPending?'<p class="cks miss">Specs being verified</p>':(ks&&ks.trim()?'':'<p class="cks miss">Specs coming</p>'))+
    '<div class="crow">'+price+'</div><button type="button" class="cact prim cbtn" data-act="'+pk+'" data-m="'+E(m.modelId)+'">'+pl+'</button>'+
    '<p class="clinks"><a href="#model/'+E(m.modelId)+'">View specs</a><span aria-hidden="true">·</span><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+on+'"'+(cmp.length>=3&&!on?' disabled':'')+'>'+(on?'Comparing ✓':'Compare')+'</button></p></div></article>'; }
@@ -231,7 +232,7 @@ function fitPartners(m){ const ids=new Set((m.attachments||[]).concat(m.compatib
   ids.delete(m.modelId); return [...ids].map(id=>MODELS.find(y=>y.modelId===id)).filter(x=>x&&isAtt(x)!==isAtt(m)); }
 function fitRow(x,owner){ const st=STATES[x.availability.state]||STATES.notify, inC=CART.some(l=>l.id===x.modelId), can=["available_now","special_order","upcoming_sourcing"].includes(x.availability.state)&&!(x.availability.state==="available_now"&&x.availability.quantity===0);
   return '<li class="fitr"><a class="fitph" href="#model/'+E(x.modelId)+'">'+modelPic(x).replace(/<span class="xmp">[^<]*<\/span>/,'')+'</a><div class="fitb"><a href="#model/'+E(x.modelId)+'"><b>'+E(shortTitle(x))+'</b></a>'+
-   '<span class="fitm"><span class="cst '+st.cls+'">'+E(x.unavailable?'Not currently available':st.lab)+'</span> '+(typeof x.price==="number"?'<span class="cpx">'+$$(x.price)+'</span>':'<span class="cmu">Price on request</span>')+'</span></div>'+
+   '<span class="fitm"><span class="cst '+st.cls+'">'+E(x.unavailable?(x.unavailLabel||'Not currently available'):st.lab)+'</span> '+(typeof x.price==="number"?'<span class="cpx">'+$$(x.price)+'</span>':'<span class="cmu">Price on request</span>')+'</span></div>'+
    (owner?'':can?'<button type="button" class="fitadd'+(inC?' done':'')+'" data-act="fitadd" data-m="'+E(x.modelId)+'"'+(inC?' aria-pressed="true"':'')+'>'+(inC?'Added ✓':'Add<span class="fitlong"> to request</span>')+'</button>':'<a class="fitadd alt" href="#model/'+E(x.modelId)+'">Ask</a>')+'</li>'; }
 function fitsHtml(m){ const have=fitPartners(m), att=!isAtt(m);
   let h=have.length?'<section class="mfits" aria-label="'+(att?'Attachments for this machine':'Machines this fits')+'"><h2>'+(att?'Attachments for this machine':'Fits these machines')+'</h2>'+
@@ -252,11 +253,11 @@ window.sceFillRel=function(){ const box=$("rel-fit"); if(!box||!ready) return; c
   box.innerHTML=mid?window.sceFitsFor(mid)+window.sceMoreCapable(mid):""; };
 /* Catalog Workshop order mode (Eng 01: catalog[].order = {mode:"quote", deposit:{percent}|{amount}|null}) – sourced-to-order products:
    Request a Quote -> we confirm the quote -> deposit -> we source & deliver. Information only: no deposit or payment is taken online. */
-function depText(d){ if(!d) return "a deposit, set in your quote"; if(typeof d.amount==="number"&&d.amount>0) return "a "+$$(d.amount)+" deposit"; if(typeof d.percent==="number"&&d.percent>0&&d.percent<=100) return "a "+(+d.percent.toFixed(1))+"% deposit"; return "a deposit, set in your quote"; }
+function depText(d){ if(!d) return null; if(typeof d.amount==="number"&&d.amount>0) return "a "+$$(d.amount)+" deposit"; if(typeof d.percent==="number"&&d.percent>0&&d.percent<=100) return "a "+(+d.percent.toFixed(1))+"% deposit"; return null; }
 function quoteSteps(m){ const a=m.availability||{};
   return '<h2>How ordering works</h2><ol class="msteps"><li><b>Request a quote</b> – add it to your order request. No payment, no obligation.</li>'+
    '<li><b>We confirm your quote</b>: exact model, engine, options, delivered price and timing'+(a.leadText?' (estimated '+E(a.leadText)+')':'')+'.</li>'+
-   '<li><b>Accept the quote and pay '+E(depText(m.order.deposit))+'</b> – only after you accept, never online here.</li>'+
+   (depText(m.order.deposit)?'<li><b>Accept the quote and pay '+E(depText(m.order.deposit))+'</b> – only after you accept, never online here.</li>':'<li><b>Accept the quote.</b> Deposit confirmed in your quote – only after you accept, never online here.</li>')+
    '<li><b>We source it and deliver</b> – pick up in Florence, local delivery ($75 within 30 road miles, then $3 a mile up to 100) or a freight quote.</li></ol>'+
    (m.demo?'<p class="cfine">Want to try one first? Our demonstration machine is in Florence, Montana – <button type="button" class="lnk" data-act="demo" data-m="'+E(m.modelId)+'">schedule a demo</button>.</p>':''); }
 function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model");
@@ -267,9 +268,10 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
     special_order:"Ordered for you from our supplier. Before anything is ordered we confirm with you the exact model, engine, options and delivered price; the lead time is an estimate until the supplier confirms it. Nothing is charged online.",
     upcoming_sourcing:"We've found this model at an upcoming auction, but it is not secured yet. Registering interest is free and nonbinding – there is no deposit and no delivery commitment. We'll contact you if we secure one.",
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
+  const fin={sold:"This product has been sold. Ask us about similar equipment.",discontinued:"This product is discontinued and no longer offered. Ask us about alternatives.",parts_only:"Parts and service support only – this product is no longer offered for sale."}[m.finalState];
   box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a><span aria-hidden="true">/</span><a href="#cat/'+E(m.category)+'">'+E(CATNAME[m.category]||"")+'</a></p>'+
    '<div class="mgrid"><div class="mph">'+modelPic(m,1).replace('<span class="xmp">Example photo</span>','')+(photoTag(m)?'<span class="ptag">'+E(photoTag(m))+'</span>':'')+'</div><div class="minfo">'+(m.draft?'<p class="cdraft big">Draft – Catalog Workshop TEST data, not live'+(m.categoryPending?' · category not set yet':'')+'</p>':'')+seriesBadge(m)+'<h1>'+E(m.name)+'</h1>'+(m.maker?'<p class="ccat">'+E(m.maker)+'</p>':'')+(m.subtitle?'<p class="ccat">'+E(m.subtitle)+'</p>':'')+(keySpec(m)?'<p class="cks big">'+E(keySpec(m))+'</p>':'')+
-   '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(note)+'</p></div><div class="crow big">'+priceHtml(m)+qtyHtml(m)+'</div><div class="macts">'+actions(m)+'</div>'+
+   '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(fin||note)+'</p></div>'+(m.finalState?'':'<div class="crow big">'+priceHtml(m)+qtyHtml(m)+'</div>')+'<div class="macts">'+actions(m)+'</div>'+
    '<p class="clinks"><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+cmp.includes(m.modelId)+'"'+(cmp.length>=3&&!cmp.includes(m.modelId)?' disabled':'')+'>'+(cmp.includes(m.modelId)?'Comparing ✓ (tap to remove)':'Add to compare')+'</button></p>'+
    (m.specs&&m.specs.length?'<h2>Key specifications</h2><ul class="mspec">'+m.specs.slice(0,12).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>'+(m.specSource&&!/RPM/.test(m.specSource)?'<p class="cfine">Specifications as stated by the '+E(m.specSource.toLowerCase())+'; we confirm each machine before sale.</p>':''):'<h2>Key specifications</h2><p class="cmu">Full specifications are being verified. <button type="button" class="lnk" data-act="quote" data-m="'+E(m.modelId)+'">Ask us for the spec sheet</button></p>')+
    (m.description&&m.description.length?'<h2>About this machine</h2>'+m.description.map((x,i)=>i===0&&m.demo?'<p class="mlead">'+E(x)+'</p>':'<p>'+E(x)+'</p>').join(""):"")+
