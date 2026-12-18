@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPM Catalog Workshop (TEST – not live)</title>
+<style>
+:root{--bg:#EEF1F5;--panel:#fff;--panel2:#F6F8FB;--line:#DCE2EA;--line2:#E9EDF2;--tx:#16202C;--mut:#5B6B7D;--faint:#8392A3;--nav:#0F2238;--acc:#1F6FE5;--accbg:#E6F0FD;--amb:#B86E00;--ambbg:#FFF4E0;--red:#C8352B;--redbg:#FDECEA;--grn:#18864B;--grnbg:#E6F6EC}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--nav);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.top b{font-size:16px;letter-spacing:.03em}.test{background:#F5B34A;color:#1b1300;font-weight:700;font-size:11px;border-radius:6px;padding:2px 7px}
+.top .sp{flex:1}.top small{color:#C9D6E5}
+.btn{cursor:pointer;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:7px 12px;min-height:38px;display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.btn[disabled]{opacity:.5;cursor:default}
+.btn.sm{min-height:30px;padding:3px 9px;font-size:13px}
+.wrap{display:grid;grid-template-columns:minmax(300px,400px) 1fr;height:calc(100% - 58px)}
+.list{overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding-bottom:30px}
+.detail{overflow:auto;padding:18px 22px}
+.q{margin:10px 12px;width:calc(100% - 24px);padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+.gh{padding:10px 14px 4px;font:600 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);display:flex}.gh span{margin-left:auto;color:var(--tx)}
+.row{display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:44px;cursor:pointer;border-left:3px solid transparent}
+.row:hover{background:var(--panel2)}.row.sel{background:var(--accbg);border-left-color:var(--acc)}
+.row .t{flex:1;min-width:0}.row .t small{display:block;color:var(--mut);font-size:12px}
+.tag{font-size:10.5px;font-weight:600;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.t-draft{background:var(--ambbg);color:var(--amb)}.t-ok{background:var(--grnbg);color:var(--grn)}.t-hid{background:var(--line2);color:var(--mut)}.t-flag{background:var(--redbg);color:var(--red)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-width:860px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:21px}.card h3{margin:16px 0 8px;font-size:14px;color:var(--mut)}
+.kind{font:600 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--amb);margin:0 0 6px}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:13px;color:var(--mut)}.f>span{font-weight:600;color:var(--tx)}
+.f input,.f select,.f textarea,.cell{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--tx);min-height:40px;width:100%}
+.f textarea{min-height:120px}.f2{display:flex;gap:12px;flex-wrap:wrap}.f2>.f{flex:1 1 200px}
+.spec{display:grid;grid-template-columns:2fr 2fr 1fr 2fr auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.fit{display:grid;grid-template-columns:2fr 1.6fr 2fr auto 2fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0}
+.ph{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2);display:flex;flex-direction:column}
+.ph .im{position:relative;aspect-ratio:4/3;background:var(--line2);display:grid;place-items:center;color:var(--faint);font-size:12px}
+.ph .im{overflow:hidden}.ph .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph .cov{position:absolute;left:6px;top:6px;background:var(--nav);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px}
+.ph .bd{padding:7px;display:grid;gap:6px}.ph select{width:100%;min-height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px}
+.ph .row2{display:flex;gap:4px;flex-wrap:wrap}.ph .row2 .btn{flex:1 1 auto;justify-content:center}
+.phadd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.phfile{position:absolute;width:1px;height:1px;opacity:0}
+.st-priv{background:var(--line2);color:var(--mut)}.st-web{background:var(--grnbg);color:var(--grn)}.st-wait{background:var(--ambbg);color:var(--amb)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}.pick button{padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;text-align:left}
+.pick button img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.pick button span{display:block;padding:4px 6px;font-size:12px}.pick button[disabled]{opacity:.45;cursor:default}
+.sug{background:var(--ambbg);border:1px dashed var(--amb);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13.5px}
+.sug b{color:var(--amb)}
+.flag{background:var(--redbg);color:var(--red);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13.5px}
+.note{color:var(--faint);font-size:12px}
+.bar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line2);padding-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.confirm{border:1px solid var(--acc);border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--accbg)}
+.confirm ul,.hist{margin:6px 0;padding-left:18px;font-size:13.5px}
+.ok{color:var(--grn)}.err{color:var(--red)}.mic{min-width:44px;justify-content:center}
+.chip{display:inline-block;margin:0 4px 4px 0}
+.back{display:none}
+@media (max-width:760px){.top{position:static}.wrap{display:block;height:auto}.list{border:0}.detail{padding:10px}.has-sel .list{display:none}.detail{display:none}.has-sel .detail{display:block}.back{display:inline-flex}
+ .spec,.fit{grid-template-columns:1fr 1fr}.spec>*:first-child,.fit>*:first-child{grid-column:1/-1}}
+.libl{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow:auto;margin-top:6px}
+.libc{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line2);border-radius:10px;background:var(--panel)}
+.libc .ph{width:52px;height:40px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-size:12px;color:var(--mut);flex:none}
+.libc .t{flex:1;min-width:0}.libc .t small{display:block;color:var(--mut);font-size:12px}.libc a{font-size:12px;color:var(--acc)}
+.man{margin-top:12px;border-top:1px solid var(--line2);padding-top:8px}.man summary{cursor:pointer;color:var(--mut);font-size:13.5px}
+.tabs{display:flex;gap:4px;padding:10px 12px 0}.tabs button{flex:1;cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:7px;font-weight:600;color:var(--mut)}
+.tabs button[aria-selected="true"]{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.gbar{display:flex;gap:6px;align-items:center;padding:4px 12px 8px;font-size:13px;color:var(--mut)}.gbar span{flex:1}
+.urow{cursor:default}.urow input{width:20px;height:20px;flex:none}
+.cmp{border-collapse:collapse;font-size:13px;margin-bottom:10px;width:100%}.cmp td,.cmp th{border:1px solid var(--line2);padding:4px 6px;text-align:left}.cmp tr.diff td{background:var(--redbg)}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0 10px}.ck input{width:20px;height:20px;flex:none}
+.sugg{color:var(--acc)}
+.review .warn{color:#3a2a00;background:#fff4e0;border:1px solid #f5b34a;border-radius:8px;padding:8px 10px}
+.ordbox{padding:12px 14px;border-top:1px solid rgba(128,128,128,.25)}
+.tag.t-st{background:rgba(79,209,245,.14);color:inherit}
+</style>
+</head>
+<body>
+<div class="top"><b>RPM Catalog Workshop</b><span class="test">TEST – NOT LIVE</span><span class="sp"></span><small id="sendinfo">Not sent to the test site yet</small><a class="btn" id="sitelink" href="https://sce406-preview.pages.dev/?feed=test" target="_blank" rel="noopener">Open test site ↗</a><button class="btn pri" id="sendbtn" type="button">Send to test site</button></div>
+<div id="app" class="wrap"><section class="list" id="list" aria-label="Products"></section><section class="detail" id="detail" aria-label="Details"><div class="card">Loading…</div></section></div>
+<script>
+(function(){ "use strict";
+const SHEET="1LOVoO4w71L2DGJ0xly3-MYo7CQDzy6oiMWcUyhSLbOs", TAB="TEST catalog";   // the TEST tab only – the live tab is never written
+const TEST_SITE="https://sce406-preview.pages.dev/?feed=test";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SERIES=["","Homestead","Landowner","Professional"], AV=[["notify","Notify me"],["special_order","Special order"],["available_now","Available now"],["upcoming_sourcing","Upcoming (sourcing)"],["sold","Sold"],["discontinued","Discontinued"],["parts_only","Parts & service only"],["research","Research only (never sent)"]];
+// Product status (Rob 19:10). Special order = Request a Quote (deposit set per quote). Sold / Discontinued / Parts-only: shown, nothing to buy or request, no price.
+// Research: internal only – never exported, even if approved.
+const ENDST={sold:"Sold",discontinued:"Discontinued",parts_only:"Parts & service only"};
+const stOf=m=>(m&&m.avail)||"notify";
+const CLS={rec:"Recommended",fits:"Fits – not recommended",no:"Incompatible",unv:"Unverified"};
+const GROUP=m=>m.category==="cart"?"Carts & trikes":m.category==="attachment"?"Attachments":(m.series||"No tier yet");
+const ORDER=["Professional","Landowner","Homestead","No tier yet","Carts & trikes","Attachments"];
+let ORD={}, rv=false, db=null, M={}, F={}, LIB={}, SENT=null, lq="", tab="products", pick=new Set(), gv=null, lv=null, sel=null, ed=null, fe=null, q="", busy=false, msg=null;
+const now=()=>new Date().toISOString();
+const t=iso=>{ try{ return new Date(iso).toLocaleString("en-US",{timeZone:"America/Denver",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" MT"; }catch(e){ return iso||""; } };
+// ---------- data ----------
+async function start(){ const timer=setTimeout(()=>{ if(!db) $("detail").innerHTML='<div class="card err">The workshop database did not answer. Reopen the page.</div>'; },10000);
+  try{ db=await claude.use("db"); }catch(e){} clearTimeout(timer);
+  if(!db){ $("detail").innerHTML='<div class="card err">The workshop database isn\'t available here (signed out?).</div>'; return; }
+  db.collection("models").onSnapshot(s=>{ M={}; s.docs.forEach(d=>{ M[d.id]=Object.assign({id:d.id},d.data()); }); paint(); },e=>{ msg={err:"Couldn't read products: "+(e&&e.message||e)}; paint(); });
+  db.collection("fits").onSnapshot(s=>{ F={}; s.docs.forEach(d=>{ F[d.id]=d.data(); }); paint(); },()=>{});
+  db.collection("library").onSnapshot(s=>{ LIB={}; s.docs.forEach(d=>{ LIB[d.id]=Object.assign({id:d.id},d.data()); }); if(fe){ readFits(); showFit(); } else paint(); },()=>{});
+  db.doc("settings/order").onSnapshot(d=>{ ORD=d.exists?d.data():{}; paint(); },()=>{});
+  db.collection("pubphotos").onSnapshot(s=>{ PUB={}; s.docs.forEach(d=>{ PUB[d.id]=d.data(); }); paint(); },()=>{});
+  db.collection("rpmphotos").onSnapshot(s=>{ RPMPH={}; s.docs.forEach(d=>{ RPMPH[d.id]=d.data(); }); paint(); },()=>{});
+  db.doc("sends/last").onSnapshot(d=>{ SENT=d.exists?d.data():null; paintTop(); },()=>{}); }
+
+// ---------- configurations: one product per identical configuration, many RPM units ----------
+// Units = read-only copy of RPM unit records (library/<unit id>). A configuration = a product record (models/<id>) with units:[unit ids]
+// and attrs {engine, motor, battery, hydraulics, mount, other}. Rob groups units himself; different engines / motors / batteries /
+// hydraulics / mounting stay separate even with the same model number. Costs, condition, photos, prices and sales history stay on the
+// RPM unit records – the workshop only references unit ids and never writes to RPM.
+const ATTRS=[["engine","Engine"],["motor","Motor"],["battery","Battery"],["hydraulics","Hydraulics"],["mount","Mounting / interface"],["other","Other (color, seats…)"]];
+const AVAILABLE=x=>!!x&&String(x.status||"")==="Listed";   // Rob Dec 17 15:02: ONLY Listed units are for sale – On hand = physically present, not necessarily sale-ready
+const USTATE={available_now:["sale_ready","For sale (listed)"],pending:["pending","Sale pending"],incoming:["awaiting_pickup","Awaiting pickup"],sold:["sold","Sold"],not_for_sale:["kept","Kept for use"],unavailable:["missing","Missing"],upcoming_sourcing:["catalog","Catalog model"]};
+const ustate=u=>{ const st=String(u&&u.status||""); if(st==="Listed") return ["sale_ready","For sale (listed)"]; if(st==="On hand") return ["on_hand","On hand – not listed"]; if(st==="Pending") return ["pending","Sale pending"]; if(st==="Keep") return ["kept","Kept for use"]; if(/^(sold|traded)$/i.test(st)) return ["sold","Sold"]; return USTATE[u&&u.availState]||["unknown","Status unknown"]; };
+function breakdown(m){ const c={}; unitsOf(m).forEach(u=>{ const k=ustate(u)[1]; c[k]=(c[k]||0)+1; }); return c; }
+const unitsOf=m=>(m&&Array.isArray(m.units)?m.units:[]).map(u=>LIB[u]).filter(Boolean);
+const configOf=uid=>Object.values(M).find(m=>Array.isArray(m.units)&&m.units.includes(uid))||null;
+function qtyPrice(m){ const U=unitsOf(m), av=U.filter(AVAILABLE), prices=[...new Set(av.map(u=>u.price).filter(p=>p>0))];
+  return {total:U.length,qty:av.length,incoming:U.filter(u=>u.availState==="incoming").length,price:+m.price>0?Math.round(+m.price):prices.length===1?prices[0]:null,from:!(+m.price>0)&&prices.length>1?Math.min(...prices):null}; }
+function factsTable(ids){ const U=ids.map(i=>LIB[i]).filter(Boolean), keys=[...new Set(U.flatMap(u=>Object.keys(u.facts||{})))];
+  if(!keys.length) return '<p class="note">No machine facts on these RPM records – you confirm each configuration item below.</p>';
+  return '<table class="cmp"><tr><th>Fact</th>'+U.map(u=>'<th>'+esc(u.productId)+'</th>').join("")+'</tr>'+keys.map(k=>{ const vals=U.map(u=>(u.facts||{})[k]); const diff=new Set(vals.map(v=>v?String(v.v).toLowerCase():"–")).size>1;
+    return '<tr'+(diff?' class="diff"':'')+'><td>'+esc(k)+'</td>'+vals.map(v=>'<td>'+(v?esc(v.v)+(/^rob$/i.test(v.by||"")?'':' <span class="note">('+esc(String(v.by||"?").slice(0,24))+')</span>'):'–')+'</td>').join("")+'</tr>'; }).join("")+'</table>'; }
+// ---------- feed (what the test site gets) ----------
+const approved=e=>!!(e&&e.cls==="rec"&&e.ok&&String(e.src||"").trim()&&!e.draft);   // manual drafts are never sent
+const num=x=>{ const v=String(x==null?"":x).replace(/[$,%\s]/g,""); return v!==""&&isFinite(+v)?+v:null; };
+function depositOf(m){ const a=num(m.depositAmt), p=num(m.depositPct), d=num(ORD.depositPct);
+  return a!==null&&a>0?{amount:Math.round(a)}:p!==null&&p>0?{percent:p}:d!==null&&d>0?{percent:d,isDefault:true}:null; }
+const needsQuote=c=>c.availability&&c.availability.state!=="available_now"&&!(c.availability.quantity>0);   // sourced to order → quote + deposit first
+const isApproved=m=>!!(m&&m.approvedAt&&!m.dirty&&!m.hidden&&stOf(m)!=="research");          // C-0327(a): only Rob-approved, unchanged since approval
+const okSpec=s=>!!(s&&s.ok&&String(s.src||"").trim());                     // C-0327(b): verified + source
+// ---------- photos (Eng 02 C-0329, Rob Dec 17 18:39) ----------
+// Every photo is private to this workshop until Rob ticks "Approve for website" on it (and chooses Actual machine / Representative image).
+// Uploads live in this page's private asset store (owner-only). A photo is EXPORTED only when it is approved for the website, has a kind,
+// and has a public https address: RPM photos already on sce406.com, a link Rob pasted, or an approved upload after Eng 02 copies it to the
+// test site (pubphotos/<asset id>). Nothing else leaves the workshop. The product itself must also be approved and sent.
+let PUB={}, RPMPH={}, phPick=null, phBusy="";
+const PKIND={actual:"Actual machine",representative:"Representative image"};
+const pid=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const phNorm=p=>p&&p.pid?p:{pid:"p"+String((p&&p.url)||"").length+Math.random().toString(36).slice(2,8),src:"link",url:(p&&p.url)||"",kind:p&&p.kind==="exact"?"actual":p&&p.kind==="representative"?"representative":"",web:false};
+const phList=m=>(m.photos||[]).map(phNorm);
+const phView=p=>p.src==="upload"?(p.asset?"/_blob/"+encodeURIComponent(p.asset):""):p.thumb?"/_blob/"+encodeURIComponent(p.thumb):(/^https:\/\//.test(p.url||"")?p.url:"");   // page can't load outside images: RPM photos preview from a private thumbnail
+const phPublic=p=>p.src==="upload"?(((PUB[p.asset]||{}).url)||""):(/^https:\/\//.test(p.url||"")?p.url:"");
+const PRIVHOST=/^https:\/\/([^\/]*\.)?(drive\.google\.com|docs\.google\.com|photos\.google\.com|photos\.app\.goo\.gl|lh3\.googleusercontent\.com|claude\.ai|dropbox\.com|icloud\.com)(\/|$)|\/_blob\//i;   // E01: private-storage links never go public
+const phExportable=p=>!!(p&&p.web&&PKIND[p.kind]&&/^https:\/\//.test(phPublic(p))&&!PRIVHOST.test(phPublic(p)));
+const phStatus=p=>!p.web?["st-priv","Private"]:!PKIND[p.kind]?["st-wait","Approved – choose a kind"]:PRIVHOST.test(phPublic(p))?["st-wait","Private storage link – not sent; use a public link or upload"]:phPublic(p)?["st-web","Approved for website"]:["st-wait","Approved – waiting for test-site copy"];
+function rpmPhotosFor(m){ const ids=(m.units&&m.units.length)?m.units:Object.keys(RPMPH).concat(Object.keys(LIB)).filter((x,i,a)=>a.indexOf(x)===i);
+  const out=[]; ids.forEach(u=>{ const L=LIB[u]||{}, R=RPMPH[u]||{}; const seen=new Set(), list=(R.photos||[]).map(x=>typeof x==="string"?{url:x}:x).concat((L.photos||[]).map(x=>typeof x==="string"?{url:x}:x)).filter(x=>x&&/^https:\/\//.test(x.url||""));
+    list.forEach(x=>{ if(seen.has(x.url)) return; seen.add(x.url); out.push({unit:u,name:L.name||R.name||u,url:x.url,thumb:x.thumb||"",mine:(m.units||[]).includes(u)}); }); }); return out; }
+async function savePhotos(m,list,note){ const doc=Object.assign({},m); delete doc.id;
+  doc.hist=(m.hist||[]).concat({at:now(),by:"Rob",prev:{photos:m.photos||[]}}).slice(-30); doc.photos=list; doc.dirty=true; doc.updated=now();
+  await db.doc("models/"+m.id).set(doc); msg={id:m.id,ok:"✓ "+note+(m.approvedAt?" – approve the product again to send it.":"")}; }
+function photosCard(m){ const L=phList(m), nW=L.filter(phExportable).length;
+  let h='<div class="card" id="photos"><h3 style="margin-top:0">Photos – '+L.length+(L.length===1?" photo":" photos")+' · '+nW+' approved for website</h3>'+
+    '<p class="note">Photos stay private in this workshop. Only photos you approve for website use, with a kind chosen, go to the test site – and only after you approve the product and Send. The first photo is the cover.</p>';
+  if(phBusy) h+='<p class="note">'+esc(phBusy)+'</p>';
+  h+=L.length?'<div class="phs">'+L.map((p,n)=>{ const st=phStatus(p), v=phView(p);
+    return '<div class="ph" data-pid="'+esc(p.pid)+'"><div class="im">'+(v?'<img src="'+esc(v)+'" alt="'+esc((PKIND[p.kind]||"Photo")+" "+(n+1))+'" loading="lazy">':'No preview')+(n===0?'<span class="cov">Cover</span>':'')+'</div><div class="bd">'+
+      '<span class="tag '+st[0]+'">'+esc(st[1])+'</span>'+
+      '<select data-phk="'+esc(p.pid)+'" aria-label="Photo '+(n+1)+' kind"><option value=""'+(PKIND[p.kind]?"":" selected")+'>Choose kind…</option><option value="actual"'+(p.kind==="actual"?" selected":"")+'>Actual machine</option><option value="representative"'+(p.kind==="representative"?" selected":"")+'>Representative</option></select>'+
+      '<span class="note">'+esc(p.src==="upload"?"Uploaded"+(p.name?" · "+p.name:""):p.src==="rpm"?"RPM photo · "+(p.unit||""):"Link")+'</span>'+
+      '<div class="row2"><button class="btn sm" type="button" data-a="phl" data-k="'+esc(p.pid)+'"'+(n?"":" disabled")+' aria-label="Move earlier">←</button><button class="btn sm" type="button" data-a="phr" data-k="'+esc(p.pid)+'"'+(n<L.length-1?"":" disabled")+' aria-label="Move later">→</button>'+
+      (n?'<button class="btn sm" type="button" data-a="phc" data-k="'+esc(p.pid)+'">Make cover</button>':'')+'</div>'+
+      '<div class="row2"><button class="btn sm'+(p.web?'':' pri')+'" type="button" data-a="phw" data-k="'+esc(p.pid)+'">'+(p.web?"Make private":"Approve for website")+'</button><button class="btn sm" type="button" data-a="phx" data-k="'+esc(p.pid)+'">Remove</button></div></div></div>'; }).join("")+'</div>':'<p class="note">No photos yet.</p>';
+  h+='<div class="phadd"><label class="btn pri" for="phfile">＋ Upload photos</label><input id="phfile" class="phfile" type="file" accept="image/*" multiple>'+
+    '<button class="btn" type="button" data-a="php">Choose RPM photos</button>'+
+    '<input id="phurl" class="cell" type="url" placeholder="or paste an https:// image link" aria-label="Image link" style="min-width:220px;flex:1"><button class="btn" type="button" data-a="phu">Add link</button></div>';
+  if(phPick===m.id){ const R=rpmPhotosFor(m), have=new Set(L.map(p=>p.url).filter(Boolean));
+    h+='<div class="card" style="margin-top:10px;background:var(--panel2)"><b>RPM photos</b>'+((m.units||[]).length?' <span class="note">– this product\'s units</span>':' <span class="note">– no units linked yet, showing all</span>')+
+      (R.length?'<div class="pick">'+R.map(r=>'<button type="button" data-a="phpa" data-u="'+esc(r.unit)+'" data-url="'+esc(r.url)+'" data-th="'+esc(r.thumb)+'"'+(have.has(r.url)?' disabled':'')+'><img src="'+esc(r.thumb?"/_blob/"+encodeURIComponent(r.thumb):r.url)+'" alt="" loading="lazy"><span>'+esc(r.unit)+(have.has(r.url)?' · added':'')+'</span></button>').join("")+'</div>'
+       :'<p class="note">No RPM photos are available in the workshop yet. Photos already on sce406.com appear here; other RPM photos will appear once Engineering 01 adds them to the RPM copy.</p>')+
+      '<button class="btn sm" type="button" data-a="phpc">Close</button></div>'; }
+  return h+'</div>'; }
+// build(rev,true) = what leaves the Workshop (public-readable tab). build(rev,false) = internal draft preview, never sent.
+function feed(rev){ return build(rev,true); }
+function build(rev,EXP){ const cat=[], back={};
+  Object.values(M).filter(m=>!m.hidden&&stOf(m)!=="research"&&(!EXP||isApproved(m))).sort((a,b)=>a.id.localeCompare(b.id)).forEach(m=>{
+    const specs=(m.specs||[]).filter(s=>s&&s.name&&String(s.value||"").trim()&&(!EXP||okSpec(s)));
+    const L=(F[m.id]&&F[m.id].list)||{}, att=Object.keys(L).filter(k=>approved(L[k])&&(!EXP||!M[k]||isApproved(M[k]))).sort();   // export: an attachment that is itself a Workshop product must be approved too
+    att.forEach(k=>{ (back[k]=back[k]||{name:L[k].name,fams:[]}).fams.push(m.id); });
+    const QP=Array.isArray(m.units)&&m.units.length?qtyPrice(m):null;
+    cat.push({modelId:m.id,name:m.name,status:m.approvedAt&&!m.dirty?"approved":"draft",category:m.category||"",...(m.series?{series:m.series}:{}),...(m.subtitle?{subtitle:m.subtitle}:{}),...(m.description?{description:m.description}:{}),
+      availability:QP?(QP.qty?{state:"available_now",quantity:QP.qty,...(QP.incoming?{incoming:QP.incoming}:{})}:QP.incoming?{state:"upcoming_sourcing",quantity:0,incoming:QP.incoming,leadText:"Arriving soon"}:{state:m.avail&&m.avail!=="available_now"?m.avail:"notify",quantity:0,...(m.leadText?{leadText:m.leadText}:{})}):{state:m.avail||"notify",...(m.leadText?{leadText:m.leadText}:{})},
+      ...(QP?(QP.price?{price:QP.price}:QP.from?{priceFrom:QP.from}:{}):(+m.price>0?{price:Math.round(+m.price)}:{})),
+      ...(QP?{units:(EXP?unitsOf(m).filter(AVAILABLE):unitsOf(m)).map(u=>({unit:u.productId,state:ustate(u)[0],available:AVAILABLE(u)})),config:Object.fromEntries(Object.entries(m.attrs||{}).filter(([k,v])=>String(v||"").trim()))}:{}),
+      specs:specs.map(s=>({name:s.name,value:String(s.value),...(s.unit?{unit:s.unit}:{})})),specsVerified:specs.length>0&&specs.every(okSpec),
+      photos:EXP?phList(m).filter(phExportable).map(p=>({url:phPublic(p),kind:p.kind,...(p.kind==="actual"&&p.unit&&AVAILABLE(LIB[p.unit])?{unit:p.unit}:{})}))   // unit id only when that unit is Listed (C-0327 c)
+                :phList(m).map(p=>({url:phView(p),kind:p.kind||"",web:!!p.web})),
+      ...(att.length?{attachments:att,attachmentNames:Object.fromEntries(att.map(k=>[k,L[k].name]))}:{})});
+    const c=cat[cat.length-1]; if(ENDST[stOf(m)]){ c.availability={state:stOf(m),quantity:0}; delete c.price; delete c.priceFrom; delete c.units; } else if(needsQuote(c)){ const dp=depositOf(m); c.order={mode:"quote",deposit:dp?(dp.amount?{amount:dp.amount}:{percent:dp.percent}):null}; } });
+  Object.keys(back).sort().forEach(k=>{ const Lb=LIB[k]||{};
+    const LA=AVAILABLE(Lb);   // export: unit id + price only when that attachment unit is Listed; no internal state, source or text
+    const rec=EXP?{modelId:k,name:Lb.name||back[k].name,category:"attachment",...(LA&&Lb.itemNo?{item:Lb.itemNo}:{}),availability:LA?{state:"available_now",quantity:1}:{state:"unavailable",quantity:0},...(LA&&Lb.price>0?{price:Lb.price}:{}),compatibleWith:back[k].fams.sort()}
+      :{modelId:k,name:Lb.name||back[k].name,category:"attachment",...(Lb.itemNo?{item:Lb.itemNo}:{}),...(Lb.source?{source:Lb.source}:{}),availability:{state:Lb.availState||"notify",...(Lb.availText?{leadText:Lb.availText}:{})},...(Lb.price>0?{price:Lb.price}:{}),compatibleWith:back[k].fams.sort()};
+    const ex=cat.find(c=>c.modelId===k); if(ex) ex.compatibleWith=rec.compatibleWith; else if(!M[k]||(EXP&&!isApproved(M[k]))) cat.push(rec); });
+  return {format:"sce-feed/1",test:true,source:"catalog-workshop",rev,at:now(),inventory:[],catalog:cat}; }
+// ---------- painting ----------
+function depLine(m){ if(ENDST[stOf(m)]){ const nl=unitsOf(m).filter(AVAILABLE).length; return '<p class="note">Status: <b>'+esc(ENDST[stOf(m)])+'</b> – shown on the site, nothing to buy or request, no price.</p>'+(nl?'<p class="err">Check: '+nl+' unit'+(nl>1?'s are':' is')+' still Listed in RPM.</p>':''); } if(stOf(m)==="research") return '<p class="note">Research only – never sent to the test site.</p>'; const qp=Array.isArray(m.units)&&m.units.length?qtyPrice(m):null; if(qp&&qp.qty>0||(!qp&&(m.avail||"notify")==="available_now")) return "";
+  const d=depositOf(m); return '<p class="note">Special order: <b>Request a Quote</b> → confirm quote → deposit '+(d?(d.amount?"$"+d.amount.toLocaleString():d.percent+"%"+(d.isDefault?" (Workshop default)":"")):"– (set in your quote)")+' → source &amp; deliver.</p>'; }
+function paintTop(){ $("sendinfo").textContent=SENT?("Test site: rev "+SENT.rev+" sent "+t(SENT.at)+" · "+SENT.products+" products, "+SENT.pairs+" approved attachment pairs"):"Not sent to the test site yet"; $("sendbtn").disabled=busy; }
+function paint(){ paint0(); if(rv){ $("detail").innerHTML=reviewView(); document.body.classList.add("has-sel"); } }
+function paint0(){ paintTop(); const L=Object.values(M).filter(m=>!q||(m.name+" "+(m.id)+" "+(m.series||"")).toLowerCase().includes(q.toLowerCase()));
+  const G={}; L.forEach(m=>{ (G[GROUP(m)]=G[GROUP(m)]||[]).push(m); });
+  let h='<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="products" aria-selected="'+(tab==="products")+'">Products</button><button type="button" role="tab" data-tab="units" aria-selected="'+(tab==="units")+'">RPM units</button></div>';
+  if(tab==="units"){ $("list").innerHTML=h+unitsList(); document.body.classList.toggle("has-sel",!!(sel||gv||lv)); if(lv&&!ed&&!fe) $("detail").innerHTML=linkView(); else if(gv&&!ed&&!fe) $("detail").innerHTML=groupView(); else if(!ed&&!fe) $("detail").innerHTML=sel&&M[sel]?view(M[sel]):unitsHelp(); return; }
+  h+='<input class="q" id="q" type="search" placeholder="Search products" aria-label="Search products" value="'+esc(q)+'">';
+  if(!Object.keys(M).length) h+='<p class="note" style="padding:14px">No products yet.</p>';
+  Object.keys(G).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)).forEach(g=>{ h+='<div class="gh">'+esc(g)+'<span>'+G[g].length+'</span></div>'+G[g].sort((a,b)=>a.name.localeCompare(b.name)).map(m=>{ const fl=(m.flags||[]).length, nf=Object.values((F[m.id]&&F[m.id].list)||{}).filter(approved).length;
+    const QP=Array.isArray(m.units)&&m.units.length?qtyPrice(m):null;
+    return '<div class="row'+(sel===m.id?" sel":"")+'" data-open="'+esc(m.id)+'" role="button" tabindex="0"><div class="t">'+esc(m.name)+'<small>'+esc(m.id)+(QP?" · "+QP.qty+" listed of "+QP.total+" unit"+(QP.total>1?"s":"")+(QP.incoming?" · "+QP.incoming+" arriving":""):"")+(nf?" · "+nf+" attachment"+(nf>1?"s":""):"")+'</small></div>'+
+      (m.hidden?'<span class="tag t-hid">hidden</span>':'')+(ENDST[stOf(m)]||stOf(m)==="research"||stOf(m)==="special_order"?'<span class="tag t-st">'+esc(stOf(m)==="research"?"Research":stOf(m)==="special_order"?"Special order":ENDST[stOf(m)])+'</span>':'')+(fl?'<span class="tag t-flag">check</span>':'')+'<span class="tag '+(m.approvedAt&&!m.dirty?"t-ok":"t-draft")+'">'+(m.approvedAt&&!m.dirty?"approved":"draft")+'</span></div>'; }).join(""); });
+  h+='<div class="ordbox"><div class="f2" id="ordf"><label class="f"><span>Default deposit for special orders (%)</span><input id="ordpct" inputmode="decimal" value="'+esc(ORD.depositPct==null?"":String(ORD.depositPct))+'" placeholder="– not set"></label></div><button class="btn sm" type="button" data-a="ordsave">Save default deposit</button>'+(msg&&!msg.id&&(msg.ok||"").startsWith("Default")||msg&&!msg.id&&/deposit/i.test(msg.err||"")?'<p class="'+(msg.err?"err":"ok")+'">'+esc(msg.err||msg.ok)+'</p>':"")+'<p class="note">Used when a product has no deposit of its own. Blank = the quote states the deposit. No payment is taken anywhere.</p></div>';
+  const qv=document.activeElement&&document.activeElement.id==="q"; const pos=qv?document.activeElement.selectionStart:0;
+  $("list").innerHTML=h; if(qv){ const n=$("q"); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
+  document.body.classList.toggle("has-sel",!!sel);
+  if(!ed&&!fe) $("detail").innerHTML=sel&&M[sel]?view(M[sel]):'<div class="card"><h2>Catalog Workshop</h2><p>Draft products for the SCE406 <b>test site</b>. Nothing here touches live RPM records or sce406.com.</p><ul class="hist"><li>Pick a product to edit it.</li><li><b>AI suggestions</b> are marked unverified and are never sent until you accept them with a source.</li><li>Attachments are set per <b>exact variant</b> – only Recommended + Verified go to the test site.</li><li><b>Send to test site</b> when you want to see your changes there.</li></ul></div>'; }
+
+function unitsHelp(){ return '<div class="card"><h2>RPM units</h2><p>Every attachment and cart unit from RPM (read-only copy). Tick units, then <b>Link to existing product</b> (suggested matches) or <b>New product</b>. One product = one website listing showing how many are available.</p><ul class="hist"><li>Group only units that really match – engine, motor, battery, hydraulics and mounting.</li><li>Units keep their own RPM ids, costs, condition, photos, prices and sales history in RPM; nothing in RPM changes.</li><li>Attachments and parts are approved per product configuration.</li></ul></div>'; }
+function unitsList(){ const A=Object.values(LIB).filter(u=>!q||(u.name+" "+u.productId+" "+(u.rpmName||"")).toLowerCase().includes(q.toLowerCase()));
+  const G={}; A.forEach(u=>{ const g=(u.kind==="machine"?"Machines":"Attachments")+(configOf(u.productId)?" – grouped":" – not grouped yet"); (G[g]=G[g]||[]).push(u); });
+  let h='<input class="q" id="q" type="search" placeholder="Search units (name, unit id)" aria-label="Search units" value="'+esc(q)+'">'+
+    '<div class="gbar"><span>'+pick.size+' selected</span><button class="btn sm pri" type="button" data-a="lstart"'+(pick.size?"":" disabled")+'>Link to existing product</button><button class="btn sm" type="button" data-a="gstart"'+(pick.size?"":" disabled")+'>New product</button>'+(pick.size?'<button class="btn sm" type="button" data-a="gclear">Clear</button>':'')+'</div>';
+  ["Machines – not grouped yet","Attachments – not grouped yet","Machines – grouped","Attachments – grouped"].forEach(g=>{ const L=G[g]; if(!L) return;
+    h+='<div class="gh">'+esc(g)+'<span>'+L.length+'</span></div>'+L.sort((a,b)=>String(a.productId).localeCompare(String(b.productId))).map(u=>{ const c=configOf(u.productId);
+      return '<label class="row urow"><input type="checkbox" data-u="'+esc(u.productId)+'"'+(pick.has(u.productId)?" checked":"")+(c?" disabled":"")+' aria-label="Select '+esc(u.productId)+'"><div class="t">'+esc(u.name)+'<small>'+esc(u.productId)+' · '+esc(ustate(u)[1])+(u.price>0?" · $"+u.price.toLocaleString("en-US"):"")+((u.photos||[]).length?" · 📷 "+u.photos.length:"")+(c?' · in <a href="#" data-open="'+esc(c.id)+'">'+esc(c.name)+'</a>':(()=>{ const sg=suggest([u.productId])[0]; return sg&&sg.score>=2?' · <span class="sugg">possible match: '+esc(sg.m.name)+'</span>':''; })())+'</small></div></label>'; }).join(""); });
+  return h; }
+function groupView(){ const ids=gv.units, U=ids.map(i=>LIB[i]).filter(Boolean), kind=U.every(u=>u.kind==="machine")?"machine":U.every(u=>u.kind!=="machine")?"attachment":"mixed";
+  let h='<div class="card"><button class="btn sm back" data-a="gcancel" type="button">‹ Back</button><p class="kind">New product configuration</p><h2>'+U.length+' unit'+(U.length>1?"s":"")+' → one listing</h2>'+
+    '<ul class="hist">'+U.map(u=>'<li><b>'+esc(u.productId)+'</b> '+esc(u.rpmName||u.name)+' · '+esc(u.availText||"")+(u.price>0?" · $"+u.price.toLocaleString("en-US"):"")+'</li>').join("")+'</ul>';
+  if(kind==="mixed") h+='<div class="flag">Machines and attachments can\'t be one product. Clear and pick again.</div>';
+  h+='<h3>What these units have on record (RPM)</h3>'+factsTable(ids)+'<form id="gf" onsubmit="return false"><label class="f"><span>Product name (one website listing)</span><input name="name" value="'+esc(gv.name||"")+'"></label>'+
+    '<div class="f2"><label class="f"><span>Make</span><input name="make" value="'+esc(gv.make||"")+'"></label><label class="f"><span>Model</span><input name="model" value="'+esc(gv.model||"")+'"></label></div>'+
+    '<h3>Configuration – must be the same on every unit</h3>'+ATTRS.map(([k,l])=>'<label class="f"><span>'+l+'</span><input name="a_'+k+'" value="'+esc((gv.attrs||{})[k]||"")+'" placeholder="'+(k==="other"?"e.g. red, 4 seats":"leave blank if not applicable")+'"></label>').join("")+
+    '<label class="ck"><input type="checkbox" name="same"'+(gv.same?" checked":"")+'> I confirm these units are identical in engine/motor, battery, hydraulics and mounting.</label></form>';
+  if(gv.err) h+='<p class="err">'+esc(gv.err)+'</p>';
+  h+='<div class="bar"><button class="btn pri" type="button" data-a="gsave"'+(kind==="mixed"?" disabled":"")+'>Create product</button><button class="btn" type="button" data-a="gcancel">Cancel</button></div></div>';
+  return h; }
+function readGroup(){ const f=$("gf"); if(!f||!gv) return; gv.name=f.elements.name.value.trim(); gv.make=f.elements.make.value.trim(); gv.model=f.elements.model.value.trim(); gv.attrs={}; ATTRS.forEach(([k])=>{ gv.attrs[k]=f.elements["a_"+k].value.trim(); }); gv.same=f.elements.same.checked; }
+
+// ---------- link units to an EXISTING product (Rob confirms manufacturer, model, configuration) ----------
+const norm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const toks=x=>String(x||"").toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>=3||/\d/.test(w));
+function suggest(ids){ const U=ids.map(i=>LIB[i]).filter(Boolean); if(!U.length) return []; const kind=U[0].kind==="machine"?"machine":"attachment";
+  const generic=new Set(["off","road","golf","cart","carts","electric","gas","unused","new","the","and","with","for","mini","skid","steer","seat","seats","passenger","red","2025","2026","serial","color","confirm"]);
+  return Object.values(M).filter(m=>kind==="attachment"?m.category==="attachment":m.category!=="attachment").map(m=>{ const ptxt=[m.name,m.make,m.model,m.ownerWording].join(" "), pt=new Set(toks(ptxt)), codes=[...pt].filter(w=>/\d/.test(w)&&/[a-z]/.test(w));
+    let score=0; U.forEach(u=>{ const utxt=norm((u.rpmName||"")+" "+u.name), ut=toks((u.rpmName||"")+" "+u.name); let sc=0;
+      ut.forEach(w=>{ if(pt.has(w)&&!generic.has(w)) sc+=1; });
+      codes.forEach(c=>{ sc+=utxt.includes(norm(c))?5:-4; }); score+=sc; });
+    return {m,score:score/U.length}; }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,5); }
+function linkCheck(m,ids){ const U=ids.map(i=>LIB[i]).filter(Boolean), all=unitsOf(m).concat(U), out={conflicts:[],missing:[],robConflict:[]};
+  const keys=[...new Set(all.flatMap(u=>Object.keys(u.facts||{})))];
+  keys.forEach(k=>{ const R=all.map(u=>(u.facts||{})[k]).filter(v=>v&&/^rob$/i.test(v.by||"")); if(new Set(R.map(v=>String(v.v).toLowerCase())).size>1) out.robConflict.push(k);
+    const vals=all.map(u=>(u.facts||{})[k]); if(new Set(vals.map(v=>v?String(v.v).toLowerCase():"–")).size>1) out.conflicts.push(k+": "+all.map((u,i)=>u.productId+"="+(vals[i]?vals[i].v:"–")).join(", ")); });
+  ATTRS.forEach(([k,l])=>{ const pv=(m.attrs||{})[k]; if(!pv) return; const hit=keys.find(f=>f.toLowerCase().includes(k==="mount"?"mount":k)); if(!hit) out.missing.push(l+" is '"+pv+"' on the product – not on the units' RPM records");
+    else U.forEach(u=>{ const v=(u.facts||{})[hit]; if(v&&norm(v.v)!==norm(pv)) out.conflicts.push(l+": product '"+pv+"' vs "+u.productId+" '"+v.v+"'"); }); });
+  (m.specs||[]).forEach(sp=>{ const hit=keys.find(f=>norm(f).includes(norm(sp.name))||norm(sp.name).includes(norm(f))); if(!hit) return; U.forEach(u=>{ const v=(u.facts||{})[hit]; if(v&&norm(v.v)!==norm(sp.value)) out.conflicts.push(sp.name+": product '"+sp.value+"' vs "+u.productId+" '"+v.v+"'"); }); });
+  U.forEach(u=>{ const tx=norm((u.rpmName||"")+" "+u.name); if(m.make&&!tx.includes(norm(m.make))) out.conflicts.push("Manufacturer: product '"+m.make+"' – "+u.productId+" is recorded as '"+(u.rpmName||u.name).slice(0,70)+"'");
+    const code=norm(m.model||""); if(code.length>=4&&!tx.includes(code)&&!tx.includes(code.replace(/^[a-z]{2}/,""))) out.conflicts.push("Model: product '"+m.model+"' – "+u.productId+" is recorded as '"+(u.rpmName||u.name).slice(0,70)+"'"); });
+  if(!m.make) out.missing.push("Manufacturer is not set on the product"); if(!m.model) out.missing.push("Model is not set on the product");
+  return out; }
+function linkView(){ const ids=lv.units, U=ids.map(i=>LIB[i]).filter(Boolean), S=suggest(ids), m=lv.target&&M[lv.target];
+  let h='<div class="card"><button class="btn sm back" data-a="lcancel" type="button">‹ Back</button><p class="kind">Link units to an existing product</p><h2>'+U.length+' unit'+(U.length>1?"s":"")+'</h2><ul class="hist">'+U.map(u=>'<li><b>'+esc(u.productId)+'</b> '+esc(u.rpmName||u.name)+' · <span class="tag '+(AVAILABLE(u)?"t-ok":"t-draft")+'">'+esc(ustate(u)[1])+'</span>'+(u.price>0?" · $"+u.price.toLocaleString("en-US"):"")+'</li>').join("")+'</ul>';
+  if(!m){ h+='<h3>Possible matches (you confirm)</h3>'+(S.length?S.map(x=>'<div class="libc"><div class="t"><b>'+esc(x.m.name)+'</b><small>'+esc(x.m.id)+(x.m.make||x.m.model?" · "+esc([x.m.make,x.m.model].filter(Boolean).join(" ")):"")+(Array.isArray(x.m.units)&&x.m.units.length?" · "+x.m.units.length+" unit(s) already":"")+'</small></div><button class="btn sm" type="button" data-a="ltarget" data-k="'+esc(x.m.id)+'">Check this one</button></div>').join(""):'<p class="note">No likely match found.</p>')+
+      '<h3>Or pick any product</h3><select class="cell" id="lall"><option value="">Choose…</option>'+Object.values(M).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("")+'</select> <button class="btn sm" type="button" data-a="ltarget">Check</button>'; }
+  else { const C=linkCheck(m,ids);
+    h+='<h3>Target: '+esc(m.name)+'</h3><p class="note">'+esc(m.id)+(Array.isArray(m.units)&&m.units.length?" · already has "+esc(m.units.join(", ")):"")+' · <a href="#" data-a="lback">choose another</a></p>'+
+      '<h3>RPM facts of all units (existing + new)</h3>'+factsTable(unitsOf(m).map(u=>u.productId).concat(ids))+
+      (C.robConflict.length?'<div class="flag">Blocked: your own RPM facts differ ('+esc(C.robConflict.join(", "))+'). These units are a different configuration – link them to another product or make a new one.</div>':'')+
+      (C.conflicts.length?'<div class="flag">Conflicts to check:<ul class="hist">'+C.conflicts.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>':'<p class="ok">No conflicting facts found.</p>')+
+      (C.missing.length?'<div class="sug"><b>Missing:</b><ul class="hist">'+C.missing.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>':'')+
+      '<form id="lf" onsubmit="return false"><div class="f2"><label class="f"><span>Manufacturer</span><input name="make" value="'+esc(lv.make!=null?lv.make:(m.make||""))+'"></label><label class="f"><span>Model</span><input name="model" value="'+esc(lv.model!=null?lv.model:(m.model||""))+'"></label></div>'+
+      '<label class="ck"><input type="checkbox" name="c1"'+(lv.c1?" checked":"")+'> Manufacturer matches on every unit</label><label class="ck"><input type="checkbox" name="c2"'+(lv.c2?" checked":"")+'> Model matches on every unit</label><label class="ck"><input type="checkbox" name="c3"'+(lv.c3?" checked":"")+'> Configuration matches (engine/motor, battery, hydraulics, mounting)'+(Object.values(m.attrs||{}).some(Boolean)?': '+esc(ATTRS.filter(([k])=>(m.attrs||{})[k]).map(([k,l])=>l+" "+m.attrs[k]).join(", ")):'')+'</label></form>';
+    if(lv.err) h+='<p class="err">'+esc(lv.err)+'</p>';
+    h+='<div class="bar"><button class="btn pri" type="button" data-a="lsave"'+(C.robConflict.length?" disabled":"")+'>Link '+U.length+' unit'+(U.length>1?"s":"")+'</button><button class="btn" type="button" data-a="lcancel">Cancel</button></div>'; }
+  return h+'<p class="note">Linking never changes the units\' RPM records – id, price, photos and history stay on each unit.</p></div>'; }
+function readLink(){ const f=$("lf"); if(!f||!lv) return; lv.make=f.elements.make.value.trim(); lv.model=f.elements.model.value.trim(); lv.c1=f.elements.c1.checked; lv.c2=f.elements.c2.checked; lv.c3=f.elements.c3.checked; }
+function view(m){ const L=(F[m.id]&&F[m.id].list)||{}, rows=Object.keys(L).map(k=>Object.assign({key:k},L[k]));
+  let h='<div class="card"><button class="btn sm back" data-a="back" type="button">‹ Back</button><p class="kind">'+(m.approvedAt&&!m.dirty?"Approved for the test site":"Draft – not yet approved")+'</p><h2>'+esc(m.name)+'</h2><p class="note">'+esc(m.id)+' · '+esc(m.category||"")+(m.series?" · "+esc(m.series):" · no tier")+(m.hidden?" · hidden from the test site":"")+'</p>';
+  (m.flags||[]).forEach(f=>{ h+='<div class="flag">⚠ '+esc(f)+'</div>'; });
+  if(msg&&msg.id===m.id) h+='<p class="'+(msg.err?"err":"ok")+'">'+esc(msg.err||msg.ok)+'</p>';
+  h+=(m.subtitle?'<p><b>'+esc(m.subtitle)+'</b></p>':'')+(m.description?'<p>'+esc(m.description).replace(/\n/g,"<br>")+'</p>':'<p class="note">No description yet.</p>');
+  h+='<h3>Specifications</h3>'+((m.specs||[]).length?'<ul class="hist">'+m.specs.map(s=>'<li><b>'+esc(s.name)+':</b> '+esc(s.value)+(s.unit?" "+esc(s.unit):"")+' '+(s.ok&&s.src?'<span class="tag t-ok">verified</span>':'<span class="tag t-draft">not verified</span>')+'</li>').join("")+'</ul>':'<p class="note">None yet.</p>');
+  if((m.suggest||[]).length) h+='<h3>AI suggestions – unverified, not sent</h3>'+m.suggest.map(s=>'<div class="sug"><b>Unverified:</b> '+esc(s.name)+': '+esc(s.value)+(s.unit?" "+esc(s.unit):"")+(s.src&&/^https:\/\//.test(s.src)?' · <a href="'+esc(s.src)+'" target="_blank" rel="noopener">source ↗</a>':'')+(s.note?'<br><span class="note">'+esc(s.note)+'</span>':'')+'</div>').join("");
+  h+='<p class="note">Price: '+(+m.price>0?"$"+Math.round(+m.price).toLocaleString("en-US"):"–")+' · Availability: '+esc((AV.find(a=>a[0]===(m.avail||"notify"))||[0,"Notify me"])[1])+(m.leadText?" ("+esc(m.leadText)+")":"")+' · Photos: '+(phList(m).length||"–")+' ('+phList(m).filter(phExportable).length+' approved for website)</p>'+depLine(m);
+  h+='<div class="bar"><button class="btn pri" data-a="edit" type="button">Edit product</button><button class="btn" data-a="approve" type="button"'+(m.approvedAt&&!m.dirty?" disabled":"")+'>Approve for test site</button><button class="btn" data-a="hide" type="button">'+(m.hidden?"Show on test site":"Hide from test site")+'</button>'+((m.hist||[]).length?'<button class="btn" data-a="undo" type="button">Undo last change</button>':'')+'</div></div>';
+  h+=photosCard(m);
+  if(Array.isArray(m.units)&&m.units.length){ const QP=qtyPrice(m);
+    const BD=breakdown(m);
+    h+='<div class="card"><h3 style="margin-top:0">Units in this product – '+QP.qty+' for sale (listed) of '+QP.total+'</h3><p class="note">'+Object.entries(BD).map(([k,v])=>v+" "+esc(k.toLowerCase())).join(" · ")+'. Only Listed units count as available. On hand, pending, arriving, sold and kept units never do.</p><p class="note">One website listing. Each unit keeps its own RPM record (id, cost, condition, photos, price, sales history).</p>'+
+      (Object.values(m.attrs||{}).some(v=>v)?'<p class="note">Configuration: '+ATTRS.filter(([k])=>(m.attrs||{})[k]).map(([k,l])=>esc(l)+": "+esc(m.attrs[k])).join(" · ")+'</p>':'')+
+      '<ul class="hist">'+m.units.map(uid=>{ const u=LIB[uid]; return '<li><b>'+esc(uid)+'</b> '+(u?'<span class="tag '+(AVAILABLE(u)?"t-ok":"t-draft")+'">'+esc(ustate(u)[1])+'</span> '+esc(u.availText||"")+(u.price>0?" · $"+u.price.toLocaleString("en-US"):"")+((u.photos||[])[0]?' · <a href="'+esc(u.photos[0])+'" target="_blank" rel="noopener">photo ↗</a>':''):'<span class="err">not in the RPM copy</span>')+' <button class="btn sm" type="button" data-a="uout" data-k="'+esc(uid)+'">Remove from product</button></li>'; }).join("")+'</ul>'+
+      '<p class="note">Website price: '+(QP.price?"$"+QP.price.toLocaleString("en-US"):QP.from?"from $"+QP.from.toLocaleString("en-US"):"–")+(+m.price>0?" (set on the product)":" (from the available units)")+'</p></div>'; }
+  h+='<div class="card"><h3 style="margin-top:0">Attachments for THIS variant</h3><p class="note">Set per exact variant ('+esc(m.id)+'), not every unit sharing the model number. Only Recommended + Verified (with a source) go to the test site.</p>'+
+    (rows.length?'<ul class="hist">'+rows.map(e=>'<li><b>'+esc(CLS[e.cls]||e.cls)+'</b> – '+esc(e.name)+(approved(e)?' <span class="tag t-ok">on test site</span>':e.cls==="rec"?' <span class="note">(needs Verified + source)</span>':'')+(e.note?' <span class="note">'+esc(e.note)+'</span>':'')+'</li>').join("")+'</ul>':'<p class="note">None recorded.</p>')+
+    '<div class="bar"><button class="btn" data-a="fedit" type="button">Edit attachments</button>'+((F[m.id]&&(F[m.id].hist||[]).length)?'<button class="btn" data-a="fundo" type="button">Undo last attachment change</button>':'')+'</div></div>';
+  return h; }
+function editView(){ const m=M[ed.id], v=k=>esc(ed.v[k]==null?"":ed.v[k]);
+  let h='<div class="card"><p class="kind">Editing draft</p><h2>'+esc(m.name)+'</h2><form id="ef" onsubmit="return false">'+
+    '<label class="f"><span>Name (as shown)</span><input name="name" value="'+v("name")+'"></label>'+
+    '<div class="f2"><label class="f"><span>Capability tier</span><select name="series">'+SERIES.map(s=>'<option value="'+s+'"'+(ed.v.series===s?" selected":"")+'>'+(s||"No tier")+'</option>').join("")+'</select><small>Your choice only – capability, not quality.</small></label>'+
+    '<label class="f"><span>Availability</span><select name="avail">'+AV.map(([k,l])=>'<option value="'+k+'"'+((ed.v.avail||"notify")===k?" selected":"")+'>'+l+'</option>').join("")+'</select></label></div>'+
+    '<div class="f2"><label class="f"><span>Price ($)</span><input name="price" inputmode="decimal" value="'+v("price")+'" placeholder="blank = no price shown"></label><label class="f"><span>Lead time text</span><input name="leadText" value="'+v("leadText")+'" placeholder="e.g. 2–3 weeks"></label></div>'+
+    '<div class="f2"><label class="f"><span>Deposit % (special order)</span><input name="depositPct" inputmode="decimal" value="'+v("depositPct")+'" placeholder="blank = Workshop default'+(num(ORD.depositPct)?" ("+num(ORD.depositPct)+"%)":"")+'"></label><label class="f"><span>or fixed deposit ($)</span><input name="depositAmt" inputmode="decimal" value="'+v("depositAmt")+'" placeholder="blank = use %"></label></div>'+
+    '<label class="f"><span>Subtitle</span><input name="subtitle" value="'+v("subtitle")+'"></label>'+
+    '<label class="f"><span>Description</span><div style="display:flex;gap:6px"><textarea name="description" rows="6" style="flex:1">'+v("description")+'</textarea><button class="btn mic" type="button" data-a="mic" aria-label="Dictate">🎤</button></div></label>'+
+    '<h3>Specifications</h3>'+ed.specs.map((s,n)=>'<div class="spec"><input class="cell" data-s="'+n+'" data-p="name" value="'+esc(s.name)+'" placeholder="Name"><input class="cell" data-s="'+n+'" data-p="value" value="'+esc(s.value)+'" placeholder="Value"><input class="cell" data-s="'+n+'" data-p="unit" value="'+esc(s.unit||"")+'" placeholder="Unit"><input class="cell" data-s="'+n+'" data-p="src" value="'+esc(s.src||"")+'" placeholder="Source"><label><input type="checkbox" data-s="'+n+'" data-p="ok"'+(s.ok?" checked":"")+'> Verified</label><button class="btn sm" type="button" data-a="sdel" data-n="'+n+'">✕</button></div>').join("")+
+    '<button class="btn sm" type="button" data-a="sadd">＋ Add spec</button><p class="note">The test site shows specs only when every spec on the product is Verified with a source; until then it says "being verified".</p>'+
+    ((ed.sug||[]).length?'<h3>AI suggestions (unverified)</h3>'+ed.sug.map((s,n)=>'<div class="sug"><b>Unverified:</b> '+esc(s.name)+': '+esc(s.value)+(s.unit?" "+esc(s.unit):"")+' <button class="btn sm" type="button" data-a="sacc" data-n="'+n+'">Use as my spec</button> <button class="btn sm" type="button" data-a="sdis" data-n="'+n+'">Dismiss</button>'+(s.src&&/^https:\/\//.test(s.src)?' <a href="'+esc(s.src)+'" target="_blank" rel="noopener">source ↗</a>':'')+'</div>').join(""):'')+
+    '<p class="note">Photos are managed in the Photos section of the product page.</p>'+
+    '</form>';
+  if(ed.err) h+='<p class="err">'+esc(ed.err)+'</p>';
+  if(ed.pend) h+='<div class="confirm"><b>Save '+ed.pend.length+' change'+(ed.pend.length>1?"s":"")+'?</b><ul>'+ed.pend.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><span class="note">Saved as a draft in this workshop only. It reaches the test site when you approve and send.</span><div class="bar"><button class="btn pri" type="button" data-a="eok">Save</button><button class="btn" type="button" data-a="eback">Keep editing</button></div></div>';
+  else h+='<div class="bar"><button class="btn pri" type="button" data-a="esave">Review changes</button><button class="btn" type="button" data-a="ecancel">Cancel</button></div>';
+  return h+'</div>'; }
+const LIBSNAP=()=>{ const a=Object.values(LIB).map(x=>x.snapshotAt).filter(Boolean).sort(); return a.length?a[a.length-1]:""; };
+function libResults(){ const q=lq.trim().toLowerCase(), used=new Set(fe.rows.map(r=>r.key));
+  const C=Object.values(M).filter(m=>m.category==="attachment"&&Array.isArray(m.units)&&m.units.length&&(!q||(m.name+" "+m.id+" "+m.units.join(" ")).toLowerCase().includes(q)));
+  const U=Object.values(LIB).filter(u=>u.kind!=="machine"&&!configOf(u.productId)&&(!q||(u.name+" "+u.productId+" "+(u.rpmName||"")).toLowerCase().includes(q)));
+  if(!Object.keys(LIB).length) return '<p class="note">The RPM unit list hasn\'t loaded.</p>';
+  let h='<p class="note">Attachment products (each one configuration) · RPM units copied '+esc(t(LIBSNAP()))+' (read-only; RPM is not changed)</p><div class="libl">';
+  h+=C.map(m=>{ const QP=qtyPrice(m); return '<div class="libc"><span class="ph" aria-hidden="true" title="listed / units">'+QP.qty+'/'+QP.total+'</span><div class="t"><b>'+esc(m.name)+'</b><small>'+esc(m.id)+' · '+QP.qty+' available of '+QP.total+(QP.price?" · $"+QP.price.toLocaleString("en-US"):QP.from?" · from $"+QP.from.toLocaleString("en-US"):"")+' · units '+esc(m.units.join(", "))+'</small></div>'+(used.has(m.id)?'<span class="tag t-ok">added</span>':'<button class="btn sm" type="button" data-a="fpick" data-k="'+esc(m.id)+'">Select</button>')+'</div>'; }).join("");
+  if(U.length) h+='<p class="note" style="margin:8px 0 2px">Not grouped into a product yet – group them first so compatibility is set per configuration:</p>'+U.slice(0,30).map(u=>'<div class="libc"><span class="ph" aria-hidden="true">'+((u.photos||[]).length?"📷 "+u.photos.length:"–")+'</span><div class="t"><b>'+esc(u.name)+'</b><small>'+esc(u.productId)+' · '+esc(u.availText||"")+(u.price>0?" · $"+u.price.toLocaleString("en-US"):"")+'</small>'+((u.photos||[])[0]?'<a href="'+esc(u.photos[0])+'" target="_blank" rel="noopener">photo ↗</a>':'')+'</div><button class="btn sm" type="button" data-a="ggo" data-k="'+esc(u.productId)+'">Group first</button></div>').join("");
+  if(!C.length&&!U.length) h+='<p class="note">Nothing matches.</p>';
+  return h+'</div>'; }
+function fitView(){ const m=M[fe.id];
+  let h='<div class="card"><p class="kind">Editing attachments – this variant only</p><h2>'+esc(m.name)+'</h2><form id="ff" onsubmit="return false">'+fe.rows.map((e,n)=>'<div class="fit"><b>'+esc(e.name)+'<small class="note" style="display:block">'+(e.draft?"Manual draft – unverified, never sent":esc(e.key)+(LIB[e.key]?" · "+esc(LIB[e.key].availText||""):""))+'</small></b><select class="cell" data-f="'+n+'" data-p="cls">'+Object.keys(CLS).map(k=>'<option value="'+k+'"'+(e.cls===k?" selected":"")+'>'+CLS[k]+'</option>').join("")+'</select><input class="cell" data-f="'+n+'" data-p="src" value="'+esc(e.src||"")+'" placeholder="Source (manual, supplier, your test)"><label><input type="checkbox" data-f="'+n+'" data-p="ok"'+(e.ok?" checked":"")+'> Verified</label><input class="cell" data-f="'+n+'" data-p="note" value="'+esc(e.note||"")+'" placeholder="Note: pins, plate, flow, capacity"><button class="btn sm" type="button" data-a="fdel" data-n="'+n+'">Remove</button></div>').join("")+
+    '<h3>Add an attachment from RPM</h3><input class="cell" id="lq" type="search" placeholder="Search RPM attachments – name, product ID (e.g. 26-033), forks, auger…" aria-label="Search RPM attachments" value="'+esc(lq)+'"><div id="libres">'+libResults()+'</div>'+
+    '<details class="man"><summary>Not in RPM? Add a manual draft (unverified, never sent)</summary><div class="f2"><label class="f"><span>Attachment name</span><input id="fadd" placeholder="e.g. 42 in pallet forks (universal skid plate)"></label></div><button class="btn sm" type="button" data-a="fadd">＋ Add manual draft</button><p class="note">A manual draft stays unverified and is never sent to the test site. Link it to an RPM product later by selecting that product above.</p></details></form>';
+  if(fe.err) h+='<p class="err">'+esc(fe.err)+'</p>';
+  if(fe.pend) h+='<div class="confirm"><b>Save '+fe.pend.length+' change'+(fe.pend.length>1?"s":"")+'?</b><ul>'+fe.pend.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><div class="bar"><button class="btn pri" type="button" data-a="fok">Save</button><button class="btn" type="button" data-a="fback">Keep editing</button></div></div>';
+  else h+='<div class="bar"><button class="btn pri" type="button" data-a="fsave">Review changes</button><button class="btn" type="button" data-a="fcancel">Cancel</button></div>';
+  return h+'</div>'; }
+// ---------- edit helpers ----------
+const FIELDS=["name","series","avail","price","leadText","subtitle","description","depositPct","depositAmt"];
+function readForm(){ const f=$("ef"); if(!f) return; FIELDS.forEach(k=>{ if(f.elements[k]) ed.v[k]=f.elements[k].value; });
+  f.querySelectorAll("[data-s]").forEach(e=>{ const s=ed.specs[+e.dataset.s]; if(s) s[e.dataset.p]=e.type==="checkbox"?e.checked:e.value; });
+  f.querySelectorAll("[data-ph]").forEach(e=>{ const p=ed.photos[+e.dataset.ph]; if(p) p[e.dataset.p]=e.value; }); }
+function readFits(){ const f=$("ff"); if(!f) return; f.querySelectorAll("[data-f]").forEach(e=>{ const r=fe.rows[+e.dataset.f]; if(r) r[e.dataset.p]=e.type==="checkbox"?e.checked:e.value; }); }
+function showEdit(){ $("detail").innerHTML=editView(); } function showFit(){ $("detail").innerHTML=fitView(); }
+function diffProduct(){ const m=M[ed.id], out=[], bad=[];
+  FIELDS.forEach(k=>{ const a=String(m[k]==null?"":m[k]), b=String(ed.v[k]==null?"":ed.v[k]).trim(); if((k==="depositPct"&&b&&!(num(b)!==null&&num(b)>0&&num(b)<=100))) bad.push("Deposit % must be 1–100"); if((k==="depositAmt"&&b&&!(num(b)!==null&&num(b)>0))) bad.push("Fixed deposit must be more than $0"); if(k==="price"&&b&&!(isFinite(+b.replace(/[$,]/g,""))&&+b.replace(/[$,]/g,"")>=0)) bad.push("Price"); if(a!==b) out.push(k[0].toUpperCase()+k.slice(1)+": "+(a||"–").slice(0,50)+" → "+(b||"–").slice(0,50)); });
+  const sp=x=>JSON.stringify((x||[]).filter(s=>s.name).map(s=>[s.name,String(s.value||""),s.unit||"",s.src||"",!!s.ok]));
+  if(sp(m.specs)!==sp(ed.specs)) out.push("Specifications ("+ed.specs.filter(s=>s.name).length+")");
+  ed.specs.forEach(s=>{ if(s.ok&&!String(s.src||"").trim()) bad.push("Verified spec '"+(s.name||"?")+"' needs a source"); });
+  if(JSON.stringify(m.suggest||[])!==JSON.stringify(ed.sug)) out.push("AI suggestions handled");
+  return {out,bad}; }
+async function saveProduct(){ const m=M[ed.id], prev={}; FIELDS.concat(["specs","suggest"]).forEach(k=>{ prev[k]=m[k]===undefined?null:m[k]; });
+  const doc=Object.assign({},m); delete doc.id; FIELDS.forEach(k=>{ doc[k]=String(ed.v[k]==null?"":ed.v[k]).trim(); }); doc.price=doc.price?String(+doc.price.replace(/[$,]/g,"")):""; doc.depositPct=num(doc.depositPct)!==null?String(num(doc.depositPct)):""; doc.depositAmt=num(doc.depositAmt)!==null?String(Math.round(num(doc.depositAmt))):"";
+  doc.specs=ed.specs.filter(s=>s.name).map(s=>({name:s.name.trim(),value:String(s.value||"").trim(),unit:String(s.unit||"").trim(),src:String(s.src||"").trim(),ok:!!s.ok&&!!String(s.src||"").trim(),by:s.by||"Rob"}));
+  doc.photos=m.photos||[]; doc.suggest=ed.sug; doc.hist=(m.hist||[]).concat({at:now(),by:"Rob",prev}).slice(-30); doc.dirty=true; doc.updated=now();
+  await db.doc("models/"+ed.id).set(doc); }
+async function undoProduct(id){ const m=M[id]; if(!m||!(m.hist||[]).length) return; const last=m.hist[m.hist.length-1]; const doc=Object.assign({},m); delete doc.id;
+  Object.keys(last.prev||{}).forEach(k=>{ if(last.prev[k]===null) delete doc[k]; else doc[k]=last.prev[k]; }); doc.hist=m.hist.slice(0,-1); doc.dirty=true; doc.updated=now(); await db.doc("models/"+id).set(doc); }
+function diffFits(){ const old=(F[fe.id]&&F[fe.id].list)||{}, now2=Object.fromEntries(fe.rows.map(r=>[r.key,r])), out=[];
+  Object.keys(now2).forEach(k=>{ const a=old[k], b=now2[k]; if(!a) out.push("Add "+b.name+" – "+CLS[b.cls]); else { const c=[]; if(a.cls!==b.cls) c.push(CLS[a.cls]+" → "+CLS[b.cls]); if(!!a.ok!==!!b.ok) c.push(b.ok?"verified":"not verified"); if((a.src||"")!==(b.src||"")) c.push("source"); if((a.note||"")!==(b.note||"")) c.push("note"); if(c.length) out.push(b.name+": "+c.join(", ")); } });
+  Object.keys(old).forEach(k=>{ if(!now2[k]) out.push("Remove "+old[k].name+(approved(old[k])?" (comes off the test site at the next send)":"")); }); return out; }
+// ---------- send ----------
+const FIELDLBL={name:"name",category:"category",series:"tier",subtitle:"subtitle",description:"description",price:"price",priceFrom:"price from",availability:"available / arriving count",units:"sale-ready unit numbers",config:"configuration",specs:"verified specs",photos:"photos",attachments:"approved attachments",compatibleWith:"fits these machines",order:"Request a Quote + deposit rule",item:"unit number"};
+function reviewView(){ const f=feed(0), pairs=f.catalog.reduce((a,c)=>a+((c.attachments||[]).length),0), held=Object.values(M).filter(m=>!m.hidden&&!isApproved(m)).length;
+  const fl=c=>Object.keys(c).filter(k=>FIELDLBL[k]&&!(Array.isArray(c[k])&&!c[k].length)).map(k=>FIELDLBL[k]+(k==="specs"?" ("+c.specs.length+")":k==="photos"?" ("+c.photos.length+")":"")).join(", ");
+  let h='<div class="card review"><button class="btn sm back" data-a="rvcancel" type="button">‹ Back</button><h2>Review before sending</h2>'+
+    '<p class="warn"><b>Publicly readable:</b> the TEST catalog tab can be read by anyone who has the test-site link. Send only what you would publish.</p>';
+  if(!f.catalog.length) return h+'<p><b>Nothing to send.</b> No product is approved for the test site. Open a product, check it, then tap <b>Approve for test site</b>.</p>'+(held?'<p class="note">'+held+' draft product'+(held>1?"s stay":" stays")+' in the Workshop.</p>':'')+'<div class="bar"><button class="btn" data-a="rvcancel" type="button">Close</button></div></div>';
+  h+='<p>'+f.catalog.length+' item'+(f.catalog.length>1?"s":"")+', '+pairs+' approved attachment pair'+(pairs===1?"":"s")+'. Exactly these go out:</p><ul class="hist">'+
+    f.catalog.map(c=>'<li><b>'+esc(c.name)+'</b><br><span class="note">'+esc(fl(c))+'</span></li>').join("")+'</ul>'+
+    '<p class="note">Never sent: drafts and unapproved changes ('+held+' held back), unverified specs, AI suggestions, notes and sources, cost and condition, non-sale-ready unit numbers and states, manual attachment drafts. Only the TEST catalog tab is written; live RPM and sce406.com are not touched.</p>'+
+    '<div class="bar"><button class="btn pri" data-a="rvsend" type="button">Send these '+f.catalog.length+' to the test site</button><button class="btn" data-a="rvcancel" type="button">Cancel</button></div></div>';
+  return h; }
+async function send(){ if(busy) return; const rev=(SENT&&+SENT.rev||0)+1, f=feed(rev), pairs=f.catalog.reduce((a,c)=>a+((c.attachments||[]).length),0);
+  if(!f.catalog.length){ msg={id:sel,err:"Not sent: nothing is approved for the test site."}; rv=false; paint(); return; }
+  rv=false; busy=true; paintTop(); $("sendinfo").textContent="Sending…";
+  try{ const mcp=await claude.use("mcp"); if(!mcp) throw new Error("Google Sheets isn't available on this page");
+    const s=JSON.stringify(f), chunks=[]; for(let i=0;i<s.length;i+=40000) chunks.push(s.slice(i,i+40000)); if(chunks.length>50) throw new Error("feed too large");
+    const values=[[String(rev)],[f.at],["json (B4 onward, concatenate in row order)"]].map((r,i)=>i===2?["json (B4 onward, concatenate in row order)",""]:[["rev","at"][i],r[0]]);
+    const col=chunks.map(c=>[c]).concat(Array(Math.max(0,56-chunks.length)).fill([""]));   // clears leftover chunks from a longer earlier send
+    await mcp.callTool("Google Sheets","update_values",{spreadsheetId:SHEET,range:TAB+"!B4:B"+(3+col.length),values:col});
+    await mcp.callTool("Google Sheets","update_values",{spreadsheetId:SHEET,range:TAB+"!A2:B3",values:[["rev",String(rev)],["at",f.at]]});
+    void values;
+    await db.doc("sends/last").set({rev,at:f.at,products:f.catalog.length,pairs,bytes:s.length});
+    await db.doc("sends/r"+rev).set({rev,at:f.at,feed:s.length<900000?s:"(too large to keep)"});
+    msg={id:sel,ok:"Sent rev "+rev+". The test site picks it up at its next refresh."}; }
+  catch(e){ msg={id:sel,err:"Not sent: "+String(e&&e.message||e).slice(0,140)+". Nothing on the test site changed."}; }
+  busy=false; paint(); }
+// ---------- events ----------
+document.addEventListener("input",e=>{ if(e.target.id==="q"){ q=e.target.value; paint(); } if(gv&&e.target.closest&&e.target.closest("#gf")) readGroup(); if(lv&&e.target.closest&&e.target.closest("#lf")) readLink(); if(e.target.id==="lq"&&fe){ lq=e.target.value; const r=$("libres"); if(r) r.innerHTML=libResults(); } });
+document.addEventListener("click",async e=>{ const o=e.target.closest("[data-open]"); if(o){ rv=false; sel=o.dataset.open; ed=null; fe=null; msg=null; paint(); window.scrollTo(0,0); return; }
+  if(e.target.id==="sendbtn"){ rv=true; paint(); window.scrollTo(0,0); return; }
+  const rb=e.target.closest("[data-a=rvsend],[data-a=rvcancel]"); if(rb){ if(rb.dataset.a==="rvsend") send(); else { rv=false; paint(); } return; }
+  const tb=e.target.closest("[data-tab]"); if(tb){ tab=tb.dataset.tab; sel=null; gv=null; ed=null; fe=null; paint(); return; }
+  if(lv&&e.target.closest("#lf")&&e.target.type==="checkbox"){ readLink(); return; }
+  if(e.target.matches("input[data-u]")){ const k=e.target.dataset.u; if(e.target.checked) pick.add(k); else pick.delete(k); paint(); return; }
+  const b=e.target.closest("[data-a]"); if(!b) return; const a=b.dataset.a, n=+b.dataset.n, m=sel&&M[sel];
+  try{
+  if(a==="back"){ sel=null; paint(); return; }
+  if(a==="gclear"){ pick=new Set(); gv=null; lv=null; paint(); return; }
+  if(a==="lstart"){ lv={units:[...pick]}; gv=null; sel=null; paint(); return; }
+  if(a==="lcancel"){ lv=null; paint(); return; }
+  if(a==="lback"){ e.preventDefault(); lv={units:lv.units}; paint(); return; }
+  if(a==="ltarget"&&lv){ const k=b.dataset.k||($("lall")||{}).value; if(!k) return; lv={units:lv.units,target:k}; paint(); return; }
+  if(a==="lsave"&&lv&&M[lv.target]){ readLink(); const m2=M[lv.target], C=linkCheck(m2,lv.units);
+    const taken=lv.units.filter(i=>configOf(i)); if(taken.length){ lv.err="Already in a product: "+taken.join(", "); paint(); return; }
+    if(C.robConflict.length){ lv.err="Blocked – your RPM facts differ."; paint(); return; }
+    if(!lv.make||!lv.model){ lv.err="Enter the manufacturer and model."; paint(); return; }
+    if(!(lv.c1&&lv.c2&&lv.c3)){ lv.err="Confirm manufacturer, model and configuration – or link to a different product."; paint(); return; }
+    const doc=Object.assign({},m2); delete doc.id; doc.hist=(m2.hist||[]).concat({at:now(),by:"Rob",prev:{units:m2.units||null,make:m2.make||null,model:m2.model||null}}).slice(-30);
+    doc.units=(m2.units||[]).concat(lv.units); doc.make=lv.make; doc.model=lv.model; doc.attrs=m2.attrs||{}; doc.linkLog=(m2.linkLog||[]).concat({at:now(),by:"Rob",units:lv.units,confirmed:["manufacturer","model","configuration"],conflictsShown:C.conflicts,missingShown:C.missing}).slice(-30); doc.dirty=true; doc.updated=now();
+    try{ await db.doc("models/"+lv.target).set(doc); const id=lv.target, n=lv.units.length; lv=null; pick=new Set(); tab="products"; sel=id; msg={id,ok:"✓ Linked "+n+" unit"+(n>1?"s":"")+" – one listing."}; }catch(err){ lv.err="Couldn't save – "+String(err&&err.message||err).slice(0,100); } paint(); return; }
+  if(a==="gstart"){ const ids=[...pick]; const U=ids.map(i=>LIB[i]); const nm=(U[0]&&(U[0].name||""))||""; gv={units:ids,name:nm,make:"",model:"",attrs:{},same:false}; sel=null; paint(); return; }
+  if(a==="gcancel"){ gv=null; paint(); return; }
+  if(a==="gsave"&&gv){ readGroup(); const ids=gv.units, U=ids.map(i=>LIB[i]).filter(Boolean);
+    const taken=ids.filter(i=>configOf(i)); if(taken.length){ gv.err="Already in a product: "+taken.join(", "); paint(); return; }
+    if(!gv.name){ gv.err="Give the product a name."; paint(); return; }
+    if(!gv.same){ gv.err="Tick the confirmation only if the units are truly identical – otherwise group fewer units."; paint(); return; }
+    const conflicts=[...new Set(U.flatMap(u=>Object.keys(u.facts||{})))].filter(k=>{ const R=U.map(u=>(u.facts||{})[k]).filter(v=>v&&/^rob$/i.test(v.by||"")); return new Set(R.map(v=>String(v.v).toLowerCase())).size>1; });
+    if(conflicts.length){ gv.err="Your RPM facts differ between these units ("+conflicts.join(", ")+") – they are different configurations. Group them separately."; paint(); return; }
+    const kind=U.every(u=>u.kind==="machine")?"machine":"attachment";
+    let base=(gv.make+" "+gv.model+" "+Object.values(gv.attrs).filter(Boolean).join(" ")).trim()||gv.name, id=base.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"product"; let n=2; while(M[id]) id=id.replace(/-\d+$/,"")+"-"+(n++);
+    const doc={name:gv.name,ownerWording:gv.name,category:kind==="machine"?(U.every(u=>u.category==="cart")?"cart":(U[0].category||"")):"attachment",series:"",avail:"notify",price:"",subtitle:"",description:"",specs:[],photos:[],suggest:[],flags:[],
+      make:gv.make,model:gv.model,attrs:gv.attrs,units:ids,groupedBy:"Rob",groupedAt:now(),hist:[],dirty:true,updated:now()};
+    try{ await db.doc("models/"+id).set(doc); pick=new Set(); gv=null; tab="products"; sel=id; msg={id,ok:"✓ Product created: "+ids.length+" unit"+(ids.length>1?"s":"")+" → one listing."}; }catch(err){ gv.err="Couldn't save – "+String(err&&err.message||err).slice(0,100); } paint(); return; }
+  if(a==="uout"&&m){ const k=b.dataset.k; const doc=Object.assign({},m); delete doc.id; doc.hist=(m.hist||[]).concat({at:now(),by:"Rob",prev:{units:m.units}}).slice(-30); doc.units=(m.units||[]).filter(x=>x!==k); doc.dirty=true; doc.updated=now(); await db.doc("models/"+m.id).set(doc); msg={id:m.id,ok:k+" removed from this product (its RPM record is unchanged). Undo puts it back."}; return; }
+  if(a==="ordsave"){ const raw=($("ordpct")||{}).value||"", n=num(raw); if(raw.trim()&&!(n!==null&&n>0&&n<=100)){ msg={err:"Default deposit must be 1–100%."}; paint(); return; }
+      await db.doc("settings/order").set({depositPct:raw.trim()?String(n):"",at:now(),by:"Rob",prev:ORD.depositPct==null?"":String(ORD.depositPct)}); msg={ok:"Default deposit saved."}; paint(); return; }
+  if(a==="edit"&&m){ ed={id:m.id,v:Object.fromEntries(FIELDS.map(k=>[k,m[k]==null?"":String(m[k])])),specs:(m.specs||[]).map(s=>Object.assign({},s)),photos:(m.photos||[]).map(p=>Object.assign({},p)),sug:(m.suggest||[]).map(s=>Object.assign({},s))}; showEdit(); return; }
+  if(ed){ readForm();
+    if(a==="sadd"){ ed.specs.push({name:"",value:"",unit:"",src:"",ok:false,by:"Rob"}); showEdit(); return; }
+    if(a==="sdel"){ ed.specs.splice(n,1); showEdit(); return; }
+    if(a==="sacc"){ const s=ed.sug.splice(n,1)[0]; ed.specs.push({name:s.name,value:s.value,unit:s.unit||"",src:/^https:\/\//.test(s.src||"")?s.src:"",ok:false,by:"Rob (from AI suggestion)"}); showEdit(); return; }
+    if(a==="sdis"){ ed.sug.splice(n,1); showEdit(); return; }
+    if(a==="padd"){ ed.photos.push({url:"",kind:"representative"}); showEdit(); return; }
+    if(a==="pdel"){ ed.photos.splice(n,1); showEdit(); return; }
+    if(a==="pup"&&n>0){ [ed.photos[n-1],ed.photos[n]]=[ed.photos[n],ed.photos[n-1]]; showEdit(); return; }
+    if(a==="mic"){ const d=await claude.use("dictation"); const ta=$("ef")&&$("ef").elements.description; if(!d||!ta){ b.disabled=true; b.title="Voice isn't available here"; return; } d.onFinal(({text})=>{ ta.value=(ta.value?ta.value.replace(/\s*$/," "):"")+text; }); d.start().catch(()=>{}); return; }
+    if(a==="esave"){ const r=diffProduct(); if(r.bad.length){ ed.err=r.bad.join("; "); ed.pend=null; showEdit(); return; } if(!r.out.length){ ed.err="No changes to save."; showEdit(); return; } ed.err=null; ed.pend=r.out; showEdit(); return; }
+    if(a==="eback"){ ed.pend=null; showEdit(); return; }
+    if(a==="ecancel"){ ed=null; paint(); return; }
+    if(a==="eok"){ await saveProduct(); msg={id:ed.id,ok:"✓ Saved as draft – approve and send to see it on the test site."}; ed=null; paint(); return; } }
+  if(m&&/^ph/.test(a)){ const L=phList(m), k=b.dataset.k, ix=L.findIndex(p=>p.pid===k);
+    if(a==="php"){ phPick=phPick===m.id?null:m.id; paint(); return; }
+    if(a==="phpc"){ phPick=null; paint(); return; }
+    if(a==="phpa"){ const url=b.dataset.url, u=b.dataset.u; if(L.some(p=>p.url===url)) return; L.push({pid:pid(),src:"rpm",url,unit:u,...(b.dataset.th?{thumb:b.dataset.th}:{}),kind:"",web:false,addedAt:now()}); await savePhotos(m,L,"RPM photo added (private)"); return; }
+    if(a==="phu"){ const v=String(($("phurl")||{}).value||"").trim(); if(!/^https:\/\/\S+$/.test(v)){ msg={id:m.id,err:"Image links must start with https://"}; paint(); return; } L.push({pid:pid(),src:"link",url:v,kind:"",web:false,addedAt:now()}); await savePhotos(m,L,"Photo link added (private)"); return; }
+    if(ix<0) return; const p=L[ix];
+    if(a==="phl"&&ix>0){ [L[ix-1],L[ix]]=[L[ix],L[ix-1]]; await savePhotos(m,L,"Photo moved"); return; }
+    if(a==="phr"&&ix<L.length-1){ [L[ix+1],L[ix]]=[L[ix],L[ix+1]]; await savePhotos(m,L,"Photo moved"); return; }
+    if(a==="phc"){ L.splice(ix,1); L.unshift(p); await savePhotos(m,L,"Cover photo set"); return; }
+    if(a==="phw"){ if(!p.web&&!PKIND[p.kind]){ msg={id:m.id,err:"Choose Actual machine or Representative image before approving this photo for the website."}; paint(); return; }
+      p.web=!p.web; p.webAt=p.web?now():null; p.webBy=p.web?"Rob":null; await savePhotos(m,L,p.web?"Photo approved for website use":"Photo made private"); return; }
+    if(a==="phx"){ L.splice(ix,1); await savePhotos(m,L,"Photo removed (Undo last change brings it back)"); return; }
+    return; }
+  if(a==="approve"&&m&&stOf(m)==="research"){ msg={id:m.id,err:"Research products stay in the Workshop – change the status to send it."}; paint(); return; }
+  if(a==="approve"&&m){ const doc=Object.assign({},m); delete doc.id; doc.approvedAt=now(); doc.dirty=false; await db.doc("models/"+m.id).set(doc); msg={id:m.id,ok:"Approved for the test site – Send to test site to show it."}; return; }
+  if(a==="hide"&&m){ const doc=Object.assign({},m); delete doc.id; doc.hist=(m.hist||[]).concat({at:now(),by:"Rob",prev:{hidden:m.hidden===undefined?null:m.hidden}}).slice(-30); doc.hidden=!m.hidden; await db.doc("models/"+m.id).set(doc); return; }
+  if(a==="undo"&&m){ await undoProduct(m.id); msg={id:m.id,ok:"↩ Last change undone"}; return; }
+  if(a==="fedit"&&m){ const L=(F[m.id]&&F[m.id].list)||{}; fe={id:m.id,rows:Object.keys(L).map(k=>Object.assign({key:k},L[k]))}; showFit(); return; }
+  if(fe){ readFits();
+    if(a==="fadd"){ const nm=String(($("fadd")||{}).value||"").trim(); if(!nm){ fe.err="Type the attachment name."; showFit(); return; } const key="att-"+nm.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48); if(fe.rows.some(r=>r.key===key)){ fe.err="Already listed."; showFit(); return; } fe.rows.push({key:"draft-"+key.slice(4),name:nm.slice(0,80),cls:"unv",src:"",ok:false,note:"",draft:true}); fe.err=null; showFit(); return; }
+    if(a==="fpick"){ const x=M[b.dataset.k]; if(!x) return; if(fe.rows.some(r=>r.key===x.id)){ fe.err="Already listed."; showFit(); return; } fe.rows.push({key:x.id,name:x.name,cls:"unv",src:"",ok:false,note:"",units:(x.units||[]).slice()}); fe.err=null; showFit(); return; }
+    if(a==="ggo"){ const k=b.dataset.k; fe=null; tab="units"; pick=new Set([k]); gv={units:[k],name:(LIB[k]||{}).name||"",attrs:{}}; sel=null; paint(); return; }
+    if(a==="fdel"){ fe.rows.splice(n,1); showFit(); return; }
+    if(a==="fsave"){ if(fe.rows.some(r=>r.draft&&r.ok)){ fe.err="A manual draft can't be Verified – select the RPM product instead."; showFit(); return; } const bad=fe.rows.filter(r=>r.ok&&!String(r.src||"").trim()); if(bad.length){ fe.err="Verified needs a source: "+bad.map(r=>r.name).join(", "); showFit(); return; } const d=diffFits(); if(!d.length){ fe.err="No changes to save."; showFit(); return; } fe.err=null; fe.pend=d; showFit(); return; }
+    if(a==="fback"){ fe.pend=null; showFit(); return; }
+    if(a==="fcancel"){ fe=null; paint(); return; }
+    if(a==="fok"){ const cur=F[fe.id]||{}, list={}; fe.rows.forEach(r=>{ list[r.key]={name:r.name,cls:r.cls,src:String(r.src||"").trim(),ok:!!r.ok&&!!String(r.src||"").trim()&&!r.draft,note:String(r.note||"").trim(),by:"Rob",at:now(),...(r.draft?{draft:true}:{}),...(r.item?{item:r.item}:{}),...(r.purchaseId?{purchaseId:r.purchaseId}:{}),...(r.units?{units:r.units}:{})}; });
+      await db.doc("fits/"+fe.id).set({list,hist:(cur.hist||[]).concat({at:now(),list:cur.list||{}}).slice(-30),at:now()}); msg={id:fe.id,ok:"✓ Attachments saved – Send to test site to show the change."}; fe=null; paint(); return; } }
+  if(a==="fundo"&&m){ const cur=F[m.id]; if(!cur||!(cur.hist||[]).length) return; const last=cur.hist[cur.hist.length-1]; await db.doc("fits/"+m.id).set({list:last.list||{},hist:cur.hist.slice(0,-1),at:now()}); msg={id:m.id,ok:"↩ Last attachment change undone"}; return; }
+  }catch(err){ msg={id:sel,err:"Couldn't save – "+String(err&&err.message||err).slice(0,120)}; paint(); }
+});
+document.addEventListener("change",async e=>{ const m=sel&&M[sel]; if(!m) return;
+  try{
+  if(e.target.matches("select[data-phk]")){ const L=phList(m), p=L.find(x=>x.pid===e.target.dataset.phk); if(!p) return; p.kind=e.target.value; if(!PKIND[p.kind]) p.web=false;
+    await savePhotos(m,L,p.kind?"Photo marked "+PKIND[p.kind]:"Photo kind cleared (made private)"); return; }
+  if(e.target.id==="phfile"){ const files=[...(e.target.files||[])].filter(f=>/^image\//.test(f.type)); e.target.value=""; if(!files.length) return;
+    const assets=await claude.use("assets"); if(!assets){ msg={id:m.id,err:"Uploads aren't available on this page right now."}; paint(); return; }
+    const L=phList(m); let ok=0, bad=[];
+    for(let i=0;i<files.length;i++){ phBusy="Uploading "+(i+1)+" of "+files.length+"…"; paint();
+      try{ const r=await assets.upload(files[i]); L.push({pid:pid(),src:"upload",asset:r.id,name:files[i].name.slice(0,80),kind:"",web:false,addedAt:now()}); ok++; }catch(err){ bad.push(files[i].name+": "+String(err&&err.message||err).slice(0,80)); } }
+    phBusy=""; if(ok) await savePhotos(m,L,ok+" photo"+(ok>1?"s":"")+" uploaded (private)"); if(bad.length){ msg={id:m.id,err:"Not uploaded – "+bad.join("; ")}; paint(); } return; }
+  }catch(err){ phBusy=""; msg={id:m.id,err:"Couldn't save – "+String(err&&err.message||err).slice(0,120)}; paint(); } });
+document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-open]")){ e.preventDefault(); e.target.click(); } });
+start();
+window.__ws={feed:()=>feed(0),draft:()=>build(0,false),M:()=>M,F:()=>F,LIB:()=>LIB,state:()=>({tab,pick:[...pick],gv,lv}),suggest};
+})();
+</script>
+</body>
+</html>

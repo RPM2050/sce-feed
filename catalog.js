@@ -139,8 +139,9 @@ function seriesBadge(m){ return m.series&&SERIES[m.series]?'<span class="ser ser
 // primary customer action by verified status (Rob 17:44 #6). Buy only when Rob has approved live payments.
 function primary(m){ const s=m.availability.state;
   if(s==="available_now") return typeof m.price==="number"&&m.category!=="trucks"?["order","Buy"]:["quote","Request a quote"];
-  if(s==="arriving") return ["reserve","Reserve this machine"];
-  if(m.finalState) return ["quote","Ask a question"];   // sold / discontinued / parts & service only: no quote, no request, no price
+  if(m.incomingOnly) return ["notify","Notify me when it arrives"];
+  if(m.finalState) return ["quote","Ask a question"];
+  if(s==="arriving") return ["reserve","Reserve this machine"];   // sold / discontinued / parts & service only: no quote, no request, no price
   if(m.order&&m.order.mode==="quote"&&(s==="special_order"||s==="upcoming_sourcing")) return ["rqadd","Request a quote"];   // Workshop order mode
   if(s==="special_order") return ["rqadd","Add to order request"];   // Rob Dec 17: request cart, no payment
   if(s==="upcoming_sourcing") return ["interest","Request this machine"];
@@ -151,7 +152,8 @@ function actions(m){ const s=m.availability.state, a=[], mach=MACHINE.has(m.cate
   a.push(btn(pk,pl,1));
   if(s==="available_now"&&m.inStock.length===1) a.push('<a class="cact" href="#item/'+E(m.inStock[0])+'">See this '+(mach?'machine':'item')+'</a>');
   if(s==="available_now"&&pk==="order") a.push(btn("quote","Ask a question"));
-  if(s==="arriving") a.push(off("Reserve with deposit","Deposits not offered yet"));
+  if(s==="arriving"&&!m.incomingOnly) a.push(off("Reserve with deposit","Deposits not offered yet"));
+  if(m.incomingOnly) a.push(btn("quote","Ask a question"));
   if(s==="special_order") a.push(btn("quote","Ask a question"));
   if(s==="upcoming_sourcing") a.push(btn("rqadd","Add to request"));
   if(m.demo) a.push(btn("demo","Schedule a demo"));
@@ -264,7 +266,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
   if(!m){ box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a></p><h1>Product not found</h1><p>It may have been removed. <a href="#showroom">Browse the showroom</a>.</p>'; return; }
   const a=m.availability, st=STATES[a.state]||STATES.notify;
   const units=m.inStock.length?'<div class="cunits"><h2>In stock in Florence</h2><ul>'+m.inStock.map(n=>'<li><a href="#item/'+E(n)+'">Item '+E(n)+'</a></li>').join("")+'</ul></div>':'';
-  const note={available_now:"Ready now at our Florence, Montana location.",arriving:"This equipment is secured and on its way. Request a reservation and we'll confirm the details with you personally.",
+  const note=m.incomingOnly?"Already purchased and on its way to Florence. Ask to be notified when it arrives – no commitment and no deposit.":{available_now:"Ready now at our Florence, Montana location.",arriving:"This equipment is secured and on its way. Request a reservation and we'll confirm the details with you personally.",
     special_order:"Ordered for you from our supplier. Before anything is ordered we confirm with you the exact model, engine, options and delivered price; the lead time is an estimate until the supplier confirms it. Nothing is charged online.",
     upcoming_sourcing:"We've found this model at an upcoming auction, but it is not secured yet. Registering interest is free and nonbinding – there is no deposit and no delivery commitment. We'll contact you if we secure one.",
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
@@ -276,7 +278,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
    (m.specs&&m.specs.length?'<h2>Key specifications</h2><ul class="mspec">'+m.specs.slice(0,12).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>'+(m.specSource&&!/RPM/.test(m.specSource)?'<p class="cfine">Specifications as stated by the '+E(m.specSource.toLowerCase())+'; we confirm each machine before sale.</p>':''):'<h2>Key specifications</h2><p class="cmu">Full specifications are being verified. <button type="button" class="lnk" data-act="quote" data-m="'+E(m.modelId)+'">Ask us for the spec sheet</button></p>')+
    (m.description&&m.description.length?'<h2>About this machine</h2>'+m.description.map((x,i)=>i===0&&m.demo?'<p class="mlead">'+E(x)+'</p>':'<p>'+E(x)+'</p>').join(""):"")+
    (m.facts&&m.facts.length?'<h2>Confirmed details</h2><dl class="mfacts">'+m.facts.map(([k,v])=>'<dt>'+E(k)+'</dt><dd>'+E(v)+'</dd>').join("")+'</dl>':"")+
-   (m.order&&m.order.mode==="quote"&&a.state!=="available_now"?quoteSteps(m):a.state==="special_order"?'<h2>How ordering works</h2><ol class="msteps"><li><b>Add it to your order request</b> – no payment, no obligation.</li><li><b>We confirm with you</b> the exact model, engine, options, delivered price and timing.</li><li><b>You decide.</b> Only then do we order it'+(a.leadText?' – estimated '+E(a.leadText):'')+'.</li><li><b>Pick up in Florence</b> or we deliver ($75 within 30 road miles, then $3 a mile up to 100) or quote freight.</li></ol>'+(m.demo?'<p class="cfine">Want to try one first? Our demonstration machine is in Florence, Montana – <button type="button" class="lnk" data-act="demo" data-m="'+E(m.modelId)+'">schedule a demo</button>.</p>':''):"")+
+   (m.order&&m.order.mode==="quote"&&a.state!=="available_now"&&a.state!=="arriving"&&!m.finalState?quoteSteps(m):a.state==="special_order"?'<h2>How ordering works</h2><ol class="msteps"><li><b>Add it to your order request</b> – no payment, no obligation.</li><li><b>We confirm with you</b> the exact model, engine, options, delivered price and timing.</li><li><b>You decide.</b> Only then do we order it'+(a.leadText?' – estimated '+E(a.leadText):'')+'.</li><li><b>Pick up in Florence</b> or we deliver ($75 within 30 road miles, then $3 a mile up to 100) or quote freight.</li></ol>'+(m.demo?'<p class="cfine">Want to try one first? Our demonstration machine is in Florence, Montana – <button type="button" class="lnk" data-act="demo" data-m="'+E(m.modelId)+'">schedule a demo</button>.</p>':''):"")+
    units+(typeof window.SCE_EDIT==="function"?window.SCE_EDIT(m):"")+fitsHtml(m)+moreCapableHtml(moreCapable(m.category,m.series,[m.modelId]))+(capCompare(m)?'<details class="cjob"><summary>Compare by job</summary>'+capCompare(m).replace(/^<h2>Compare by job<\/h2>/,'')+'</details>':'')+'</div></div>';
   try{ document.title=m.name+" – Sweeney Creek Equipment"; }catch(e){} }
 

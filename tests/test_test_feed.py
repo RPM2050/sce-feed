@@ -25,7 +25,7 @@ def send(rev, attach):
          "photos": [{"url": "/img/brand-1050.jpg", "kind": "representative"}], "specs": [{"name": "Engine", "value": "Kubota D722", "unit": ""}, {"name": "Operating weight", "value": 1050, "unit": "kg"}], "specsVerified": False,
          "attachments": ["att-pallet-forks"] if attach else []},
         {"modelId": "sdlool-gc42s", "name": "SDLOOL GC42S (edited)", "category": "cart", "status": "draft",
-         "availability": {"state": "upcoming_sourcing", "quantity": 0, "incoming": 2, "leadText": "Arriving soon"},
+         "availability": {"state": "upcoming_sourcing", "quantity": 0, "incoming": 2, "leadText": "Arriving soon"}, "order": {"mode": "quote", "deposit": None},
          "units": [{"unit": "26-166", "state": "awaiting_pickup", "available": False}, {"unit": "26-167", "state": "awaiting_pickup", "available": False}]},
         {"modelId": "sdlool-sl-gc22s-red", "name": "SDLOOL SL-GC22S red", "category": "cart", "status": "approved", "price": 5000,
          "availability": {"state": "available_now", "quantity": 2, "incoming": 1},
@@ -86,6 +86,8 @@ with sync_playwright() as pw:
         t(f"[{W}] red GC22S: ONE listing, '2 available · 1 more arriving', $5,000 (kept unit not counted)", g.count("SL-GC22S") == 1 and "2 available · 1 more arriving" in g and "$5,000" in g)
         card42 = pg.locator('#cat-grid .ccard:has-text("GC42S")')
         t(f"[{W}] GC42S: Coming soon, '2 more arriving', no add-to-request", "Coming soon" in card42.inner_text() and "2 more arriving" in card42.inner_text() and card42.locator('[data-act=rqadd]').count() == 0)
+        pg.goto(U + "?feed=test#model/sdlool-gc42s"); pg.wait_for_timeout(500); g42 = pg.inner_text("#cat-model")
+        t(f"[{W}] incoming-only (even if marked quote): Coming soon, no quote/deposit steps, no add-to-request", "Arriving soon" in g42 and "Notify me when it arrives" in g42 and "eposit" not in g42.replace("no deposit","") and "Request a quote" not in g42 and pg.locator('#cat-model [data-act=rqadd]').count() == 0)
         pg.goto(U + "?feed=test#item/26-047"); pg.wait_for_timeout(900)
         t(f"[{W}] #item/26-047 (a unit) opens its product listing", pg.evaluate("location.hash") == "#model/sdlool-sl-gc22s-red" and "SL-GC22S" in pg.inner_text("#cat-model"))
         pg.goto(U + "?feed=test#cat/mini-skid-steers"); pg.wait_for_timeout(500)

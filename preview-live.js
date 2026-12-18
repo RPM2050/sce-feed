@@ -62,7 +62,7 @@
       if (Array.isArray(m.units)) m.inStock = m.units.filter(function (u) { return u && (u.state ? u.state === "sale_ready" : u.available === true); }).map(function (u) { return String(u.unit); });
       if (a.state === "available_now" && m.inStock && !m.inStock.length && !(a.quantity > 0)) m.availability = a = { state: "notify" };
       if (a.state === "available_now" && Array.isArray(m.units)) a.quantity = m.inStock.length;   // never more than the Listed units we can link
-      if (a.state === "upcoming_sourcing" && a.incoming > 0) { a.state = "arriving"; }            // units awaiting pickup: Coming soon, no add-to-request
+      if (a.state === "upcoming_sourcing" && a.incoming > 0) { a.state = "arriving"; m.incomingOnly = true; delete m.order; }   // units already bought, on the way: Coming soon + non-binding notify (ChatGPT 805)            // units awaiting pickup: Coming soon, no add-to-request
       var FIN = { sold: "Sold", discontinued: "Discontinued", parts_only: "Parts & service only" };   // Eng 01 C-0318: shown, no price/quote/request
       if (FIN[a.state]) { m.unavailLabel = FIN[a.state]; m.finalState = a.state; }
       if (["pending", "sold", "not_for_sale", "unavailable", "kept", "missing", "discontinued", "parts_only"].indexOf(a.state) >= 0) { m.availability = a = { state: "notify" }; m.unavailable = true; m.price = null; m.retail = null; delete m.order; m.inStock = []; }
