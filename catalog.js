@@ -365,7 +365,7 @@ function openForm(kind,id,label){ const m=MODELS.find(x=>x.modelId===id), k=KIND
    (/^(interest|notify|availability|quote|reserve)$/.test(kind)?'<div class="cx2"><label>Options or attachments wanted<input name="o" placeholder="e.g. diesel, auger, 6 seats"></label><label>Quantity<input name="q" type="number" min="1" max="99" value="1" inputmode="numeric"></label></div><div class="cx2"><label>When do you need it?<select name="tm"><option value="">Choose…</option><option>As soon as possible</option><option>Within 1 month</option><option>1–3 months</option><option>3–6 months</option><option>Just researching</option></select></label><label>Budget (optional)<input name="b" inputmode="decimal" placeholder="$"></label></div>':'')+
    '<label>Notes<textarea name="t" rows="3"></textarea></label><label class="cchk"><input type="checkbox" name="ok" required> You may contact me about this request.</label>'+
    '<p class="cerr" role="alert" hidden>Please fill in your name, a phone or email and the consent box.</p>'+
-   '<div class="cfbtn">'+(INTAKE.ok?'<button type="submit" class="cact prim" value="rpm">Send test request to RPM</button>':'')+'<button type="submit" class="cact'+(INTAKE.ok?'':' prim')+'" value="text">Send by text</button><button type="submit" class="cact" value="email">Send by email</button><button type="button" class="cact" data-x="1">Cancel</button></div></form>';
+   '<div class="cfbtn">'+(INTAKE.ok?'<button type="submit" class="cact prim" value="rpm">Send test request to RPM</button>':CHECKOUT_URL?'<button type="submit" class="cact prim" value="rpm">Send request</button>':'')+'<button type="submit" class="cact'+(INTAKE.ok||CHECKOUT_URL?'':' prim')+'" value="text">Send by text</button><button type="submit" class="cact" value="email">Send by email</button><button type="button" class="cact" data-x="1">Cancel</button></div></form>';
   d.showModal(); const fm=d.querySelector("form"); fm.querySelector("input").focus();
   d.querySelector("[data-x]").onclick=()=>d.close();
   fm.addEventListener("submit",ev=>{ ev.preventDefault(); const v=n=>(fm.elements[n]&&fm.elements[n].value||"").trim();
@@ -426,7 +426,7 @@ async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('butt
   if(dbOk||sheetOk){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,dbOk,sheetOk};
     d.innerHTML='<div class="cform"><h2>Test request saved</h2><p>Reference <b>'+E(ref)+'</b> was saved for RPM'+(sheetOk?' (test sheet)':' (preview record – Claude copies it to the test sheet)')+'. Nothing was sent to anyone and nothing was charged.</p><div class="cfbtn"><button type="button" class="cact prim" data-x="1">Close</button></div></div>';
     d.querySelector("[data-x]").onclick=()=>d.close(); return; }
-  b.disabled=false; b.textContent="Send test request to RPM"; st.hidden=false;
+  b.disabled=false; b.textContent=INTAKE.ok?"Send test request to RPM":"Send request"; st.hidden=false;
   st.textContent="Not saved – tell Claude this code: "+(codes.join(", ")||"no-store")+". Nothing was sent or charged."; }
 
 /* ---------- routing (runs after the page's own router) ---------- */
