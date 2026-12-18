@@ -21,7 +21,7 @@ os.makedirs(os.path.join(OUT, "rpm")); shutil.copy(os.path.join(ROOT, "preview/f
 def send(rev, attach):
     d = {"format": "sce-feed/1", "test": True, "rev": rev, "at": "2026-12-17T23:05:00Z", "source": "catalog-workshop", "inventory": [], "catalog": [
         {"modelId": "sdlool-1050k-skid", "name": "SDLOOL 1050K", "category": "skid", "series": "Professional", "status": "draft",
-         "description": ["Rob's \"exact\" wording, with commas, quotes and\na line break."], "availability": {"state": "special_order", "leadText": "2–3 weeks"}, "price": 13500,
+         "description": ["Rob's \"exact\" wording, with commas, quotes and\na line break."], "availability": {"state": "special_order", "leadText": "2–3 weeks"}, "price": 13500, "order": {"mode": "quote", "deposit": {"percent": 25}},
          "photos": [{"url": "/img/brand-1050.jpg", "kind": "representative"}], "specs": [{"name": "Engine", "value": "Kubota D722", "unit": ""}, {"name": "Operating weight", "value": 1050, "unit": "kg"}], "specsVerified": False,
          "attachments": ["att-pallet-forks"] if attach else []},
         {"modelId": "sdlool-gc42s", "name": "SDLOOL GC42S (edited)", "category": "cart", "status": "draft",
@@ -66,6 +66,7 @@ with sync_playwright() as pw:
         pg.goto(U + "?feed=test#model/sdlool-1050k-skid"); pg.wait_for_timeout(800)
         mp = pg.inner_text("#cat-model")
         t(f"[{W}] 1050K draft page: draft note, Professional, Rob's wording intact", "Draft – Catalog Workshop TEST data" in mp and "professional" in mp.lower() and 'Rob\'s "exact" wording, with commas' in mp)
+        t(f"[{W}] quote mode: Request a quote, 25% deposit only after accepting, never online", "Request a quote" in mp and "25% deposit" in mp and "never online" in mp and "Buy now" not in mp)
         t(f"[{W}] representative photo labelled as not the exact machine", "Representative image – not the exact machine" in mp)
         t(f"[{W}] 1050K approved attachment shown (Pallet forks)", "Attachments for this machine" in mp and "Pallet forks" in mp)
         t(f"[{W}] unverified specs stay hidden ('being verified')", "Kubota D722" not in mp and "being verified" in mp)

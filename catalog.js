@@ -140,6 +140,7 @@ function seriesBadge(m){ return m.series&&SERIES[m.series]?'<span class="ser ser
 function primary(m){ const s=m.availability.state;
   if(s==="available_now") return typeof m.price==="number"&&m.category!=="trucks"?["order","Buy"]:["quote","Request a quote"];
   if(s==="arriving") return ["reserve","Reserve this machine"];
+  if(m.order&&m.order.mode==="quote"&&(s==="special_order"||s==="upcoming_sourcing")) return ["rqadd","Request a quote"];   // Workshop order mode
   if(s==="special_order") return ["rqadd","Add to order request"];   // Rob Dec 17: request cart, no payment
   if(s==="upcoming_sourcing") return ["interest","Request this machine"];
   return ["notify","Notify me"]; }
@@ -249,6 +250,15 @@ window.sceFitsFor=function(modelId){ const m=MODELS.find(x=>x.modelId===modelId)
 window.sceModelOfItem=function(item){ const m=MODELS.find(x=>(x.inStock||[]).includes(item)); return m?m.modelId:null; };
 window.sceFillRel=function(){ const box=$("rel-fit"); if(!box||!ready) return; const mid=window.sceModelOfItem(box.dataset.item);
   box.innerHTML=mid?window.sceFitsFor(mid)+window.sceMoreCapable(mid):""; };
+/* Catalog Workshop order mode (Eng 01: catalog[].order = {mode:"quote", deposit:{percent}|{amount}|null}) – sourced-to-order products:
+   Request a Quote -> we confirm the quote -> deposit -> we source & deliver. Information only: no deposit or payment is taken online. */
+function depText(d){ if(!d) return "a deposit, set in your quote"; if(typeof d.amount==="number"&&d.amount>0) return "a "+$$(d.amount)+" deposit"; if(typeof d.percent==="number"&&d.percent>0&&d.percent<=100) return "a "+(+d.percent.toFixed(1))+"% deposit"; return "a deposit, set in your quote"; }
+function quoteSteps(m){ const a=m.availability||{};
+  return '<h2>How ordering works</h2><ol class="msteps"><li><b>Request a quote</b> – add it to your order request. No payment, no obligation.</li>'+
+   '<li><b>We confirm your quote</b>: exact model, engine, options, delivered price and timing'+(a.leadText?' (estimated '+E(a.leadText)+')':'')+'.</li>'+
+   '<li><b>Accept the quote and pay '+E(depText(m.order.deposit))+'</b> – only after you accept, never online here.</li>'+
+   '<li><b>We source it and deliver</b> – pick up in Florence, local delivery ($75 within 30 road miles, then $3 a mile up to 100) or a freight quote.</li></ol>'+
+   (m.demo?'<p class="cfine">Want to try one first? Our demonstration machine is in Florence, Montana – <button type="button" class="lnk" data-act="demo" data-m="'+E(m.modelId)+'">schedule a demo</button>.</p>':''); }
 function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model");
   if(!m){ box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a></p><h1>Product not found</h1><p>It may have been removed. <a href="#showroom">Browse the showroom</a>.</p>'; return; }
   const a=m.availability, st=STATES[a.state]||STATES.notify;
@@ -264,7 +274,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
    (m.specs&&m.specs.length?'<h2>Key specifications</h2><ul class="mspec">'+m.specs.slice(0,12).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>'+(m.specSource&&!/RPM/.test(m.specSource)?'<p class="cfine">Specifications as stated by the '+E(m.specSource.toLowerCase())+'; we confirm each machine before sale.</p>':''):'<h2>Key specifications</h2><p class="cmu">Full specifications are being verified. <button type="button" class="lnk" data-act="quote" data-m="'+E(m.modelId)+'">Ask us for the spec sheet</button></p>')+
    (m.description&&m.description.length?'<h2>About this machine</h2>'+m.description.map((x,i)=>i===0&&m.demo?'<p class="mlead">'+E(x)+'</p>':'<p>'+E(x)+'</p>').join(""):"")+
    (m.facts&&m.facts.length?'<h2>Confirmed details</h2><dl class="mfacts">'+m.facts.map(([k,v])=>'<dt>'+E(k)+'</dt><dd>'+E(v)+'</dd>').join("")+'</dl>':"")+
-   (a.state==="special_order"?'<h2>How ordering works</h2><ol class="msteps"><li><b>Add it to your order request</b> – no payment, no obligation.</li><li><b>We confirm with you</b> the exact model, engine, options, delivered price and timing.</li><li><b>You decide.</b> Only then do we order it'+(a.leadText?' – estimated '+E(a.leadText):'')+'.</li><li><b>Pick up in Florence</b> or we deliver ($75 within 30 road miles, then $3 a mile up to 100) or quote freight.</li></ol>'+(m.demo?'<p class="cfine">Want to try one first? Our demonstration machine is in Florence, Montana – <button type="button" class="lnk" data-act="demo" data-m="'+E(m.modelId)+'">schedule a demo</button>.</p>':''):"")+
+   (m.order&&m.order.mode==="quote"&&a.state!=="available_now"?quoteSteps(m):a.state==="special_order"?'<h2>How ordering works</h2><ol class="msteps"><li><b>Add it to your order request</b> – no payment, no obligation.</li><li><b>We confirm with you</b> the exact model, engine, options, delivered price and timing.</li><li><b>You decide.</b> Only then do we order it'+(a.leadText?' – estimated '+E(a.leadText):'')+'.</li><li><b>Pick up in Florence</b> or we deliver ($75 within 30 road miles, then $3 a mile up to 100) or quote freight.</li></ol>'+(m.demo?'<p class="cfine">Want to try one first? Our demonstration machine is in Florence, Montana – <button type="button" class="lnk" data-act="demo" data-m="'+E(m.modelId)+'">schedule a demo</button>.</p>':''):"")+
    units+(typeof window.SCE_EDIT==="function"?window.SCE_EDIT(m):"")+fitsHtml(m)+moreCapableHtml(moreCapable(m.category,m.series,[m.modelId]))+(capCompare(m)?'<details class="cjob"><summary>Compare by job</summary>'+capCompare(m).replace(/^<h2>Compare by job<\/h2>/,'')+'</details>':'')+'</div></div>';
   try{ document.title=m.name+" – Sweeney Creek Equipment"; }catch(e){} }
 
