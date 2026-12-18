@@ -10,11 +10,16 @@ const sha = async s => Array.from(new Uint8Array(await crypto.subtle.digest("SHA
 // Email heads-up to Rob's verified inbox via Cloudflare Email Routing (free). Plain text, no attachments; reply goes to the customer if they gave an email.
 export const siteOf = r => { const t = (r.source || "") + " " + (r.origin || "");
   return /passport|garage/i.test(t) ? "SCE406 Passport" : /sce406/i.test(t) ? "SCE406" : /trading/i.test(t) ? "406 Trading" : /timber/i.test(t) ? "Timber406" : "Website"; };
+// Rob Dec 18 07:26: owner heads-up subject starts "TEST – " ONLY when the server-recorded browser origin is the SCE406 test site.
+// Client fields (requestId, source, kind) never decide it. Real customer subjects are unchanged.
+export const TEST_ORIGINS = ["https://sce406-preview.pages.dev"];
+export const isTestOrigin = r => TEST_ORIGINS.includes(String(r.origin || ""));
+export const subjectOf = r => ((isTestOrigin(r) ? "TEST – " : "") + "New " + siteOf(r) + " " + (r.kind || "request") + " " + r.requestId + " – " + r.customerName).replace(/[\r\n]+/g, " ").slice(0, 150);
 export async function notify(env, r) {
   const { EmailMessage } = await import("cloudflare:email");
   const from = env.MAIL_FROM || "inquiries@timber406.com", to = env.MAIL_TO || "rob@rpm2050.com";
   const site = siteOf(r);
-  const subj = ("New " + site + " " + (r.kind || "request") + " " + r.requestId + " – " + r.customerName).replace(/[\r\n]+/g, " ").slice(0, 150);
+  const subj = subjectOf(r);
   const body = [site + " " + (r.kind || "request") + " – reference " + r.requestId, "", "Name: " + r.customerName, "Contact: " + r.customerContact,
     r.productName ? "About: " + r.productName : "", r.total ? "Total: $" + r.total : "", r.notes ? r.notes : "", "", "It's also in RPM (website requests) within about 10 minutes. Reply to the customer directly – this message was sent by your website."].filter(x => x !== "").join("\r\n");
   const replyTo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.customerContact || "") ? "Reply-To: " + r.customerContact + "\r\n" : "";
