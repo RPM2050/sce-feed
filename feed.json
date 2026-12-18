@@ -354,7 +354,9 @@
    "category": "Cart / trike",
    "family": "cart-gc42s",
    "description": "Unused 2026 Future FT-GC42S electric off-road cart with 4+2 seating, in white. Brush guard, windshield, canopy and storage rack. 3.5 kW AC motor on a 60V 100Ah maintenance-free battery pack, rear-wheel drive, hydraulic 4-wheel disc brakes, MacPherson front suspension and 14\" off-road tires on alloy wheels. 9\" multimedia screen with backup camera, headlights, turn signals and horn. 0 hours.",
-   "specs": {},
+   "specs": {
+    "Battery type and age": "Lead Acid"
+   },
    "specList": [
     "Seats 4+2",
     "3.5 kW AC motor",
@@ -726,7 +728,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 9,
+   "units": 6,
    "windowDays": 14
   },
   {
@@ -932,6 +934,6 @@
   }
  },
  "passports": [],
- "generated": "2026-12-17T21:05:18.349Z",
+ "generated": "2026-12-18T04:00:56.037Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
