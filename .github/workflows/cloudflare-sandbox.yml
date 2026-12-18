@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       reset_sandbox: {description: "Clear SANDBOX test sales/holds/orders (before Rob's run-through). Sandbox KV only.", type: boolean, default: false}
+      live_intake: {description: "Send test-site REQUESTS (not payments) to the live RPM inbox, marked TEST. Rob approved Dec 18 07:10 on condition RPM labels + excludes TEST (Eng 01).", type: boolean, default: false}
 permissions: {contents: read}
 concurrency: {group: cloudflare-sandbox, cancel-in-progress: false}
 jobs:
@@ -32,6 +33,8 @@ jobs:
           W=https://sce406-checkout-sandbox.rob-e21.workers.dev
           sed -i 's|^const PAY_ON=false;|const PAY_ON=true;   // SANDBOX TEST SITE ONLY|; s|^const CHECKOUT_URL="";|const CHECKOUT_URL="'"$W"'";|' /tmp/site/catalog.js
           grep -q 'CHECKOUT_URL="https://sce406-checkout-sandbox' /tmp/site/catalog.js
+          sed -i 's|^const TEST_SITE=false;|const TEST_SITE=true;   // SANDBOX TEST SITE|' /tmp/site/catalog.js && grep -q '^const TEST_SITE=true;' /tmp/site/catalog.js
+          if [ "${{ inputs.live_intake }}" = "true" ]; then sed -i 's|^const INTAKE_URL="";|const INTAKE_URL="https://rpm-intake.rob-e21.workers.dev";|' /tmp/site/catalog.js && grep -q '^const INTAKE_URL="https://rpm-intake' /tmp/site/catalog.js; fi   # requests only; payments stay on the sandbox worker
           ! grep -rq "connect.squareup.com\|squareup.com/v2" /tmp/site/catalog.js /tmp/site/order.js
           sed -i 's|<body\([^>]*\)>|<body\1><div class="sbx" style="background:#b00020;color:#fff;font:600 12px/1.35 system-ui;padding:5px 10px;text-align:center">SANDBOX TEST SITE – test payments only, no real money · card 4111 1111 1111 1111, any future date/CVV</div>|' /tmp/site/index.html
           cp preview-live.js /tmp/site/ && sed -i '0,/<head>/s|<head>|<head><script src="preview-live.js"></script>|' /tmp/site/index.html   # test site reads RPM's live feed (Rob Dec 17)

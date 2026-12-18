@@ -15,6 +15,10 @@ const $$=n=>"$"+Math.round(n).toLocaleString("en-US");
 const CT=(typeof CONTACT!=="undefined"&&CONTACT)||{phone:"406-646-6225",text:"+14066466225",email:"sales@sce406.com"};
 const PAY_ON=false;
 const CHECKOUT_URL="";   // Cloudflare checkout worker (sandbox) – filled only when Rob approves Buy Now   // live payments: Rob's approval required (Dec 10 rule). Never switch on here.
+const INTAKE_URL="";   // request inbox; empty = same service as CHECKOUT_URL. Test site: live RPM inbox only after Rob's approval (Dec 18) + Eng 01 TEST handling
+const TEST_SITE=false;   // true only in the sandbox build: refs R-TEST…/O-TEST…, source marked TEST
+const intakeBase=rec=>(rec&&rec.viaCheckout)?CHECKOUT_URL:(INTAKE_URL||CHECKOUT_URL);   // sandbox-payment records never leave the sandbox
+window.SCE_TEST_SITE=TEST_SITE;
 
 const CATS=[
  ["mini-skid-steers","Mini skid steers"],["mini-excavators","Mini excavators"],["compact-loaders","Compact loaders"],
@@ -352,7 +356,7 @@ window.sceFind=()=>openForm("find","","");   // Rob Dec 18: was titled "Notify m
 window.sceFamilyModel=fam=>{ const m=MODELS.find(x=>x.family===fam); return m?{id:m.modelId,name:m.name}:null; };   // home sourcing cards open the full product page   // home "Find a machine": structured request (model/options, qty, timing, budget, ZIP)
 window.sceRequest=(kind,item,title)=>{ const m=MODELS.find(x=>(x.inStock||[]).includes(item));
   if(kind==="order"&&m){ window.__sceOrderUnit=item; location.hash="#buy/"+m.modelId; return; } openForm(kind,m?m.modelId:"",m?null:(title+" (item "+item+")")); };
-function refCode(){ return "R-"+Date.now().toString(36).toUpperCase().slice(-6); }
+function refCode(){ return "R-"+(TEST_SITE?"TEST":"")+Date.now().toString(36).toUpperCase().slice(-6); }
 function openForm(kind,id,label){ const m=MODELS.find(x=>x.modelId===id), k=KIND[kind]||KIND.quote, d=$("cat-dlg");
   const what=m?m.name:(label||"");
   const extra=kind==="interest"?'<p class="cfine">Free and nonbinding. This model is not secured yet – no deposit, price lock or delivery date is promised. We contact you only if we secure one.</p>'
@@ -365,7 +369,7 @@ function openForm(kind,id,label){ const m=MODELS.find(x=>x.modelId===id), k=KIND
    (/^(interest|notify|find|availability|quote|reserve)$/.test(kind)?'<div class="cx2"><label>Options or attachments wanted<input name="o" placeholder="e.g. diesel, auger, 6 seats"></label><label>Quantity<input name="q" type="number" min="1" max="99" value="1" inputmode="numeric"></label></div><div class="cx2"><label>When do you need it?<select name="tm"><option value="">Choose…</option><option>As soon as possible</option><option>Within 1 month</option><option>1–3 months</option><option>3–6 months</option><option>Just researching</option></select></label><label>Budget (optional)<input name="b" inputmode="decimal" placeholder="$"></label></div>':'')+
    '<label>Notes<textarea name="t" rows="3"></textarea></label><label class="cchk"><input type="checkbox" name="ok" required> You may contact me about this request.</label>'+
    '<p class="cerr" role="alert" hidden>Please fill in your name, a phone or email and the consent box.</p>'+
-   '<div class="cfbtn">'+(INTAKE.ok?'<button type="submit" class="cact prim" value="rpm">Send test request to RPM</button>':CHECKOUT_URL?'<button type="submit" class="cact prim" value="rpm">Send request</button>':'')+'<button type="submit" class="cact'+(INTAKE.ok||CHECKOUT_URL?'':' prim')+'" value="text">Send by text</button><button type="submit" class="cact" value="email">Send by email</button><button type="button" class="cact" data-x="1">Cancel</button></div></form>';
+   '<div class="cfbtn">'+(INTAKE.ok?'<button type="submit" class="cact prim" value="rpm">Send test request to RPM</button>':intakeBase()?'<button type="submit" class="cact prim" value="rpm">Send request</button>':'')+'<button type="submit" class="cact'+(INTAKE.ok||CHECKOUT_URL?'':' prim')+'" value="text">Send by text</button><button type="submit" class="cact" value="email">Send by email</button><button type="button" class="cact" data-x="1">Cancel</button></div></form>';
   d.showModal(); const fm=d.querySelector("form"); fm.querySelector("input").focus();
   d.querySelector("[data-x]").onclick=()=>d.close();
   fm.addEventListener("submit",ev=>{ ev.preventDefault(); const v=n=>(fm.elements[n]&&fm.elements[n].value||"").trim();
@@ -407,7 +411,7 @@ async function saveRecord(rec){ let dbOk=false, sheetOk=false; const codes=[];
         await INTAKE.mcp.callTool("Google Sheets","append_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A1",values:[COLS.map(k=>T(rec[k]))]},{cache:false});
       sheetOk=true; }catch(e){ codes.push("sheet:"+((e&&e.code)||"error")); } }
   let wOk=false;
-  if(!INTAKE.db&&!INTAKE.mcp&&CHECKOUT_URL){ try{ const r=await fetch(CHECKOUT_URL+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); wOk=(await r.json()).ok===true; }catch(e){ codes.push("intake"); } }   // public site → RPM via the checkout service
+  if(!INTAKE.db&&!INTAKE.mcp&&intakeBase(rec)){ try{ if(TEST_SITE&&!rec.viaCheckout) rec.source=String(rec.source||"SCE406")+" – TEST"; const r=await fetch(intakeBase(rec)+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); wOk=(await r.json()).ok===true; }catch(e){ codes.push("intake"); } }   // public site → RPM via the checkout service
   return {ok:dbOk||sheetOk||wOk,dbOk,sheetOk,wOk,codes}; }
 window.sceSaveRecord=saveRecord;
 async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('button[value="rpm"]'), st=fm.querySelector(".cerr");
@@ -420,7 +424,7 @@ async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('butt
       if(JSON.stringify(got.payload||got.content||"").indexOf(ref)<0)
         await INTAKE.mcp.callTool("Google Sheets","append_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A1",values:[Object.values(rec).map(T)]},{cache:false});
       sheetOk=true; }catch(e){ codes.push("sheet:"+((e&&e.code)||"error")); } }
-  if(!INTAKE.db&&!INTAKE.mcp&&CHECKOUT_URL){ try{ const r=await fetch(CHECKOUT_URL+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); if((await r.json()).ok){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,worker:true};
+  if(!INTAKE.db&&!INTAKE.mcp&&intakeBase(rec)){ try{ if(TEST_SITE&&!rec.viaCheckout) rec.source=String(rec.source||"SCE406")+" – TEST"; const r=await fetch(intakeBase(rec)+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); if((await r.json()).ok){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,worker:true};
       d.innerHTML='<div class="cform"><h2>Request received</h2><p>Reference <b>'+E(ref)+'</b>. We reply personally, usually within one business day. Nothing was charged.</p><div class="cfbtn"><button type="button" class="cact prim" data-x="1">Close</button></div></div>';
       d.querySelector("[data-x]").onclick=()=>d.close(); return; } }catch(e){ codes.push("intake"); } }
   if(dbOk||sheetOk){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,dbOk,sheetOk};

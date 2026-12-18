@@ -179,7 +179,7 @@ async function submit(m,box,st,so,how,api,draw){
   if(st.ful==="commercial"&&!st.loc) return fail("Please choose the delivery location type so the carrier can quote it.");
   if(!v("on")||!v("oc")||!ok) return fail("Please add your name, a phone or email and tick the contact box.");
   er.hidden=true;
-  const ref=st.ref||(st.ref=(so?"S-":"O-")+Date.now().toString(36).toUpperCase().slice(-6));
+  const ref=st.ref||(st.ref=(so?"S-":"O-")+(window.SCE_TEST_SITE?"TEST":"")+Date.now().toString(36).toUpperCase().slice(-6));
   const frMode=st.ful==="pickup"?"pickup":c.fr.mode;
   const rec={requestId:ref,receivedAt:new Date().toISOString(),env:PREVIEW?"preview-test":"live",kind:so?"Special order request":"Order request",
     catalogId:m.modelId,productName:m.name,availabilityState:m.availability.state,rpmItemIds:c.sel.map(u=>u.id).concat(c.now.map(a=>a.item)).filter(Boolean).join(" "),
@@ -200,7 +200,7 @@ async function submit(m,box,st,so,how,api,draw){
   const btn=box.querySelector("[data-ogo]"); btn.disabled=true; btn.textContent="Saving…";
   if(how==="pay"&&api.PAY_ON&&api.CHECKOUT){   // Buy Now (only after Rob's approval): server re-checks stock, price and freight before Square
     try{ const r=await fetch(api.CHECKOUT+"/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ref,items:rec.rpmItemIds.split(" "),fulfillment:st.ful,zip:st.zip,address:st.ful==="local"?st.addr:undefined})});
-      const j=await r.json(); if(j&&j.url){ try{ await api.save(rec); }catch(e){} location.href=j.url; return; }
+      const j=await r.json(); if(j&&j.url){ try{ rec.viaCheckout=true; await api.save(rec); }catch(e){} location.href=j.url; return; }
       const why={sold:"Sorry – that one just sold.",reserved:"Someone is checking out with that unit right now – please try again in an hour or send an order request.",pending_payment:"That unit has a payment clearing – please send an order request.",freight_quote_required:"We need to quote delivery to that address – please send an order request.",addon_not_verified:"Those items can't be bought together online – please send an order request."}[j&&j.reason];
       btn.disabled=false; btn.textContent="Continue to secure payment"; return fail(why||"Online payment isn't available for this right now – please send an order request instead."); }catch(e){}
     btn.disabled=false; btn.textContent="Continue to secure payment"; return fail("Online payment isn't available for this right now – please send an order request instead.");
