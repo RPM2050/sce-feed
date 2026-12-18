@@ -100,6 +100,8 @@ function keySpec(m){ if(m.keySpec) return m.keySpec; const L=(m.specs||[]).filte
   return out.slice(0,3).join(" · "); }
 function photoTag(m){ const p=m.photos&&m.photos[0];
   if(p&&p.url&&p.kind==="illustration") return "Illustration – not the exact machine";
+  if(p&&p.url&&p.kind==="representative") return "Representative image – not the exact machine";   // Catalog Workshop photo kinds (Rob Dec 17)
+  if(p&&p.url&&p.kind==="actual") return "Actual machine";
   if(p&&p.url&&p.example) return "Example photo";
   if(p&&p.url){ const u=m.inStock[0]; return (typeof REP!=="undefined"&&u&&REP[u])?"Same-model photo":"Actual unit"; }
   if(m.family&&typeof FAM_PH!=="undefined"&&FAM_PH[m.family]) return "Example photo";

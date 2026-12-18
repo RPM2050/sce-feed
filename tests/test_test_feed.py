@@ -22,7 +22,7 @@ def send(rev, attach):
     d = {"format": "sce-feed/1", "test": True, "rev": rev, "at": "2026-12-17T23:05:00Z", "source": "catalog-workshop", "inventory": [], "catalog": [
         {"modelId": "sdlool-1050k-skid", "name": "SDLOOL 1050K", "category": "skid", "series": "Professional", "status": "draft",
          "description": ["Rob's \"exact\" wording, with commas, quotes and\na line break."], "availability": {"state": "special_order", "leadText": "2–3 weeks"}, "price": 13500,
-         "specs": [{"name": "Engine", "value": "Kubota D722", "unit": ""}, {"name": "Operating weight", "value": 1050, "unit": "kg"}], "specsVerified": False,
+         "photos": [{"url": "/img/brand-1050.jpg", "kind": "representative"}], "specs": [{"name": "Engine", "value": "Kubota D722", "unit": ""}, {"name": "Operating weight", "value": 1050, "unit": "kg"}], "specsVerified": False,
          "attachments": ["att-pallet-forks"] if attach else []},
         {"modelId": "sdlool-gc42s", "name": "SDLOOL GC42S (edited)", "category": "cart", "status": "draft",
          "availability": {"state": "upcoming_sourcing", "quantity": 0, "incoming": 2, "leadText": "Arriving soon"},
@@ -66,6 +66,7 @@ with sync_playwright() as pw:
         pg.goto(U + "?feed=test#model/sdlool-1050k-skid"); pg.wait_for_timeout(800)
         mp = pg.inner_text("#cat-model")
         t(f"[{W}] 1050K draft page: draft note, Professional, Rob's wording intact", "Draft – Catalog Workshop TEST data" in mp and "professional" in mp.lower() and 'Rob\'s "exact" wording, with commas' in mp)
+        t(f"[{W}] representative photo labelled as not the exact machine", "Representative image – not the exact machine" in mp)
         t(f"[{W}] 1050K approved attachment shown (Pallet forks)", "Attachments for this machine" in mp and "Pallet forks" in mp)
         t(f"[{W}] unverified specs stay hidden ('being verified')", "Kubota D722" not in mp and "being verified" in mp)
         t(f"[{W}] sold attachment: 'Not currently available', no add, no price", "Sold bucket" in mp and pg.locator('#cat-model .fitr:has-text("Sold bucket") [data-act=fitadd]').count() == 0 and "Not currently available" in pg.inner_text('#cat-model .fitr:has-text("Sold bucket")') and "$300" not in mp)
