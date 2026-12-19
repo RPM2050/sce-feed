@@ -796,10 +796,7 @@
    "available": false,
    "units": 0,
    "windowDays": 14,
-   "specialOrderPrice": 13500,
-   "specialOrderLeadDays": 21,
-   "specialOrderLeadMinDays": 14,
-   "specialOrderLeadText": "2–3 weeks"
+   "specialOrderPrice": 13500
   },
   {
    "family": "skid-ft323tz",
@@ -934,6 +931,6 @@
   }
  },
  "passports": [],
- "generated": "2026-12-18T20:18:10.583Z",
+ "generated": "2026-12-19T19:47:31.617Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
