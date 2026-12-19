@@ -37,9 +37,9 @@ jobs:
           if [ "${{ inputs.live_intake }}" = "true" ]; then sed -i 's|^const INTAKE_URL="";|const INTAKE_URL="https://rpm-intake.rob-e21.workers.dev";|' /tmp/site/catalog.js && grep -q '^const INTAKE_URL="https://rpm-intake' /tmp/site/catalog.js; fi   # requests only; payments stay on the sandbox worker
           ! grep -rq "connect.squareup.com\|squareup.com/v2" /tmp/site/catalog.js /tmp/site/order.js
           sed -i 's|<body\([^>]*\)>|<body\1><div class="sbx" style="background:#b00020;color:#fff;font:600 12px/1.35 system-ui;padding:5px 10px;text-align:center">SANDBOX TEST SITE – test payments only, no real money · card 4111 1111 1111 1111, any future date/CVV</div>|' /tmp/site/index.html
-          cp preview-live.js /tmp/site/ && sed -i '0,/<head>/s|<head>|<head><script src="preview-live.js"></script>|' /tmp/site/index.html   # test site reads RPM's live feed (Rob Dec 17)
+          cp preview-live.js catalog-norm.js /tmp/site/ && sed -i '0,/<head>/s|<head>|<head><script src="catalog-norm.js"></script><script src="preview-live.js"></script>|' /tmp/site/index.html   # test site reads RPM's live feed (Rob Dec 17)
           if [ -d preview/wsphotos ]; then mkdir -p /tmp/site/wsphotos && cp preview/wsphotos/*.jpg /tmp/site/wsphotos/ 2>/dev/null || true; fi   # Catalog Workshop photos Rob approved for website use (Eng 02 copies them; EXIF/GPS stripped)
-          V=${GITHUB_SHA::7}; sed -i -E "s#(src|href)=\"(catalog|order)\.(js|css)\"#\1=\"\2.\3?v=$V\"#g; s#src=\"preview-live.js\"#src=\"preview-live.js?v=$V\"#" /tmp/site/index.html   # phones never keep an old copy (Rob Dec 17)
+          V=${GITHUB_SHA::7}; sed -i -E "s#(src|href)=\"(catalog|order)\.(js|css)\"#\1=\"\2.\3?v=$V\"#g; s#src=\"(preview-live|catalog-norm).js\"#src=\"\1.js?v=$V\"#" /tmp/site/index.html   # phones never keep an old copy (Rob Dec 17)
           grep -q "SANDBOX TEST SITE" /tmp/site/index.html
           npx -y wrangler@4 pages project create sce406-preview --production-branch=main 2>/dev/null || true
           npx -y wrangler@4 pages deploy /tmp/site --project-name=sce406-preview --branch=main --commit-dirty=true

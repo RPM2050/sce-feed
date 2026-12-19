@@ -1,0 +1,30 @@
+name: Publish SCE406 catalog
+# Rob Dec 18 17:40 (request-only launch): copies ONE reviewed Catalog Workshop revision (TEST catalog tab) to sce406.com.
+# Run only after Rob says "publish rev N". Approved products only (tools/promote_catalog.py re-checks); every revision kept in catalog-history/.
+# Undo: run with undo_to = an earlier published revision.
+on:
+  workflow_dispatch:
+    inputs:
+      rev: {description: "Workshop revision Rob reviewed on the test site (must match the TEST tab exactly)", type: string, required: false}
+      undo_to: {description: "UNDO: restore this earlier published revision instead", type: string, required: false}
+permissions: {contents: write}
+concurrency: {group: publish-catalog, cancel-in-progress: false}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - name: Promote (or undo)
+        run: |
+          if [ -n "${{ inputs.undo_to }}" ]; then python3 tools/promote_catalog.py --from-history "${{ inputs.undo_to }}";
+          else test -n "${{ inputs.rev }}" || { echo "rev required"; exit 1; }; python3 tools/promote_catalog.py --expect-rev "${{ inputs.rev }}" --sheet; fi
+      - name: Check the live build before committing
+        run: bash tools/build_live_site.sh /tmp/site
+      - name: Commit to main (deploy follows via 'Cloudflare site copy')
+        run: |
+          git config user.name "sce406-publish"; git config user.email "actions@users.noreply.github.com"
+          git add catalog-live.json catalog-history/
+          git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+          git commit -m "Catalog publish: $(python3 -c "import json;d=json.load(open('catalog-live.json'));print('rev',d['rev'],'-',len(d['catalog']),'products'+(' (undo)' if d.get('restored') else ''))")"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1

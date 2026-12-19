@@ -8,7 +8,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = "/tmp/notify_site"; shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
-for x in "index.html checkout.json freight.json zip3.json zip5-local.json payments.json order.js order.css catalog.js catalog.css theme.json img media photos vin fonts promo preview-live.js".split():
+for x in "index.html checkout.json freight.json zip3.json zip5-local.json payments.json order.js order.css catalog.js catalog.css theme.json img media photos vin fonts promo preview-live.js catalog-norm.js".split():
     p = os.path.join(ROOT, x)
     if os.path.isdir(p): shutil.copytree(p, os.path.join(OUT, x))
     elif os.path.exists(p): shutil.copy(p, OUT)
@@ -16,7 +16,7 @@ shutil.copy(os.path.join(ROOT, "preview/feed-cat.json"), os.path.join(OUT, "feed
 os.makedirs(os.path.join(OUT, "rpm")); shutil.copy(os.path.join(ROOT, "preview/feed-cat.json"), os.path.join(OUT, "rpm/feed.json"))
 c = open(os.path.join(OUT, "catalog.js")).read().replace('const CHECKOUT_URL="";', 'const CHECKOUT_URL="http://127.0.0.1:8795/svc";')
 open(os.path.join(OUT, "catalog.js"), "w").write(c)
-h = open(os.path.join(OUT, "index.html")).read().replace("<head>", '<head><script src="preview-live.js"></script>', 1); open(os.path.join(OUT, "index.html"), "w").write(h)
+h = open(os.path.join(OUT, "index.html")).read().replace("<head>", '<head><script src="catalog-norm.js"></script><script src="preview-live.js"></script>', 1); open(os.path.join(OUT, "index.html"), "w").write(h)
 js = open(os.path.join(OUT, "preview-live.js")).read().replace("https://raw.githubusercontent.com/RPM2050/sce-feed/main/feed.json", "/rpm/feed.json").replace("https://sce406.com/feed.json", "/rpm/feed.json").replace('"https://docs.google.com/spreadsheets/d/" + SHEET + "/gviz/tq?', '"/gviz/tq?')
 open(os.path.join(OUT, "preview-live.js"), "w").write(js)
 d = {"format": "sce-feed/1", "test": True, "rev": 7, "at": "2026-12-18T05:00:00Z", "inventory": [], "catalog": [

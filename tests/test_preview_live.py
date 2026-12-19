@@ -6,14 +6,14 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = "/tmp/plive_site"; shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
-for x in "index.html checkout.json freight.json zip3.json zip5-local.json payments.json order.js order.css catalog.js catalog.css theme.json img media photos vin fonts promo garage preview-live.js".split():
+for x in "index.html checkout.json freight.json zip3.json zip5-local.json payments.json order.js order.css catalog.js catalog.css theme.json img media photos vin fonts promo garage preview-live.js catalog-norm.js".split():
     p = os.path.join(ROOT, x)
     if os.path.isdir(p): shutil.copytree(p, os.path.join(OUT, x))
     elif os.path.exists(p): shutil.copy(p, OUT)
 main = json.loads(subprocess.run(["git", "-C", ROOT, "show", "origin/main:feed.json"], capture_output=True, text=True, check=True).stdout)
 json.dump(main, open("/tmp/rpm-feed.json", "w"))
 subprocess.run([sys.executable, os.path.join(ROOT, "tools/build_preview_feed.py"), "/tmp/rpm-feed.json", os.path.join(ROOT, "preview/feed-cat.json"), os.path.join(OUT, "feed.json")], check=True, capture_output=True)
-h = open(os.path.join(OUT, "index.html")).read().replace("<head>", '<head><script src="preview-live.js"></script>', 1)
+h = open(os.path.join(OUT, "index.html")).read().replace("<head>", '<head><script src="catalog-norm.js"></script><script src="preview-live.js"></script>', 1)
 h = h.replace("<body", '<body><div class="sbx">SANDBOX TEST SITE</div><span hidden', 1).replace('<span hidden>', '<span hidden></span>', 1) if False else h
 open(os.path.join(OUT, "index.html"), "w").write(h)
 js = open(os.path.join(OUT, "preview-live.js")).read().replace("https://raw.githubusercontent.com/RPM2050/sce-feed/main/feed.json", "/rpm/feed.json").replace("https://sce406.com/feed.json", "/rpm/none.json")

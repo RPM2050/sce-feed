@@ -6,12 +6,12 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = "/tmp/tfeed_site"; shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
-for x in "index.html checkout.json freight.json zip3.json zip5-local.json payments.json order.js order.css catalog.js catalog.css theme.json img media photos vin fonts promo preview-live.js".split():
+for x in "index.html checkout.json freight.json zip3.json zip5-local.json payments.json order.js order.css catalog.js catalog.css theme.json img media photos vin fonts promo preview-live.js catalog-norm.js".split():
     p = os.path.join(ROOT, x)
     if os.path.isdir(p): shutil.copytree(p, os.path.join(OUT, x))
     elif os.path.exists(p): shutil.copy(p, OUT)
 shutil.copy(os.path.join(ROOT, "preview/feed-cat.json"), os.path.join(OUT, "feed.json"))
-h = open(os.path.join(OUT, "index.html")).read().replace("<head>", '<head><script src="preview-live.js"></script>', 1)
+h = open(os.path.join(OUT, "index.html")).read().replace("<head>", '<head><script src="catalog-norm.js"></script><script src="preview-live.js"></script>', 1)
 open(os.path.join(OUT, "index.html"), "w").write(h)
 js = open(os.path.join(OUT, "preview-live.js")).read()
 js = js.replace("https://raw.githubusercontent.com/RPM2050/sce-feed/main/feed.json", "/rpm/feed.json").replace("https://sce406.com/feed.json", "/rpm/none.json")
