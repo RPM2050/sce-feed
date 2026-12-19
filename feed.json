@@ -621,7 +621,7 @@
   {
    "item": "26-069",
    "title": "Ground Protection Mats – Bundle of 15, Unused",
-   "price": 1500,
+   "price": 1400,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
@@ -796,7 +796,7 @@
    "available": false,
    "units": 0,
    "windowDays": 14,
-   "specialOrderPrice": 13500
+   "specialOrderPrice": 15000
   },
   {
    "family": "skid-ft323tz",
@@ -890,7 +890,7 @@
    "family": "mx-nt20",
    "name": "CFG NT20R / NT20Z mini excavator",
    "kind": "mini-ex",
-   "fuel": "gas",
+   "fuel": "",
    "engineNote": "",
    "newest": false,
    "available": false,
@@ -931,6 +931,6 @@
   }
  },
  "passports": [],
- "generated": "2026-12-19T19:47:31.617Z",
+ "generated": "2026-12-19T22:16:52.127Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
