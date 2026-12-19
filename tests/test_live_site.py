@@ -55,6 +55,7 @@ t("live build passes its safety checks", b.returncode == 0 and "live site checks
 feed = json.load(open(os.path.join(SITE, "feed.json"))); C = {m["modelId"]: m for m in feed.get("catalog", [])}
 t("stock = RPM Listed units only (26-099 not in RPM feed -> dropped)", C["gc22s"]["inStock"] == ["26-046"] and C["gc22s"]["availability"]["quantity"] == 1)
 t("draft product never in the live feed", "ex-draft" not in C)
+t("no special-order / lead-time claim from RPM sourcing lines", not any(k.startswith("specialOrder") for f in feed.get("sourcing") or [] for k in f))
 oj = open(os.path.join(SITE, "order.js")).read()
 t("customers are not promised a payment link (request-only)", "Nothing is charged until you pay that link" not in oj and oj.count("Nothing is charged online") == 4)
 # ---- browser checks ----

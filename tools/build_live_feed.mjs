@@ -10,6 +10,8 @@ const { normCatalog } = createRequire(import.meta.url)("../catalog-norm.js");
 export function build(feed, live, hold) {
   const H = new Set(Object.keys((hold && hold.hold) || {}));
   if (H.size) feed = { ...feed, inventory: (feed.inventory || []).filter(i => !H.has(String(i.item))) };   // fail closed: unresolved items stay off
+  // Rob Dec 18 21:24: no special-order / lead-time promise unless a confirmed supplier exists -> RPM sourcing lines carry none on the live site
+  feed = { ...feed, sourcing: (feed.sourcing || []).map(f => Object.fromEntries(Object.entries(f).filter(([k]) => !/^specialOrder/.test(k)))) };
   if (!live || !Array.isArray(live.catalog) || !live.catalog.length || live.test !== false) return { out: feed, note: "no published catalog" + (H.size ? `; held off: ${[...H].join(", ")}` : "") };
   const listed = new Set((feed.inventory || []).filter(i => i && i.item && i.availability === "in_stock").map(i => String(i.item)));
   const cat = normCatalog(live).map(m => {

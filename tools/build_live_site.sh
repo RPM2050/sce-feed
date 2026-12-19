@@ -50,6 +50,7 @@ for m in d.get("catalog") or []:
         assert str(p.get("url", "")).startswith("https://"), "non-https photo"
 held = set(json.load(open("launch-hold.json"))["hold"])
 assert not held & {i["item"] for i in d.get("inventory") or []}, "held item on the live site"
+assert not any(k.startswith("specialOrder") for f in d.get("sourcing") or [] for k in f), "special-order/lead-time claim from RPM sourcing"
 listed = {i["item"] for i in d.get("inventory") or [] if i.get("availability") == "in_stock"}
 for m in d.get("catalog") or []:
     assert set(m.get("inStock") or []) <= listed, f"{m['modelId']}: stock not Listed in RPM"
