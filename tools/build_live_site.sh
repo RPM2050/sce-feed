@@ -15,6 +15,17 @@ sed -i 's|^const INTAKE_URL="";|const INTAKE_URL="https://rpm-intake.rob-e21.wor
 sed -i 's|<a class="bs-gar" href="garage/">My Garage</a>||' "$OUT/index.html"
 # Equipment Passport / My Garage are not launched to customers -> no Passport promise on the live site (Rob decides when it launches)
 sed -i 's|<li>Equipment Passport with every machine</li>||' "$OUT/index.html"
+# Request-only launch (Rob Dec 18/19; payment gate G-SCE-20261210-05): customers are not promised a payment link online
+python3 - "$OUT/order.js" <<'PYX'
+import sys; p=sys.argv[1]; s=open(p).read()
+R=[("send you one secure Square payment link for equipment and delivery. Nothing is charged until you pay that link.","contact you to arrange payment. Nothing is charged online."),
+   ("send you one secure Square payment link for equipment and freight. Nothing is charged until you pay that link.","contact you to arrange payment. Nothing is charged online."),
+   ("send you a secure Square payment link (card, Apple Pay or Google Pay), then set your pickup time in Florence. Nothing is charged until you pay that link.","contact you to arrange payment and your pickup time in Florence. Nothing is charged online.")]
+for a,b in R:
+    if a not in s: sys.exit("REFUSED: customer next-step text changed upstream: "+a[:40])
+    s=s.replace(a,b)
+open(p,"w").write(s)
+PYX
 # ---- safety checks: any failure stops the deploy ----
 fail(){ echo "REFUSED: $*"; exit 1; }
 grep -q '^const PAY_ON=false;' "$OUT/catalog.js"                        || fail "payments switched on"
@@ -23,6 +34,7 @@ grep -q '^const TEST_SITE=false;' "$OUT/catalog.js"                     || fail 
 grep -q '^const INTAKE_URL="https://rpm-intake.rob-e21.workers.dev";' "$OUT/catalog.js" || fail "request inbox not the live RPM inbox"
 ! grep -q "CHECKOUT_ON=true" "$OUT/index.html"                          || fail "old checkout switch on"
 ! grep -rqiE "checkout-sandbox|squareup\.com" "$OUT/catalog.js" "$OUT/order.js" "$OUT/index.html" || fail "sandbox or Square reference"
+! grep -q "Nothing is charged until you pay that link" "$OUT/order.js"  || fail "payment-link promise to customers"
 ! grep -q 'href="garage/"' "$OUT/index.html"                            || fail "Garage link present"
 ! grep -qi "Passport" "$OUT/index.html" "$OUT/catalog.js"                || fail "Equipment Passport promised before launch"
 ! grep -qiE "warranty included|includes (a |our )?warranty|with (a |our )?warranty|[0-9]+.(year|month|day) warranty|full warranty|warrantied|guaranteed" "$OUT/index.html" "$OUT/catalog.js" "$OUT/order.js" || fail "warranty promise (not approved)"

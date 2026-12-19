@@ -55,6 +55,8 @@ t("live build passes its safety checks", b.returncode == 0 and "live site checks
 feed = json.load(open(os.path.join(SITE, "feed.json"))); C = {m["modelId"]: m for m in feed.get("catalog", [])}
 t("stock = RPM Listed units only (26-099 not in RPM feed -> dropped)", C["gc22s"]["inStock"] == ["26-046"] and C["gc22s"]["availability"]["quantity"] == 1)
 t("draft product never in the live feed", "ex-draft" not in C)
+oj = open(os.path.join(SITE, "order.js")).read()
+t("customers are not promised a payment link (request-only)", "Nothing is charged until you pay that link" not in oj and oj.count("Nothing is charged online") == 4)
 # ---- browser checks ----
 class H(SimpleHTTPRequestHandler):
     def __init__(s, *a, **k): super().__init__(*a, directory=SITE, **k)
@@ -78,6 +80,8 @@ with sync_playwright() as pw:
         pg.goto(B + "#model/ft323tz"); pg.wait_for_timeout(800); mp = pg.inner_text("#cat-model")
         t(f"[{W}] approved in-stock product shows with price", "FT-323TZ" in mp and "$3,800" in mp)
         t(f"[{W}] no online payment / deposit button anywhere on the product", not re.search(r"Buy now|Pay now|Continue to secure payment|Pay deposit", mp, re.I))
+        pg.goto(B + "#item/26-042"); pg.wait_for_timeout(900); pg.click("text=Buy – pickup or delivery"); pg.wait_for_timeout(900); bp = pg.inner_text("body")
+        t(f"[{W}] in-stock order page: only 'Request this order', no payment, no payment link", "Request this order" in bp and "Nothing is charged online" in bp and not re.search(r"payment link|Pay now|Continue to secure payment", bp, re.I))
         pg.goto(B + "#model/gc22s"); pg.wait_for_timeout(600); t(f"[{W}] cart shows 1 available (only the Listed unit)", "1 available" in pg.inner_text("#cat-model"))
         pg.goto(B + "#model/ex-draft"); pg.wait_for_timeout(600); t(f"[{W}] draft product is not reachable", "not found" in pg.inner_text("#cat-model").lower())
         pg.goto(B + "#model/ex-sold"); pg.wait_for_timeout(600); sp = pg.inner_text("#cat-model")
