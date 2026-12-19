@@ -11,6 +11,8 @@ node tools/build_live_feed.mjs feed.json catalog-live.json "$OUT/feed.json"
 sed -i 's|^const INTAKE_URL="";|const INTAKE_URL="https://rpm-intake.rob-e21.workers.dev";   // LIVE: requests only|' "$OUT/catalog.js"
 # My Garage is owner-test only (not launched) -> no link on the live site
 sed -i 's|<a class="bs-gar" href="garage/">My Garage</a>||' "$OUT/index.html"
+# Equipment Passport / My Garage are not launched to customers -> no Passport promise on the live site (Rob decides when it launches)
+sed -i 's|<li>Equipment Passport with every machine</li>||' "$OUT/index.html"
 # ---- safety checks: any failure stops the deploy ----
 fail(){ echo "REFUSED: $*"; exit 1; }
 grep -q '^const PAY_ON=false;' "$OUT/catalog.js"                        || fail "payments switched on"
@@ -20,6 +22,8 @@ grep -q '^const INTAKE_URL="https://rpm-intake.rob-e21.workers.dev";' "$OUT/cata
 ! grep -q "CHECKOUT_ON=true" "$OUT/index.html"                          || fail "old checkout switch on"
 ! grep -rqiE "checkout-sandbox|squareup\.com" "$OUT/catalog.js" "$OUT/order.js" "$OUT/index.html" || fail "sandbox or Square reference"
 ! grep -q 'href="garage/"' "$OUT/index.html"                            || fail "Garage link present"
+! grep -qi "Passport" "$OUT/index.html" "$OUT/catalog.js"                || fail "Equipment Passport promised before launch"
+! grep -qiE "warranty included|includes (a |our )?warranty|with (a |our )?warranty|[0-9]+.(year|month|day) warranty|full warranty|warrantied|guaranteed" "$OUT/index.html" "$OUT/catalog.js" "$OUT/order.js" || fail "warranty promise (not approved)"
 [ ! -e "$OUT/preview-live.js" ] && [ ! -e "$OUT/garage" ] && [ ! -e "$OUT/tests" ] || fail "test-only files present"
 python3 - "$OUT/feed.json" <<'PY' || fail "feed check"
 import json, sys
