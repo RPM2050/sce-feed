@@ -118,4 +118,10 @@ rc, out = promote("--from-history", "2"); t("undo refuses a revision never publi
 # ---- no catalog published: site works as today ----
 os.remove(os.path.join(WORK, "catalog-live.json")); b = subprocess.run(["bash", "tools/build_live_site.sh", SITE + "0"], cwd=WORK, capture_output=True, text=True)
 t("no published catalog -> build OK, held items reported", b.returncode == 0 and "no published catalog" in b.stdout and "held off: 25-052, 26-011, 26-069" in b.stdout)
+hp = os.path.join(WORK, "launch-hold.json"); keep = open(hp).read()
+os.remove(hp); b = subprocess.run(["bash", "tools/build_live_site.sh", SITE + "1"], cwd=WORK, capture_output=True, text=True)
+t("missing hold file -> build REFUSED", b.returncode != 0 and "REFUSED" in b.stdout + b.stderr)
+open(hp, "w").write('{"hold": ["25-052"]}'); b = subprocess.run(["bash", "tools/build_live_site.sh", SITE + "1"], cwd=WORK, capture_output=True, text=True)
+t("malformed hold file -> build REFUSED", b.returncode != 0 and "REFUSED" in b.stdout + b.stderr)
+open(hp, "w").write(keep)
 srv.shutdown(); print(f"{ok} / {n}")

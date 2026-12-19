@@ -26,7 +26,9 @@ export function build(feed, live, hold) {
 if (process.argv[1] && process.argv[1].endsWith("build_live_feed.mjs")) {
   const [, , fp, cp, op, hp] = process.argv;
   const feed = JSON.parse(readFileSync(fp, "utf8")), live = existsSync(cp) ? JSON.parse(readFileSync(cp, "utf8")) : null;
-  const hold = hp && existsSync(hp) ? JSON.parse(readFileSync(hp, "utf8")) : null;
+  if (!hp || !existsSync(hp)) { console.error("REFUSED: launch hold file missing"); process.exit(1); }
+  const hold = JSON.parse(readFileSync(hp, "utf8"));
+  if (!hold || typeof hold.hold !== "object") { console.error("REFUSED: launch hold file invalid"); process.exit(1); }
   const { out, note } = build(feed, live, hold);
   writeFileSync(op, JSON.stringify(out)); console.log(note);
 }
