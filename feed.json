@@ -705,8 +705,8 @@
    "fuel": "",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 30,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -717,7 +717,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 6,
+   "units": 3,
    "windowDays": 14
   },
   {
@@ -727,8 +727,8 @@
    "fuel": "",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 6,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -749,8 +749,8 @@
    "fuel": "",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 2,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -761,7 +761,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 7,
+   "units": 4,
    "windowDays": 14
   },
   {
@@ -782,8 +782,8 @@
    "fuel": "diesel",
    "engineNote": "Kubota or Yanmar per unit",
    "newest": false,
-   "available": true,
-   "units": 1,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -793,8 +793,8 @@
    "fuel": "diesel",
    "engineNote": "engine per unit",
    "newest": true,
-   "available": true,
-   "units": 2,
+   "available": false,
+   "units": 0,
    "windowDays": 14,
    "specialOrderPrice": 13500,
    "specialOrderLeadDays": 21,
@@ -808,8 +808,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 1,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -819,8 +819,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 2,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -885,8 +885,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 3,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -896,8 +896,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 3,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -907,8 +907,8 @@
    "fuel": "",
    "engineNote": "engine per unit",
    "newest": false,
-   "available": true,
-   "units": 2,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -934,6 +934,6 @@
   }
  },
  "passports": [],
- "generated": "2026-12-18T04:00:56.037Z",
+ "generated": "2026-12-18T20:18:10.583Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
