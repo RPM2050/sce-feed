@@ -354,7 +354,9 @@
    "category": "Cart / trike",
    "family": "cart-gc42s",
    "description": "Unused 2026 Future FT-GC42S electric off-road cart with 4+2 seating, in white. Brush guard, windshield, canopy and storage rack. 3.5 kW AC motor on a 60V 100Ah maintenance-free battery pack, rear-wheel drive, hydraulic 4-wheel disc brakes, MacPherson front suspension and 14\" off-road tires on alloy wheels. 9\" multimedia screen with backup camera, headlights, turn signals and horn. 0 hours.",
-   "specs": {},
+   "specs": {
+    "Battery type and age": "Lead Acid"
+   },
    "specList": [
     "Seats 4+2",
     "3.5 kW AC motor",
@@ -619,12 +621,12 @@
   {
    "item": "26-069",
    "title": "Ground Protection Mats – Bundle of 15, Unused",
-   "price": 1400,
+   "price": 1500,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Also sold by the mat.",
+   "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Sold as a complete bundle of 15.",
    "specs": {},
    "specList": [
     "15 mats per bundle",
@@ -658,12 +660,12 @@
   {
    "item": "26-070",
    "title": "Ground Protection Mats – Bundle of 15, Unused",
-   "price": 1400,
+   "price": 1500,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
    "family": null,
-   "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Also sold by the mat.",
+   "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Sold as a complete bundle of 15.",
    "specs": {},
    "specList": [
     "15 mats per bundle",
@@ -703,8 +705,8 @@
    "fuel": "",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 42,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -715,7 +717,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 9,
+   "units": 3,
    "windowDays": 14
   },
   {
@@ -725,8 +727,8 @@
    "fuel": "",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 9,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -759,7 +761,7 @@
    "engineNote": "",
    "newest": false,
    "available": true,
-   "units": 7,
+   "units": 4,
    "windowDays": 14
   },
   {
@@ -769,8 +771,8 @@
    "fuel": "diesel",
    "engineNote": "engine per unit",
    "newest": false,
-   "available": false,
-   "units": 0,
+   "available": true,
+   "units": 2,
    "windowDays": 14
   },
   {
@@ -780,8 +782,8 @@
    "fuel": "diesel",
    "engineNote": "Kubota or Yanmar per unit",
    "newest": false,
-   "available": true,
-   "units": 1,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -791,8 +793,8 @@
    "fuel": "diesel",
    "engineNote": "engine per unit",
    "newest": true,
-   "available": true,
-   "units": 4,
+   "available": false,
+   "units": 0,
    "windowDays": 14,
    "specialOrderPrice": 13500,
    "specialOrderLeadDays": 21,
@@ -806,8 +808,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 2,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -817,8 +819,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 2,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -839,8 +841,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 3,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -861,8 +863,8 @@
    "fuel": "gas",
    "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 1,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -891,7 +893,7 @@
    "family": "mx-nt20",
    "name": "CFG NT20R / NT20Z mini excavator",
    "kind": "mini-ex",
-   "fuel": "",
+   "fuel": "gas",
    "engineNote": "",
    "newest": false,
    "available": false,
@@ -905,8 +907,8 @@
    "fuel": "",
    "engineNote": "engine per unit",
    "newest": false,
-   "available": true,
-   "units": 2,
+   "available": false,
+   "units": 0,
    "windowDays": 14
   },
   {
@@ -921,6 +923,17 @@
    "windowDays": 14
   }
  ],
- "generated": "2026-12-14T21:52:55.002Z",
+ "passportModels": {
+  "cart-gc42s": {
+   "rev": 1,
+   "approved": "2026-12-17T20:58:45.733Z",
+   "facts": {},
+   "maintenance": [],
+   "manuals": [],
+   "parts": []
+  }
+ },
+ "passports": [],
+ "generated": "2026-12-18T20:18:10.583Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
 }
