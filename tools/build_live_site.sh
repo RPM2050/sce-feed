@@ -6,7 +6,7 @@ set -euo pipefail
 OUT="${1:?out dir}"; ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 rm -rf "$OUT"; mkdir -p "$OUT"
 cp -r index.html theme.json img media photos promo fonts vin catalog.js catalog.css order.js order.css freight.json zip3.json zip5-local.json checkout.json payments.json robots.txt sitemap.xml "$OUT"/ 2>/dev/null || true
-node tools/build_live_feed.mjs feed.json catalog-live.json "$OUT/feed.json"
+node tools/build_live_feed.mjs feed.json catalog-live.json "$OUT/feed.json" launch-hold.json
 # requests (quote / order request / notify / find) -> the live RPM inbox (rpm-intake: Sheet -> RPM Today + owner email). Nothing else.
 sed -i 's|^const INTAKE_URL="";|const INTAKE_URL="https://rpm-intake.rob-e21.workers.dev";   // LIVE: requests only|' "$OUT/catalog.js"
 # My Garage is owner-test only (not launched) -> no link on the live site
@@ -34,6 +34,8 @@ for m in d.get("catalog") or []:
     assert not (m.get("order") or {}).get("payOnline"), "online payment flag"
     for p in m.get("photos") or []:
         assert str(p.get("url", "")).startswith("https://"), "non-https photo"
+held = set(json.load(open("launch-hold.json")).get("hold", {})) if __import__("os").path.exists("launch-hold.json") else set()
+assert not held & {i["item"] for i in d.get("inventory") or []}, "held item on the live site"
 listed = {i["item"] for i in d.get("inventory") or [] if i.get("availability") == "in_stock"}
 for m in d.get("catalog") or []:
     assert set(m.get("inStock") or []) <= listed, f"{m['modelId']}: stock not Listed in RPM"

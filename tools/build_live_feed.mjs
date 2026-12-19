@@ -7,8 +7,10 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 const { normCatalog } = createRequire(import.meta.url)("../catalog-norm.js");
-export function build(feed, live) {
-  if (!live || !Array.isArray(live.catalog) || !live.catalog.length || live.test !== false) return { out: feed, note: "no published catalog – feed unchanged" };
+export function build(feed, live, hold) {
+  const H = new Set(Object.keys((hold && hold.hold) || {}));
+  if (H.size) feed = { ...feed, inventory: (feed.inventory || []).filter(i => !H.has(String(i.item))) };   // fail closed: unresolved items stay off
+  if (!live || !Array.isArray(live.catalog) || !live.catalog.length || live.test !== false) return { out: feed, note: "no published catalog" + (H.size ? `; held off: ${[...H].join(", ")}` : "") };
   const listed = new Set((feed.inventory || []).filter(i => i && i.item && i.availability === "in_stock").map(i => String(i.item)));
   const cat = normCatalog(live).map(m => {
     if (!m.inStock.length) return m;
@@ -22,8 +24,9 @@ export function build(feed, live) {
   return { out, note: `catalog rev ${live.rev}: ${cat.length} products` + (lost.length ? `; no Listed unit in RPM feed now: ${lost.join(", ")}` : "") };
 }
 if (process.argv[1] && process.argv[1].endsWith("build_live_feed.mjs")) {
-  const [, , fp, cp, op] = process.argv;
+  const [, , fp, cp, op, hp] = process.argv;
   const feed = JSON.parse(readFileSync(fp, "utf8")), live = existsSync(cp) ? JSON.parse(readFileSync(cp, "utf8")) : null;
-  const { out, note } = build(feed, live);
+  const hold = hp && existsSync(hp) ? JSON.parse(readFileSync(hp, "utf8")) : null;
+  const { out, note } = build(feed, live, hold);
   writeFileSync(op, JSON.stringify(out)); console.log(note);
 }
