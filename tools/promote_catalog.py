@@ -20,7 +20,8 @@ SHEET, TAB = "1LOVoO4w71L2DGJ0xly3-MYo7CQDzy6oiMWcUyhSLbOs", "TEST catalog"
 PRIVATE = re.compile(r"(drive|docs|photos)\.google\.|googleusercontent\.|claude\.ai|dropbox|icloud|/_blob/|^data:|^blob:", re.I)
 PRODUCT_KEYS = {"modelId", "name", "status", "category", "series", "subtitle", "description", "availability", "price", "priceFrom", "units",
                 "config", "specs", "specsVerified", "photos", "attachments", "attachmentNames", "compatibleWith", "order", "item", "hidden"}
-AVAIL_KEYS = {"state", "quantity", "incoming", "leadText", "lead"}
+AVAIL_KEYS = {"state", "quantity", "incoming", "leadText", "lead", "priceApproved"}
+STRIP = {"source"}   # internal sourcing note on attachment library entries – never published
 STATES = {"available_now", "special_order", "upcoming_sourcing", "notify", "unavailable", "sold", "discontinued", "parts_only", "pending",
           "not_for_sale", "kept", "missing"}
 
@@ -46,12 +47,25 @@ def clean(d, expect_rev):
     dropped = [m["modelId"] for m in cat if m not in products and m not in libs]
     out = []
     for m0 in products + libs:
+        m0 = {k: v for k, v in m0.items() if k not in STRIP}
         bad = set(m0) - PRODUCT_KEYS
         if bad: raise Refuse(f"{m0['modelId']}: unexpected fields {sorted(bad)} – not in the public contract")
         m = json.loads(json.dumps(m0))
         a = m.get("availability") or {}
         if a.get("state") not in STATES: raise Refuse(f"{m['modelId']}: unknown availability '{a.get('state')}'")
         m["availability"] = {k: v for k, v in a.items() if k in AVAIL_KEYS}
+        # Rob Dec 18 21:24: a lead time is promised only for a confirmed special order (verified supplier + lead time)
+        if m["availability"]["state"] != "special_order" and not (m["availability"].get("incoming") or 0) > 0:
+            for k in ("leadText", "lead"): m["availability"].pop(k, None)
+            m.pop("leadText", None)
+        # Rob approved this product (with its price) in the Workshop -> owner-approved price (row 576 guard), e.g. 1050K $13,500 'Available to source'
+        if isinstance(m.get("price"), (int, float)) and m["price"] > 0 and m.get("status") == "approved": m["availability"]["priceApproved"] = True
+        # ...and no engine brand is advertised until an Engine spec is verified
+        txt = " ".join(str(m.get(k) or "") for k in ("name", "subtitle", "description"))
+        brand = re.search(r"\b(Kubota|Yanmar|Perkins|Kohler|Briggs|Honda|Rato|Loncin|Zongshen|Koop|Changchai|Laidong)\b", txt, re.I)
+        eng_ok = m.get("specsVerified") is True and any(isinstance(x, dict) and "engine" in str(x.get("name", "")).lower() for x in (m.get("specs") or []))
+        if brand and not eng_ok:
+            raise Refuse(f"{m['modelId']}: mentions engine brand '{brand.group(1)}' but the engine spec is not verified – remove it in the Workshop or verify it")
         if isinstance(m.get("units"), list):
             m["units"] = [u for u in m["units"] if isinstance(u, dict) and (u.get("state") == "sale_ready" if u.get("state") else u.get("available") is True)]
         ph = []

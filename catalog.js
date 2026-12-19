@@ -37,7 +37,7 @@ const STATES={   // short card labels (Rob 17:44); full wording stays on the pro
  available_now:{lab:"In stock",cls:"now"},
  arriving:{lab:"Coming soon",cls:"arr"},
  special_order:{lab:"Special order",cls:"so"},
- upcoming_sourcing:{lab:"Request availability",cls:"up"},   // sourcing lead: seen at auction, not secured (Hub 731)
+ upcoming_sourcing:{lab:"Available to source",cls:"up"},   // sourcing lead: not secured (Hub 731; label per Rob Dec 13 + Dec 18 21:24)
  notify:{lab:"Not available now",cls:"nt"}};
 const MACHINE=new Set(["mini-skid-steers","mini-excavators","compact-loaders","crawler-dumpers","carts"]);
 
@@ -124,7 +124,7 @@ function avText(m){ const a=m.availability||{}, s=a.state;
   if(s==="available_now") return "Available now · Florence, Montana";
   if(s==="arriving") return (a.ownerApproved&&a.date)?"Arriving about "+fmtDate(a.date):"Arriving soon · date to be confirmed";
   if(s==="special_order") return "Special order"+(a.leadText?" · estimated "+a.leadText:"");
-  if(s==="upcoming_sourcing") return "Request availability · we see this model at auctions regularly; not secured until we confirm with you";
+  if(s==="upcoming_sourcing") return "Available to source · we see this model at auctions regularly; not secured until we confirm with you – no delivery date promised";
   return m.unavailable?(m.unavailLabel||"Not currently available"):"Not currently available – request availability"; }
 /* quantity: grouped TEST listings carry availability.quantity (Listed units) + incoming (awaiting pickup) – E01 C-0313/0314 */
 function qtyHtml(m){ const a=m.availability||{}, q=typeof a.quantity==="number"?a.quantity:null, inc=a.incoming>0?a.incoming:0;
@@ -159,7 +159,7 @@ function actions(m){ const s=m.availability.state, a=[], mach=MACHINE.has(m.cate
   if(s==="arriving"&&!m.incomingOnly) a.push(off("Reserve with deposit","Deposits not offered yet"));
   if(m.incomingOnly) a.push(btn("quote","Ask a question"));
   if(s==="special_order") a.push(btn("quote","Ask a question"));
-  if(s==="upcoming_sourcing") a.push(btn("rqadd","Add to request"));
+  if(s==="upcoming_sourcing"&&!(m.order&&m.order.mode==="quote")) a.push(btn("rqadd","Add to request"));   // quote mode already shows "Request a quote"
   if(m.demo) a.push(btn("demo","Schedule a demo"));
   if(mach&&pk!=="order"&&!m.finalState) a.push(btn("freight","Freight quote"));
   return a.join(""); }
@@ -272,7 +272,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
   const units=m.inStock.length?'<div class="cunits"><h2>In stock in Florence</h2><ul>'+m.inStock.map(n=>'<li><a href="#item/'+E(n)+'">Item '+E(n)+'</a></li>').join("")+'</ul></div>':'';
   const note=m.incomingOnly?"Already purchased and on its way to Florence. Ask to be notified when it arrives – no commitment and no deposit.":{available_now:"Ready now at our Florence, Montana location.",arriving:"This equipment is secured and on its way. Request a reservation and we'll confirm the details with you personally.",
     special_order:"Ordered for you from our supplier. Before anything is ordered we confirm with you the exact model, engine, options and delivered price; the lead time is an estimate until the supplier confirms it. Nothing is charged online.",
-    upcoming_sourcing:"We've found this model at an upcoming auction, but it is not secured yet. Registering interest is free and nonbinding – there is no deposit and no delivery commitment. We'll contact you if we secure one.",
+    upcoming_sourcing:"We source this model through auctions and suppliers. It is not secured yet: asking is free and nonbinding – no deposit and no delivery date. We confirm availability, price and timing with you before anything is bought.",
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
   const fin={sold:"This product has been sold. Ask us about similar equipment.",discontinued:"This product is discontinued and no longer offered. Ask us about alternatives.",parts_only:"Parts and service support only – this product is no longer offered for sale."}[m.finalState];
   box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a><span aria-hidden="true">/</span><a href="#cat/'+E(m.category)+'">'+E(CATNAME[m.category]||"")+'</a></p>'+

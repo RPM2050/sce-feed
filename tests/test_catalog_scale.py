@@ -58,7 +58,7 @@ with sync_playwright() as pw:
         t(f"[{W}] Clear filters resets fuel + price too", pg.locator("#cat-grid .ccard").count() == total)
         t(f"[{W}] unverified seller claims never shown on cards", not any(w in pg.inner_text("#cat-grid") for w in ("seller", "advertised", "disputed", "conflicting", "variants", "claimed")))
         labels = set(pg.locator("#cat-grid .cst").all_inner_texts())
-        t(f"[{W}] statuses only In stock / Special order / Request availability / Coming soon", labels <= {"In stock", "Special order", "Request availability", "Coming soon", "Not available now"})
+        t(f"[{W}] statuses only In stock / Special order / Available to source / Coming soon", labels <= {"In stock", "Special order", "Available to source", "Coming soon", "Not available now"})
         t(f"[{W}] no stars anywhere, capability symbols present", "★" not in pg.inner_text("#catv") and pg.locator("#catv .capi").count() >= 3)
         src = pg.locator("#cat-grid .ccard:has(.cst.up) .cbtn")
         if src.count():

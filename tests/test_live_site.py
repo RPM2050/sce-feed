@@ -18,11 +18,12 @@ EXPORT = {"format": "sce-feed/1", "test": True, "source": "catalog-workshop", "r
      "specsVerified": True, "photos": [{"url": "https://sce406.com/photos/26-042/1.jpg", "kind": "actual", "unit": "26-042"}], "attachments": ["26-037"], "attachmentNames": {"26-037": "Concrete bucket"}},
     {"modelId": "gc22s", "name": "SDLOOL SL-GC22S", "status": "approved", "category": "cart", "availability": {"state": "available_now", "quantity": 2}, "price": 5000,
      "units": [{"unit": "26-046", "state": "sale_ready", "available": True}, {"unit": "26-099", "state": "sale_ready", "available": True}], "specs": [], "specsVerified": False, "photos": []},
-    {"modelId": "sl1050k", "name": "SDLOOL SL-1050K", "status": "approved", "category": "skid", "series": "Professional", "availability": {"state": "special_order", "quantity": 0, "leadText": "2–3 weeks"},
+    {"modelId": "sl1050k", "name": "SDLOOL SL-1050K", "status": "approved", "category": "skid", "series": "Professional", "availability": {"state": "upcoming_sourcing", "quantity": 0, "leadText": "2-3 weeks"},
      "price": 13500, "specs": [], "specsVerified": False, "photos": [], "order": {"mode": "quote", "deposit": None}},
+    {"modelId": "so-conf", "name": "Confirmed special order", "status": "approved", "category": "skid", "availability": {"state": "special_order", "quantity": 0, "leadText": "2-3 weeks"}, "price": 9000, "specs": [], "photos": []},
     {"modelId": "ex-draft", "name": "DRAFT Excavator", "status": "draft", "category": "excavator", "availability": {"state": "special_order"}, "price": 9999, "specs": [], "photos": []},
     {"modelId": "ex-sold", "name": "Sold Excavator", "status": "approved", "category": "excavator", "availability": {"state": "sold", "quantity": 0}, "specs": [], "photos": []},
-    {"modelId": "26-037", "name": "Concrete bucket", "category": "attachment", "item": "26-037", "availability": {"state": "available_now", "quantity": 1}, "price": 300, "compatibleWith": ["ft323tz"]},
+    {"modelId": "26-037", "name": "Concrete bucket", "category": "attachment", "item": "26-037", "source": "internal vendor note", "availability": {"state": "available_now", "quantity": 1}, "price": 300, "compatibleWith": ["ft323tz"]},
     {"modelId": "26-044", "name": "Auger (fits draft only)", "category": "attachment", "availability": {"state": "available_now", "quantity": 1}, "compatibleWith": ["ex-draft"]}]}
 def promote(*args, src=None):
     p = subprocess.run([sys.executable, "tools/promote_catalog.py", *args] + (["--src", src] if src else []), cwd=WORK, capture_output=True, text=True); return p.returncode, p.stdout
@@ -38,7 +39,14 @@ bad = json.loads(json.dumps(EXPORT)); bad["rev"] = 0
 rc, out = promote("--expect-rev", "0", src=export(bad)); t("refuses rev 0 (nothing sent yet)", rc == 2)
 rc, out = promote("--expect-rev", "4", src=export(EXPORT)); live = json.load(open(os.path.join(WORK, "catalog-live.json")))
 ids = [m["modelId"] for m in live["catalog"]]
-t("publishes rev 4: approved products + attachment fitting a published machine only", rc == 0 and set(ids) == {"ft323tz", "gc22s", "sl1050k", "ex-sold", "26-037"} and live["test"] is False)
+t("publishes rev 4: approved products + attachment fitting a published machine only", rc == 0 and set(ids) == {"ft323tz", "gc22s", "sl1050k", "so-conf", "ex-sold", "26-037"} and live["test"] is False)
+L = {m["modelId"]: m for m in live["catalog"]}
+t("1050K 'Available to source': lead time removed (no supplier confirmed)", "leadText" not in L["sl1050k"]["availability"] and "lead" not in L["sl1050k"]["availability"])
+t("confirmed special order keeps its lead time", L["so-conf"]["availability"].get("leadText") == "2-3 weeks")
+t("internal attachment sourcing note stripped", "source" not in L["26-037"])
+bad = json.loads(json.dumps(EXPORT)); bad["catalog"][2]["subtitle"] = "Kubota diesel"
+rc, out = promote("--expect-rev", "4", src=export(bad)); t("refuses 'Kubota' while the engine spec is unverified", rc == 2 and "Kubota" in out)
+rc, out = promote("--expect-rev", "4", src=export(EXPORT))
 t("history copy kept for undo", os.path.exists(os.path.join(WORK, "catalog-history", "rev-4.json")))
 # ---- build exactly like the live workflow ----
 SITE = "/tmp/live_site_out"
@@ -76,7 +84,7 @@ with sync_playwright() as pw:
         t(f"[{W}] sold product: label, no price, no Request a quote (only Ask a question)", "Sold" in sp and "$" not in sp and not pg.locator('#cat-model [data-act="rqadd"]').count())
         # quick question (Ask a question form) -> live inbox
         pg.goto(B + "#model/sl1050k"); pg.wait_for_timeout(700)
-        before = len(GOT); pg.locator('#cat-model .macts [data-act="quote"]').first.click(); pg.wait_for_timeout(300)
+        before = len(GOT); pg.locator('#cat-model [data-act="quote"]').first.click(); pg.wait_for_timeout(300)
         f = pg.locator("dialog[open] form"); f.locator('[name="n"]').fill("Live Build Test"); f.locator('[name="c"]').fill("test@example.invalid")
         if f.locator('[name="z"]').count(): f.locator('[name="z"]').fill("59833")
         f.locator('[name="ok"]').check(); t(f"[{W}] question form main button is 'Send request'", f.locator('button[value="rpm"]').inner_text() == "Send request")
@@ -88,7 +96,9 @@ with sync_playwright() as pw:
         if pg.locator("dialog[open] [data-x]").count(): pg.locator("dialog[open] [data-x]").click(); pg.wait_for_timeout(200)
         # special order -> Request a quote (request list) -> live inbox
         pg.evaluate("localStorage.clear()"); pg.goto(B + "#model/sl1050k"); pg.wait_for_timeout(700)
-        q = pg.locator('#cat-model .macts [data-act="rqadd"]'); t(f"[{W}] special order offers 'Request a quote'", q.count() == 1 and "Request a quote" in q.inner_text())
+        mp = pg.inner_text("#cat-model")
+        t(f"[{W}] 1050K: 'Available to source', $13,500, no lead time, no Kubota", "Available to source" in mp and "$13,500" in mp and not re.search(r"week|Kubota", mp, re.I))
+        q = pg.locator('#cat-model .macts [data-act="rqadd"]'); t(f"[{W}] 1050K offers 'Request a quote'", q.count() == 1 and "Request a quote" in q.inner_text())
         q.click(); pg.wait_for_selector(".rqform")
         pg.fill(".rqform [name=n]", "Live Build Test"); pg.fill(".rqform [name=c]", "test@example.invalid"); pg.check(".rqform [name=ok]")
         before = len(GOT); pg.click(".rqform button[type=submit]"); pg.wait_for_timeout(900)
