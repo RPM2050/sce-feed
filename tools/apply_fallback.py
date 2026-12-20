@@ -2,7 +2,7 @@
 """Fill photos for feed.json items that have none, from photos/fallback.json (Eng 02 stopgap, Dec 13 2026).
 Only touches items with an empty photo list; never removes or reorders photos RPM already sent."""
 import json, sys
-BASE = "https://rpm2050.github.io/sce-feed/"
+BASE = "https://sce406.com/"
 base = sys.argv[1] if len(sys.argv) > 1 else BASE
 f = json.load(open("feed.json")); idx = json.load(open("photos/index.json")); fb = json.load(open("photos/fallback.json"))["items"]
 n = 0

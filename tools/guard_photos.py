@@ -25,7 +25,7 @@ if need:
     json.dump(idx, open("photos/index.json", "w"), indent=1)
 filled = 0
 if os.path.exists("feed.json") and fb:
-    BASE = "https://rpm2050.github.io/sce-feed/"
+    BASE = "https://sce406.com/"
     f = json.load(open("feed.json"))
     for it in f.get("inventory", []):
         if it.get("photos") or it["item"] not in fb: continue

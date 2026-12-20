@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch()
     for W in (360, 390):
         pg = b.new_page(viewport={"width": W, "height": 844})
-        pg.route("https://rpm2050.github.io/sce-feed/**", lambda r: r.fulfill(path=os.path.join(ROOT, r.request.url.split("/sce-feed/", 1)[1].split("?")[0])))
+        pg.route("https://sce406.com/photos/**", lambda r: r.fulfill(path=os.path.join(ROOT, "photos", r.request.url.split("/photos/", 1)[1].split("?")[0])))
         pg.route("https://api.weather.gov/**", lambda r: r.abort())
         pg.goto("http://localhost:8773/#showroom"); pg.wait_for_timeout(2000)
         h = pg.evaluate("Math.min(...[...document.querySelectorAll('.clinks a,.clinks .lnk')].map(e=>e.getBoundingClientRect().height))")

@@ -6,7 +6,7 @@ used; an item whose new photos aren't published yet keeps the photos it has now.
 import csv, io, json, os, re, sys, urllib.request
 SHEET = "1LOVoO4w71L2DGJ0xly3-MYo7CQDzy6oiMWcUyhSLbOs"
 URL = f"https://docs.google.com/spreadsheets/d/{SHEET}/export?format=csv&gid=0"
-BASE = "https://rpm2050.github.io/sce-feed/"
+BASE = "https://sce406.com/"
 BLOCK = re.compile(r"\b(ritchie|ironplanet|hibid|j\.? ?stout|gardner|fivecoat|jbs|murphy|ascent|yellowstone|public surplus|govdeals|purple wave|"
                    r"proxibid|copart|lot ?#?\d|lot\b|finpac|peac|collateral|lender|floor|cost|ihc|mlo|impact health|invoice|bill of sale|bought|"
                    r"paid \$|margin|profit|vin\b|item no\.?)", re.I)

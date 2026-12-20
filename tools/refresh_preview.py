@@ -5,7 +5,7 @@ import json, subprocess, sys, os
 imp, out = sys.argv[1], sys.argv[2]
 subprocess.run(["git", "fetch", "-q", "origin", "main"], check=True)
 live = json.loads(subprocess.run(["git", "show", "origin/main:feed.json"], capture_output=True, text=True, check=True).stdout)
-BASE = "https://rpm2050.github.io/sce-feed/"
+BASE = "https://sce406.com/"
 for i in live.get("inventory", []):
     for p in i.get("photos", []):
         if isinstance(p, dict) and str(p.get("url", "")).startswith(BASE): p["url"] = p["url"][len(BASE):]
