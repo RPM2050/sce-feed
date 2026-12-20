@@ -14,6 +14,8 @@
         m.category = ex ? "ex-attachments" : "skid-attachments";
       } else { m.category = "other"; m.categoryPending = true; }
       if (m.series) m.series = String(m.series).toLowerCase();
+      // Workshop sends the description as one text block (paragraphs split by blank lines); the page renders a list (Dec 20: 1050K page was blank)
+      if (typeof m.description === "string") m.description = m.description.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean);
       if (Array.isArray(m.specs)) m.specs = m.specs.map(function (x) { return typeof x === "string" ? x : [x.name, [x.value, x.unit].filter(function (v) { return v != null && v !== ""; }).join(" ")].filter(Boolean).join(": "); });
       if (!m.availability || !m.availability.state) m.availability = { state: "notify" };
       if (m.availability.leadText && !m.availability.lead) m.availability.lead = m.availability.leadText;

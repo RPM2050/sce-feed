@@ -57,7 +57,7 @@ with sync_playwright() as pw:
         r = GOT[before] if len(GOT) > before else {}
         t(f"[{W}] one notify record reached the private intake (kind, product, contact, consent)", len(GOT) == before + 1 and r.get("kind") == "Notify-me request" and r.get("catalogId") == "SCE-004" and r.get("customerContact") == "test@example.invalid" and r.get("consent") == "yes")
         t(f"[{W}] customer sees 'Request received' with its reference; nothing charged", "Request received" in pg.inner_text("dialog[open]") and r.get("requestId", "x") in pg.inner_text("dialog[open]") and "Nothing was charged" in pg.inner_text("dialog[open]"))
-        pg.locator("dialog[open] [data-x]").click()
+        pg.locator("dialog[open] [data-x]").click(); pg.wait_for_timeout(150)   # closing steps Back once (phone Back support, Rob Dec 20); a person never navigates within ms
         before = len(GOT)
         pg.goto(B + "?feed=test#model/sdlool-gc42s"); pg.reload(); pg.wait_for_timeout(1800)
         t(f"[{W}] incoming-only TEST product shows 'Notify me when it arrives'", pg.locator('#cat-model [data-act="notify"]').first.inner_text() == "Notify me when it arrives")
