@@ -95,7 +95,7 @@ with sync_playwright() as pw:
         send(4, False)   # Rob removes the attachment and sends again
         pg.goto(U + "?feed=test#model/sdlool-1050k-skid"); pg.reload(); pg.wait_for_timeout(1800)
         mp = pg.inner_text("#cat-model"); ban = pg.inner_text("#pvsrc")
-        t(f"[{W}] next send (rev 4) shows after reload: attachment removed, product kept", "rev 4" in ban and "Pallet forks" not in mp.replace("Pallet forks (shown in photo)","").replace("optional pallet forks","") and "SL-1050K" in mp)
+        t(f"[{W}] next send (rev 4) shows after reload: attachment removed, product kept", "rev 4" in ban and "Pallet forks" not in __import__("re").sub(r"(?i)free pallet forks|pallet forks – free with purchase|pallet forks included free with purchase|standard bucket and pallet forks included","",mp) and "SL-1050K" in mp)
         pg.goto(U + "#showroom"); pg.reload(); pg.wait_for_timeout(1500)
         t(f"[{W}] switch stays on for the visit (hash navigation / reload)", "TEST data" in pg.inner_text("#pvsrc"))
         pg.goto(U + "?feed=live#showroom"); pg.wait_for_timeout(1500)

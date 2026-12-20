@@ -256,3 +256,10 @@
 @media (max-width:860px){ .mleft{display:contents} .mside{order:3} .mgrid>.minfo{order:2} .mgal{grid-template-columns:repeat(3,minmax(0,1fr))} }
 /* Rob Dec 20 #6: the phone tab bar never covers buttons the browser scrolls to (focus, links, scrollIntoView) */
 @media (max-width:860px){ html{scroll-padding-bottom:84px;scroll-padding-top:70px} .macts .cact,.cact,button,a{scroll-margin-bottom:84px} }
+
+/* promotional offer (Rob Dec 20 16:43) – editable per product from RPM (promo field) */
+.mpro{margin:12px 0 6px;padding:12px 14px;border-radius:12px;background:#fff4ea;border:2px solid #e8660c;display:flex;flex-direction:column;gap:2px}
+.mpro b{font-size:1.25em;letter-spacing:.04em;color:#c4520a}.mpro span{font-weight:700}.mpro small{font-size:.95em;color:#3b4148}
+.mrib{position:absolute;right:12px;top:12px;background:#e8660c;color:#fff;font-weight:800;font-size:13.5px;letter-spacing:.03em;padding:7px 11px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.cpro{margin:0 0 6px;display:inline-block;background:#e8660c;color:#fff;font-weight:800;font-size:12px;letter-spacing:.03em;padding:4px 8px;border-radius:6px}
+.coffer{margin:4px 0 8px;padding:8px 10px;border-radius:8px;background:#fff4ea;border:1px solid #e8660c;font-weight:700;font-size:14px}
