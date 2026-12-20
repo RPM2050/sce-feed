@@ -1,7 +1,12 @@
 {
- "_why": "Fail-closed launch list controls. 'hold' = never shown until Rob resolves. 'price' = Rob-approved price; if RPM's feed differs the item is held. Rob Dec 19 19:16: mats $1,400 (bundle of 15), F-350 $15,500 approved, GIYI quick hitch $200 (30 mm) approved, International 4700 excluded.",
+ "_why": "Fail-closed launch list controls. 'hold' = never shown until Rob resolves. 'price' = Rob-approved price; if RPM's feed differs the item is held. Rob Dec 19 19:16: mats $1,400 (bundle of 15), F-350 $15,500 approved, GIYI quick hitch $200 (30 mm) approved, International 4700 excluded. Rob Dec 19 20:10: both remaining mat bundles (26-069, 26-070) $1,400 normal retail; Rick's separate $1,200 negotiated deal is not a website price and is untouched.",
  "hold": {
   "21-003": "International 4700 – excluded by Rob (Dec 19)."
  },
- "price": {"26-069": 1400, "25-052": 15500, "26-011": 200}
+ "price": {
+  "26-069": 1400,
+  "25-052": 15500,
+  "26-011": 200,
+  "26-070": 1400
+ }
 }
