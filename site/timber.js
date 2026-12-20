@@ -31,6 +31,10 @@ function render(){ if(!S) return; const b=S.brand;
   $("done").innerHTML=done.map(d=>'<figure class="card"><div class="ph"><img src="'+E(SAFE(d.url||d.src))+'" alt="'+E(d.caption||d.alt||"Completed project")+'" loading="lazy">'+labHtml(d.label||"completed")+'</div>'+(d.caption?'<p>'+E(d.caption)+'</p>':'')+'</figure>').join("");
   $("steps").innerHTML=S.process.map(s=>'<li><h3>'+E(s.h)+'</h3><p>'+E(s.p)+'</p></li>').join("");
   $("storytext").innerHTML=S.story.map(p=>"<p>"+E(p)+"</p>").join("");
+  if($("slead")){ $("slead").textContent=S.storyLead||""; $("ssign").textContent=S.storySign||""; } if($("sclose")&&S.storyClose){ $("sclose").textContent=S.storyClose; } if($("smis")&&S.mission){ $("smis").innerHTML="<b>Our mission</b>"+E(S.mission); }
+  const A=S.archive; if($("arch")) $("arch").hidden=!(A&&A.public); if(A&&A.public&&$("arch")){ const ai=A.items.concat(P.items.filter(i=>i.place==="archive"&&i.label!=="draft").map(i=>({src:i.url,cap:i.caption})));
+    $("ah").textContent=A.title; $("atext").textContent=A.text; $("acap").textContent=A.caption;
+    $("agrid").innerHTML=ai.map(g=>g.src?'<figure><img src="'+E(SAFE(g.src))+'" alt="'+E(g.cap||"Spring 1997 catalog")+'" loading="lazy"><figcaption>'+E(g.cap||"")+'</figcaption></figure>':'<figure class="aslot"><div>Catalog scan to come</div><figcaption>'+E(g.cap||"")+'</figcaption></figure>').join(""); }
   const hist=S.history.concat(P.items.filter(i=>i.place==="history"&&i.label!=="draft").map(i=>({src:i.url,alt:i.caption,cap:i.caption})));
   $("hist").innerHTML=hist.map(g=>'<figure><img src="'+E(SAFE(g.src))+'" alt="'+E(g.alt||"")+'" loading="lazy"><figcaption>'+E(g.cap||"")+'</figcaption></figure>').join("");
   if($("iphone")){ $("iphone").textContent=S.brand.phone; $("iphone").href="tel:+1"+S.brand.phone.replace(/\D/g,""); }
@@ -83,7 +87,7 @@ document.addEventListener("submit",async ev=>{ const f=ev.target; if(f.id!=="qf"
   done.focus(); });
 
 /* ---------- owner studio ---------- */
-const PLACES=()=>[["hero","Homepage main image"]].concat(S.collections.map(c=>["col:"+c.id,"Collection – "+c.name]),[["completed","Completed projects"],["history","Company history"]]);
+const PLACES=()=>[["hero","Homepage main image"]].concat(S.collections.map(c=>["col:"+c.id,"Collection – "+c.name]),[["completed","Completed projects"],["history","Company history"],["archive","Archive – Spring 1997 catalog"]]);
 const LABELS=["draft","completed","rendering","original","inspiration","made_to_order","in_stock","history"];
 async function persist(){ await C.db.doc("content/photos").set({items:P.items,updatedAt:new Date().toISOString()}); }
 function studio(){ const box=$("studio"); box.hidden=false; const pl=Object.fromEntries(PLACES());
@@ -111,7 +115,7 @@ function studio(){ const box=$("studio"); box.hidden=false; const pl=Object.from
     await persist(); render(); }; }
 
 /* ---------- boot ---------- */
-fetch("content/site.json?v=ce42837216",{cache:"no-store"}).then(r=>r.json()).then(d=>{ S=d; render(); window.timberReady=true; }).catch(()=>{ window.timberReady=true; });
+fetch("content/site.json?v=d9832ee03f",{cache:"no-store"}).then(r=>r.json()).then(d=>{ S=d; render(); window.timberReady=true; }).catch(()=>{ window.timberReady=true; });
 try{ if(window.claude&&window.claude.use){ const u=n=>window.claude.use(n).catch(()=>null);
   const dbP=u("db").then(async d=>{ if(!d) return; C.db=d; try{ const s=await d.doc("content/photos").get(); if(s.exists){ const v=s.data(); if(v&&Array.isArray(v.items)) P=v; render(); } }catch(e){} });
   u("mcp").then(m=>{ C.mcp=m; }); u("dictation").then(x=>{ C.dict=x; micWire(); });
