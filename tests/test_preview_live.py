@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         t(f"[{W}] banner says products come from RPM's live feed", "RPM live feed 2026-12-17T16:00:00Z" in body)
         t(f"[{W}] owner 'edit in RPM' link to the exact RPM item", pg.locator(".pvedit a[href*='#inventory?item=26-042']").count() == 1)
         pg.goto("http://127.0.0.1:8787/#model/SCE-026"); pg.wait_for_timeout(800)
-        t(f"[{W}] sold unit drops off: Creekside 4 shows 1 unit, not 2", "26-047" not in pg.inner_text("#cat-model") and "26-046" in pg.inner_text("#cat-model"))
+        t(f"[{W}] sold unit drops off: Creekside 4 no longer lists 26-047 (26-046 already sold in RPM, Dec 19)", "26-047" not in pg.inner_text("#cat-model") and "26-046" not in pg.inner_text("#cat-model"))
         pg.goto("http://127.0.0.1:8787/#item/26-042"); pg.wait_for_timeout(1200)
         t(f"[{W}] item page uses the same RPM data ($3,700)", "$3,700" in pg.inner_text("body"))
         t(f"[{W}] no JS errors", not errs)

@@ -497,66 +497,6 @@
    ]
   },
   {
-   "item": "26-046",
-   "title": "2026 SDLOOL SL-GC22S Off-Road Golf Cart – Unused, Red",
-   "price": 5000,
-   "currency": "USD",
-   "availability": "in_stock",
-   "retail": 6500,
-   "promo": "Christmas Sale",
-   "category": "",
-   "family": "cart-gc22s",
-   "description": "Unused 2026 SDLOOL SL-GC22S electric off-road golf cart in red, fully assembled. Four seats.",
-   "specs": {
-    "assembly status": "Fully Assembled",
-    "power type (electric or gas)": "Electric"
-   },
-   "specList": [
-    "Electric",
-    "4 seats",
-    "About 27 mph top speed (maker's figure)",
-    "Fully assembled",
-    "Unused"
-   ],
-   "photos": [
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-01-9363e5ab.jpg",
-     "w": 1200,
-     "h": 1600
-    },
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-02-785779ca.jpg",
-     "w": 1200,
-     "h": 1600
-    },
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-03-4e005e58.jpg",
-     "w": 1200,
-     "h": 1600
-    },
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-04-3f41b84e.jpg",
-     "w": 1200,
-     "h": 1600
-    },
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-05-c0da4999.jpg",
-     "w": 1200,
-     "h": 1600
-    },
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-06-71cb3396.jpg",
-     "w": 1200,
-     "h": 1600
-    },
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-046-07-6e40126a.jpg",
-     "w": 1200,
-     "h": 1600
-    }
-   ]
-  },
-  {
    "item": "26-047",
    "title": "2026 SDLOOL SL-GC22S Off-Road Golf Cart – Unused, Red",
    "price": 5000,
@@ -838,7 +778,7 @@
    "family": "mx-nt20",
    "name": "CFG NT20R / NT20Z mini excavator",
    "kind": "mini-ex",
-   "fuel": "",
+   "fuel": "gas",
    "newest": false,
    "available": false
   },
@@ -870,6 +810,6 @@
   }
  },
  "passports": [],
- "generated": "2026-12-19T22:16:52.127Z",
+ "generated": "2026-12-20T03:12:51.528Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress."
 }

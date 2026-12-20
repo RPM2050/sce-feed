@@ -44,7 +44,7 @@ const MACHINE=new Set(["mini-skid-steers","mini-excavators","compact-loaders","c
 /* ---------- derive models from today's feed ---------- */
 // Until RPM sends feed.catalog: show RPM sourcing families only when they name ONE specific model.
 // Generic or combined families (e.g. "SSL1200 / SSL1500", "T460 class") are held back and listed in the gap report.
-const FAM_SHOW={"skid-sl1050k":{name:"SDLOOL SL-1050K",keySpec:"Kubota diesel · Tracked"},"skid-ysrt14":{name:"AGT YSRT14"},"skid-mrt14":{name:"AGT MX-MRT14"},
+const FAM_SHOW={"skid-sl1050k":{name:"SDLOOL SL-1050K",keySpec:"Demo unit: Kubota D1105 diesel · 24.4 HP"},"skid-ysrt14":{name:"AGT YSRT14"},"skid-mrt14":{name:"AGT MX-MRT14"},
   "skid-crt23":{name:"AGT MX-CRT23"},"skid-drxd14":{name:"DRX-D14"},"skid-ll1200":{name:"LL1200 diesel mini skid"},"mx-mx20r":{name:"CFG MX20R"},"mx-sdee22":{name:"SDEE22"},"cart-ir-mini":{name:"IR IRGC40 mini cart"}};
 const FAM_HOLD=window.SCE_FAM_HOLD=["skid-ssl60","skid-t460","skid-ssl1200","mx-nt20","cart-sdlanch6","cart-3wheel","dumper-cdw25","snow-pusher"];
 function invCat(i){ const t=(i.title+" "+(i.category||"")).toLowerCase();
@@ -68,7 +68,7 @@ function derive(d){
     if(!m){ m=byKey[key]={modelId:"M-"+key.toUpperCase(),family:i.family||null,category:cat,name:(i.family&&typeof HOME!=="undefined"&&HOME[i.family])?HOME[i.family].name:baseTitle(i.title),
       maker:(i.family&&typeof HOME!=="undefined"&&HOME[i.family])?HOME[i.family].mfr:"",series:SERIES_DECIDED[i.family]||null,specs:i.specList||[],photos:i.photos||[],
       price:i.price,retail:i.retail||null,availability:{state:"available_now"},inStock:[],derived:true}; out.push(m); }
-    m.inStock.push(i.item); if(typeof i.price==="number"&&(m.price==null||i.price<m.price)) m.price=i.price; });
+    m.inStock.push(i.item); if(typeof i.price==="number"){ if(m.price==null||i.price<m.price) m.price=i.price; if(m.maxPrice==null||i.price>m.maxPrice) m.maxPrice=i.price; } });
   (d.sourcing||[]).forEach(f=>{
     const cat=famCat(f); if(!cat) return;
     let m=byKey[f.family];
@@ -133,7 +133,7 @@ function qtyHtml(m){ const a=m.availability||{}, q=typeof a.quantity==="number"?
   return parts.length?'<span class="cqty">'+E(parts.join(' · '))+'</span>':''; }
 function fmtDate(iso){ const d=new Date(iso+"T12:00:00"); return isNaN(d)?E(iso):d.toLocaleDateString("en-US",{month:"long",day:"numeric"}); }
 function priceHtml(m){ if(typeof m.price!=="number") return '<span class="cmu">Price on request</span>';
-  return '<span class="cpr">'+(m.fromPrice||(m.availability.state==="available_now"&&m.inStock.length>1)?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''); }
+  return '<span class="cpr">'+(m.fromPrice||(m.availability.state==="available_now"&&m.inStock.length>1&&m.maxPrice>m.price)?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''); }
 /* RPM inventory[].tier (Eng 01 C-0306): Rob sets it per item; absent = render nothing */
 window.sceTier=function(t,small){ const k=String(t||"").trim().toLowerCase(); if(!SERIES[k]) return "";
   return small?'<p class="cser ser-'+k+'">'+STARS(k)+' '+E(SERIES[k][0].replace(" Series",""))+'</p>':'<p class="itier ser-'+k+'">'+STARS(k)+' <b>'+E(SERIES[k][0])+'</b> <span>'+E(SERIES[k][1])+'</span></p>'; };
@@ -144,7 +144,7 @@ function seriesBadge(m){ return m.series&&SERIES[m.series]?'<span class="ser ser
 function primary(m){ const s=m.availability.state;
   if(s==="available_now") return typeof m.price==="number"&&m.category!=="trucks"?["order","Buy"]:["quote","Request a quote"];
   if(m.incomingOnly) return ["notify","Notify me when it arrives"];
-  if(m.finalState) return ["quote","Ask a question"];
+  if(m.finalState) return ["ask","Ask a question"];
   if(s==="arriving") return ["reserve","Reserve this machine"];   // sold / discontinued / parts & service only: no quote, no request, no price
   if(m.order&&m.order.mode==="quote"&&(s==="special_order"||s==="upcoming_sourcing")) return ["rqadd","Request a quote"];   // Workshop order mode
   if(s==="special_order") return ["rqadd","Add to order request"];   // Rob Dec 17: request cart, no payment
@@ -155,10 +155,10 @@ function actions(m){ const s=m.availability.state, a=[], mach=MACHINE.has(m.cate
   const off=(l,why)=>'<button type="button" class="cact off" disabled aria-disabled="true">'+l+'<small>'+E(why)+'</small></button>';
   a.push(btn(pk,pl,1));
   if(s==="available_now"&&m.inStock.length===1) a.push('<a class="cact" href="#item/'+E(m.inStock[0])+'">See this '+(mach?'machine':'item')+'</a>');
-  if(s==="available_now"&&pk==="order") a.push(btn("quote","Ask a question"));
+  if(s==="available_now"&&pk==="order") a.push(btn("ask","Ask a question"));
   if(s==="arriving"&&!m.incomingOnly) a.push(off("Reserve with deposit","Deposits not offered yet"));
-  if(m.incomingOnly) a.push(btn("quote","Ask a question"));
-  if(s==="special_order") a.push(btn("quote","Ask a question"));
+  if(m.incomingOnly) a.push(btn("ask","Ask a question"));
+  if(s==="special_order") a.push(btn("ask","Ask a question"));
   if(s==="upcoming_sourcing"&&!(m.order&&m.order.mode==="quote")) a.push(btn("rqadd","Add to request"));   // quote mode already shows "Request a quote"
   if(m.demo) a.push(btn("demo","Schedule a demo"));
   if(mach&&pk!=="order"&&!m.finalState) a.push(btn("freight","Freight quote"));
@@ -172,7 +172,7 @@ function inCat(m,c){ return c==="all"||m.category===c||(CATGROUP[c]||[]).include
 function pass(m,skip){ return (skip==="fuel"||f.fuel==="all"||fuelOf(m)===f.fuel)&&(skip==="max"||f.max==="all"||(typeof m.price==="number"&&m.price<=+f.max))&&(skip==="series"||f.series==="all"||m.series===f.series)&&(skip==="cat"||inCat(m,f.cat))&&(skip==="state"||f.state==="all"||m.availability.state===f.state); }
 function cardHtml(m){ const st=STATES[m.availability.state]||STATES.notify, on=cmp.includes(m.modelId), [pk,pl]=primary(m), tag=photoTag(m), ks=keySpec(m);
   const qty=qtyHtml(m);
-  const price=typeof m.price==="number"?'<span class="cpr">'+(qty?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''):'<span class="cmu">Price on request</span>';
+  const price=typeof m.price==="number"?'<span class="cpr">'+(qty&&m.maxPrice>m.price?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''):'<span class="cmu">Price on request</span>';
   return '<article class="ccard'+(on?' sel':'')+'"><a class="cph" href="#model/'+E(m.modelId)+'" tabindex="-1" aria-hidden="true">'+modelPic(m).replace('<span class="xmp">Example photo</span>','')+(tag?'<span class="ptag">'+E(tag)+'</span>':'')+'</a>'+
    '<div class="cbd"><div class="ctop"><span class="cst '+st.cls+'">'+E(m.unavailable?(m.unavailLabel||'Not currently available'):st.lab)+'</span>'+qty+(m.draft?'<span class="cdraft">Draft</span>':'')+'</div>'+(m.series&&SERIES[m.series]?'<p class="cser ser-'+m.series+'">'+STARS(m.series)+' '+E(SERIES[m.series][0].replace(" Series",""))+'</p>':'')+
    '<h3><a href="#model/'+E(m.modelId)+'">'+E(shortTitle(m))+'</a></h3>'+(ks&&ks.trim()?'<p class="cks">'+E(ks)+'</p>':'')+(m.specsPending?'<p class="cks miss">Specs being verified</p>':(ks&&ks.trim()?'':'<p class="cks miss">Specs coming</p>'))+
@@ -351,12 +351,18 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest("[data-rq]"); 
   if(b.dataset.rq==="+") l.q=Math.min(9,l.q+1); else if(b.dataset.rq==="-") l.q=Math.max(1,l.q-1); else CART=CART.filter(x=>x!==l); cartSave(); cartPage(); });
 /* ---------- nonbinding request form ---------- */
 const KIND={availability:["Request availability","Availability request"],quote:["Request a quote","Quote request"],reserve:["Request a reservation","Reservation request (nonbinding)"],interest:["Request this machine","Interest – sourcing request (nonbinding)"],
-  notify:["Notify me","Notify-me request"],find:["Find a machine","Find-a-machine request"],freight:["Freight quote","Freight quote request"],demo:["Schedule a demo","Demo request"]};
+  notify:["Notify me","Notify-me request"],find:["Find a machine","Find-a-machine request"],freight:["Freight quote","Freight quote request"],demo:["Schedule a demo","Demo request"],ask:["Ask a question","Quote request"]};
 window.sceFind=()=>openForm("find","","");   // Rob Dec 18: was titled "Notify me" – it is a sourcing request
 window.sceFamilyModel=fam=>{ const m=MODELS.find(x=>x.family===fam); return m?{id:m.modelId,name:m.name}:null; };   // home sourcing cards open the full product page   // home "Find a machine": structured request (model/options, qty, timing, budget, ZIP)
 window.sceRequest=(kind,item,title)=>{ const m=MODELS.find(x=>(x.inStock||[]).includes(item));
   if(kind==="order"&&m){ window.__sceOrderUnit=item; location.hash="#buy/"+m.modelId; return; } openForm(kind,m?m.modelId:"",m?null:(title+" (item "+item+")")); };
 function refCode(){ return "R-"+(TEST_SITE?"TEST":"")+Date.now().toString(36).toUpperCase().slice(-6); }
+/* Close any request pop-up from a phone (Rob Dec 20: no way out on iPhone): ✕ at top, tap outside, or phone Back. */
+function dlgOpen(d){ if(!d.open) d.showModal(); if(d.dataset.wired) { try{ history.pushState({sceDlg:1},""); }catch(e){} return; } d.dataset.wired="1";
+  d.addEventListener("click",ev=>{ if(ev.target.closest&&ev.target.closest("[data-x2]")) { d.close(); return; } if(ev.target===d){ const r=d.getBoundingClientRect(); if(ev.clientY<r.top||ev.clientY>r.bottom||ev.clientX<r.left||ev.clientX>r.right) d.close(); } });
+  d.addEventListener("close",()=>{ try{ if(history.state&&history.state.sceDlg) history.back(); }catch(e){} });
+  window.addEventListener("popstate",()=>{ if(d.open) d.close(); });
+  try{ history.pushState({sceDlg:1},""); }catch(e){} }
 function openForm(kind,id,label){ const m=MODELS.find(x=>x.modelId===id), k=KIND[kind]||KIND.quote, d=$("cat-dlg");
   const what=m?m.name:(label||"");
   const extra=kind==="interest"?'<p class="cfine">Free and nonbinding. This model is not secured yet – no deposit, price lock or delivery date is promised. We contact you only if we secure one.</p>'
@@ -364,17 +370,16 @@ function openForm(kind,id,label){ const m=MODELS.find(x=>x.modelId===id), k=KIND
    :kind==="freight"?'<p class="cfine">We reply with a freight estimate for your ZIP code. Pickup in Florence, Montana is always welcome.</p>':'';
   d.innerHTML='<form method="dialog" class="cform" novalidate><h2>'+E(k[0])+'</h2>'+(what?'<p class="cfor">'+E(what)+'</p>':'')+extra+
    '<label>Your name<input name="n" autocomplete="name" required></label><label>Phone or email<input name="c" autocomplete="email" required></label>'+
-   '<fieldset class="cful"><legend>How would you like it?</legend><label class="cchk"><input type="radio" name="ful" value="Pickup in Florence, MT"'+(kind==="freight"?'':' checked')+'> Pick up in Florence, Montana</label><label class="cchk"><input type="radio" name="ful" value="Delivery – freight quote"'+(kind==="freight"?' checked':'')+'> Deliver it – send me a freight quote</label></fieldset>'+
+   (kind==="ask"?'':'<fieldset class="cful"><legend>How would you like it?</legend><label class="cchk"><input type="radio" name="ful" value="Pickup in Florence, MT"'+(kind==="freight"?'':' checked')+'> Pick up in Florence, Montana</label><label class="cchk"><input type="radio" name="ful" value="Delivery – freight quote"'+(kind==="freight"?' checked':'')+'> Deliver it – send me a freight quote</label></fieldset>'+
    '<label>ZIP code<input name="z" inputmode="numeric" autocomplete="postal-code" maxlength="10"></label>'+(what?'':'<label>What are you looking for?<input name="w" required></label>')+
-   (/^(interest|notify|find|availability|quote|reserve)$/.test(kind)?'<div class="cx2"><label>Options or attachments wanted<input name="o" placeholder="e.g. diesel, auger, 6 seats"></label><label>Quantity<input name="q" type="number" min="1" max="99" value="1" inputmode="numeric"></label></div><div class="cx2"><label>When do you need it?<select name="tm"><option value="">Choose…</option><option>As soon as possible</option><option>Within 1 month</option><option>1–3 months</option><option>3–6 months</option><option>Just researching</option></select></label><label>Budget (optional)<input name="b" inputmode="decimal" placeholder="$"></label></div>':'')+
-   '<label>Notes<textarea name="t" rows="3"></textarea></label><label class="cchk"><input type="checkbox" name="ok" required> You may contact me about this request.</label>'+
+   (/^(interest|notify|find|availability|quote|reserve)$/.test(kind)?'<div class="cx2"><label>Options or attachments wanted<input name="o" placeholder="e.g. diesel, auger, 6 seats"></label><label>Quantity<input name="q" type="number" min="1" max="99" value="1" inputmode="numeric"></label></div><div class="cx2"><label>When do you need it?<select name="tm"><option value="">Choose…</option><option>As soon as possible</option><option>Within 1 month</option><option>1–3 months</option><option>3–6 months</option><option>Just researching</option></select></label><label>Budget (optional)<input name="b" inputmode="decimal" placeholder="$"></label></div>':''))+(kind==="ask"?'<label>Your question<textarea name="t" rows="4" required></textarea></label>':'<label>Notes<textarea name="t" rows="3"></textarea></label>')+'<label class="cchk"><input type="checkbox" name="ok" required> You may contact me about this request.</label>'+
    '<p class="cerr" role="alert" hidden>Please fill in your name, a phone or email and the consent box.</p>'+
    '<div class="cfbtn">'+(INTAKE.ok?'<button type="submit" class="cact prim" value="rpm">Send test request to RPM</button>':intakeBase()?'<button type="submit" class="cact prim" value="rpm">Send request</button>':'')+'<button type="submit" class="cact'+(INTAKE.ok||CHECKOUT_URL?'':' prim')+'" value="text">Send by text</button><button type="submit" class="cact" value="email">Send by email</button><button type="button" class="cact" data-x="1">Cancel</button></div></form>';
-  d.showModal(); const fm=d.querySelector("form"); fm.querySelector("input").focus();
+  d.insertAdjacentHTML("afterbegin",'<button type="button" class="cdlgx" aria-label="Close" data-x2="1">✕</button>'); dlgOpen(d); const fm=d.querySelector("form"); fm.querySelector("input").focus();
   d.querySelector("[data-x]").onclick=()=>d.close();
   fm.addEventListener("submit",ev=>{ ev.preventDefault(); const v=n=>(fm.elements[n]&&fm.elements[n].value||"").trim();
     const ful=(fm.querySelector('input[name=ful]:checked')||{}).value||"";
-    if(!v("n")||!v("c")||!fm.elements.ok.checked||(!what&&!v("w"))||(/Delivery/.test(ful)&&!/^\d{5}/.test(v("z")))){ const er=fm.querySelector(".cerr"); er.textContent=/Delivery/.test(ful)&&!/^\d{5}/.test(v("z"))?"Please add your ZIP code so we can quote freight.":"Please fill in your name, a phone or email and the consent box."; er.hidden=false; return; }
+    if(!v("n")||!v("c")||!fm.elements.ok.checked||(kind==="ask"&&!v("t"))||(!what&&!v("w"))||(/Delivery/.test(ful)&&!/^\d{5}/.test(v("z")))){ const er=fm.querySelector(".cerr"); er.textContent=/Delivery/.test(ful)&&!/^\d{5}/.test(v("z"))?"Please add your ZIP code so we can quote freight.":"Please fill in your name, a phone or email and the consent box."; er.hidden=false; return; }
     fm.dataset.ful=ful;
     if(!fm.dataset.det){ const dt=[["Options",v("o")],["Quantity",v("q")],["Timing",v("tm")],["Budget",v("b")]].filter(x=>x[1]&&!(x[0]==="Quantity"&&x[1]==="1")).map(x=>x[0]+": "+x[1]).join(" · ");
       if(dt&&fm.elements.t){ fm.elements.t.value=(dt+(v("t")?"\n"+v("t"):"")); } fm.dataset.det="1"; }
@@ -388,7 +393,7 @@ function openForm(kind,id,label){ const m=MODELS.find(x=>x.modelId===id), k=KIND
      '<div class="cfbtn"><a class="cact prim" href="'+E(url)+'" target="_blank" rel="noopener">Open '+app+'</a><a class="cact" href="'+E(alt)+'" target="_blank" rel="noopener">Use '+(how==="email"?"text":"email")+' instead</a><button type="button" class="cact" data-copy="1">Copy request</button></div>'+
      '<p class="cfine">If nothing opens, copy the request and send it to '+E(CT.phone||"406-646-6225")+' or '+E(CT.email)+'. Nothing is reserved or charged until we confirm with you.</p><pre class="creq">'+E(body)+'</pre><div class="cfbtn"><button type="button" class="cact" data-x="1">Close</button></div></div>';
     d.querySelector("[data-copy]").onclick=ev2=>{ const b2=ev2.currentTarget; try{ navigator.clipboard.writeText(body).then(()=>{b2.textContent="Copied ✓";},()=>{b2.textContent="Select the text below";}); }catch(e){ b2.textContent="Select the text below"; } };
-    d.querySelector("[data-x]").onclick=()=>d.close(); window.sceLastRequest={ref,kind,modelId:m?m.modelId:null,url}; }); }
+    d.querySelector("[data-x]").onclick=()=>d.close(); d.insertAdjacentHTML("afterbegin",'<button type="button" class="cdlgx" aria-label="Close" data-x2="1">✕</button>'); window.sceLastRequest={ref,kind,modelId:m?m.modelId:null,url}; }); }
 
 /* ---------- TEST intake: Showroom -> private Google Sheet -> RPM (Eng 01 reads it) ----------
    Works only inside the Claude preview for a viewer whose Google Sheets connector can open the sheet (Rob).

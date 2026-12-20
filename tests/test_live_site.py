@@ -17,7 +17,7 @@ EXPORT = {"format": "sce-feed/1", "test": True, "source": "catalog-workshop", "r
      "price": 3800, "units": [{"unit": "26-042", "state": "sale_ready", "available": True}], "config": {}, "specs": [{"name": "Operating weight", "value": "1,100", "unit": "lb"}],
      "specsVerified": True, "photos": [{"url": "https://sce406.com/photos/26-042/1.jpg", "kind": "actual", "unit": "26-042"}], "attachments": ["26-037"], "attachmentNames": {"26-037": "Concrete bucket"}},
     {"modelId": "gc22s", "name": "SDLOOL SL-GC22S", "status": "approved", "category": "cart", "availability": {"state": "available_now", "quantity": 2}, "price": 5000,
-     "units": [{"unit": "26-046", "state": "sale_ready", "available": True}, {"unit": "26-099", "state": "sale_ready", "available": True}], "specs": [], "specsVerified": False, "photos": []},
+     "units": [{"unit": "26-047", "state": "sale_ready", "available": True}, {"unit": "26-099", "state": "sale_ready", "available": True}], "specs": [], "specsVerified": False, "photos": []},
     {"modelId": "sl1050k", "name": "SDLOOL SL-1050K", "status": "approved", "category": "skid", "series": "Professional", "availability": {"state": "upcoming_sourcing", "quantity": 0, "leadText": "2-3 weeks"},
      "price": 13500, "specs": [], "specsVerified": False, "photos": [], "order": {"mode": "quote", "deposit": None}},
     {"modelId": "so-conf", "name": "Confirmed special order", "status": "approved", "category": "skid", "availability": {"state": "special_order", "quantity": 0, "leadText": "2-3 weeks"}, "price": 9000, "specs": [], "photos": []},
@@ -53,7 +53,7 @@ SITE = "/tmp/live_site_out"
 b = subprocess.run(["bash", "tools/build_live_site.sh", SITE], cwd=WORK, capture_output=True, text=True)
 t("live build passes its safety checks", b.returncode == 0 and "live site checks OK" in b.stdout); print(b.stdout.strip()[-300:], b.stderr.strip()[-300:])
 feed = json.load(open(os.path.join(SITE, "feed.json"))); C = {m["modelId"]: m for m in feed.get("catalog", [])}
-t("stock = RPM Listed units only (26-099 not in RPM feed -> dropped)", C["gc22s"]["inStock"] == ["26-046"] and C["gc22s"]["availability"]["quantity"] == 1)
+t("stock = RPM Listed units only (26-099 not in RPM feed -> dropped)", C["gc22s"]["inStock"] == ["26-047"] and C["gc22s"]["availability"]["quantity"] == 1)
 t("draft product never in the live feed", "ex-draft" not in C)
 t("no special-order / lead-time claim from RPM sourcing lines", not any(k.startswith("specialOrder") for f in feed.get("sourcing") or [] for k in f))
 oj = open(os.path.join(SITE, "order.js")).read()

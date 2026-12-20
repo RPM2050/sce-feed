@@ -5,7 +5,9 @@
 set -euo pipefail
 OUT="${1:?out dir}"; ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 rm -rf "$OUT"; mkdir -p "$OUT"
-cp -r index.html theme.json img media photos promo fonts vin catalog.js catalog.css order.js order.css freight.json zip3.json zip5-local.json checkout.json payments.json robots.txt sitemap.xml "$OUT"/ 2>/dev/null || true
+cp -r index.html theme.json img media photos promo fonts vin catalog.js catalog.css order.js order.css freight.json zip3.json zip5-local.json payments.json robots.txt sitemap.xml "$OUT"/ 2>/dev/null || true
+# cache-bust (Rob Dec 20: phones kept the old script for up to 4 h): stamp each script/style link with its content hash
+for f in catalog.js catalog.css order.js order.css; do h=$(md5sum "$OUT/$f" | cut -c1-10); sed -i "s#\(src\|href\)=\"$f\"#\1=\"$f?v=$h\"#" "$OUT/index.html"; done
 # launch hold list is REQUIRED (fail closed): missing or malformed -> no deploy
 python3 -c "import json,sys; d=json.load(open('launch-hold.json')); h=d.get('hold'); sys.exit(0 if isinstance(h,dict) and all(isinstance(k,str) and k and isinstance(v,str) for k,v in h.items()) else 1)" 2>/dev/null || { echo "REFUSED: launch-hold.json missing or invalid"; exit 1; }
 node tools/build_live_feed.mjs feed.json catalog-live.json "$OUT/feed.json" launch-hold.json
@@ -28,6 +30,7 @@ open(p,"w").write(s)
 PYX
 # ---- safety checks: any failure stops the deploy ----
 fail(){ echo "REFUSED: $*"; exit 1; }
+[ ! -e "$OUT/checkout.json" ] || fail "sandbox payment-link file must not be published (Rob: payments disabled)"
 grep -q '^const PAY_ON=false;' "$OUT/catalog.js"                        || fail "payments switched on"
 grep -q '^const CHECKOUT_URL="";' "$OUT/catalog.js"                     || fail "checkout service set"
 grep -q '^const TEST_SITE=false;' "$OUT/catalog.js"                     || fail "test-site mode on"
