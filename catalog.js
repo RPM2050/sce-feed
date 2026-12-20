@@ -44,7 +44,7 @@ const MACHINE=new Set(["mini-skid-steers","mini-excavators","compact-loaders","c
 /* ---------- derive models from today's feed ---------- */
 // Until RPM sends feed.catalog: show RPM sourcing families only when they name ONE specific model.
 // Generic or combined families (e.g. "SSL1200 / SSL1500", "T460 class") are held back and listed in the gap report.
-const FAM_SHOW={"skid-sl1050k":{name:"SDLOOL SL-1050K",keySpec:"Kubota diesel · Tracked"},"skid-ysrt14":{name:"AGT YSRT14"},"skid-mrt14":{name:"AGT MX-MRT14"},
+const FAM_SHOW={"skid-sl1050k":{name:"SDLOOL SL-1050K",keySpec:"Kubota D1105 diesel · 24.4 HP"},"skid-ysrt14":{name:"AGT YSRT14"},"skid-mrt14":{name:"AGT MX-MRT14"},
   "skid-crt23":{name:"AGT MX-CRT23"},"skid-drxd14":{name:"DRX-D14"},"skid-ll1200":{name:"LL1200 diesel mini skid"},"mx-mx20r":{name:"CFG MX20R"},"mx-sdee22":{name:"SDEE22"},"cart-ir-mini":{name:"IR IRGC40 mini cart"}};
 const FAM_HOLD=window.SCE_FAM_HOLD=["skid-ssl60","skid-t460","skid-ssl1200","mx-nt20","cart-sdlanch6","cart-3wheel","dumper-cdw25","snow-pusher"];
 function invCat(i){ const t=(i.title+" "+(i.category||"")).toLowerCase();
@@ -68,7 +68,7 @@ function derive(d){
     if(!m){ m=byKey[key]={modelId:"M-"+key.toUpperCase(),family:i.family||null,category:cat,name:(i.family&&typeof HOME!=="undefined"&&HOME[i.family])?HOME[i.family].name:baseTitle(i.title),
       maker:(i.family&&typeof HOME!=="undefined"&&HOME[i.family])?HOME[i.family].mfr:"",series:SERIES_DECIDED[i.family]||null,specs:i.specList||[],photos:i.photos||[],
       price:i.price,retail:i.retail||null,availability:{state:"available_now"},inStock:[],derived:true}; out.push(m); }
-    m.inStock.push(i.item); if(typeof i.price==="number"&&(m.price==null||i.price<m.price)) m.price=i.price; });
+    m.inStock.push(i.item); if(typeof i.price==="number"){ if(m.price==null||i.price<m.price) m.price=i.price; if(m.maxPrice==null||i.price>m.maxPrice) m.maxPrice=i.price; } });
   (d.sourcing||[]).forEach(f=>{
     const cat=famCat(f); if(!cat) return;
     let m=byKey[f.family];
@@ -133,7 +133,7 @@ function qtyHtml(m){ const a=m.availability||{}, q=typeof a.quantity==="number"?
   return parts.length?'<span class="cqty">'+E(parts.join(' · '))+'</span>':''; }
 function fmtDate(iso){ const d=new Date(iso+"T12:00:00"); return isNaN(d)?E(iso):d.toLocaleDateString("en-US",{month:"long",day:"numeric"}); }
 function priceHtml(m){ if(typeof m.price!=="number") return '<span class="cmu">Price on request</span>';
-  return '<span class="cpr">'+(m.fromPrice||(m.availability.state==="available_now"&&m.inStock.length>1)?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''); }
+  return '<span class="cpr">'+(m.fromPrice||(m.availability.state==="available_now"&&m.inStock.length>1&&m.maxPrice>m.price)?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''); }
 /* RPM inventory[].tier (Eng 01 C-0306): Rob sets it per item; absent = render nothing */
 window.sceTier=function(t,small){ const k=String(t||"").trim().toLowerCase(); if(!SERIES[k]) return "";
   return small?'<p class="cser ser-'+k+'">'+STARS(k)+' '+E(SERIES[k][0].replace(" Series",""))+'</p>':'<p class="itier ser-'+k+'">'+STARS(k)+' <b>'+E(SERIES[k][0])+'</b> <span>'+E(SERIES[k][1])+'</span></p>'; };
@@ -172,7 +172,7 @@ function inCat(m,c){ return c==="all"||m.category===c||(CATGROUP[c]||[]).include
 function pass(m,skip){ return (skip==="fuel"||f.fuel==="all"||fuelOf(m)===f.fuel)&&(skip==="max"||f.max==="all"||(typeof m.price==="number"&&m.price<=+f.max))&&(skip==="series"||f.series==="all"||m.series===f.series)&&(skip==="cat"||inCat(m,f.cat))&&(skip==="state"||f.state==="all"||m.availability.state===f.state); }
 function cardHtml(m){ const st=STATES[m.availability.state]||STATES.notify, on=cmp.includes(m.modelId), [pk,pl]=primary(m), tag=photoTag(m), ks=keySpec(m);
   const qty=qtyHtml(m);
-  const price=typeof m.price==="number"?'<span class="cpr">'+(qty?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''):'<span class="cmu">Price on request</span>';
+  const price=typeof m.price==="number"?'<span class="cpr">'+(qty&&m.maxPrice>m.price?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''):'<span class="cmu">Price on request</span>';
   return '<article class="ccard'+(on?' sel':'')+'"><a class="cph" href="#model/'+E(m.modelId)+'" tabindex="-1" aria-hidden="true">'+modelPic(m).replace('<span class="xmp">Example photo</span>','')+(tag?'<span class="ptag">'+E(tag)+'</span>':'')+'</a>'+
    '<div class="cbd"><div class="ctop"><span class="cst '+st.cls+'">'+E(m.unavailable?(m.unavailLabel||'Not currently available'):st.lab)+'</span>'+qty+(m.draft?'<span class="cdraft">Draft</span>':'')+'</div>'+(m.series&&SERIES[m.series]?'<p class="cser ser-'+m.series+'">'+STARS(m.series)+' '+E(SERIES[m.series][0].replace(" Series",""))+'</p>':'')+
    '<h3><a href="#model/'+E(m.modelId)+'">'+E(shortTitle(m))+'</a></h3>'+(ks&&ks.trim()?'<p class="cks">'+E(ks)+'</p>':'')+(m.specsPending?'<p class="cks miss">Specs being verified</p>':(ks&&ks.trim()?'':'<p class="cks miss">Specs coming</p>'))+
