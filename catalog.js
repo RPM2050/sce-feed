@@ -76,7 +76,7 @@ function derive(d){
     const show=FAM_SHOW[f.family]; if(!show) return;
     let av;
     if(typeof f.specialOrderPrice==="number") av={state:"special_order",leadText:f.specialOrderLeadText||null};
-    else if(f.available&&f.units>0) av={state:"upcoming_sourcing"};
+    else if(f.available) av={state:"upcoming_sourcing"};   // public feed carries no unit counts (Rob Dec 19: auction data private)
     else av={state:"notify"};
     m=byKey[f.family]={modelId:"M-"+f.family.toUpperCase(),family:f.family,category:cat,name:show.name,keySpec:show.keySpec,
       fullName:f.name,maker:"",series:SERIES_DECIDED[f.family]||null,fuel:f.fuel||"",specs:[],photos:[],

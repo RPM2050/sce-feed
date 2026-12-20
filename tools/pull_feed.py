@@ -66,7 +66,11 @@ def main(src=None):
         if sp: it["vinSpecs"] = sp
     if vc: os.makedirs("vin", exist_ok=True); json.dump(vc, open("vin/cache.json", "w"), indent=1)
     f["generated"] = at or cur.get("generated", "")
-    f["notes"] = "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
+    f["notes"] = "Prices in USD. Built from RPM; 'pending' means a sale is in progress."
+    # Rob Dec 19 17:51: acquisition sources, auction data, supplier lead times stay private in RPM – public sourcing lines carry
+    # only what the site shows (name, type, fuel, available yes/no). No unit counts, auction windows, special-order terms or engine-brand notes.
+    PUB_SRC = ("family", "name", "kind", "fuel", "newest", "available")
+    f["sourcing"] = [{k: s0[k] for k in PUB_SRC if k in s0} for s0 in (f.get("sourcing") or [])]
     new = json.dumps(f, indent=1, ensure_ascii=False)
     old = json.dumps(cur, indent=1, ensure_ascii=False)
     strip = lambda s: re.sub(r'"generated": "[^"]*"', "", s)

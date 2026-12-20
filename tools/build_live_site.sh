@@ -51,6 +51,8 @@ for m in d.get("catalog") or []:
 held = set(json.load(open("launch-hold.json"))["hold"])
 assert not held & {i["item"] for i in d.get("inventory") or []}, "held item on the live site"
 assert not any(k.startswith("specialOrder") for f in d.get("sourcing") or [] for k in f), "special-order/lead-time claim from RPM sourcing"
+assert all(set(f) <= {"family","name","kind","fuel","newest","available"} for f in d.get("sourcing") or []), "private sourcing data (counts/windows/notes) in public feed"
+assert "auction" not in json.dumps({k: v for k, v in d.items() if k != "inventory"}).lower(), "auction wording in public feed metadata"
 listed = {i["item"] for i in d.get("inventory") or [] if i.get("availability") == "in_stock"}
 for m in d.get("catalog") or []:
     assert set(m.get("inStock") or []) <= listed, f"{m['modelId']}: stock not Listed in RPM"
