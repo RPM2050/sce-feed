@@ -44,7 +44,7 @@ const MACHINE=new Set(["mini-skid-steers","mini-excavators","compact-loaders","c
 /* ---------- derive models from today's feed ---------- */
 // Until RPM sends feed.catalog: show RPM sourcing families only when they name ONE specific model.
 // Generic or combined families (e.g. "SSL1200 / SSL1500", "T460 class") are held back and listed in the gap report.
-const FAM_SHOW={"skid-sl1050k":{name:"SDLOOL SL-1050K",keySpec:"Kubota D1105 diesel · 24.4 HP"},"skid-ysrt14":{name:"AGT YSRT14"},"skid-mrt14":{name:"AGT MX-MRT14"},
+const FAM_SHOW={"skid-sl1050k":{name:"SDLOOL SL-1050K",keySpec:"Demo unit: Kubota D1105 diesel · 24.4 HP"},"skid-ysrt14":{name:"AGT YSRT14"},"skid-mrt14":{name:"AGT MX-MRT14"},
   "skid-crt23":{name:"AGT MX-CRT23"},"skid-drxd14":{name:"DRX-D14"},"skid-ll1200":{name:"LL1200 diesel mini skid"},"mx-mx20r":{name:"CFG MX20R"},"mx-sdee22":{name:"SDEE22"},"cart-ir-mini":{name:"IR IRGC40 mini cart"}};
 const FAM_HOLD=window.SCE_FAM_HOLD=["skid-ssl60","skid-t460","skid-ssl1200","mx-nt20","cart-sdlanch6","cart-3wheel","dumper-cdw25","snow-pusher"];
 function invCat(i){ const t=(i.title+" "+(i.category||"")).toLowerCase();
