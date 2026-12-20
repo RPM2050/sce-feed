@@ -698,7 +698,7 @@ html body #prod button.cta.req:hover,html body #prod-in button.cta.req:hover{bac
  <div class="bsky-t">
   <p class="bsky-k">Sweeney Creek Equipment · Florence, Montana</p>
   <h1 id="bsky-h">Built for Montana.<br><em>Ready for Work.</em></h1>
-  <p class="bsky-s">Mini skid steers, mini excavators, attachments and SCE Creekside carts for Bitterroot properties. Real prices online, free pickup in Florence, local delivery from $75.</p>
+  <p class="bsky-s">Mini skid steers, mini excavators, attachments and SCE Creekside carts for Bitterroot properties. Real prices online. Free local pickup in Florence, Montana. Delivery and freight available by individual quote.</p>
   <div class="bsky-b"><a class="p" href="#showroom">Shop in stock</a><a class="g" href="#find">Find me a machine</a></div>
   <ul class="bsky-f"><li>No Montana sales tax</li><li>Equipment Passport with every machine</li><li>Local help after the sale</li></ul>
  </div>
@@ -995,7 +995,7 @@ function relatedHtml(i,c){ const me=groups.find(g=>g.items.includes(i));
   if(!want.length&&!ord.length) return "";
   return '<section class="rel"><h2>More like this</h2><div class="grid">'+want.map(card).join("")+ord.slice(0,3).map(ocard).join("")+'</div></section>'; }
 /* ===== Pickup, shipping and delivery (Hub G-SCE-PARCEL-1214 / G-SCE-DELIVERY-1214 / G-SCE-CART-DELIVERY-1214, Rob Dec 14) =====
-   Florence pickup for everything. Machines with a selling price strictly above $3,000 (Creekside carts included): delivery by individual quote,
+   Florence pickup for everything. Machines and Creekside carts (internal eligibility rule, not shown to customers): delivery by individual quote,
    Montana and surrounding states. Verified small parcels up to $500 per item: shipping calculated ONLY from RPM-saved package data and rates –
    never a guess, never $0; anything else is reviewed by a person. Everything else: pickup recommended, shipping discussed case by case.
    Requests go out as a pre-filled text or email until RPM has an intake for them (Eng 01, C-0238). No booking, no fee, no arrival promise. */
@@ -1014,7 +1014,7 @@ function parcelQuote(i,qty,zip){ const pc=i.parcel, z3=+String(zip).slice(0,3), 
   return {total:Math.round((z.first+z.additional*(q-1)+pack*q)*100)/100, days:z.days||null, q}; }
 function fulfilHtml(i,title){ const m=shipMode(i), cart=CAT(i)==="SCE Creekside Carts";
   const head='<div class="ful" data-item="'+esc(i.item)+'"><p class="ful-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Pickup &amp; delivery</p>';
-  if(m==="delivery") return head+'<p>'+(cart?'Pick up in Florence, Montana, or request a delivery quote for Montana and surrounding states.':'Pickup in Florence, Montana is preferred. Buying a machine over $3,000? We offer delivery by quote in Montana and surrounding states. Send us your town and ZIP code for a delivery estimate.')+'</p><button type="button" class="cta alt" data-ship="delivery" data-it="'+esc(i.item)+'">Get a Delivery Quote</button><p class="note">Route, price and timing are confirmed with you before anything is booked.</p></div>';
+  if(m==="delivery") return head+'<p>'+(cart?'Pick up in Florence, Montana, or request a delivery quote for Montana and surrounding states.':'Free local pickup in Florence, Montana. Delivery and freight available by individual quote. Send us your town and ZIP code.')+'</p><button type="button" class="cta alt" data-ship="delivery" data-it="'+esc(i.item)+'">Get a Delivery Quote</button><p class="note">Route, price and timing are confirmed with you before anything is booked.</p></div>';
   if(m==="transport") return head+'<p>Pickup in Florence, Montana is preferred. Transportation can be arranged by individual inquiry – send us your town and ZIP code.</p><button type="button" class="cta alt" data-ship="transport" data-it="'+esc(i.item)+'">Ask about transportation</button><p class="note">Route, price and timing are confirmed with you before anything is arranged.</p></div>';
   if(m==="parcel") return head+'<p>Pick up in Florence, Montana, or have it shipped.</p><div class="pq"><label>ZIP code<input inputmode="numeric" maxlength="5" class="pq-zip" autocomplete="postal-code"></label><label>Quantity<input type="number" min="1" max="20" value="1" class="pq-q"></label><button type="button" class="cta alt" data-pq="'+esc(i.item)+'">Calculate shipping</button></div><p class="pq-out" aria-live="polite"></p></div>';
   return head+'<p>Pickup in Florence, Montana is recommended. Need shipping? Send us your ZIP code and we\'ll see what we can arrange.</p><button type="button" class="cta alt" data-ship="ask" data-it="'+esc(i.item)+'">Send us your ZIP</button></div>'; }

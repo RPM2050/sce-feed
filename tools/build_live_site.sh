@@ -31,6 +31,7 @@ PYX
 # ---- safety checks: any failure stops the deploy ----
 fail(){ echo "REFUSED: $*"; exit 1; }
 [ ! -e "$OUT/checkout.json" ] || fail "sandbox payment-link file must not be published (Rob: payments disabled)"
+! grep -qE '\$75 within|then \$3 a mile|delivery from \$75|over \$3,000' "$OUT/index.html" "$OUT/catalog.js" "$OUT/order.js" || fail "published delivery rates (Rob Dec 20: delivery and freight by individual quote only)"
 grep -q '^const PAY_ON=false;' "$OUT/catalog.js"                        || fail "payments switched on"
 grep -q '^const CHECKOUT_URL="";' "$OUT/catalog.js"                     || fail "checkout service set"
 grep -q '^const TEST_SITE=false;' "$OUT/catalog.js"                     || fail "test-site mode on"
