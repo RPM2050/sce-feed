@@ -1,0 +1,58 @@
+{
+ "format": "sce-feed/1",
+ "test": false,
+ "source": "catalog-workshop",
+ "rev": 1,
+ "at": "2026-12-20T18:25:28.882Z",
+ "published": "2026-12-20T23:12:31Z",
+ "catalog": [
+  {
+   "modelId": "sdlool-1050k-skid",
+   "name": "SDLOOL 1050K mini skid steer",
+   "status": "approved",
+   "category": "skid",
+   "series": "Professional",
+   "subtitle": "Kubota D1105 diesel · 24.4 HP",
+   "description": "The SDLOOL 1050K is a professional-series compact track loader for property maintenance, landscaping and material handling, powered by a Kubota D1105 diesel engine rated 24.4 HP (18.2 kW).\n\nAvailable by special order. Our demonstration machine is available to see in Florence, Montana, by appointment. We confirm each unit's engine and configuration with you before you order.\n\nContact us to discuss your intended use, attachment options and special-order details.",
+   "availability": {
+    "state": "special_order",
+    "priceApproved": true
+   },
+   "price": 15000,
+   "specs": [
+    {
+     "name": "Engine",
+     "value": "Kubota D1105 diesel"
+    },
+    {
+     "name": "Engine power",
+     "value": "24.4 HP (18.2 kW)"
+    },
+    {
+     "name": "Max lift height",
+     "value": "112",
+     "unit": "in"
+    },
+    {
+     "name": "Bucket width",
+     "value": "39",
+     "unit": "in"
+    },
+    {
+     "name": "Bucket capacity",
+     "value": "0.26 yd³ (0.2 m³)"
+    },
+    {
+     "name": "Hydraulic working pressure",
+     "value": "2,611 psi (18 MPa)"
+    }
+   ],
+   "specsVerified": true,
+   "photos": [],
+   "order": {
+    "mode": "quote",
+    "deposit": null
+   }
+  }
+ ]
+}

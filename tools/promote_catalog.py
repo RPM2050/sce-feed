@@ -32,7 +32,7 @@ def fetch_sheet():
     t = urllib.request.urlopen(u, timeout=30).read().decode("utf-8")
     return "".join(r[0] if r else "" for r in csv.reader(io.StringIO(t)))
 
-def clean(d, expect_rev):
+def clean(d, expect_rev, only=None):
     if not isinstance(d, dict) or d.get("format") != "sce-feed/1" or d.get("source") != "catalog-workshop":
         raise Refuse("not a Catalog Workshop export")
     rev = d.get("rev")
@@ -41,6 +41,10 @@ def clean(d, expect_rev):
         raise Refuse(f"TEST tab is rev {rev}, but rev {expect_rev} was reviewed – send/review again, nothing published")
     cat = [m for m in d.get("catalog") or [] if isinstance(m, dict) and m.get("modelId") and not m.get("hidden")]
     products = [m for m in cat if m.get("status") == "approved"]
+    if only:   # Rob Dec 20 16:10: publish only the products he named (e.g. the 1050K); every other product stays off the live site
+        missing = [x for x in only if x not in {m["modelId"] for m in products}]
+        if missing: raise Refuse("not approved in this revision: " + ", ".join(missing))
+        products = [m for m in products if m["modelId"] in only]
     pub = {m["modelId"] for m in products}
     libs = [m for m in cat if "status" not in m and m.get("category") == "attachment" and m.get("compatibleWith")
             and all(x in pub for x in m["compatibleWith"])]
@@ -90,6 +94,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--expect-rev", type=int); ap.add_argument("--src"); ap.add_argument("--sheet", action="store_true")
     ap.add_argument("--from-history", type=int)
+    ap.add_argument("--only", action="append", help="publish only this modelId (repeatable)")
     a = ap.parse_args(argv)
     try:
         if a.from_history:
@@ -100,9 +105,9 @@ def main(argv=None):
             print(f"restored rev {a.from_history}: {len(live['catalog'])} products"); return 0
         if a.expect_rev is None: raise Refuse("--expect-rev is required (the revision Rob reviewed)")
         raw = open(a.src).read() if a.src else fetch_sheet()
-        live, dropped = clean(json.loads(raw), a.expect_rev)
+        live, dropped = clean(json.loads(raw), a.expect_rev, only=a.only)
         write(live)
-        print(f"published rev {live['rev']}: {len(live['catalog'])} products; held back (not approved): {len(dropped)}")
+        print(f"published rev {live['rev']}: {len(live['catalog'])} products; held back: {len(dropped)}")
         return 0
     except Refuse as e:
         print("REFUSED: " + str(e)); return 2

@@ -236,3 +236,7 @@
 #cat-dlg .cform h2{padding-right:48px}
 /* request-form button row shares the class name with the filter pill – keep the form row plain (Rob Dec 20 screenshot) */
 #cat-dlg .cform .cfbtn{display:flex;flex-wrap:wrap;gap:8px;border:0;border-radius:0;padding:0;margin:12px 0 0;background:none;min-height:0}
+
+/* Rob Dec 20: 1050K – single prominent engine line + demo line */
+#cat-model .msub{font-weight:700;font-size:1.15em;color:inherit;margin:4px 0 2px}
+#cat-model .mtagl{margin:8px 0 4px;font-size:1.25em;font-weight:700;color:#e8660c;letter-spacing:.005em}

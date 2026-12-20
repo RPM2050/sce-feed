@@ -106,6 +106,7 @@ function photoTag(m){ const p=m.photos&&m.photos[0];
   if(p&&p.url&&p.kind==="illustration") return "Illustration – not the exact machine";
   if(p&&p.url&&p.kind==="representative") return "Representative image – not the exact machine";   // Catalog Workshop photo kinds (Rob Dec 17)
   if(p&&p.url&&p.kind==="actual") return "Actual machine";
+  if(p&&p.url&&p.kind==="demo") return "Our demonstration machine";
   if(p&&p.url&&p.example) return "Example photo";
   if(p&&p.url){ const u=m.inStock[0]; return (typeof REP!=="undefined"&&u&&REP[u])?"Same-model photo":"Actual unit"; }
   if(m.family&&typeof FAM_PH!=="undefined"&&FAM_PH[m.family]) return "Example photo";
@@ -153,14 +154,14 @@ function primary(m){ const s=m.availability.state;
 function actions(m){ const s=m.availability.state, a=[], mach=MACHINE.has(m.category), [pk,pl]=primary(m);
   const btn=(k,l,prim)=>'<button type="button" class="cact'+(prim?' prim':'')+'" data-act="'+k+'" data-m="'+E(m.modelId)+'">'+l+'</button>';
   const off=(l,why)=>'<button type="button" class="cact off" disabled aria-disabled="true">'+l+'<small>'+E(why)+'</small></button>';
-  a.push(btn(pk,pl,1));
+  if(m.demo&&s==="special_order"){ a.push(btn("demo","Schedule a demo",1)); a.push(btn(pk,pl)); } else a.push(btn(pk,pl,1));
   if(s==="available_now"&&m.inStock.length===1) a.push('<a class="cact" href="#item/'+E(m.inStock[0])+'">See this '+(mach?'machine':'item')+'</a>');
   if(s==="available_now"&&pk==="order") a.push(btn("ask","Ask a question"));
   if(s==="arriving"&&!m.incomingOnly) a.push(off("Reserve with deposit","Deposits not offered yet"));
   if(m.incomingOnly) a.push(btn("ask","Ask a question"));
   if(s==="special_order") a.push(btn("ask","Ask a question"));
   if(s==="upcoming_sourcing"&&!(m.order&&m.order.mode==="quote")) a.push(btn("rqadd","Add to request"));   // quote mode already shows "Request a quote"
-  if(m.demo) a.push(btn("demo","Schedule a demo"));
+  if(m.demo&&s!=="special_order") a.push(btn("demo","Schedule a demo"));
   if(mach&&pk!=="order"&&!m.finalState) a.push(btn("freight","Freight quote"));
   return a.join(""); }
 
@@ -276,7 +277,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
   const fin={sold:"This product has been sold. Ask us about similar equipment.",discontinued:"This product is discontinued and no longer offered. Ask us about alternatives.",parts_only:"Parts and service support only – this product is no longer offered for sale."}[m.finalState];
   box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a><span aria-hidden="true">/</span><a href="#cat/'+E(m.category)+'">'+E(CATNAME[m.category]||"")+'</a></p>'+
-   '<div class="mgrid"><div class="mph">'+modelPic(m,1).replace('<span class="xmp">Example photo</span>','')+(photoTag(m)?'<span class="ptag">'+E(photoTag(m))+'</span>':'')+'</div><div class="minfo">'+(m.draft?'<p class="cdraft big">Draft – Catalog Workshop TEST data, not live'+(m.categoryPending?' · category not set yet':'')+'</p>':'')+seriesBadge(m)+'<h1>'+E(m.name)+'</h1>'+(m.maker?'<p class="ccat">'+E(m.maker)+'</p>':'')+(m.subtitle?'<p class="ccat">'+E(m.subtitle)+'</p>':'')+(keySpec(m)?'<p class="cks big">'+E(keySpec(m))+'</p>':'')+
+   '<div class="mgrid"><div class="mph">'+modelPic(m,1).replace('<span class="xmp">Example photo</span>','')+(photoTag(m)?'<span class="ptag">'+E(photoTag(m))+'</span>':'')+'</div><div class="minfo">'+(m.draft?'<p class="cdraft big">Draft – Catalog Workshop TEST data, not live'+(m.categoryPending?' · category not set yet':'')+'</p>':'')+seriesBadge(m)+'<h1>'+E(m.name)+'</h1>'+(m.maker?'<p class="ccat">'+E(m.maker)+'</p>':'')+(m.subtitle?'<p class="cks big msub">'+E(m.subtitle)+'</p>':(keySpec(m)?'<p class="cks big">'+E(keySpec(m))+'</p>':''))+(m.tagline?'<p class="mtagl">'+E(m.tagline)+'</p>':'')+
    '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(fin||note)+'</p></div>'+(m.finalState?'':'<div class="crow big">'+priceHtml(m)+qtyHtml(m)+'</div>')+'<div class="macts">'+actions(m)+'</div>'+
    '<p class="clinks"><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+cmp.includes(m.modelId)+'"'+(cmp.length>=3&&!cmp.includes(m.modelId)?' disabled':'')+'>'+(cmp.includes(m.modelId)?'Comparing ✓ (tap to remove)':'Add to compare')+'</button></p>'+
    (m.specs&&m.specs.length?'<h2>Key specifications</h2><ul class="mspec">'+m.specs.slice(0,12).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>'+(m.specSource&&!/RPM/.test(m.specSource)?'<p class="cfine">Specifications as stated by the '+E(m.specSource.toLowerCase())+'; we confirm each machine before sale.</p>':''):'<h2>Key specifications</h2><p class="cmu">Full specifications are being verified. <button type="button" class="lnk" data-act="quote" data-m="'+E(m.modelId)+'">Ask us for the spec sheet</button></p>')+
@@ -491,6 +492,9 @@ Promise.all([fetch(src,{cache:"no-store"}).then(r=>r.json()),liveSold]).then(([d
     .filter(m=>m.availability&&STATES[m.availability.state]&&CATNAME[m.category]);
   // Accuracy gate (Rob Dec 17 #3, ChatGPT row 758): only RPM-verified specs reach customers. Models with no unit in stock and no
   // RPM/owner spec source keep their research notes internally (m.researchNotes) but show "being verified" instead of seller claims.
+  // Rob Dec 20 16:10: 1050K demo button, line and our own machine photo. Workshop fields win once Eng 01 adds them.
+  const MODEL_EXTRA={"sdlool-1050k-skid":{demo:true,tagline:"Try it here. Order yours today.",photos:[{url:"photos/model-sl1050k-demo-1.jpg",kind:"demo",caption:"Our demonstration machine in Florence (shown with pallet forks)"}]}};
+  MODELS.forEach(m=>{ const x=MODEL_EXTRA[m.modelId]; if(!x) return; if(m.demo==null) m.demo=x.demo; if(!m.tagline) m.tagline=x.tagline; if(!(m.photos&&m.photos.length)) m.photos=x.photos; });
   MODELS.forEach(m=>{ const verified=m.inStock.length>0||m.specsVerified===true;   // specsVerified: set by RPM (Eng 01) only after owner/manufacturer check
     if(!verified){ const rn=(m.specs||[]).join(" ")+" "+(m.name||""); if(!m.fuel){ const dz=/diesel|kubota|yanmar|perkins/i.test(rn), gz=/\bgas\b|\d{3}cc|rato|loncin|zongshen|b&s/i.test(rn); if(dz!==gz) m.fuel=dz?"diesel":"gas"; }
       m.researchNotes=m.specs; m.specs=[]; const fu=m.fuel&&!new RegExp(m.fuel,"i").test(m.subtitle||"")?m.fuel[0].toUpperCase()+m.fuel.slice(1):""; m.keySpec=[m.subtitle||"",fu].filter(Boolean).join(" · ")||" "; m.specsPending=true; } });
