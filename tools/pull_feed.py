@@ -31,6 +31,13 @@ def vin_specs(vin, cache):
     if eng: d["Engine"] = eng
     if d: cache[vin] = d
     return d or None
+PUB_SRC = ("family", "name", "kind", "fuel", "newest", "available")
+def public_only(f):
+    """Rob Dec 19 17:51 + 19:16: acquisition sources, auction data, supplier terms and sourcing quantities stay private in RPM.
+    Public sourcing lines carry only name, type, fuel, newest, available yes/no; notes carry no auction wording."""
+    f["notes"] = "Prices in USD. Built from RPM; 'pending' means a sale is in progress."
+    f["sourcing"] = [{k: s0[k] for k in PUB_SRC if k in s0} for s0 in (f.get("sourcing") or [])]
+    return f
 def main(src=None):
     raw = open(src).read() if src else urllib.request.urlopen(URL, timeout=30).read().decode("utf-8")
     rows = list(csv.reader(io.StringIO(raw)))
@@ -43,6 +50,9 @@ def main(src=None):
     if bad: sys.exit("REFUSED: private words in public text for " + ", ".join(bad))
     cur0 = json.load(open("feed.json")) if os.path.exists("feed.json") else {}
     if at and cur0.get("generated") == at:   # this hand-off was already applied – never re-apply it over a later fix (F-350 photos, Dec 13)
+        before = json.dumps(cur0, indent=1, ensure_ascii=False); public_only(cur0)
+        if json.dumps(cur0, indent=1, ensure_ascii=False) != before:
+            open("feed.json", "w").write(json.dumps(cur0, indent=1, ensure_ascii=False)); return out("result", "privacy clean-up of the public feed (hand-off " + at + ")")
         return out("result", "unchanged – hand-off " + at + " already applied")
     idx = json.load(open("photos/index.json")) if os.path.exists("photos/index.json") else {}
     cur = json.load(open("feed.json")) if os.path.exists("feed.json") else {"inventory": []}
@@ -66,7 +76,7 @@ def main(src=None):
         if sp: it["vinSpecs"] = sp
     if vc: os.makedirs("vin", exist_ok=True); json.dump(vc, open("vin/cache.json", "w"), indent=1)
     f["generated"] = at or cur.get("generated", "")
-    f["notes"] = "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
+    public_only(f)
     new = json.dumps(f, indent=1, ensure_ascii=False)
     old = json.dumps(cur, indent=1, ensure_ascii=False)
     strip = lambda s: re.sub(r'"generated": "[^"]*"', "", s)
