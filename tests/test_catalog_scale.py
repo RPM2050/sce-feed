@@ -68,7 +68,7 @@ with sync_playwright() as pw:
             pg.fill("#cat-dlg [name=q]", "2"); pg.select_option("#cat-dlg [name=tm]", "1–3 months"); pg.fill("#cat-dlg [name=b]", "12000"); pg.check("#cat-dlg [name=ok]")
             pg.click("#cat-dlg button[value=email]"); pg.wait_for_timeout(300); req = pg.inner_text("#cat-dlg .creq")
             t(f"[{W}] details reach the request text once", req.count("Options: diesel, auger") == 1 and "Quantity: 2" in req and "Timing: 1–3 months" in req and "Budget: 12000" in req)
-            pg.click("#cat-dlg [data-x]")
+            pg.click("#cat-dlg [data-x]"); pg.wait_for_timeout(150)   # closing steps Back once (phone Back support, Rob Dec 20)
         pg.goto("http://127.0.0.1:8785/#model/SCE-002"); pg.wait_for_timeout(500); mp = pg.inner_text("#cat-model")
         t(f"[{W}] model page: 'Compare by job' table with series rows", "Compare by job" in mp and pg.locator(".capcmp tr").count() >= 2 and pg.locator(".capcmp a[aria-current]").count() == 1)
         pg.goto("http://127.0.0.1:8785/#model/SCE-007"); pg.wait_for_timeout(400); mp = pg.inner_text("#cat-model")
