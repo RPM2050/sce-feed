@@ -1,0 +1,86 @@
+{
+ "_note": "See cart-gc42s.json. Parts appear publicly ONLY when verified:true (Rob Dec 15: unknown or incompatible items are never shown).",
+ "family": "skid-ft323tz",
+ "updated": "2026-12-15",
+ "updatedBy": "Eng 02 (draft for Rob's review)",
+ "manuals": [
+  {
+   "title": "Owner's manual (manufacturer)",
+   "url": null,
+   "source": "not yet on file",
+   "verified": false
+  }
+ ],
+ "maintenance": [
+  {
+   "interval": "Before each use",
+   "task": "Check engine oil and hydraulic fluid levels, look for leaks, and grease the pivot points.",
+   "source": "SCE406 general care",
+   "verified": false
+  },
+  {
+   "interval": "Before each use",
+   "task": "Check tracks or tires, the quick-attach pins and the operator controls.",
+   "source": "SCE406 general care",
+   "verified": false
+  }
+ ],
+ "parts": [
+  {
+   "sku": "26-033",
+   "name": "LandHonor MPF-11-2000G pallet forks & frame",
+   "kind": "attachment",
+   "fits": [
+    "skid-ft323tz"
+   ],
+   "source": "maker's listing",
+   "verified": false
+  },
+  {
+   "sku": "26-037",
+   "name": "Concrete bucket / chute hopper",
+   "kind": "attachment",
+   "fits": [
+    "skid-ft323tz"
+   ],
+   "source": "NOT confirmed: plate match unknown; wet concrete ≈4,000 lb/yd³ vs ≈573 lb capacity",
+   "verified": false
+  },
+  {
+   "sku": "26-027",
+   "name": "GIYI GY-ML45 32\" forestry mulcher",
+   "kind": "attachment",
+   "fits": [
+    "skid-ft323tz"
+   ],
+   "source": "NOT confirmed: hydraulic flow of machine and mulcher unpublished; 13.5 HP likely under-powered – do not offer",
+   "verified": false
+  }
+ ],
+ "specsSourced": [
+  {
+   "label": "Type",
+   "value": "Wheeled stand-on mini loader",
+   "source": "maker's listing",
+   "verified": false
+  },
+  {
+   "label": "Engine",
+   "value": "13.5 HP 420 cc OHV gas (brand not stated)",
+   "source": "maker's listing",
+   "verified": false
+  },
+  {
+   "label": "Rated operating load",
+   "value": "About 573 lb",
+   "source": "maker's listing",
+   "verified": false
+  },
+  {
+   "label": "Tires",
+   "value": "18×8.50-8",
+   "source": "maker's listing",
+   "verified": false
+  }
+ ]
+}

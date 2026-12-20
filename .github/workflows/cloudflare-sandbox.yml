@@ -1,7 +1,11 @@
 name: Cloudflare sandbox (preview site + checkout Worker)
 # Rob Dec 14 07:47 approved Cloudflare steps 1-3: private test copy + sandbox checkout Worker. NO DNS / custom domain, NO live payments.
 # Needs repo secrets CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID (Rob adds) and SQUARE_SANDBOX_TOKEN. Run by hand.
-on: {workflow_dispatch: {}}
+on:
+  workflow_dispatch:
+    inputs:
+      reset_sandbox: {description: "Clear SANDBOX test sales/holds/orders (before Rob's run-through). Sandbox KV only.", type: boolean, default: false}
+      live_intake: {description: "Send test-site REQUESTS (not payments) to the live RPM inbox, marked TEST. Rob approved Dec 18 07:10 on condition RPM labels + excludes TEST (Eng 01).", type: boolean, default: false}
 permissions: {contents: read}
 concurrency: {group: cloudflare-sandbox, cancel-in-progress: false}
 jobs:
@@ -18,10 +22,25 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - name: Worker tests
-        run: cd cloudflare && node test.mjs
+        run: cd cloudflare && node test.mjs && node test-garage.mjs && node test-auth.mjs
       - name: Preview site copy (Cloudflare Pages, *.pages.dev only)
         run: |
-          mkdir -p /tmp/site && cp -r index.html feed.json checkout.json img media photos vin /tmp/site/ 2>/dev/null || true
+          mkdir -p /tmp/site && cp -r index.html feed.json checkout.json freight.json zip3.json zip5-local.json payments.json order.js order.css catalog.js catalog.css theme.json img media photos vin fonts promo /tmp/site/ 2>/dev/null || true
+          # SANDBOX TEST SITE (Rob's Dec 19 iPhone run-through): catalog feed + Buy wired to the SANDBOX checkout worker only.
+          git fetch -q --depth=1 origin main && git show FETCH_HEAD:feed.json > /tmp/rpm-feed.json && python3 tools/build_preview_feed.py /tmp/rpm-feed.json preview/feed-cat.json /tmp/site/feed.json || cp preview/feed-cat.json /tmp/site/feed.json   # catalog straight from RPM (Rob Dec 17)
+          # Equipment Passport + My Garage (sandbox): TEST passports only, drafts visibly marked, Garage talks to the sandbox worker
+          cp -r garage /tmp/site/ && (git fetch -q --depth=1 origin main && git show FETCH_HEAD:feed.json > /tmp/feed.json) || echo "{}" > /tmp/feed.json; for F in passport/samples/*.json; do python3 tools/passport_page.py "$F" --out /tmp/site --show-drafts --feed /tmp/feed.json; done
+          W=https://sce406-checkout-sandbox.rob-e21.workers.dev
+          sed -i 's|^const PAY_ON=false;|const PAY_ON=true;   // SANDBOX TEST SITE ONLY|; s|^const CHECKOUT_URL="";|const CHECKOUT_URL="'"$W"'";|' /tmp/site/catalog.js
+          grep -q 'CHECKOUT_URL="https://sce406-checkout-sandbox' /tmp/site/catalog.js
+          sed -i 's|^const TEST_SITE=false;|const TEST_SITE=true;   // SANDBOX TEST SITE|' /tmp/site/catalog.js && grep -q '^const TEST_SITE=true;' /tmp/site/catalog.js
+          if [ "${{ inputs.live_intake }}" = "true" ]; then sed -i 's|^const INTAKE_URL="";|const INTAKE_URL="https://rpm-intake.rob-e21.workers.dev";|' /tmp/site/catalog.js && grep -q '^const INTAKE_URL="https://rpm-intake' /tmp/site/catalog.js; fi   # requests only; payments stay on the sandbox worker
+          ! grep -rq "connect.squareup.com\|squareup.com/v2" /tmp/site/catalog.js /tmp/site/order.js
+          sed -i 's|<body\([^>]*\)>|<body\1><div class="sbx" style="background:#b00020;color:#fff;font:600 12px/1.35 system-ui;padding:5px 10px;text-align:center">SANDBOX TEST SITE – test payments only, no real money · card 4111 1111 1111 1111, any future date/CVV</div>|' /tmp/site/index.html
+          cp preview-live.js catalog-norm.js /tmp/site/ && sed -i '0,/<head>/s|<head>|<head><script src="catalog-norm.js"></script><script src="preview-live.js"></script>|' /tmp/site/index.html   # test site reads RPM's live feed (Rob Dec 17)
+          if [ -d preview/wsphotos ]; then mkdir -p /tmp/site/wsphotos && cp preview/wsphotos/*.jpg /tmp/site/wsphotos/ 2>/dev/null || true; fi   # Catalog Workshop photos Rob approved for website use (Eng 02 copies them; EXIF/GPS stripped)
+          V=${GITHUB_SHA::7}; sed -i -E "s#(src|href)=\"(catalog|order)\.(js|css)\"#\1=\"\2.\3?v=$V\"#g; s#src=\"(preview-live|catalog-norm).js\"#src=\"\1.js?v=$V\"#" /tmp/site/index.html   # phones never keep an old copy (Rob Dec 17)
+          grep -q "SANDBOX TEST SITE" /tmp/site/index.html
           npx -y wrangler@4 pages project create sce406-preview --production-branch=main 2>/dev/null || true
           npx -y wrangler@4 pages deploy /tmp/site --project-name=sce406-preview --branch=main --commit-dirty=true
       - name: KV namespace
@@ -30,6 +49,26 @@ jobs:
           ID=$(npx -y wrangler@4 kv namespace list | python3 -c "import json,sys;print(next((n['id'] for n in json.load(sys.stdin) if n['title'].endswith('sce406-checkout-sandbox-CK') or n['title']=='sce406-checkout-sandbox-CK'),''))")
           if [ -z "$ID" ]; then ID=$(npx -y wrangler@4 kv namespace create sce406-checkout-sandbox-CK 2>&1 | grep -oE '[0-9a-f]{32}' | head -1); fi
           test -n "$ID"; printf '\n[[kv_namespaces]]\nbinding = "CK"\nid = "%s"\n' "$ID" >> wrangler.toml
+      - name: Reset sandbox test sales (only when asked)
+        if: ${{ inputs.reset_sandbox }}
+        run: |
+          cd cloudflare
+          ID=$(grep -A2 'kv_namespaces' wrangler.toml | grep -oE '[0-9a-f]{32}' | head -1); test -n "$ID"
+          grep -q 'sce406-checkout-sandbox' wrangler.toml
+          for P in sold: hold: ostat: ord: ref: rsv: ovr:; do
+            npx -y wrangler@4 kv key list --namespace-id "$ID" --prefix "$P" --remote | python3 -c "import json,sys;[print(k['name']) for k in json.load(sys.stdin)]" > /tmp/k.txt || true
+            while read -r K; do [ -n "$K" ] && npx -y wrangler@4 kv key delete --namespace-id "$ID" --remote "$K" >/dev/null && echo "cleared $K"; done < /tmp/k.txt
+          done
+      - name: Seed TEST passports for My Garage (sandbox KV only; test owner = owner@example.com)
+        run: |
+          cd cloudflare
+          ID=$(grep -A2 'kv_namespaces' wrangler.toml | grep -oE '[0-9a-f]{32}' | head -1); test -n "$ID"; grep -q 'sce406-checkout-sandbox' wrangler.toml
+          H=$(printf '%s' owner@example.com | sha256sum | cut -d' ' -f1)
+          for C in GC42S-TEST01 FT323-TEST02; do
+            T=$([ "$C" = GC42S-TEST01 ] && echo "Creekside 6 (TEST)" || echo "Future FT-323TZ (TEST)")
+            V=$(C="$C" T="$T" H="$H" python3 -c "import json,os;print(json.dumps({'code':os.environ['C'],'title':os.environ['T'],'saleDate':'2026-12-01','ownerEmailHash':os.environ['H'],'env':'sandbox','schedule':[{'id':'check','task':'Walk-around safety check (TEST interval – not approved)','everyMonths':1},{'id':'service','task':'SCE406 service visit (TEST interval – not approved)','everyHours':50,'firstAtHours':10}]}))")
+            npx -y wrangler@4 kv key put --namespace-id "$ID" --remote "pp:$C" "$V" >/dev/null && echo "seeded $C"
+          done
       - name: Deploy Worker
         run: cd cloudflare && npx -y wrangler@4 deploy 2>&1 | tee /tmp/deploy.txt
       - name: Square sandbox webhook + Worker secrets

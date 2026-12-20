@@ -1,0 +1,111 @@
+{
+ "_note": "Three delivery options (Rob Dec 15 12:48). Rates below are INTERNAL PLACEHOLDERS ONLY: while approved is false no dollar figure is ever shown to a customer (preview or public); the figure is saved on the request as internalFreightEstimate for Rob to review in RPM. Rob sets real rates; commercial freight will come from a carrier quote API (see docs/FREIGHT-OPTIONS.md).",
+ "origin": {
+  "name": "Florence, MT 59833",
+  "lat": 46.633,
+  "lon": -114.079
+ },
+ "roadFactor": 1.25,
+ "rounding": 25,
+ "pickup": {
+  "label": "Free pickup in Florence, Montana",
+  "salesTaxNote": "No sales tax \u2013 Montana has no general sales tax."
+ },
+ "local": {
+  "label": "SCE406 local delivery",
+  "approved": true,
+  "_approved": "Rob Dec 15 (Hub G-RPM-1215-DELIVERY-ALERTS): $75 covers the first 30 one-way road miles from Florence; +$3 per road mile beyond 30, through 100 miles; >100 \u2192 freight quote. 30=$75, 40=$105, 100=$285. Pickup free.",
+  "pricing": "perMile",
+  "base": 75,
+  "perMile": 3,
+  "maxMiles": 100,
+  "perDelivery": true,
+  "accessOptions": [
+   "Paved or good gravel drive",
+   "Dirt, steep or narrow drive",
+   "Gate or tight turn (tell us the width)"
+  ],
+  "unloadOptions": [
+   "You unload it (we bring ramps)",
+   "You have a forklift or tractor with forks",
+   "Not sure \u2013 call me"
+  ],
+  "freeMiles": 0,
+  "includedMiles": 30,
+  "payOnline": false,
+  "_payOnline": "Rob Dec 15 21:40: online payment for PICKUP only at launch; delivery = 'Request this order' (price still shown) until a road-mile service for real addresses is approved"
+ },
+ "commercial": {
+  "label": "Commercial freight \u2013 regional & nationwide",
+  "approved": false,
+  "provider": "uShip LTL Direct (sandbox until Rob approves production)",
+  "rates": {
+   "machine": {
+    "base": 150,
+    "perMile": 2.5,
+    "min": 250
+   },
+   "pallet": {
+    "base": 125,
+    "perMile": 0.9,
+    "min": 175
+   }
+  },
+  "perUnit": {
+   "machine": 1,
+   "pallet": 0.35
+  },
+  "maxMiles": 3000,
+  "markupPct": 10,
+  "handling": 75,
+  "autoQuote": false,
+  "_rates_note": "rates below are internal placeholders used only when no carrier quote is available"
+ },
+ "locationTypes": [
+  "Business with loading dock or forklift",
+  "Business \u2013 no dock or forklift",
+  "Farm or ranch",
+  "Residence",
+  "Job site"
+ ],
+ "byCategory": {
+  "mini-skid-steers": "machine",
+  "mini-excavators": "machine",
+  "compact-loaders": "machine",
+  "crawler-dumpers": "machine",
+  "carts": "machine",
+  "skid-attachments": "pallet",
+  "ex-attachments": "pallet",
+  "ground-protection": "pallet",
+  "tracks": "pallet",
+  "filter-kits": "pallet",
+  "trucks": null
+ },
+ "shipDefaults": {
+  "_note": "ESTIMATED shipping specs per category until RPM stores shipWeightLbs + shipDims per item (Eng 01). Quotes using these are flagged estimatedDims.",
+  "ground-protection": {
+   "weightLbs": 900,
+   "dims": "96x48x20"
+  },
+  "skid-attachments": {
+   "weightLbs": 350,
+   "dims": "60x40x30"
+  },
+  "ex-attachments": {
+   "weightLbs": 250,
+   "dims": "48x40x30"
+  },
+  "mini-skid-steers": {
+   "weightLbs": 2400,
+   "dims": "100x48x55"
+  },
+  "mini-excavators": {
+   "weightLbs": 3300,
+   "dims": "130x48x84"
+  },
+  "carts": {
+   "weightLbs": 1300,
+   "dims": "130x60x80"
+  }
+ }
+}

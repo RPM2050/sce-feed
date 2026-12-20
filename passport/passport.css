@@ -1,0 +1,30 @@
+@page{size:Letter}
+*{box-sizing:border-box}
+body{font:10pt/1.38 Helvetica,Arial,sans-serif;color:#1c2024;margin:0}
+.side{height:10.1in;page-break-after:always;position:relative;overflow:hidden}
+.side.back{page-break-after:auto}
+.band{display:flex;align-items:center;gap:14px;background:#14302a;color:#fff;border-radius:6px;padding:10px 14px}
+.band .logo svg{height:38px;width:auto;display:block}.band.thin .logo svg{height:26px}
+.band .bt b{display:block;font-size:13pt;letter-spacing:.12em}.band .bt span{font-size:8.5pt;opacity:.85;letter-spacing:.04em}
+.top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin:10px 0 2px}
+h1{font-size:19pt;line-height:1.12;margin:4px 0 2px;color:#14302a}
+.pid{margin:0;color:#555;font-size:9pt}
+.ph{width:3.3in;height:2.3in;object-fit:cover;border-radius:5px;flex:none}
+h2{font-size:10.5pt;letter-spacing:.06em;text-transform:uppercase;color:#14302a;border-bottom:2px solid #ff6d01;padding-bottom:2px;margin:12px 0 5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+table.t{width:100%;border-collapse:collapse}
+.t th,.t td{text-align:left;vertical-align:top;padding:3px 6px;border-bottom:1px solid #e2e2e2}
+.t th{width:42%;font-weight:600;color:#333}.t thead th{background:#14302a;color:#fff;width:auto}
+.lst{font-style:normal;font-size:7.5pt;color:#7a5a00;background:#fff4d6;border-radius:3px;padding:0 3px;white-space:nowrap}
+.note{font-size:8.5pt;color:#555;margin:4px 0}
+.inc{margin:0}
+.qrrow{position:absolute;left:0;right:0;bottom:0;display:flex;gap:14px;align-items:center;border:1.5px solid #14302a;border-radius:6px;padding:8px 12px}
+.qr svg{width:1.3in;height:1.3in;display:block}
+.qrrow b{font-size:11pt}.url{font-size:12pt;font-weight:700;color:#14302a;margin:2px 0}
+ul{margin:2px 0 4px 1.1em;padding:0}li{margin:2px 0}
+.foot{position:absolute;bottom:0;left:0;right:0;font-size:8pt;color:#666;border-top:1px solid #ddd;padding-top:4px}
+body.draft .side::after{content:"DRAFT – NOT VERIFIED FOR HANDOVER";position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-28deg);font:800 30pt Helvetica;color:rgba(200,40,40,.13);white-space:nowrap;pointer-events:none}
+.decal{width:3in;height:3in;border-radius:.18in;background:#14302a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:.12in;margin:.3in 0}
+.dlogo svg{height:.36in;width:auto;display:block}
+.dqr{background:#fff;border-radius:.06in;padding:.03in}.dqr svg{width:1.85in;height:1.85in;display:block}
+.did{font:700 10pt Helvetica;letter-spacing:.08em}.durl{font-size:7.5pt;opacity:.9}

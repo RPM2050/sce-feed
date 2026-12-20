@@ -1,0 +1,401 @@
+From ac311cf7b5c72269d77bcf63027f0d56acc99f3c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 01:22:14 -0700
+Subject: [PATCH 1/2] Shared sign-in on live intake; Resend owner-test (Rob
+ only) from login@mail.sce406.com once RESEND_API_KEY secret is set; Garage
+ account controls; registration kind/source
+
+---
+ intake/auth.js       | 146 +++++++++++++++++++++++++++++++++++++++++++
+ intake/garage.js     |  71 +++++----------------
+ intake/test.mjs      |   5 +-
+ intake/wrangler.toml |   1 +
+ 4 files changed, 167 insertions(+), 56 deletions(-)
+ create mode 100644 intake/auth.js
+
+diff --git a/intake/auth.js b/intake/auth.js
+new file mode 100644
+index 0000000..88252cb
+--- /dev/null
++++ b/intake/auth.js
+@@ -0,0 +1,146 @@
++// RPM shared customer sign-in (Rob Dec 16 01:11: "a reusable customer authentication system that can eventually support all
++// RPM business websites while keeping customer records and permissions appropriately separated").
++//
++// One module, many brands. Each brand is a separate tenant:
++//  * Customer IDs are per brand: sub = sha256("<brand>:" + email). The same person at SCE406 and Timber406 gets two unrelated IDs,
++//    so one site's records can't be read or joined from another site. Only RPM (holding the plain email) could link them.
++//  * Every KV key is prefixed a:<brand>: – codes, sessions, accounts, consents, rate limits.
++//  * A session belongs to one brand and carries scopes (e.g. "garage"). A Timber406 session is refused by SCE406 routes.
++//  * Login emails are transactional only. Marketing consent is a separate record, never sent from the login address.
++// Sign-in = email + 6-digit one-time code: stored only as a hash, 10-minute expiry, 5 tries, one use. Sessions 30 days,
++// token stored only as a hash; "sign out everywhere" revokes every session of that account at that brand.
++// Email delivery (env.AUTH_EMAIL_MODE): "off" (default) | "owner-test" (only env.MAIL_TO via the locked send_email binding) |
++// "customers" – only when env.CUSTOMER_EMAIL_APPROVED === "yes" (Rob's approval) AND a provider is configured
++// (env.AUTH_PROVIDER = "resend" with secret RESEND_API_KEY, or "cloudflare" with the SEND_EMAIL binding). Sandbox shows the code.
++
++const enc = s => new TextEncoder().encode(s);
++export const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc(String(s))))].map(b => b.toString(16).padStart(2, "0")).join("");
++const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, "0")).join("");
++export const normEmail = e => String(e || "").trim().toLowerCase();
++export const okEmail = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
++const DAY = 86400000;
++
++// Brand registry. "from" is the production login sender per brand (needs that domain verified with the provider).
++export const BRANDS = {
++  sce406:     { name: "SCE406",              product: "SCE406 Garage",  from: "login@mail.sce406.com",     footer: "Sweeney Creek Equipment · Florence, Montana · 406-646-6225", scopes: ["garage", "orders"] },
++  timber406:  { name: "Timber406",           product: "Timber406",      from: "login@mail.timber406.com",  footer: "Timber406 · Florence, Montana", scopes: ["projects"] },
++  trading406: { name: "406 Trading Company", product: "406 Trading",    from: "login@mail.trading406.com", footer: "406 Trading Company · Florence, Montana", scopes: ["orders"] },
++};
++
++export function loginEmail(brand, code) {
++  const B = BRANDS[brand];
++  return { subject: "Your " + B.product + " sign-in code", text: ["Your " + B.product + " sign-in code is:", "", "    " + code, "",
++    "It works once and expires in 10 minutes.",
++    "If you didn't ask to sign in, ignore this email – nobody can get in without this code.",
++    B.name + " will never ask you for this code by phone or text.", "", B.footer,
++    "(This is a sign-in email only. We never send promotions from this address.)"].join("\r\n") };
++}
++
++// One provider call, used by owner-test (Rob only) and customers mode. Resend = sending-only key stored as a Worker SECRET
++// (RESEND_API_KEY) – never in the repo, the Hub, a log or chat.
++async function viaProvider(env, brand, to, m) {
++  const B = BRANDS[brand];
++  if (env.AUTH_PROVIDER === "cloudflare" && env.SEND_EMAIL) { await env.SEND_EMAIL.send({ to: [{ email: to }], from: { email: B.from, name: B.product }, subject: m.subject, text: m.text }); return true; }
++  if (env.AUTH_PROVIDER === "resend" && env.RESEND_API_KEY) {
++    const r = await (env.__fetch || fetch)("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
++      body: JSON.stringify({ from: B.product + " <" + B.from + ">", to: [to], subject: m.subject, text: m.text, headers: { "Auto-Submitted": "auto-generated" } }) });
++    if (!r.ok) throw new Error("provider " + r.status); return true;
++  }
++  return false;   // no provider configured
++}
++
++export async function deliver(env, brand, to, code) {
++  const mode = env.AUTH_EMAIL_MODE || env.GARAGE_EMAIL_MODE || "off", m = loginEmail(brand, code);
++  if (mode === "owner-test") {
++    // Only Rob's own address, whatever the provider. With the Resend key installed the email comes from the brand's real
++    // login sender (login@sce406.com) through Resend; without it, the locked Cloudflare binding (interim sender).
++    if (!env.MAIL_TO || to !== normEmail(env.MAIL_TO)) return { ok: false, status: 403, reason: "not open yet" };
++    if (await viaProvider(env, brand, to, m)) return { ok: true, via: env.AUTH_PROVIDER };
++    if (!env.MAIL) return { ok: false, status: 403, reason: "not open yet" };
++    const { EmailMessage } = env.__EmailMessage ? { EmailMessage: env.__EmailMessage } : await import("cloudflare:email");
++    const from = env.LOGIN_FROM || env.MAIL_FROM, id = "<" + rnd(12) + "@" + from.split("@")[1] + ">";
++    const raw = ["From: " + BRANDS[brand].product + " <" + from + ">", "To: <" + to + ">", "Subject: " + m.subject, "Message-ID: " + id,
++      "Date: " + new Date().toUTCString(), "MIME-Version: 1.0", "Content-Type: text/plain; charset=utf-8", "Auto-Submitted: auto-generated", "", m.text].join("\r\n");
++    await env.MAIL.send(new EmailMessage(from, to, raw)); return { ok: true, via: "cloudflare-binding" };
++  }
++  if (mode === "customers") {
++    if (env.CUSTOMER_EMAIL_APPROVED !== "yes") return { ok: false, status: 503, reason: "not open yet" };   // second lock: Rob's approval flag
++    if (await viaProvider(env, brand, to, m)) return { ok: true, via: env.AUTH_PROVIDER };
++    return { ok: false, status: 503, reason: "not open yet" };
++  }
++  return { ok: false, status: 503, reason: "not open yet" };
++}
++
++export function makeAuth(env, kv, brand) {
++  if (!BRANDS[brand]) throw new Error("unknown brand");
++  const P = "a:" + brand + ":", sandbox = (env.ENV_NAME || "sandbox") === "sandbox";
++  const sub = email => sha(brand + ":" + email);
++  const limit = async (key, max) => { const k = P + "rl:" + key + ":" + new Date().toISOString().slice(0, 13); const n = Number(await kv.get(k) || 0);
++    if (n >= max) return false; await kv.put(k, String(n + 1), { expirationTtl: 3700 }); return true; };
++  return {
++    brand, sandbox,
++    async start(email, ip) {
++      email = normEmail(email); if (!okEmail(email)) return { ok: false, status: 400, reason: "email" };
++      const s = await sub(email);
++      if (!await limit("ip:" + ip, 20) || !await limit("e:" + s, 5)) return { ok: false, status: 429, reason: "slow down" };
++      const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
++      await kv.put(P + "code:" + s, JSON.stringify({ h: await sha(s + ":" + code), exp: Date.now() + 10 * 60000, tries: 0 }), { expirationTtl: 900 });
++      if (sandbox) return { ok: true, sandboxCode: code, note: "SANDBOX: no email is sent – the code is shown here for testing only." };
++      let r; try { r = await deliver(env, brand, email, code); }
++      catch (e) { await kv.delete(P + "code:" + s); await kv.put(P + "mailerr:" + Date.now(), String(e).slice(0, 300), { expirationTtl: 7 * 86400 }); return { ok: false, status: 502, reason: "email failed" }; }
++      if (!r.ok) { await kv.delete(P + "code:" + s); return r; }
++      return { ok: true, sent: true };
++    },
++    async verify(email, code, scopes) {
++      email = normEmail(email); code = String(code || "").replace(/\D/g, "");
++      if (!okEmail(email) || code.length !== 6) return { ok: false, status: 400, reason: "bad request" };
++      const s = await sub(email), raw = await kv.get(P + "code:" + s); if (!raw) return { ok: false, status: 401, reason: "expired" };
++      const c = JSON.parse(raw);
++      if (c.exp < Date.now() || c.tries >= 5) { await kv.delete(P + "code:" + s); return { ok: false, status: 401, reason: "expired" }; }
++      if (c.h !== await sha(s + ":" + code)) { c.tries++; await kv.put(P + "code:" + s, JSON.stringify(c), { expirationTtl: 900 }); return { ok: false, status: 401, reason: "wrong code", left: 5 - c.tries }; }
++      await kv.delete(P + "code:" + s);
++      const allowed = (scopes || []).filter(x => BRANDS[brand].scopes.includes(x));
++      const token = rnd(32), th = await sha(token);
++      // eh = plain email hash, kept server-side only, so RPM-seeded ownership (sha256(email)) can be matched. Never returned to the browser.
++      await kv.put(P + "sess:" + th, JSON.stringify({ brand, sub: s, eh: await sha(email), scopes: allowed, exp: Date.now() + 30 * DAY }), { expirationTtl: 30 * 86400 });
++      const list = JSON.parse(await kv.get(P + "sl:" + s) || "[]").filter(Boolean); list.push(th); await kv.put(P + "sl:" + s, JSON.stringify(list.slice(-10)));
++      const acct = JSON.parse(await kv.get(P + "acct:" + s) || "null") || { created: new Date().toISOString() };
++      acct.lastSignIn = new Date().toISOString(); await kv.put(P + "acct:" + s, JSON.stringify(acct));
++      return { ok: true, token, sandbox };
++    },
++    async session(req, scope) {
++      const t = (req.headers.get("authorization") || "").replace(/^Bearer /, ""); if (!/^[0-9a-f]{64}$/.test(t)) return null;
++      const raw = await kv.get(P + "sess:" + await sha(t)); if (!raw) return null;
++      const o = JSON.parse(raw); if (o.brand !== brand || !(o.exp > Date.now())) return null;
++      if (scope && !(o.scopes || []).includes(scope)) return null;
++      return o;
++    },
++    async signout(req) { const t = (req.headers.get("authorization") || "").replace(/^Bearer /, ""); if (/^[0-9a-f]{64}$/.test(t)) await kv.delete(P + "sess:" + await sha(t)); return { ok: true }; },
++    async signoutAll(req) {
++      const o = await this.session(req); if (!o) return { ok: false, status: 401, reason: "sign in" };
++      for (const th of JSON.parse(await kv.get(P + "sl:" + o.sub) || "[]")) await kv.delete(P + "sess:" + th);
++      await kv.delete(P + "sl:" + o.sub); return { ok: true };
++    },
++    // Marketing is a separate, explicit, dated consent – never implied by signing in.
++    async setMarketing(o, yes, source) { await kv.put(P + "mkt:" + o.sub, JSON.stringify({ optIn: !!yes, at: new Date().toISOString(), source: String(source || "").slice(0, 40) })); return { ok: true }; },
++    async getMarketing(o) { return JSON.parse(await kv.get(P + "mkt:" + o.sub) || '{"optIn":false}'); },
++  };
++}
++
++// Generic routes: /auth/<brand>/start | verify | signout | signout-all | me | marketing
++export async function authRoutes(req, env, u, CORS, kv) {
++  const m = u.pathname.match(/^\/auth\/([a-z0-9]+)\/(start|verify|signout|signout-all|me|marketing)$/); if (!m) return null;
++  const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
++  if (!BRANDS[m[1]]) return J({ ok: false, reason: "unknown site" }, 404);
++  const A = makeAuth(env, kv, m[1]), ip = req.headers.get("cf-connecting-ip") || "x";
++  const body = async () => { try { return await req.json(); } catch (e) { return {}; } };
++  const out = r => J(Object.fromEntries(Object.entries(r).filter(([k]) => k !== "status")), r.status || 200);
++  if (req.method === "POST" && m[2] === "start") { const b = await body(); if (b.website) return J({ ok: false, reason: "email" }, 400); return out(await A.start(b.email, ip)); }
++  if (req.method === "POST" && m[2] === "verify") { const b = await body(); return out(await A.verify(b.email, b.code, b.scopes)); }
++  if (req.method === "POST" && m[2] === "signout") return out(await A.signout(req));
++  if (req.method === "POST" && m[2] === "signout-all") return out(await A.signoutAll(req));
++  const o = await A.session(req); if (!o) return J({ ok: false, reason: "sign in" }, 401);
++  if (req.method === "GET" && m[2] === "me") return J({ ok: true, brand: o.brand, scopes: o.scopes, marketing: (await A.getMarketing(o)).optIn });
++  if (req.method === "POST" && m[2] === "marketing") { const b = await body(); return out(await A.setMarketing(o, b.optIn === true, "account page")); }
++  return J({ ok: false, reason: "not found" }, 404);
++}
+diff --git a/intake/garage.js b/intake/garage.js
+index 651975a..32d3fd5 100644
+--- a/intake/garage.js
++++ b/intake/garage.js
+@@ -13,6 +13,7 @@ const normEmail = e => String(e || "").trim().toLowerCase();
+ const okEmail = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
+ const CODE_RE = /^[A-Z0-9]{2,8}-[A-Z0-9]{4,8}$/;
+ const DAY = 86400000;
++import { makeAuth, loginEmail } from "./auth.js";
+ 
+ // ---------- service recommendations (pure; unit-tested) ----------
+ // schedule item: {id, task, everyHours?, everyMonths?, firstAtHours?, source, verified}
+@@ -48,21 +49,8 @@ export function recommend(schedule, saleDate, history, now = new Date()) {
+   return { hoursNow, hoursAsOf: lastHoursDate ? lastHoursDate.date : null, items: out };
+ }
+ 
+-// ---------- login email (transactional; plain text; no links to click, no marketing) ----------
+-export function loginEmailText(code) {
+-  return ["Your SCE406 Garage sign-in code is:", "", "    " + code, "",
+-    "It works once and expires in 10 minutes.",
+-    "If you didn't ask to sign in, ignore this email – nobody can get in without this code.",
+-    "SCE406 will never ask you for this code by phone or text.", "", "Sweeney Creek Equipment · Florence, Montana · 406-646-6225",
+-    "(This is a sign-in email only. We never send promotions from this address.)"].join("\r\n");
+-}
+-async function sendLogin(env, to, code) {
+-  const { EmailMessage } = env.__EmailMessage ? { EmailMessage: env.__EmailMessage } : await import("cloudflare:email");   // tests inject a fake
+-  const from = env.LOGIN_FROM || env.MAIL_FROM, id = "<" + rnd(12) + "@" + from.split("@")[1] + ">";
+-  const raw = ["From: SCE406 Garage <" + from + ">", "To: <" + to + ">", "Subject: Your SCE406 Garage sign-in code", "Message-ID: " + id,
+-    "Date: " + new Date().toUTCString(), "MIME-Version: 1.0", "Content-Type: text/plain; charset=utf-8", "Auto-Submitted: auto-generated", "", loginEmailText(code)].join("\r\n");
+-  await env.MAIL.send(new EmailMessage(from, to, raw));
+-}
++// Login email + delivery now live in the shared RPM sign-in module (auth.js); kept here as a re-export for compatibility.
++export function loginEmailText(code) { return loginEmail("sce406", code).text; }
+ 
+ // ---------- HTTP ----------
+ export async function garage(req, env, u, CORS) {
+@@ -72,8 +60,8 @@ export async function garage(req, env, u, CORS) {
+   const limit = async (key, max) => { const k = "grl:" + key + ":" + new Date().toISOString().slice(0, 13); const n = Number(await env.CK.get(k) || 0);
+     if (n >= max) return false; await env.CK.put(k, String(n + 1), { expirationTtl: 3700 }); return true; };
+   const ip = req.headers.get("cf-connecting-ip") || "x";
+-  const session = async () => { const t = (req.headers.get("authorization") || "").replace(/^Bearer /, ""); if (!/^[0-9a-f]{64}$/.test(t)) return null;
+-    const s = await env.CK.get("gsess:" + await sha(t)); if (!s) return null; const o = JSON.parse(s); return o.exp > Date.now() ? o : null; };
++  const A = makeAuth(env, env.CK, "sce406");   // shared sign-in, SCE406 tenant, scope "garage"
++  const session = () => A.session(req, "garage");
+   const owned = async eh => JSON.parse(await env.CK.get("gown:" + eh) || "[]");
+ 
+   // RPM seeds a passport (machine facts it may share + buyer email HASH + maintenance schedule). Auth = RPM's intake read key.
+@@ -89,46 +77,20 @@ export async function garage(req, env, u, CORS) {
+     await env.CK.put("pp:" + b.code, JSON.stringify(rec)); return J({ ok: true, code: b.code });
+   }
+ 
+-  // 1) ask for a sign-in code
++  // 1) ask for a sign-in code  2) exchange it for a session  – both via the shared module (auth.js)
++  const out = r => J(Object.fromEntries(Object.entries(r).filter(([k]) => k !== "status")), r.status || 200);
+   if (u.pathname === "/garage/start" && req.method === "POST") {
+-    const b = await body(); const email = normEmail(b && b.email); if (!okEmail(email) || (b && b.website)) return J({ ok: false, reason: "email" }, 400);
+-    const eh = await sha(email);
+-    if (!await limit("ip:" + ip, 20) || !await limit("e:" + eh, 5)) return J({ ok: false, reason: "slow down" }, 429);
+-    const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+-    await env.CK.put("gcode:" + eh, JSON.stringify({ h: await sha(eh + ":" + code), exp: Date.now() + 10 * 60000, tries: 0 }), { expirationTtl: 900 });
+-    if (sandbox) return J({ ok: true, sandboxCode: code, note: "SANDBOX: no email is sent – the code is shown here for testing only." });
+-    // LIVE. Login emails are transactional only (no marketing, ever). GARAGE_EMAIL_MODE:
+-    //  "off"        – nothing sent (default)
+-    //  "owner-test" – only the owner's own address (env.MAIL_TO) – Rob's test before customers (Dec 16). The Cloudflare
+-    //                 send_email binding is ALSO locked to that one verified address, so a customer can't be emailed even by mistake.
+-    //  "customers"  – needs a transactional email provider + Rob's approval; not built.
+-    const mode = env.GARAGE_EMAIL_MODE || "off";
+-    if (mode === "owner-test") {
+-      if (!env.MAIL || !env.MAIL_TO || email !== normEmail(env.MAIL_TO)) { await env.CK.delete("gcode:" + eh); return J({ ok: false, reason: "not open yet" }, 403); }
+-      try { await sendLogin(env, email, code); } catch (e) { await env.CK.delete("gcode:" + eh); await env.CK.put("gmailerr:" + Date.now(), String(e).slice(0, 300), { expirationTtl: 7 * 86400 }); return J({ ok: false, reason: "email failed" }, 502); }
+-      return J({ ok: true, sent: true });
+-    }
+-    await env.CK.delete("gcode:" + eh);
+-    return J({ ok: false, reason: "not open yet" }, 503);
+-  }
+-  // 2) exchange code for a session
+-  if (u.pathname === "/garage/verify" && req.method === "POST") {
+-    const b = await body(); const email = normEmail(b && b.email), code = String(b && b.code || "").replace(/\D/g, "");
+-    if (!okEmail(email) || code.length !== 6) return J({ ok: false, reason: "bad request" }, 400);
+-    const eh = await sha(email), raw = await env.CK.get("gcode:" + eh); if (!raw) return J({ ok: false, reason: "expired" }, 401);
+-    const c = JSON.parse(raw);
+-    if (c.exp < Date.now() || c.tries >= 5) { await env.CK.delete("gcode:" + eh); return J({ ok: false, reason: "expired" }, 401); }
+-    if (c.h !== await sha(eh + ":" + code)) { c.tries++; await env.CK.put("gcode:" + eh, JSON.stringify(c), { expirationTtl: 900 }); return J({ ok: false, reason: "wrong code", left: 5 - c.tries }, 401); }
+-    await env.CK.delete("gcode:" + eh);   // one code, one use
+-    const token = rnd(32); await env.CK.put("gsess:" + await sha(token), JSON.stringify({ eh, exp: Date.now() + 30 * DAY }), { expirationTtl: 30 * 86400 });
+-    return J({ ok: true, token, sandbox });
+-  }
+-  if (u.pathname === "/garage/signout" && req.method === "POST") {
+-    const t = (req.headers.get("authorization") || "").replace(/^Bearer /, ""); if (/^[0-9a-f]{64}$/.test(t)) await env.CK.put("gsess:" + await sha(t), JSON.stringify({ exp: 0 }), { expirationTtl: 60 });
+-    return J({ ok: true });
++    const b = await body(); if (!b || b.website) return J({ ok: false, reason: "email" }, 400);
++    return out(await A.start(b.email, ip));
+   }
++  if (u.pathname === "/garage/verify" && req.method === "POST") { const b = await body() || {}; return out(await A.verify(b.email, b.code, ["garage"])); }
++  if (u.pathname === "/garage/signout" && req.method === "POST") return out(await A.signout(req));
++  if (u.pathname === "/garage/signout-all" && req.method === "POST") return out(await A.signoutAll(req));
+   const s = await session(); if (!s) return J({ ok: false, reason: "sign in" }, 401);
+ 
++  // account: marketing preference (separate, dated consent – never implied by sign-in or registration of a machine)
++  if (u.pathname === "/garage/account" && req.method === "GET") return J({ ok: true, marketing: (await A.getMarketing(s)).optIn });
++  if (u.pathname === "/garage/marketing" && req.method === "POST") { const b = await body() || {}; await A.setMarketing(s, b.optIn === true, "garage account"); return J({ ok: true, marketing: b.optIn === true }); }
+   // 3) register a machine by its passport code
+   if (u.pathname === "/garage/register" && req.method === "POST") {
+     const b = await body(); const code = String(b && b.passport || "").toUpperCase().trim();
+@@ -137,8 +99,9 @@ export async function garage(req, env, u, CORS) {
+     const P = JSON.parse(pp), confirmed = !!P.ownerEmailHash && P.ownerEmailHash === s.eh;
+     const list = (await owned(s.eh)).filter(x => x.code !== code); list.push({ code, status: confirmed ? "confirmed" : "pending", at: new Date().toISOString() });
+     await env.CK.put("gown:" + s.eh, JSON.stringify(list.slice(-20)));
++    if (b.marketing === "yes") await A.setMarketing(s, true, "garage registration");
+     const rid = "R-G" + rnd(3).toUpperCase();   // RPM sees every registration once, without the email (hash only)
+-    await env.CK.put("req:" + rid, JSON.stringify({ requestId: rid, requestType: "Garage registration", passport: code, status: confirmed ? "confirmed" : "pending owner check",
++    await env.CK.put("req:" + rid, JSON.stringify({ requestId: rid, requestType: "Garage registration", kind: "Garage registration", source: "SCE406 Passport – My Garage", passport: code, status: confirmed ? "confirmed" : "pending owner check",
+       customerName: String(b.name || "").slice(0, 80), ownerEmailHash: s.eh, consent: "yes", marketingOptIn: b.marketing === "yes" ? "yes" : "no", env: env.ENV_NAME || "sandbox", receivedAtServer: new Date().toISOString() }), { expirationTtl: 90 * 86400 });
+     return J({ ok: true, code, status: confirmed ? "confirmed" : "pending" });
+   }
+diff --git a/intake/test.mjs b/intake/test.mjs
+index 6acf2ca..7708fe0 100644
+--- a/intake/test.mjs
++++ b/intake/test.mjs
+@@ -15,5 +15,6 @@ T("other paths 404", (await handle(new Request("https://x/checkout", { method: "
+ for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); console.log(ok.filter(x => x[1]).length + "/" + ok.length); if (ok.some(x => !x[1])) process.exit(1);
+ // garage module wired + identical to the SCE source of truth
+ import { readFileSync } from "node:fs";
+-{ const a = readFileSync(new URL("./garage.js", import.meta.url), "utf8");
+-  console.log((a.includes("owner-test") ? "PASS" : "FAIL") + " garage module present (owner-test mode)"); }
++{ const g = readFileSync(new URL("./garage.js", import.meta.url), "utf8"), a = readFileSync(new URL("./auth.js", import.meta.url), "utf8");
++  const okW = g.includes('from "./auth.js"') && a.includes('mode === "owner-test"') && a.includes('CUSTOMER_EMAIL_APPROVED !== "yes"');
++  console.log((okW ? "PASS" : "FAIL") + " garage uses shared sign-in; owner-test + customer lock present"); if (!okW) process.exit(1); }
+diff --git a/intake/wrangler.toml b/intake/wrangler.toml
+index e3965eb..3e77be6 100644
+--- a/intake/wrangler.toml
++++ b/intake/wrangler.toml
+@@ -13,4 +13,5 @@ MAIL_TO = "rob@rpm2050.com"
+ ENV_NAME = "live"
+ GARAGE_EMAIL_MODE = "owner-test"   # sign-in emails ONLY to MAIL_TO (Rob) until customers are approved; the send_email binding is locked to that address too
+ LOGIN_FROM = "garage@timber406.com"   # interim sender (domain with Email Routing); production sender for customers = sce406.com via a transactional provider
++AUTH_PROVIDER = "resend"   # Rob approved Resend Free (Dec 16 01:21). Key = Worker SECRET RESEND_API_KEY, set by Rob in the Cloudflare dashboard. Without it: interim binding.
+ INTAKE_TOKEN_SHA256 = "a1986ebdf93e328319f3441e08625506b094411bd72bdf71216651da5bc2ca65"   # hash of RPM's live intake read key (key only in RPM settings/private)
+-- 
+2.43.0
+
+
+From 8709c1ad13316d1d61c9e6608d82b38a8954dabf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 05:26:54 -0700
+Subject: [PATCH 2/2] Intake: separate read-only sync key slot
+ (SYNC_TOKEN_SHA256, unset until Rob installs the Sheet script), ?since=, KV
+ paging, correct site label in heads-up
+
+---
+ intake/test.mjs  |  9 ++++++++-
+ intake/worker.js | 23 +++++++++++++++--------
+ 2 files changed, 23 insertions(+), 9 deletions(-)
+
+diff --git a/intake/test.mjs b/intake/test.mjs
+index 7708fe0..a233979 100644
+--- a/intake/test.mjs
++++ b/intake/test.mjs
+@@ -1,4 +1,4 @@
+-import { handle } from "./worker.js";
++import { handle, siteOf } from "./worker.js";
+ const m = new Map(); const KV = { get: async k => m.get(k) ?? null, put: async (k, v) => m.set(k, v), list: async ({ prefix }) => ({ keys: [...m.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })) }) };
+ const H = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("k3y")))).map(x => x.toString(16).padStart(2, "0")).join("");
+ const env = { CK: KV, ENV_NAME: "live", INTAKE_TOKEN_SHA256: H }; const ok = []; const T = (n, v) => ok.push([n, !!v]);
+@@ -11,6 +11,13 @@ T("honeypot rejected", (await P({ rec: { ...rec, requestId: "T-ABC124" }, websit
+ T("missing consent rejected", (await P({ rec: { ...rec, requestId: "T-ABC125", consent: "" } })).status === 400);
+ T("no key 401", (await G()).status === 401); T("wrong key 401", (await G("bad")).status === 401);
+ const g = await (await G("k3y")).json(); T("right key reads, env live, origin kept", g.requests.length === 1 && g.requests[0].env === "live" && g.requests[0].origin === "https://timber406.com");
++{ // sync key (intake Sheet script) – separate read-only key, hash only
++  const HS = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("sync-k")))).map(x => x.toString(16).padStart(2, "0")).join("");
++  env.SYNC_TOKEN_SHA256 = HS;
++  const g2 = await (await G("sync-k")).json(); T("sync key reads", g2.requests.length >= 1);
++  T("RPM key still reads", (await G("k3y")).status === 200); T("random key still 401", (await G("sync-x")).status === 401);
++  const gs = await (await handle(new Request("https://x/intake?since=2999-01-01", { headers: { authorization: "Bearer sync-k" } }), env)).json(); T("since filter returns only newer", gs.requests.length === 0);
++  T("site labels", siteOf({ source: "SCE406 Passport" }) === "SCE406 Passport" && siteOf({ source: "Trading406 preview" }) === "406 Trading" && siteOf({ origin: "https://timber406.com" }) === "Timber406" && siteOf({ origin: "https://sce406.com" }) === "SCE406"); }
+ T("other paths 404", (await handle(new Request("https://x/checkout", { method: "POST" }), env)).status === 404);
+ for (const [n, v] of ok) console.log((v ? "PASS " : "FAIL ") + n); console.log(ok.filter(x => x[1]).length + "/" + ok.length); if (ok.some(x => !x[1])) process.exit(1);
+ // garage module wired + identical to the SCE source of truth
+diff --git a/intake/worker.js b/intake/worker.js
+index 6a211fb..04dadc2 100644
+--- a/intake/worker.js
++++ b/intake/worker.js
+@@ -1,19 +1,22 @@
+ // RPM public-site intake (LIVE). Rob approved Timber406 launch Dec 15 2026; inquiries go to RPM instead of only email.
+ // POST /intake {rec}  – store each requestId once (90 days), sanitised, contact + consent required, honeypot, 10/hour/IP.
+-// GET  /intake        – RPM only: Authorization: Bearer <key>; the worker keeps just the key's SHA-256 (INTAKE_TOKEN_SHA256).
++// GET  /intake[?since=ISO] – read-only: Authorization: Bearer <key>; the worker keeps only SHA-256 hashes: INTAKE_TOKEN_SHA256 (RPM)
++//                        and SYNC_TOKEN_SHA256 (the intake-Sheet sync script in Rob's Google account; key generated there, never leaves it).
+ // No payments, no email sending, no other routes.
+ import { garage } from "./garage.js";   // My SCE406 Garage – source of truth: sce-feed/cloudflare/garage.js (copied; test checks they match)
+ const ORIGINS = ["https://timber406.com", "https://www.timber406.com", "https://timber406.pages.dev", "https://sce406.com", "https://www.sce406.com", "https://sce406-preview.pages.dev"];   // preview = Rob's owner test of My Garage
+ const cors = req => { const o = req.headers.get("origin") || ""; return { "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "content-type, authorization", "Vary": "Origin" }; };
+ const sha = async s => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map(x => x.toString(16).padStart(2, "0")).join("");
+ // Email heads-up to Rob's verified inbox via Cloudflare Email Routing (free). Plain text, no attachments; reply goes to the customer if they gave an email.
++export const siteOf = r => { const t = (r.source || "") + " " + (r.origin || "");
++  return /passport|garage/i.test(t) ? "SCE406 Passport" : /sce406/i.test(t) ? "SCE406" : /trading/i.test(t) ? "406 Trading" : /timber/i.test(t) ? "Timber406" : "Website"; };
+ export async function notify(env, r) {
+   const { EmailMessage } = await import("cloudflare:email");
+   const from = env.MAIL_FROM || "inquiries@timber406.com", to = env.MAIL_TO || "rob@rpm2050.com";
+-  const site = /sce406/.test(r.origin || "") ? "SCE406" : "Timber406";
++  const site = siteOf(r);
+   const subj = ("New " + site + " " + (r.kind || "request") + " " + r.requestId + " – " + r.customerName).replace(/[\r\n]+/g, " ").slice(0, 150);
+   const body = [site + " " + (r.kind || "request") + " – reference " + r.requestId, "", "Name: " + r.customerName, "Contact: " + r.customerContact,
+-    r.productName ? "About: " + r.productName : "", r.total ? "Total: $" + r.total : "", r.notes ? r.notes : "", "", "It's also in RPM (website requests). Reply to the customer directly – this message was sent by your website."].filter(x => x !== "").join("\r\n");
++    r.productName ? "About: " + r.productName : "", r.total ? "Total: $" + r.total : "", r.notes ? r.notes : "", "", "It's also in RPM (website requests) within about 10 minutes. Reply to the customer directly – this message was sent by your website."].filter(x => x !== "").join("\r\n");
+   const replyTo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.customerContact || "") ? "Reply-To: " + r.customerContact + "\r\n" : "";
+   const raw = "From: " + site + " website <" + from + ">\r\nTo: <" + to + ">\r\n" + replyTo + "Subject: " + subj + "\r\nMessage-ID: <" + r.requestId + "." + Date.now() + "@timber406.com>\r\nDate: " + new Date().toUTCString() + "\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n" + body + "\r\n";
+   await env.MAIL.send(new EmailMessage(from, to, raw));
+@@ -39,13 +42,17 @@ export async function handle(req, env) {
+     return J({ ok: true, ref: clean.requestId });
+   }
+   if (req.method === "GET") {
+-    if (!env.INTAKE_TOKEN_SHA256) return J({ ok: false, reason: "not_configured" }, 503);
++    const hashes = [env.INTAKE_TOKEN_SHA256, env.SYNC_TOKEN_SHA256].filter(Boolean);
++    if (!hashes.length) return J({ ok: false, reason: "not_configured" }, 503);
+     const given = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
+-    if (!given || await sha(given) !== env.INTAKE_TOKEN_SHA256) return J({ ok: false, reason: "unauthorized" }, 401);
+-    const out = []; for (const k of (await env.CK.list({ prefix: "req:" })).keys) { const v = await env.CK.get(k.name); if (v) out.push(JSON.parse(v)); }
+-    out.sort((a, c) => String(a.receivedAtServer).localeCompare(String(c.receivedAtServer)));
++    if (!given || !hashes.includes(await sha(given))) return J({ ok: false, reason: "unauthorized" }, 401);
++    const since = u.searchParams.get("since") || "";
++    const out = []; let cur;
++    do { const L = await env.CK.list({ prefix: "req:", cursor: cur }); for (const k of L.keys) { const v = await env.CK.get(k.name); if (v) out.push(JSON.parse(v)); } cur = L.list_complete ? null : L.cursor; } while (cur);
++    const sel = since ? out.filter(r => String(r.receivedAtServer || r.receivedAt || "") > since) : out;
++    sel.sort((a, c) => String(a.receivedAtServer).localeCompare(String(c.receivedAtServer)));
+     const mailErrors = {}; for (const k of (await env.CK.list({ prefix: "mailerr:" })).keys) mailErrors[k.name.slice(8)] = await env.CK.get(k.name);
+-    return J({ env: env.ENV_NAME || "live", requests: out, mailErrors });
++    return J({ env: env.ENV_NAME || "live", requests: sel, mailErrors });
+   }
+   return J({ ok: false }, 405);
+ }
+-- 
+2.43.0
+

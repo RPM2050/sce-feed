@@ -131,7 +131,7 @@ header{position:relative}
 .pv-below{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:30px;margin-top:22px}
 .pv-below h2{font-size:19px;margin:0 0 8px}.pv-below ul{columns:2;column-gap:28px;margin:6px 0 10px;padding-left:20px}.pv-below li{break-inside:avoid;margin:0 0 4px}
 .pv-fd{margin-top:10px}.pv-fd summary{cursor:pointer;font-weight:600;color:#2f5d3a;min-height:44px;display:flex;align-items:center}
-@media (max-width:860px){.pv-pg{grid-template-columns:1fr}.pv-below{grid-template-columns:1fr;gap:18px}.pv-below ul{columns:1}.pv-quick{grid-template-columns:1fr 1fr}.pv-name b{font-size:14px}.pv-mark{width:38px;height:38px;font-size:14px}}
+@media (max-width:860px){.pv-pg{grid-template-columns:minmax(0,1fr)}.pv-pg>*{min-width:0}.pv-below{grid-template-columns:1fr;gap:18px}.pv-below ul{columns:1}.pv-quick{grid-template-columns:1fr 1fr}.pv-name b{font-size:14px}.pv-mark{width:38px;height:38px;font-size:14px}}
 .pv-banner{background:var(--y);color:#1E2124;text-align:center;font:700 13px system-ui;padding:6px 10px}
 
 /* PREVIEW v2 (Rob Dec 13 09:22 – ChatGPT mobile review): dealership look */
@@ -552,7 +552,7 @@ html body .vbtn{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}ht
  .bnav a[aria-current="true"]{color:var(--eg2)}.bnav a[aria-current="true"] span{font-weight:800}
  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
  #zv:not([hidden])~.bnav,dialog[open]~.bnav{display:none}}
-@media (max-width:340px){.bnav a{font-size:11px}}
+@media (max-width:340px){.bnav a{font-size:10.5px;letter-spacing:-.01em}}
 @media (max-width:370px){html body .scebrand svg{width:138px!important}html body .ic{min-width:40px;padding:0 4px}html body header .bar{padding-left:10px!important}html body .scetitle{font-size:9px!important;letter-spacing:.12em!important}.hic{gap:0}}
 .xh-bg{inset:0}
 html body .nophoto{background:#ECEEEF!important;color:#7A828A!important}html body .nophoto b{color:#A9B0B6!important}
@@ -579,7 +579,7 @@ html body .specs{border:1px solid var(--ln)!important;border-radius:12px!importa
 html body .specs th,html body .specs td{border-bottom:1px solid #EEF0F2!important}html body .specs th{color:var(--mut)!important}
 html body .specs caption{font:700 13px var(--disp)!important;color:var(--ink)!important}
 html body .pv-below a,html body .ask a{color:var(--eg2)!important}
-html body .reqs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}html body .reqs .cta{width:100%;min-height:50px;font-size:15.5px!important}
+html body .reqs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:14px 0 10px}@media (max-width:520px){html body .reqs .cta{white-space:normal!important;line-height:1.2;padding:6px 8px!important}}html body .reqs .cta{width:100%;min-height:50px;font-size:15.5px!important}
 html body .pinfo .contact .cta.ub{background:#fff!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--ln)}
 html body .addons,html body .opts{border:1px solid var(--ln)!important;border-radius:14px!important;background:#fff!important;padding:12px 16px!important}
 html body .addons legend,html body .opts legend{font:700 15px var(--disp)!important;padding:0 6px}
@@ -626,13 +626,86 @@ html body .note{color:var(--mut)!important}
 /* footer detail */
 html body footer .fname{color:#fff}
 </style>
+<link rel="stylesheet" href="catalog.css"><link rel="stylesheet" href="order.css">
+<style id="big-sky">/* Design B "Big Sky" – Rob approved Dec 16 (Hub GPT-20261216-SCE-BIG-SKY-APPROVED). Preview only. */
+@font-face{font-family:"BSky";src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"BSky";src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--bs-bg:#f5f8fa;--bs-ink:#1d2a33;--bs-mut:#56646e;--bs-sky:#3d6b8a;--bs-ln:#dbe3e8;--bs-or:#ff6d01;--bs-or-ink:#1d1206;--bs-card:0 1px 3px rgba(29,42,51,.12)}
+html body{background:var(--bs-bg)!important;color:var(--bs-ink)}
+html body header,html body header .bar{background:var(--bs-ink)!important}
+html body #snav a{color:#e8eef2!important}html body #snav a:hover,html body #snav a[aria-current]{color:#fff!important;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--bs-or)}
+html body header #snav a.bs-gar{border:1.5px solid rgba(255,255,255,.6)!important;border-radius:999px!important;padding:7px 16px!important;line-height:1.2}
+html body h1,html body h2,html body h3,html body .price{font-family:"BSky",var(--disp)!important;letter-spacing:0}
+html body .v3s h2,html body #prod h1{color:var(--bs-ink)!important}
+html body .cta,html body .btn-buy,html body button.buy{border-radius:999px!important}
+html body .card,html body .cats .cat{border-radius:14px!important;box-shadow:var(--bs-card)!important}
+/* hero */
+.bsky{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:520px;background:var(--bs-bg);overflow:hidden}
+.bsky-t{display:flex;flex-direction:column;justify-content:center;padding:48px 40px 48px max(24px,calc((100vw - 1240px)/2 + 24px))}
+.bsky-k{margin:0 0 12px;font:600 14px/1.3 Inter,system-ui,sans-serif;color:var(--bs-sky);letter-spacing:.08em;text-transform:uppercase}
+.bsky h1{margin:0;font:700 clamp(40px,5vw,68px)/1.02 "BSky",var(--disp)!important;color:var(--bs-ink)!important}
+.bsky h1 em{font-style:normal;color:#b04600}
+.bsky-s{margin:18px 0 26px;font-size:18px;line-height:1.5;color:#45535d;max-width:480px}
+.bsky-b{display:flex;flex-wrap:wrap;gap:12px}
+.bsky-b a{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:999px;font-weight:700;font-size:17px;text-decoration:none}
+.bsky-b .p{background:var(--bs-or);color:var(--bs-or-ink)}.bsky-b .p:hover{background:#ff8a33}
+.bsky-b .g{background:#fff;color:var(--bs-ink);border:1.5px solid #c9d5dd}.bsky-b .g:hover{border-color:var(--bs-ink)}
+.bsky-b a:focus-visible{outline:3px solid var(--bs-ink);outline-offset:3px}
+.bsky-f{margin:22px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--bs-mut)}
+.bsky-f li::before{content:"✓";color:#1f7a4c;font-weight:700;margin-right:6px}
+.bsky-ph{position:relative;margin:0;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}
+.bsky-ph>picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%;display:block}
+.bsky-in{position:absolute;right:22px;bottom:22px;width:min(36%,210px);margin:0;background:#fff;border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(29,42,51,.28)}
+.bsky-in img{display:block;width:100%;height:auto!important;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.bsky-in figcaption{font:600 13px/1.3 Inter,system-ui,sans-serif;color:var(--bs-ink);padding:6px 4px 2px}
+.bsky-cap{position:absolute;left:12%;bottom:22px;margin:0;background:rgba(29,42,51,.86);color:#fff;font:600 12px Inter,system-ui,sans-serif;padding:6px 12px;border-radius:999px}
+html body .pv-cine{display:none!important}
+@media (max-width:860px){
+ .bsky{grid-template-columns:1fr;min-height:0}
+ .bsky-ph{order:-1;height:300px;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}
+ .bsky-t{padding:18px 18px 26px}
+ .bsky h1{font-size:40px!important}
+ .bsky-s{font-size:16px;margin:12px 0 18px}
+ .bsky-b a{flex:1 1 0;justify-content:center;padding:0 12px;font-size:16px}
+ .bsky-in{width:128px;right:12px;bottom:30px;padding:4px}.bsky-in figcaption{font-size:11.5px;padding:4px 2px 0}
+ .bsky-cap{left:12px;bottom:34px;font-size:11px}
+ html body #snav a.bs-gar{border:0;padding:0!important}
+}
+/* catalog + checkout in Big Sky */
+html body .cact{border-radius:999px!important;min-height:46px}
+html body .cact.prim{background:var(--bs-or)!important;color:var(--bs-or-ink)!important;border-color:var(--bs-or)!important}
+html body .cact.prim:hover{background:#ff8a33!important}
+html body .cact:focus-visible{outline:3px solid var(--bs-ink);outline-offset:2px}
+html body #catv input[type=radio],html body #catv input[type=checkbox]{accent-color:var(--bs-or)}
+html body #catv h1,html body #catv h2{font-family:"BSky",var(--disp)!important}
+/* item (unit) page in Big Sky */
+html body #prod h1,html body #prod-in h1{font-family:"BSky",var(--disp)!important}
+html body #prod button.cta.req,html body #prod-in button.cta.req{background:var(--bs-or)!important;color:var(--bs-or-ink)!important;border-color:var(--bs-or)!important}
+html body #prod button.cta.req:hover,html body #prod-in button.cta.req:hover{background:#ff8a33!important}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 
 
-<header><div class="bar"><a class="scebrand" href="./" aria-label="Sweeney Creek Equipment – SCE406 – home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 120" role="img" aria-label="SCE406" focusable="false"><g transform="translate(52 4) skewX(-23)" fill="#ff6d01"><path d="M99 0H25Q0 0 0 25V46Q0 68 23 68H63V82H0V112H70Q97 112 97 86V66Q97 43 74 43H34V30H99Z"/><path d="M197 0H134Q105 0 105 30V84Q105 112 132 112H197V82H143Q139 82 139 78V35Q139 30 144 30H197Z"/><path d="M205 0H297V29H239V43H290V68H239V83H297V112H205Z"/><g fill="#fff" fill-rule="evenodd"><path d="M302 64 351 0H387V64H399V90H387V112H355V90H302ZM332 64H355V33Z"/><path d="M430 0H471Q496 0 496 26V86Q496 112 471 112H430Q405 112 405 86V26Q405 0 430 0ZM443 29Q438 29 438 35V77Q438 83 443 83H458Q463 83 463 77V35Q463 29 458 29Z"/><path d="M594 0H532Q504 0 504 29V85Q504 112 531 112H569Q595 112 595 86V65Q595 43 572 43H537V35Q537 29 543 29H594ZM537 67H562V83H537Z"/></g></g></svg><span class="scetitle">SWEENEY CREEK<br><strong>EQUIPMENT</strong></span></a><nav class="top" id="snav" aria-label="Site"><a href="#shop">Equipment</a><a href="#find">Find a Machine</a><a href="#in-action">In Action</a><a href="#about">About</a><a href="#visit">Contact</a></nav><div class="hic"><a class="ic" href="#shop" id="hsearch" aria-label="Search equipment"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a><a class="ic" href="tel:+14066466225" aria-label="Call 406-646-6225"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><span class="pht">406-646-6225</span></a><button type="button" class="ic mbtn" id="mbtn" aria-expanded="false" aria-controls="snav" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></div></header>
+<header><div class="bar"><a class="scebrand" href="./" aria-label="Sweeney Creek Equipment – SCE406 – home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 120" role="img" aria-label="SCE406" focusable="false"><g transform="translate(52 4) skewX(-23)" fill="#ff6d01"><path d="M99 0H25Q0 0 0 25V46Q0 68 23 68H63V82H0V112H70Q97 112 97 86V66Q97 43 74 43H34V30H99Z"/><path d="M197 0H134Q105 0 105 30V84Q105 112 132 112H197V82H143Q139 82 139 78V35Q139 30 144 30H197Z"/><path d="M205 0H297V29H239V43H290V68H239V83H297V112H205Z"/><g fill="#fff" fill-rule="evenodd"><path d="M302 64 351 0H387V64H399V90H387V112H355V90H302ZM332 64H355V33Z"/><path d="M430 0H471Q496 0 496 26V86Q496 112 471 112H430Q405 112 405 86V26Q405 0 430 0ZM443 29Q438 29 438 35V77Q438 83 443 83H458Q463 83 463 77V35Q463 29 458 29Z"/><path d="M594 0H532Q504 0 504 29V85Q504 112 531 112H569Q595 112 595 86V65Q595 43 572 43H537V35Q537 29 543 29H594ZM537 67H562V83H537Z"/></g></g></svg><span class="scetitle">SWEENEY CREEK<br><strong>EQUIPMENT</strong></span></a><nav class="top" id="snav" aria-label="Site"><a href="#top">Home</a><a href="#showroom">Shop</a><a href="#find">Find</a><a href="#visit">Contact</a><a class="bs-gar" href="garage/">My Garage</a></nav><div class="hic"><a class="ic" href="#shop" id="hsearch" aria-label="Search equipment"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a><a class="ic" href="tel:+14066466225" aria-label="Call 406-646-6225"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><span class="pht">406-646-6225</span></a><button type="button" class="ic mbtn" id="mbtn" aria-expanded="false" aria-controls="snav" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></div></header>
 
 <main id="home">
+<section class="bsky" id="bsky" aria-labelledby="bsky-h">
+ <div class="bsky-t">
+  <p class="bsky-k">Sweeney Creek Equipment · Florence, Montana</p>
+  <h1 id="bsky-h">Built for Montana.<br><em>Ready for Work.</em></h1>
+  <p class="bsky-s">Mini skid steers, mini excavators, attachments and SCE Creekside carts for Bitterroot properties. Real prices online, free pickup in Florence, local delivery from $75.</p>
+  <div class="bsky-b"><a class="p" href="#showroom">Shop in stock</a><a class="g" href="#find">Find me a machine</a></div>
+  <ul class="bsky-f"><li>No Montana sales tax</li><li>Equipment Passport with every machine</li><li>Local help after the sale</li></ul>
+ </div>
+ <figure class="bsky-ph">
+  <picture><source type="image/webp" srcset="img/bsky-machines-900.webp 900w, img/bsky-machines-1600.webp 1600w" sizes="(max-width:860px) 100vw, 55vw"><img src="img/bsky-machines-900.jpg" srcset="img/bsky-machines-900.jpg 900w, img/bsky-machines-1600.jpg 1600w" sizes="(max-width:860px) 100vw, 55vw" alt="SCE mini skid steers in the Bitterroot, with the mountains behind" width="1600" height="900" fetchpriority="high"></picture>
+  <p class="bsky-cap">Our machines · Bitterroot Valley</p>
+  <figure class="bsky-in"><img src="img/bsky-carts-480.webp" alt="SCE Creekside carts, white and red" width="480" height="360" loading="lazy"><figcaption>SCE Creekside carts</figcaption></figure>
+ </figure>
+</section>
+
 <section class="xh" id="xhero" aria-labelledby="xh-h">
 <div class="xh-bg" aria-hidden="true"></div>
 <div class="xh-stage">
@@ -674,7 +747,7 @@ html body footer .fname{color:#fff}
 <section class="v3s" id="instock" aria-labelledby="is-h"><div class="wrap"><div class="v3hd"><h2 id="is-h">In stock in Florence</h2><a class="more" href="#shop">View all<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div><div class="feat" id="feat"><p class="empty">Loading…</p></div></div></section>
 <section class="v3s alt" aria-labelledby="ct-h"><div class="wrap"><div class="v3hd"><h2 id="ct-h">Shop by category</h2></div><div class="cats" id="cats"></div></div></section>
 <section class="v3s" id="order-blk" aria-labelledby="sr-h"><div class="wrap"><p class="kick">Equipment &amp; attachment sourcing</p><div class="v3hd"><h2 id="sr-h">More equipment. More options.</h2><a class="more" href="#find">Request one<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div><p class="lead">Looking for something specific? We can source equipment for you. We’ll confirm the exact model, condition, price and estimated availability before you commit.</p><div class="feat" id="ordg"></div><div id="ordx"></div>
-<div class="findbox" id="find"><div><p class="kick">Find a machine</p><h3>Can't find it here? Ask us.</h3><p>Tell us the machine, attachment or budget you're after. We'll look, give you a straight answer and a delivered price before anything is purchased.</p></div><div class="contact" id="find-contact"></div></div></div></section>
+<div class="findbox" id="find"><div><p class="kick">Find a machine</p><h3>Can't find it here? Ask us.</h3><p>Tell us the machine, attachment or budget you're after. We'll look, give you a straight answer and a delivered price before anything is purchased.</p></div><div class="contact" id="find-contact"></div><button type="button" class="findreq" onclick="window.sceFind&amp;&amp;window.sceFind()">Send a request – what you need, when, budget</button></div></div></section>
 <section class="v3s alt" id="parts" hidden aria-labelledby="pa-h"><div class="wrap"><div class="v3hd"><h2 id="pa-h">Parts &amp; accessories</h2><a class="more" href="#cat/attachments">View all<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div><div class="feat" id="partsg"></div></div></section>
 <section class="act" id="in-action" aria-label="SCE in action"><div class="wrap"><p class="kick">SCE in Action</p><h2>See them work</h2><p class="lead">Short clips of our machines and carts in Florence, Montana. Demos by appointment.</p><div class="actg"><figure class="actv"><video muted loop playsinline preload="none" poster="media/skid-dump.jpg" aria-label="Mini skid steer – unloading fill"><source src="media/skid-dump.mp4" type="video/mp4"></video><figcaption>Mini skid steer – unloading fill</figcaption><button type="button" aria-label="Pause video">❚❚</button></figure><figure class="actv"><video muted loop playsinline preload="none" poster="media/skid-load.jpg" aria-label="Loading gravel with a mini skid"><source src="media/skid-load.mp4" type="video/mp4"></video><figcaption>Loading gravel with a mini skid</figcaption><button type="button" aria-label="Pause video">❚❚</button></figure><figure class="actv"><video muted loop playsinline preload="none" poster="media/miniex.jpg" aria-label="Mini excavator – demo by appointment"><source src="media/miniex.mp4" type="video/mp4"></video><figcaption>Mini excavator – demo by appointment</figcaption><button type="button" aria-label="Pause video">❚❚</button></figure><figure class="actv"><video muted loop playsinline preload="none" poster="media/cart-red.jpg" aria-label="Property cart on the trail"><source src="media/cart-red.mp4" type="video/mp4"></video><figcaption>Property cart on the trail</figcaption><button type="button" aria-label="Pause video">❚❚</button></figure><figure class="actv"><video muted loop playsinline preload="none" poster="media/cart-white.jpg" aria-label="6-seat cart, ready to drive"><source src="media/cart-white.mp4" type="video/mp4"></video><figcaption>6-seat cart, ready to drive</figcaption><button type="button" aria-label="Pause video">❚❚</button></figure></div></div></section>
 <section class="v3s" id="about" aria-labelledby="ab-h"><div class="wrap two"><div><p class="kick">About us</p><h2 id="ab-h">Montana roots. Personal service.</h2>
@@ -711,9 +784,10 @@ html body footer .fname{color:#fff}
   <div class="grid" id="grid"></div><div id="mlist"></div>
 </div></section></main>
 <main id="prod" class="ivory" hidden aria-live="polite"><div class="wrap" id="prod-in"></div></main>
+<main id="catv" hidden><div class="wrap"><div id="cat-show"><p class="kick">SCE406 Showroom</p><h1>Find the right machine</h1><p class="lead">The right machine for the job – in stock in Florence, coming soon, special order, or sourced for you.</p><p class="cpick"><span>Pickup in Florence, Montana</span><span>Freight quotes to your ZIP</span><span>Local help after the sale</span></p><div class="ctiles" id="cat-tiles" role="group" aria-label="Shop by category"></div><div class="sstrip" id="cat-series" role="group" aria-label="Equipment series"></div><div class="cflt" id="cat-filters" role="group" aria-label="Filter and sort"></div><p class="cn" id="cat-n" aria-live="polite"></p><div class="cgrid" id="cat-grid"></div></div><div id="cat-model" hidden></div></div><div class="ccmpbar" id="cat-cmpbar" hidden></div></main><dialog id="cat-dlg" aria-label="Request"></dialog>
 
 <footer><a class="fbrand" href="./" aria-label="Sweeney Creek Equipment – SCE406 – home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 120" role="img" aria-hidden="true" focusable="false"><g transform="translate(52 4) skewX(-23)" fill="#ff6d01"><path d="M99 0H25Q0 0 0 25V46Q0 68 23 68H63V82H0V112H70Q97 112 97 86V66Q97 43 74 43H34V30H99Z"/><path d="M197 0H134Q105 0 105 30V84Q105 112 132 112H197V82H143Q139 82 139 78V35Q139 30 144 30H197Z"/><path d="M205 0H297V29H239V43H290V68H239V83H297V112H205Z"/><g fill="#fff" fill-rule="evenodd"><path d="M302 64 351 0H387V64H399V90H387V112H355V90H302ZM332 64H355V33Z"/><path d="M430 0H471Q496 0 496 26V86Q496 112 471 112H430Q405 112 405 86V26Q405 0 430 0ZM443 29Q438 29 438 35V77Q438 83 443 83H458Q463 83 463 77V35Q463 29 458 29Z"/><path d="M594 0H532Q504 0 504 29V85Q504 112 531 112H569Q595 112 595 86V65Q595 43 572 43H537V35Q537 29 543 29H594ZM537 67H562V83H537Z"/></g></g></svg><span class="fname">SWEENEY CREEK EQUIPMENT</span></a><div class="loc">Highway 93 • Florence, Montana<br>Bitterroot Valley</div><div class="fct"><a href="tel:+14066466225">406-646-6225</a> · <a href="https://sce406.com/">SCE406.com</a></div><div class="muted" id="upd" style="color:#8f8a80"></div></footer>
-<nav class="bnav" id="bnav" aria-label="Main"><a href="#top" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></a><a href="#shop" data-v="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h12"/><rect x="3" y="13" width="9" height="4" rx="1"/><path d="M5 13v-3h4l1 3"/><path d="M10 11l5-6 5 3-2 5"/><path d="M18 13l2 2-3 1"/></svg><span>Equipment</span></a><a href="#find" data-v="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Find a machine</span></a><a href="#visit" data-v="visit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><span>Contact</span></a></nav>
+<nav class="bnav" id="bnav" aria-label="Main"><a href="#top" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></a><a href="#showroom" data-v="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h12"/><rect x="3" y="13" width="9" height="4" rx="1"/><path d="M5 13v-3h4l1 3"/><path d="M10 11l5-6 5 3-2 5"/><path d="M18 13l2 2-3 1"/></svg><span>Shop</span></a><a href="#find" data-v="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Find</span></a><a href="#visit" data-v="visit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><span>Contact</span></a></nav>
 <div class="zv" id="zv" hidden role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="zv-bar"><span id="zv-c" aria-live="polite"></span><button type="button" id="zv-x" aria-label="Close photo viewer">×</button></div><div class="zv-t" id="zv-t"></div><button type="button" class="zv-p" id="zv-p" aria-label="Previous photo">‹</button><button type="button" class="zv-n" id="zv-n" aria-label="Next photo">›</button><p class="zv-hint" id="zv-h">Pinch or double-tap to zoom · swipe for more</p></div>
 <dialog id="dlg" aria-labelledby="dlg-t"><div class="dh"><h3 id="dlg-t"></h3><button class="x" id="dlg-x" aria-label="Close">×</button></div><div class="db" id="dlg-b"></div></dialog>
 <script>
@@ -775,13 +849,17 @@ function optUpdate(){ const fs=document.querySelector(".opts"); if(!fs) return; 
   const sel=X.map(x=>x.dataset.name).join(", "), extra=X.length?" Options: "+sel+" ("+(f==="ship"?"ship separately":f==="install"?"installed build":"pickup with cart")+"), quoted total "+money(t)+".":"";
   document.querySelectorAll(".reqs a[data-msg]").forEach(a=>{ const m=a.dataset.msg+extra; a.href=CONTACT.text?'sms:'+CONTACT.text+'?&body='+encodeURIComponent(m):'mailto:'+CONTACT.email+'?subject='+encodeURIComponent(m); }); }
 document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".opts")) optUpdate(); });
-function addonHtml(i){ if(CAT(i)!=="SCE Creekside Carts") return ''; const o=optHtml(i); if(o) return o;
+function addonHtml(i){ return '';   // Rob Dec 15: hide all cart extras/upgrades until available, fit-verified and owner-approved
+  if(CAT(i)!=="SCE Creekside Carts") return ''; const o=optHtml(i); if(o) return o;
   return '<fieldset class="addons"><legend>Ask about add-ons</legend>'+ADDONS.map(a=>'<label><input type="checkbox" class="addon" value="'+esc(a)+'"> '+esc(a)+'</label>').join('')+'<p class="note">Add-on prices quoted on request.</p></fieldset>'; }
 document.addEventListener("change",e=>{ if(!e.target.classList||!e.target.classList.contains("addon")) return;
   const sel=[...document.querySelectorAll(".addon:checked")].map(x=>x.value); const extra=sel.length?" Add-ons I'm interested in: "+sel.join(", ")+".":"";
   document.querySelectorAll(".reqs a[data-msg]").forEach(a=>{ const m=a.dataset.msg+extra; a.href=CONTACT.text?'sms:'+CONTACT.text+'?&body='+encodeURIComponent(m):'mailto:'+CONTACT.email+'?subject='+encodeURIComponent(m); }); });
 function reqHtml(i,title,stock){ const id="item "+i.item+" – "+title, av=encodeURIComponent("Hi, is "+id+" still available?"), q=encodeURIComponent("Please send a quote for "+id+". Pickup or delivery? My ZIP: ");
   const go=b=>CONTACT.text?'sms:'+esc(CONTACT.text)+'?&body='+b:'mailto:'+esc(CONTACT.email)+'?subject='+b;
+  if(window.sceRequest){ const t=esc(title).replace(/'/g,"&#39;"), it=esc(i.item);
+    const canOrder=typeof i.price==="number"&&!/cutaway|dually|f-350|e350|truck/i.test(i.title||"");
+    return '<div class="reqs">'+(canOrder?'<button type="button" class="cta req" onclick="sceRequest(\'order\',\''+it+'\',\''+t+'\')">Buy – pickup or delivery</button><button type="button" class="cta req alt" onclick="sceRequest(\'quote\',\''+it+'\',\''+t+'\')">Ask a question</button>':'<button type="button" class="cta req" onclick="sceRequest(\'quote\',\''+it+'\',\''+t+'\')">Request a Quote</button><button type="button" class="cta req alt" onclick="sceRequest(\'freight\',\''+it+'\',\''+t+'\')">Freight quote</button>')+'</div>'+addonHtml(i); }
   return '<div class="reqs"><a class="cta req" data-msg="'+esc(decodeURIComponent(av))+'" href="'+go(av)+'">Request Availability</a><a class="cta req alt" data-msg="'+esc(decodeURIComponent(q))+'" href="'+go(q)+'">Request a Quote</a></div>'+addonHtml(i); }
 /* same-model videos (from SCE in Action) – labelled, never presented as the exact unit */
 const VID={};   // Rob 22:54: cart videos held until he confirms the exact models. "Available to order" label (lbl ord) is reserved for confirmed availability.
@@ -795,7 +873,7 @@ const SM=u=>String(u).replace(/(^|\/)photos\/([^/]+\.jpg)$/,"$1photos/sm/$2");  
 const SMI=u=>'src="'+esc(SM(u))+'" data-full="'+esc(u)+'" onerror="if(this.dataset.full&&this.src!==this.dataset.full)this.src=this.dataset.full"';
 /* Rob Dec 13 20:09 (C-0204/C-0205): these units share one photo set of the same model – label it, until each cart's own photos arrive */
 const REP0={"26-046":1,"26-047":1}, REP=new Proxy(REP0,{get:(o,k)=>{ const i=typeof vis!=="undefined"&&vis.find?vis.find(x=>x.item===k):null; return o[k]&&!(i&&i.photosActual===true)?1:0; }});   // Hub 526: show the red cart's own photos as actual once RPM verifies them (photosActual:true)
-/* SCE Creekside Carts (Rob Dec 14 09:51): our product-line names; manufacturer + model kept under the title and in specs */
+/* SCE Creekside Carts (Rob Dec 14 17:31, was Homestead – that name is reserved for the equipment series): our product-line names; manufacturer + model kept under the title and in specs */
 const HOME={"cart-gc22s":{name:"SCE Creekside 4",seats:4,img:"promo/homestead4.jpg",mfr:"SDLOOL SL-GC22S"},"cart-gc42s":{name:"SCE Creekside 6",seats:6,img:"promo/homestead6.jpg",mfr:"Future FT-GC42S"}};
 const dispTitle=i=>HOME[i.family]?HOME[i.family].name:clean(i.title);
 const repTag=i=>'';   // Rob 09:51: no overlay on the photo – disclosure sits beneath it (phNote)
@@ -821,7 +899,7 @@ function xmas(X){ const P=["cart-gc22s","cart-gc42s"]; X=X.slice().sort((a,b)=>P
   $("xmas").hidden=false; $("sale-blk").hidden=true; }
 function card(g){ const w=wasOf(g); const bow=false&&promoOf(g.main)?'<span class="bow" aria-hidden="true"><svg viewBox="0 0 64 48"><path d="M32 22C22 6 4 6 6 18s20 8 26 4zM32 22c10-16 28-16 26-4s-20 8-26 4z" fill="#c8102e" stroke="#7a0a1c" stroke-width="2"/><path d="M29 24l-8 22 7-5 4 7 2-24zM35 24l8 22-7-5-4 7-2-24z" fill="#b00d27" stroke="#7a0a1c" stroke-width="2"/><circle cx="32" cy="22" r="6" fill="#e0193b" stroke="#7a0a1c" stroke-width="2"/></svg></span>':'';
   const lbl=bow+(w&&(g.inStock||g.pending)?'<span class="lbl sale">'+(promoOf(g.main)?(/ sale$/i.test(promoOf(g.main))?'<span class="lt">'+esc(promoOf(g.main).replace(/ sale$/i,'')).toUpperCase()+' </span>SALE':esc(promoOf(g.main)).toUpperCase()):'SALE'+(g.inStock>1?' · '+g.inStock+' in stock':''))+'</span>':g.inStock?'<span class="lbl in">'+(g.inStock>1?g.inStock+' in stock':'In stock')+'</span>':g.pending?'<span class="lbl pend">Pending</span>':g.coming?'<span class="lbl soon">Coming soon</span>':'');
-  return '<a class="card" href="#item/'+esc(g.main.item)+'"><div class="ph">'+pic(g.main,g.title)+lbl+'</div>'+phNote(g.main)+'<div class="cb"><h3>'+esc(g.title)+'</h3><span class="cat2">'+esc(g.cat)+'</span>'+
+  return '<a class="card" href="#item/'+esc(g.main.item)+'"><div class="ph">'+pic(g.main,g.title)+lbl+'</div>'+phNote(g.main)+'<div class="cb"><h3>'+esc(g.title)+'</h3>'+(window.sceTier?window.sceTier(g.main&&g.main.tier,1):'')+'<span class="cat2">'+esc(g.cat)+'</span>'+
     '<div class="row"><span class="price">'+money(g.main.price)+wasTxt(g.main,w)+(/mat/i.test(g.title)?' <span class="muted">/ bundle of 15</span>':'')+'</span>'+(g.inStock&&g.pending?'<span class="muted">+ '+g.pending+' pending</span>':'')+'</div><span class="cbtn">View details</span></div></a>'; }
 /* Snow pushers to order (C-0163, Rob Dec 12): all steel cutting edges. "Price quoted" until Rob approves a price – then a card
    can carry a fixed price/lead time. Card wording can be replaced by ChatGPT's copy; no stock or delivery promises. */
@@ -833,10 +911,12 @@ function openO(o){ $("dlg-t").textContent=o.name;
   $("dlg-b").innerHTML='<p><span class="lbl src" style="position:static;display:inline-block">Available to source</span></p><p>'+esc(o.body)+'</p><p>All our snow pushers have steel cutting edges. Price and timing are confirmed with you before anything is ordered.</p><div class="contact">'+contactHtml("Snow pusher quote: "+o.name)+'</div>';
   $("dlg").showModal(); }
 /* Eng 02 (item 5): source-on-request cards show a photo of the same model that Rob has owned, clearly labelled as an example – never presented as the unit for sale */
-const FAM_PH={"skid-sl1050k":["img/brand-1050.jpg","Example photo – same model"],"cart-gc42s":["img/whitecart.jpg","Example photo – same model"]};
+const FAM_PH={"skid-sl1050k":["img/brand-1050.jpg","Illustration – not the exact machine"],"cart-gc42s":["img/whitecart.jpg","Example photo – same model"]};
 function famPic(f){ const x=FAM_PH[f.family]; return x?'<img src="'+x[0]+'" alt="'+esc(clean(f.name))+' – example photo" loading="lazy" decoding="async">':NOPH; }
 const famNote=f=>FAM_PH[f.family]?'<p class="phnote">'+esc(FAM_PH[f.family][1])+'</p>':'';
-function scard(f){ return '<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph">'+famPic(f)+'<span class="lbl src">Available to source</span></div>'+famNote(f)+'<div class="cb"><h3>'+esc(HOME[f.family]?HOME[f.family].name:clean(f.name))+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row">'+(typeof f.specialOrderPrice==="number"?'<span class="price">'+money(f.specialOrderPrice)+'</span>'+(f.specialOrderLeadDays?'<span class="muted">Estimated availability in '+(+f.specialOrderLeadDays)+' days</span>':''):'<span class="muted">Price quoted</span>')+'</div><span class="cbtn">'+(typeof f.specialOrderPrice==="number"?'Try it here · Order yours':'Request a quote')+'</span></div></button>'; }
+function scard(f){ const pm=window.sceFamilyModel&&window.sceFamilyModel(f.family);
+  if(pm) return '<a class="card" href="#model/'+esc(pm.id)+'"><div class="ph">'+famPic(f)+'<span class="lbl src">'+(typeof f.specialOrderPrice==="number"?'Special order':'Available to source')+'</span></div>'+famNote(f)+'<div class="cb"><h3>'+esc(pm.name)+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row">'+(typeof f.specialOrderPrice==="number"?'<span class="price">'+money(f.specialOrderPrice)+'</span>'+(f.specialOrderLeadText?'<span class="muted">Estimated '+esc(f.specialOrderLeadText)+'</span>':''):'<span class="muted">Price quoted</span>')+'</div><span class="cbtn">See details</span></div></a>';
+  return '<button type="button" class="card" data-f="'+esc(f.family)+'"><div class="ph">'+famPic(f)+'<span class="lbl src">Available to source</span></div>'+famNote(f)+'<div class="cb"><h3>'+esc(HOME[f.family]?HOME[f.family].name:clean(f.name))+'</h3><span class="cat2">'+esc(SRC_CAT(f))+(f.fuel?' · '+esc(f.fuel):'')+'</span><div class="row">'+(typeof f.specialOrderPrice==="number"?'<span class="price">'+money(f.specialOrderPrice)+'</span>'+(f.specialOrderLeadDays?'<span class="muted">Estimated availability in '+(+f.specialOrderLeadDays)+' days</span>':''):'<span class="muted">Price quoted</span>')+'</div><span class="cbtn">'+(typeof f.specialOrderPrice==="number"?'Try it here · Order yours':'Request a quote')+'</span></div></button>'; }
 const ICO=c=>{ const P={"Mini Skid Steers":'<path d="M3 17h11l3-5h3v5"/><path d="M6 12V7h5l2 5"/><circle cx="6" cy="18" r="2"/><circle cx="13" cy="18" r="2"/>',
  "Mini Excavators":'<path d="M3 18h10"/><rect x="4" y="12" width="8" height="5" rx="1"/><path d="M12 13l5-6 3 3-2 4"/>',
  "Attachments":'<path d="M4 8h16l-2 9H6z"/><path d="M6 17l-1 2M10 17v2M14 17v2M18 17l1 2"/>',
@@ -902,19 +982,14 @@ function specMissing(c,rows,desc){ const have=rows.map(r=>(r[0]+" "+r[1]).toLowe
    "thumb / coupler":/thumb|coupler|hitch/,"seats":/seat/,"battery":/battery|ah\b/,"top speed":/speed|mph/,"street-legal status":/street|road legal|lsv/,"mileage":/mile/,"drive":/drive|4x|2wd|awd/,"gvwr":/gvwr/,"title":/title/,
    "cutting edge":/edge/,"size":/size|\bx\b|"/,"material":/hdpe|steel|poly|material/,"load rating":/psi|load|rated/};
   return (CORE[c]||[]).filter(k=>{ const re=syn[k.toLowerCase()]; return !(re&&have.some(h=>re.test(h))); }); }
-function relatedHtml(i,c){ const t=(i.title||"")+" "+(i.description||""), me=groups.find(g=>g.items.includes(i));
-  const fitsSkid=/skid/i.test(t), fitsEx=/excavator/i.test(t);
-  let want=[], wantSrc=[];
-  if(c==="Mini Skid Steers"){ want=groups.filter(g=>g.cat==="Attachments"&&/skid/i.test(g.title)); wantSrc=fams.filter(f=>SRC_CAT(f)==="Mini Skid Steers"); }
-  else if(c==="Mini Excavators"){ want=groups.filter(g=>g.cat==="Attachments"&&/excavator/i.test(g.title)); }
-  else if(c==="Attachments"){ want=groups.filter(g=>(fitsSkid&&g.cat==="Mini Skid Steers")||(fitsEx&&g.cat==="Mini Excavators")||(g.cat==="Attachments"&&((fitsSkid&&/skid/i.test(g.title))||(fitsEx&&/excavator/i.test(g.title)))));
-    wantSrc=fams.filter(f=>(fitsSkid&&SRC_CAT(f)==="Mini Skid Steers")); }
-  else { want=groups.filter(g=>g.cat===c); wantSrc=fams.filter(f=>SRC_CAT(f)===c); }
-  want=want.filter(g=>g!==me&&(g.inStock||g.pending)).slice(0,4); wantSrc=wantSrc.filter(f=>FAM_PH[f.family]).slice(0,Math.max(0,4-want.length));   // Rob 11:49: no 'Photos coming' placeholders
-  const ord=c==="Snow Pushers"||/pusher/i.test(t)?ORDER:[];
-  if(!want.length&&!wantSrc.length&&!ord.length) return "";
-  const head=c==="Mini Skid Steers"||c==="Mini Excavators"?"Attachments that go with it":c==="Attachments"?"Machines and attachments it goes with":"More like this";
-  return '<section class="rel"><h2>'+esc(head)+'</h2><p class="muted">In stock in Florence, plus models we can source or order. Ask us to confirm fit for your machine.</p><div class="grid">'+want.map(card).join("")+wantSrc.map(scard).join("")+ord.slice(0,3).map(ocard).join("")+'</div></section>'; }
+function relatedHtml(i,c){ const me=groups.find(g=>g.items.includes(i));
+  // Rob Dec 17 11:41: no category-based attachment guesses. Machines and attachments show ONLY Rob-approved fits (from RPM, via the
+  // catalog), and alternative machines go in their own "Need a more capable machine?" section. Filled by catalog.js once it is ready.
+  if(c==="Mini Skid Steers"||c==="Mini Excavators"||c==="Attachments") return '<div id="rel-fit" data-item="'+esc(i.item)+'"></div>';
+  const t=(i.title||"")+" "+(i.description||""), ord=c==="Snow Pushers"||/pusher/i.test(t)?ORDER:[];
+  const want=groups.filter(g=>g.cat===c&&g!==me&&(g.inStock||g.pending)).slice(0,4);
+  if(!want.length&&!ord.length) return "";
+  return '<section class="rel"><h2>More like this</h2><div class="grid">'+want.map(card).join("")+ord.slice(0,3).map(ocard).join("")+'</div></section>'; }
 /* ===== Pickup, shipping and delivery (Hub G-SCE-PARCEL-1214 / G-SCE-DELIVERY-1214 / G-SCE-CART-DELIVERY-1214, Rob Dec 14) =====
    Florence pickup for everything. Machines with a selling price strictly above $3,000 (Creekside carts included): delivery by individual quote,
    Montana and surrounding states. Verified small parcels up to $500 per item: shipping calculated ONLY from RPM-saved package data and rates –
@@ -963,8 +1038,9 @@ document.addEventListener("submit",e=>{ const f=e.target; if(!f.classList||!f.cl
   const go=f.querySelector(".sf-go"), body=encodeURIComponent(r.msg);
   go.innerHTML='<p class="sf-ok">Your request is ready – it is not sent yet. Tap Send by text or Send by email; your messages or email app opens with it filled in. Press Send there to reach us.</p>'+(CONTACT.text?'<a class="cta" href="sms:'+esc(CONTACT.text)+'?&body='+body+'">Send by text</a>':'')+(CONTACT.email?'<a class="cta alt" href="mailto:'+esc(CONTACT.email)+'?subject='+encodeURIComponent(r.subject)+'&body='+body+'">Send by email</a>':''); });
 function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
+  setTimeout(()=>{ if(window.sceFillRel) window.sceFillRel(); },0);
   if(!i){ setMeta("Item not available – "+SITE,META0);
-    box.innerHTML='<div class="crumbs"><a href="#shop">← All equipment</a></div><h1>That item isn\'t available</h1><p>It may have sold, or the link is out of date. <a href="#shop">Browse current equipment</a>, or ask us to find one.</p><div class="contact">'+contactHtml("Equipment request – Sweeney Creek Equipment")+'</div>'; return; }
+    box.innerHTML='<div class="crumbs"><a href="#showroom">← All equipment</a></div><h1>That item isn\'t available</h1><p>It may have sold, or the link is out of date. <a href="#shop">Browse current equipment</a>, or ask us to find one.</p><div class="contact">'+contactHtml("Equipment request – Sweeney Creek Equipment")+'</div>'; return; }
   const g=groups.find(x=>x.items.includes(i)), title=dispTitle(i), c=CAT(i), wv=typeof i.was==="number"?i.was:i.retail, sale=typeof wv==="number"&&typeof i.price==="number"&&wv>i.price?wv:null;
   const stock=i.availability==="in_stock", pend=i.availability==="pending";
   const same=g?g.items.filter(x=>x.availability==="in_stock").length:0;
@@ -985,8 +1061,8 @@ function renderItem(id){ const i=vis.find(x=>x.item===id), box=$("prod-in");
   const extra=fv.filter(([k])=>/^(gvwr|cab|body)$/i.test(k)&&!have.has(k.toLowerCase())).map(([k,v])=>[k==='GVWR'?'GVWR':k,v]);   // only factory facts the record doesn't already cover
   const quick=sp.slice(0,5);
   const vin=String(i.vin||"").toUpperCase(), vinOk=/^[A-HJ-NPR-Z0-9]{17}$/.test(vin);
-  box.innerHTML='<div class="crumbs"><a href="#shop">← All equipment</a><span aria-hidden="true">/</span><a href="#cat/'+catSlug+'">'+esc(c)+'</a></div>'+
-   '<article class="pg pv-pg" itemscope><div>'+gallery(i,title)+'</div><div class="pinfo">'+(sale?'<span class="lbl sale" style="position:static;display:inline-block">'+(promoOf(i)?esc(promoOf(i)).toUpperCase():'SALE')+'</span> ':'')+status+
+  box.innerHTML='<div class="crumbs"><a href="#showroom">← All equipment</a><span aria-hidden="true">/</span><a href="#cat/'+catSlug+'">'+esc(c)+'</a></div>'+
+   '<article class="pg pv-pg" itemscope><div>'+gallery(i,title)+'</div><div class="pinfo">'+(sale?'<span class="lbl sale" style="position:static;display:inline-block">'+(promoOf(i)?esc(promoOf(i)).toUpperCase():'SALE')+'</span> ':'')+status+(window.sceTier?window.sceTier(i.tier):'')+
    '<h1>'+esc(title)+'</h1>'+(HOME[i.family]?'<p class="mfr">'+esc(clean(i.title))+'</p>':'')+'<span class="price">'+money(i.price)+wasTxt(i,sale)+(/mat/i.test(title)?' <span class="muted">/ bundle of 15</span>':'')+'</span>'+
    '<p class="avail">'+esc(availTxt)+' · Item '+esc(i.item)+'</p>'+
    (quick.length?'<dl class="pv-quick">'+quick.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(clean(v))+'</dd></div>').join("")+'</dl>':'')+
@@ -1020,7 +1096,7 @@ function srcReq(f){ const m=clean(f.name), b=encodeURIComponent("Request: "+m+".
   return '<div class="reqs"><a class="cta req" href="'+go+'">Request this model</a><a class="cta req alt" href="#find" onclick="document.getElementById(\'dlg\').close()">Find Me Equipment</a></div>'; }
 /* SL-1050K demo + order (Rob Dec 14 09:51 wording) */
 function demoHtml(f){ const m=clean(f.name).replace(/ diesel mini skid$/i,''), go=t=>CONTACT.text?'sms:'+esc(CONTACT.text)+'?&body='+encodeURIComponent(t):'mailto:'+esc(CONTACT.email)+'?subject='+encodeURIComponent(t);
-  return '<div class="demo"><p class="dh">Try It Here. Order Yours Today.</p><p class="dp">'+money(f.specialOrderPrice)+(f.specialOrderLeadDays?' <span>| Estimated availability in '+(+f.specialOrderLeadDays)+' days</span>':'')+'</p>'+
+  return '<div class="demo"><p class="dh">Try It Here. Order Yours Today.</p><p class="dp">'+money(f.specialOrderPrice)+(f.specialOrderLeadText?' <span>| Estimated availability '+esc(f.specialOrderLeadText)+'</span>':(f.specialOrderLeadDays?' <span>| Estimated availability in '+(+f.specialOrderLeadDays)+' days</span>':''))+'</p>'+
     '<p>Experience our SL-1050K demonstration machine in Florence, Montana. Schedule a hands-on demonstration and order your own.</p>'+
     '<div class="reqs"><a class="cta req" href="'+go("I'd like to schedule a demo of the SL-1050K in Florence.")+'">Schedule a Demo</a><a class="cta req alt" href="'+go("I'd like to order an SL-1050K ("+money(f.specialOrderPrice)+"). Pickup or freight? ZIP: ")+'">Request an Order</a></div>'+
     '<p class="note">Our demonstration unit is retained by SCE.</p></div>'; }
@@ -1032,7 +1108,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-f],[data-
   if(t.dataset.o) return openO(ORDER.find(o=>o.id===t.dataset.o));
   if(t.dataset.gal) return galGo(galIdx()+ +t.dataset.gal);
   if(t.dataset.thumb) return galGo(+t.dataset.thumb);
-  if(t.dataset.f) return openF(fams.find(f=>f.family===t.dataset.f)); });
+  if(t.dataset.f){ const pm=window.sceFamilyModel&&window.sceFamilyModel(t.dataset.f); if(pm){ location.hash="#model/"+pm.id; return; } return openF(fams.find(f=>f.family===t.dataset.f)); } });
 document.addEventListener("keydown",e=>{ if(e.target&&e.target.id==="track"&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){ e.preventDefault(); galGo(galIdx()+(e.key==="ArrowRight"?1:-1)); } });
 let gr=0; document.addEventListener("scroll",e=>{ if(e.target&&e.target.id==="track"){ cancelAnimationFrame(gr); gr=requestAnimationFrame(galSync); } },true);
 
@@ -1068,7 +1144,7 @@ if("scrollRestoration" in history) history.scrollRestoration="manual";
 route();
 $("find-contact").innerHTML=contactHtml("Equipment request – Sweeney Creek Equipment"); { const sms=t=>"sms:"+CONTACT.text+"?&body="+encodeURIComponent(t);   /* Hub 524: Text Us first, Call Us, Schedule a Visit */
   $("contact").innerHTML='<a class="cta" href="'+esc(sms("Hi, I have a question about equipment from SCE406.com."))+'">Text Us</a><a class="cta alt" href="tel:'+esc(CONTACT.phone)+'">Call Us</a><a class="cta alt" href="'+esc(sms("I'd like to schedule a visit to Sweeney Creek Equipment in Florence. Day/time that works: . Equipment I'm interested in: ."))+'">Schedule a Visit</a>'; }
-fetch("addons.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(j=>{ ADDON_DATA=(j&&j.families)||{}; if(Object.keys(ADDON_DATA).length&&location.hash.startsWith("#item/")&&typeof route==="function") setTimeout(route,0); }).catch(()=>{});
+/* add-ons hidden in checkout (Rob Dec 15, Hub 640–641): no addons.json request */ Promise.resolve(null).then(r=>r.ok?r.json():{}).then(j=>{ ADDON_DATA=(j&&j.families)||{}; if(Object.keys(ADDON_DATA).length&&location.hash.startsWith("#item/")&&typeof route==="function") setTimeout(route,0); }).catch(()=>{});
 Promise.race([window.sceThemeP||Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).then(()=>fetch("feed.json",{cache:"no-store"})).then(r=>r.json()).then(d=>{   // theme first, so sale labels match it
   vis=(d.inventory||[]).filter(i=>!HIDE[i.item]); groups=group(d.inventory||[]); fams=(d.sourcing||[]).filter(f=>f.available&&SOURCE_OK.includes(f.family)).sort((a,b)=>PRI(SRC_CAT(a))-PRI(SRC_CAT(b)));
   fams=fams.filter(f=>!groups.some(g=>g.main.family===f.family&&g.inStock));   // Hub 526: in stock beats "available to source" – no duplicate Creekside 6
@@ -1144,5 +1220,6 @@ const btn=v=>v.parentNode.querySelector('button'), set=(v,on)=>{ const b=btn(v);
 V.forEach(v=>{ v.dataset.user=rm?'off':''; set(v,false); btn(v).onclick=()=>{ if(v.paused){ v.dataset.user='on'; v.play().catch(()=>{}); set(v,true); } else { v.dataset.user='off'; v.pause(); set(v,false); } }; });
 if('IntersectionObserver' in window){ const io=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target; if(e.isIntersecting&&v.dataset.user!=='off'){ v.play().then(()=>set(v,true)).catch(()=>{}); } else if(!e.isIntersecting&&!v.paused){ v.pause(); set(v,false); } }),{threshold:.5}); V.forEach(v=>io.observe(v)); }
 }</script>
+<script src="order.js" defer></script><script src="catalog.js" defer></script>
 </body>
 </html>

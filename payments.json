@@ -1,0 +1,21 @@
+{
+ "_note": "Payment options shown in the order panel. Real payments stay OFF until Rob approves Buy Now (PAY_ON in catalog.js). Square payment links take cards, Apple Pay/Google Pay and ACH bank transfer (eligible US sellers). Zelle has no merchant API: it is a manual option that needs Rob's business Zelle details and a manual 'payment received' step.",
+ "card": {
+  "enabled": true,
+  "label": "Card, Apple Pay or Google Pay",
+  "sub": "Secure checkout by Square"
+ },
+ "ach": {
+  "enabled": false,
+  "label": "Bank transfer (ACH)",
+  "sub": "Pay from your bank account through Square. We hold your equipment while the transfer clears.",
+  "_hidden": "Rob Dec 15: hide until Square bank transfer confirmed on his account"
+ },
+ "zelle": {
+  "enabled": false,
+  "label": "Zelle",
+  "sub": "Available soon",
+  "to": null,
+  "_hidden": "deferred (Rob Dec 15)"
+ }
+}

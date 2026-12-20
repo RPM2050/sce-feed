@@ -1,10 +1,10 @@
 name: Cloudflare site copy (self-updating)
-# Rob Dec 14 08:46: build the self-updating Cloudflare copy of sce406.com for comparison. Serves at sce406-site.pages.dev only –
-# no custom domain, no DNS. Checkout stays off (CHECKOUT_ON=false in index.html). Redeploys after every inventory refresh.
+# sce406.com (Cloudflare Pages project sce406-site; custom domain switched by Rob Dec 14 09:04). Redeploys after every RPM inventory refresh
+# and every catalog publish. Request-only showroom (Rob Dec 18): payments off, checks in tools/build_live_site.sh stop any unsafe deploy.
 on:
   push: {branches: [main]}
   workflow_run:
-    workflows: ["Refresh website items from RPM", "Guard SCE406 product photos", "Square sandbox payment links"]
+    workflows: ["Refresh website items from RPM", "Guard SCE406 product photos", "Square sandbox payment links", "Publish SCE406 catalog"]
     types: [completed]
   workflow_dispatch: {}
 permissions: {contents: read}
@@ -20,10 +20,10 @@ jobs:
         with: {ref: main}
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - name: Deploy site copy
+      - name: Build live site (request-only showroom; payments off) + safety checks
+        run: bash tools/build_live_site.sh /tmp/site
+      - name: Deploy
         run: |
-          mkdir -p /tmp/site && cp -r index.html feed.json theme.json img media photos promo fonts vin CNAME robots.txt sitemap.xml /tmp/site/ 2>/dev/null || true
           rm -f /tmp/site/CNAME
-          ! grep -q "CHECKOUT_ON=true" /tmp/site/index.html || { echo "checkout is on - refusing"; exit 1; }
           npx -y wrangler@4 pages project create sce406-site --production-branch=main 2>/dev/null || true
           npx -y wrangler@4 pages deploy /tmp/site --project-name=sce406-site --branch=main --commit-dirty=true
