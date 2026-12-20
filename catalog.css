@@ -230,3 +230,9 @@
 
 .cdraft{display:inline-block;margin-left:6px;background:#fff3cd;color:#6b4e00;border:1px dashed #b38600;border-radius:999px;padding:2px 9px;font:700 11px var(--sans,system-ui);letter-spacing:.05em;text-transform:uppercase}
 .cdraft.big{display:block;margin:0 0 8px;border-radius:10px;padding:6px 10px;font-size:12px;text-transform:none;letter-spacing:0}
+/* Rob Dec 20: always-visible close on request pop-ups (iPhone) */
+#cat-dlg .cdlgx{position:sticky;top:8px;display:block;z-index:3;margin:8px 8px -52px auto;width:44px;height:44px;border:0;border-radius:22px;background:rgba(0,0,0,.06);color:inherit;font-size:20px;line-height:44px;cursor:pointer}
+#cat-dlg .cdlgx:focus-visible{outline:3px solid #e8660c;outline-offset:2px}
+#cat-dlg .cform h2{padding-right:48px}
+/* request-form button row shares the class name with the filter pill – keep the form row plain (Rob Dec 20 screenshot) */
+#cat-dlg .cform .cfbtn{display:flex;flex-wrap:wrap;gap:8px;border:0;border-radius:0;padding:0;margin:12px 0 0;background:none;min-height:0}
