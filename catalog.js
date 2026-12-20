@@ -271,7 +271,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
   const a=m.availability, st=STATES[a.state]||STATES.notify;
   const units=m.inStock.length?'<div class="cunits"><h2>In stock in Florence</h2><ul>'+m.inStock.map(n=>'<li><a href="#item/'+E(n)+'">Item '+E(n)+'</a></li>').join("")+'</ul></div>':'';
   const note=m.incomingOnly?"Already purchased and on its way to Florence. Ask to be notified when it arrives – no commitment and no deposit.":{available_now:"Ready now at our Florence, Montana location.",arriving:"This equipment is secured and on its way. Request a reservation and we'll confirm the details with you personally.",
-    special_order:"Ordered for you. Before anything is ordered we confirm with you the exact model, engine, options and delivered price; the lead time is an estimate until it is confirmed. Nothing is charged online.",
+    special_order:"Ordered for you. Before anything is ordered we confirm with you the exact model, engine, options and delivered price"+(a.leadText||m.leadText?"; the lead time is an estimate until it is confirmed":"")+". Nothing is charged online.",
     upcoming_sourcing:"We can source this model for you. It is not secured yet: asking is free and nonbinding – no deposit and no delivery date. We confirm availability, price and timing with you before anything is bought.",
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
   const fin={sold:"This product has been sold. Ask us about similar equipment.",discontinued:"This product is discontinued and no longer offered. Ask us about alternatives.",parts_only:"Parts and service support only – this product is no longer offered for sale."}[m.finalState];
