@@ -116,7 +116,7 @@ function mount(m,box,api){ if(!box) return;
         (later.length?'<p class="ofine olater">Billed separately when it arrives (same order, linked invoice): '+later.map(a=>E(a.name)+' '+$$(a.price)).join(", ")+'. Nothing is charged for it today.</p>':'')+
         (needFit?'<p class="ofine">We check that the attachment fits your machine before sending the payment link – no surprises.</p>':'')+
 
-        (so?'<p class="ofine">Special order price'+(m.availability.leadText?' · estimated lead time '+E(m.availability.leadText):'')+'. We confirm availability, final price and lead time with the supplier, then send you a written quote. Nothing is charged until you approve it.</p>':'')+'</li>'+
+        (so?'<p class="ofine">Special order price'+(m.availability.leadText?' · estimated lead time '+E(m.availability.leadText):'')+'. We confirm availability, final price and timing, then send you a written quote. Nothing is charged until you approve it.</p>':'')+'</li>'+
      '</ol>'+
      '<div class="ocontact"><label>Your name<input name="on" autocomplete="name"></label><label>Phone or email<input name="oc" autocomplete="email"></label><label class="cchk"><input type="checkbox" name="ook"> You may contact me about this order.</label></div>'+
      '<p class="cerr" role="alert" hidden></p>'+
@@ -154,7 +154,7 @@ function mount(m,box,api){ if(!box) return;
   window.__sceOrderUnit=null; }
 
 function nextText(so,ful,fr,pay){
-  if(so) return "What happens next: we confirm supplier availability, price and lead time and send a written quote. You approve it before anything is ordered or charged.";
+  if(so) return "What happens next: we confirm availability, price and timing and send a written quote. You approve it before anything is ordered or charged.";
   if(pay&&(ful==="pickup"||fr.mode==="exact")) return "Payment is handled securely by Square. After payment we confirm pickup or delivery with you.";
   if(ful==="local"&&fr&&(fr.mode==="estimate"||fr.mode==="exact")) return "What happens next: we check the road miles to your address, confirm the delivery day and send you one secure Square payment link for equipment and delivery. Nothing is charged until you pay that link.";
   if(ful==="local") return "What happens next: we confirm the delivery price and day within 1 business day and send you one secure Square payment link for equipment and delivery. Nothing is charged until you pay that link.";
@@ -164,7 +164,7 @@ function nextText(so,ful,fr,pay){
 function draftReply(so,rec,first){
   const hi="Hi "+(first||"there")+", thanks for your "+(so?"special order request":"order")+" "+rec.requestId+" – "+rec.quantity+" × "+rec.productName+". ";
   const sig=" – Rob, Sweeney Creek Equipment, 406-646-6225";
-  if(so) return hi+"I'm confirming availability, final price and lead time with the supplier and will send you a written quote. Nothing is charged until you approve it."+sig;
+  if(so) return hi+"I'm confirming availability, final price and timing and will send you a written quote. Nothing is charged until you approve it."+sig;
   if(rec.deliveryType!=="pickup"&&!/estimate$/.test(rec.freightMode)) return hi+(rec.deliveryType==="local"?"Local delivery to "+rec.zip+": I'll confirm the delivery price and day":"Freight to "+rec.zip+": I'm getting a carrier quote")+" and then send one secure Square payment link for "+(rec.subtotal!==""?"$"+rec.subtotal+" plus delivery":"the equipment plus delivery")+"."+sig;
   const how=rec.paymentMethod==="ach"?" (you can pay by bank transfer on that page)":rec.paymentMethod==="zelle"?" – or pay by Zelle using the details below":"";
   if(rec.deliveryType!=="pickup") return hi+"Total with delivery to "+rec.zip+" is $"+rec.total+". Here is your secure Square payment link"+how+": [link]. Once paid I'll schedule delivery with you."+sig;
@@ -187,7 +187,7 @@ async function submit(m,box,st,so,how,api,draw){
     fulfillment:st.ful==="pickup"?"Pickup in Florence, MT":st.ful==="local"?"SCE406 local delivery":"Commercial freight",
     quantity:c.qty,unitPrice:c.unitPrice==null?"":c.unitPrice,subtotal:c.sub==null?"":c.sub,freightMode:st.ful==="pickup"?"pickup":(c.fr.mode==="estimate"||c.fr.mode==="exact"||c.fr.mode==="live"?st.ful+"-"+c.fr.mode:st.ful+"-quote"),freightEstimate:c.frAmt==null?"":c.frAmt,total:c.total==null?"":c.total,
     status:"new",
-    nextStep:so?"Confirm supplier availability, price and lead time; send written quote":st.ful==="commercial"?"Get carrier quote to "+st.zip+" ("+st.loc+(st.lift?", liftgate":"")+"), then send one Square link (equipment + freight)":(st.ful==="local"&&frMode!=="estimate")?"Set local delivery price/day to "+st.zip+", then send one Square link":"Send Square payment link; set pickup/delivery time",
+    nextStep:so?"Confirm availability, price and timing; send written quote":st.ful==="commercial"?"Get carrier quote to "+st.zip+" ("+st.loc+(st.lift?", liftgate":"")+"), then send one Square link (equipment + freight)":(st.ful==="local"&&frMode!=="estimate")?"Set local delivery price/day to "+st.zip+", then send one Square link":"Send Square payment link; set pickup/delivery time",
     deliveryType:st.ful,deliveryNeeds:st.ful==="commercial"?[st.loc,st.lift?"liftgate/unloading help":"",st.acc].filter(Boolean).join(" | "):st.ful==="local"?[st.addr,st.lacc,st.lun].filter(Boolean).join(" | "):"",
     internalFreightEstimate:c.fr.internal==null?"":c.fr.internal,internalMiles:c.fr.miles==null?"":c.fr.miles,
     paymentMethod:so?"":st.pay,

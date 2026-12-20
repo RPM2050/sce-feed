@@ -1,8 +1,7 @@
 {
- "_why": "Items RPM's feed publishes that may NOT appear on the live site until Rob resolves them (fail closed). Source: Eng 01 C-0346 + G-SCE-1219-LAUNCH-ACCEPTANCE. Remove an entry only on Rob's word.",
+ "_why": "Fail-closed launch list controls. 'hold' = never shown until Rob resolves. 'price' = Rob-approved price; if RPM's feed differs the item is held. Rob Dec 19 19:16: mats $1,400 (bundle of 15), F-350 $15,500 approved, GIYI quick hitch $200 (30 mm) approved, International 4700 excluded.",
  "hold": {
-  "25-052": "2015 F-350 – On hand, not Listed (notes: full-time work truck). Rob to confirm it is for sale.",
-  "26-011": "GIYI quick hitch – On hand, not Listed. Rob to confirm.",
-  "26-069": "Ground mats bundle – RPM asking $1,400 vs website $1,500. Rob to pick the price."
- }
+  "21-003": "International 4700 – excluded by Rob (Dec 19)."
+ },
+ "price": {"26-069": 1400, "25-052": 15500, "26-011": 200}
 }

@@ -9,6 +9,10 @@ import { createRequire } from "node:module";
 const { normCatalog } = createRequire(import.meta.url)("../catalog-norm.js");
 export function build(feed, live, hold) {
   const H = new Set(Object.keys((hold && hold.hold) || {}));
+  for (const [it, pr] of Object.entries((hold && hold.price) || {})) {   // Rob-approved price must match RPM, else fail closed
+    const row = (feed.inventory || []).find(i => String(i.item) === it);
+    if (row && Number(row.price) !== Number(pr)) H.add(it);
+  }
   if (H.size) feed = { ...feed, inventory: (feed.inventory || []).filter(i => !H.has(String(i.item))) };   // fail closed: unresolved items stay off
   // Rob Dec 18 21:24: no special-order / lead-time promise unless a confirmed supplier exists -> RPM sourcing lines carry none on the live site
   const PUB = ["family", "name", "kind", "fuel", "newest", "available"];   // Rob Dec 19: auction/supplier data private – also guards an old feed.json

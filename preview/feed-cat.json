@@ -703,228 +703,164 @@
    "name": "6-seat electric golf cart (GC42S)",
    "kind": "cart",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 30,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "cart-gc22s",
    "name": "4-seat electric golf cart (GC22S)",
    "kind": "cart",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 6,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "cart-sdlanch6",
    "name": "SDLanch 6-seat golf cart (HQ100 / HQ80)",
    "kind": "cart",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 9,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "cart-ir-mini",
    "name": "IR mini golf cart (IRGC40)",
    "kind": "cart",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "cart-3wheel",
    "name": "3-wheel electric cart / trike",
    "kind": "cart",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 2,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "skid-ssl60",
    "name": "Gas tracked mini skid (SSL60 / SDLL60)",
    "kind": "mini-skid",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 7,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "skid-ll1200",
    "name": "Diesel tracked mini skid (LL1200)",
    "kind": "mini-skid",
    "fuel": "diesel",
-   "engineNote": "engine per unit",
    "newest": false,
-   "available": true,
-   "units": 2,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "skid-ssl1200",
    "name": "SDLANCH SSL1200 / SSL1500 diesel mini skid",
    "kind": "mini-skid",
    "fuel": "diesel",
-   "engineNote": "Kubota or Yanmar per unit",
    "newest": false,
-   "available": true,
-   "units": 1,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "skid-sl1050k",
    "name": "SDLOOL SL-1050K / SL-V1000 diesel mini skid",
    "kind": "mini-skid",
    "fuel": "diesel",
-   "engineNote": "engine per unit",
    "newest": true,
-   "available": true,
-   "units": 2,
-   "windowDays": 14,
-   "specialOrderPrice": 13500,
-   "specialOrderLeadDays": 21,
-   "specialOrderLeadMinDays": 14,
-   "specialOrderLeadText": "2–3 weeks"
+   "available": true
   },
   {
    "family": "skid-ft323tz",
    "name": "Wheeled gas mini skid (FT-323TZ)",
    "kind": "mini-skid",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 1,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "skid-ysrt14",
    "name": "AGT YSRT14 gas mini skid",
    "kind": "mini-skid",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 2,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "skid-mrt14",
    "name": "AGT MX-MRT14 mini skid",
    "kind": "mini-skid",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "skid-crt23",
    "name": "AGT MX-CRT23 23 hp mini skid",
    "kind": "mini-skid",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "skid-drxd14",
    "name": "DRX-D14 mini skid",
    "kind": "mini-skid",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "skid-t460",
    "name": "Budget gas mini skid (T460 class)",
    "kind": "mini-skid",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 1,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "dumper-cdw25",
    "name": "Crawler dumper (CDW25 / CD25)",
    "kind": "dumper",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "mx-mx20r",
    "name": "CFG MX20R 1.2 t mini excavator",
    "kind": "mini-ex",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 3,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "mx-nt20",
    "name": "CFG NT20R / NT20Z mini excavator",
    "kind": "mini-ex",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 3,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "mx-sdee22",
    "name": "SDEE22 mini excavator",
    "kind": "mini-ex",
    "fuel": "",
-   "engineNote": "engine per unit",
    "newest": false,
-   "available": true,
-   "units": 2,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "snow-pusher",
    "name": "Steel-edge snow pusher (skid steer / mini skid)",
    "kind": "attachment",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   }
  ],
  "generated": "2026-12-16T18:56:44.758Z",
- "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days.",
+ "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress.",
  "catalog": [
   {
    "modelId": "SCE-001",
@@ -933,12 +869,7 @@
    "name": "SDLANCH SSL60",
    "maker": "",
    "subtitle": "Entry tracked mini skid",
-   "specs": [
-    "RATO EH420-CT 420cc gas",
-    "seller 15 hp",
-    "track loader"
-   ],
-   "specSource": "Seller listing",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -953,16 +884,7 @@
    "name": "Future FT-323TZ",
    "maker": "",
    "subtitle": "Wheeled mini skid",
-   "specs": [
-    "420cc gas engine",
-    "Hydrostatic drive",
-    "Auxiliary hydraulics",
-    "40\" GP bucket included",
-    "Stand-on platform",
-    "18×8.50-8 tires",
-    "0 hours"
-   ],
-   "specSource": "RPM record",
+   "specs": [],
    "inStock": [
     "26-042"
    ],
@@ -986,12 +908,7 @@
    "name": "ATS Power T460",
    "maker": "",
    "subtitle": "Dual-pump tracked stand-on loader",
-   "specs": [
-    "23 hp Zongshen GB680 per ATS",
-    "seller variants 680/739cc",
-    "dual pump"
-   ],
-   "specSource": "Manufacturer storefront",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1006,15 +923,7 @@
    "name": "AGT MX-CRT23",
    "maker": "",
    "subtitle": "Twin-cylinder tracked stand-on loader",
-   "specs": [
-    "RATO R740D 740cc gas",
-    "24 hp advertised",
-    "35.6-in width",
-    "1543 lb",
-    "max lifting force 440 lb",
-    "11.4 GPM system flow"
-   ],
-   "specSource": "Manufacturer storefront",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1029,11 +938,7 @@
    "name": "Arteer QB480",
    "maker": "",
    "subtitle": "Twin-cylinder tracked loader",
-   "specs": [
-    "Seller claims RATO 740 25 hp or Loncin 764cc gas",
-    "variant dependent"
-   ],
-   "specSource": "Seller listing",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1048,12 +953,7 @@
    "name": "AGT KTT23",
    "maker": "",
    "subtitle": "Tracked stand-on loader",
-   "specs": [
-    "RATO gas",
-    "listed 1-ton class",
-    "exact rated operating load not verified"
-   ],
-   "specSource": "Manufacturer storefront",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1068,11 +968,7 @@
    "name": "SDLOOL SL-1050K",
    "maker": "",
    "subtitle": "Diesel tracked stand-on loader",
-   "specs": [
-    "Kubota D1105 advertised",
-    "actual RPM unit sold as SL-V1000, model disputed"
-   ],
-   "specSource": "Seller + RPM",
+   "specs": [],
    "inStock": [],
    "photos": [
     {
@@ -1081,10 +977,11 @@
      "note": "Brand illustration – not a photo of the exact machine"
     }
    ],
-   "price": 13500,
+   "price": 15000,
    "availability": {
-    "state": "special_order",
-    "leadText": "2–3 weeks"
+    "state": "upcoming_sourcing",
+    "quantity": 0,
+    "priceApproved": true
    },
    "demo": true,
    "description": [
@@ -1092,23 +989,21 @@
     "Experience our SL-1050K demonstration machine in Florence, Montana. Schedule a hands-on demonstration and order your own.",
     "Our demonstration unit is retained by SCE."
    ],
-   "descriptionSource": "Rob, Dec 14 (approved site wording)",
    "fuel": "diesel",
    "facts": [
     [
      "Price",
-     "$13,500"
+     "$15,000"
     ],
     [
-     "Estimated availability",
-     "2–3 weeks – each machine is sourced individually, so timing varies"
+     "Availability",
+     "Available to source – timing confirmed with you before anything is bought"
     ],
     [
      "Demo machine",
      "In Florence, Montana – by appointment"
     ]
    ],
-   "factsSource": "Rob Dec 14 (price $13,500, lead 2–3 weeks, demo unit retained)",
    "family": "skid-sl1050k"
   },
   {
@@ -1118,12 +1013,7 @@
    "name": "CFG KJT27",
    "maker": "",
    "subtitle": "Diesel joystick stand-on loader",
-   "specs": [
-    "Perkins 403J-11 diesel",
-    "dealer maximum lifting force 882 lb",
-    "37.6-in body width"
-   ],
-   "specSource": "Dealer",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1138,10 +1028,7 @@
    "name": "SDLANCH SSL1200",
    "maker": "",
    "subtitle": "Diesel tracked loader",
-   "specs": [
-    "Kubota D902 or Yanmar 3TNV74F-SP seller variants"
-   ],
-   "specSource": "Seller listing",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1156,10 +1043,7 @@
    "name": "SDLANCH SSL1500",
    "maker": "",
    "subtitle": "Diesel tracked compact loader",
-   "specs": [
-    "Kubota D902 or Yanmar 3TNV74F-SPTY1 seller variants"
-   ],
-   "specSource": "Seller listing",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1174,12 +1058,7 @@
    "name": "AGT H12",
    "maker": "",
    "subtitle": "Entry compact excavator",
-   "specs": [
-    "B&S gas 13.5 hp",
-    "listed 1-ton class",
-    "65-in dig depth"
-   ],
-   "specSource": "Manufacturer collection",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1194,13 +1073,7 @@
    "name": "CFG MX20R",
    "maker": "",
    "subtitle": "20-class gas excavator",
-   "specs": [
-    "739cc gas and 23 hp seller",
-    "open canopy",
-    "manual thumb",
-    "16-in bucket seller variant"
-   ],
-   "specSource": "Seller listing",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1215,14 +1088,7 @@
    "name": "AGT QK20R",
    "maker": "",
    "subtitle": "20-class gas excavator",
-   "specs": [
-    "R740D 740cc 23 hp",
-    "66.5-in dig depth",
-    "5.7 GPM system flow",
-    "37.5-in width",
-    "weight conflicting 980kg vs 2800lb"
-   ],
-   "specSource": "Manufacturer storefront",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1237,12 +1103,7 @@
    "name": "SDLANCH LE20",
    "maker": "",
    "subtitle": "Diesel excavator",
-   "specs": [
-    "Kubota diesel advertised",
-    "model LE20",
-    "power/dig depth not confirmed"
-   ],
-   "specSource": "Seller listing",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1257,11 +1118,7 @@
    "name": "SDEE22",
    "maker": "",
    "subtitle": "Diesel excavator",
-   "specs": [
-    "Kubota or Yanmar seller variants",
-    "swing boom and hydraulic thumb on some units"
-   ],
-   "specSource": "Seller listing",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1276,10 +1133,7 @@
    "name": "TPM TPM-20KH",
    "maker": "",
    "subtitle": "Diesel excavator",
-   "specs": [
-    "Kubota D722 advertised seller configuration"
-   ],
-   "specSource": "Seller listing",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1294,15 +1148,7 @@
    "name": "AGT QK30K",
    "maker": "",
    "subtitle": "Cab diesel excavator",
-   "specs": [
-    "Kubota D1105 diesel 27 hp, 1100cc",
-    "6173 lb",
-    "width 51 in",
-    "230×72×54 track listed",
-    "5.7 GPM system flow",
-    "enclosed cab, thumb and swing boom"
-   ],
-   "specSource": "Manufacturer storefront",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1317,12 +1163,7 @@
    "name": "SDLANCH SDLD25",
    "maker": "",
    "subtitle": "Tracked dumper",
-   "specs": [
-    "RATO 9.7 kW",
-    "1500 kg max payload claimed",
-    "230×72×46 track seller claim"
-   ],
-   "specSource": "Seller listing",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1337,14 +1178,7 @@
    "name": "SCE Creekside 4",
    "maker": "SDLOOL SL-GC22S",
    "subtitle": "Four-passenger electric property cart",
-   "specs": [
-    "Electric",
-    "4 seats",
-    "About 27 mph top speed (maker's figure)",
-    "Fully assembled",
-    "Unused"
-   ],
-   "specSource": "RPM record",
+   "specs": [],
    "inStock": [
     "26-046",
     "26-047"
@@ -1369,18 +1203,7 @@
    "name": "SCE Creekside 6",
    "maker": "Future FT-GC42S",
    "subtitle": "Six-passenger electric property cart",
-   "specs": [
-    "Seats 4+2",
-    "3.5 kW AC motor",
-    "60V 100Ah battery",
-    "About 27 mph top speed (maker's figure)",
-    "About 50 mi range (maker's figure)",
-    "7.1 in ground clearance",
-    "Hydraulic 4-wheel disc brakes",
-    "14\" off-road tires, alloy wheels",
-    "145.7 × 54.3 × 78.7 in"
-   ],
-   "specSource": "RPM record",
+   "specs": [],
    "inStock": [
     "26-041"
    ],
@@ -1404,12 +1227,7 @@
    "name": "LandHonor MPF-11-2000G",
    "maker": "",
    "subtitle": "Pallet fork set",
-   "specs": [
-    "Model MPF-11-2000G",
-    "Mini skid steer mount",
-    "Fits Toro Dingo, Ditch Witch, Vermeer"
-   ],
-   "specSource": "RPM record",
+   "specs": [],
    "inStock": [
     "26-033",
     "26-034",
@@ -1435,15 +1253,7 @@
    "name": "GIYI GY-ML45",
    "maker": "",
    "subtitle": "32-in hydraulic mulcher",
-   "specs": [
-    "32\" working width",
-    "156 Nm max torque",
-    "2200–3000 rpm",
-    "Hydraulic flow 40–130 L/min (about 10.5–34 GPM)",
-    "Working pressure 10–30 MPa (about 1,450–4,350 psi)",
-    "Built 2026.07"
-   ],
-   "specSource": "RPM record",
+   "specs": [],
    "inStock": [
     "26-027"
    ],
@@ -1467,11 +1277,7 @@
    "name": "Concrete placement hopper",
    "maker": "",
    "subtitle": "Concrete placement hopper",
-   "specs": [
-    "Mini skid steer quick-attach",
-    "Discharge chute"
-   ],
-   "specSource": "RPM record",
+   "specs": [],
    "inStock": [
     "26-037"
    ],
@@ -1495,11 +1301,7 @@
    "name": "AGT M-AG",
    "maker": "",
    "subtitle": "Hydraulic auger",
-   "specs": [
-    "Dingo-style mount listed",
-    "hydraulic auger for compatible AGT mini skids"
-   ],
-   "specSource": "Manufacturer collection",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1514,11 +1316,7 @@
    "name": "AGT AGT-M-HGB",
    "maker": "",
    "subtitle": "39-in wood grapple",
-   "specs": [
-    "39-in hydraulic grapple",
-    "listed for compatible mini skid loaders"
-   ],
-   "specSource": "Manufacturer collection",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1533,13 +1331,7 @@
    "name": "AGT M-RC",
    "maker": "",
    "subtitle": "Hydraulic brush cutter",
-   "specs": [
-    "Dingo-style plate",
-    "20–40 L/min (5.2–10.5 GPM)",
-    "approx 196 lb",
-    "three-stage pump recommended"
-   ],
-   "specSource": "Manufacturer storefront",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1554,16 +1346,7 @@
    "name": "GIYI GY-K302",
    "maker": "",
    "subtitle": "Mini excavator quick hitch",
-   "specs": [
-    "GIYI GY-K302",
-    "Mini excavator quick hitch",
-    "Unused",
-    "30 mm pin diameter",
-    "5.12 in center-to-center",
-    "4.13 in opening",
-    "Confirm mounting dimensions before purchase."
-   ],
-   "specSource": "RPM record",
+   "specs": [],
    "inStock": [
     "26-011"
    ],
@@ -1587,12 +1370,7 @@
    "name": "SDLANCH Mini excavator auger and two bits",
    "maker": "",
    "subtitle": "Mini excavator auger and two bits",
-   "specs": [
-    "Fits mini hydraulic excavators",
-    "Includes 2 bits",
-    "Unused"
-   ],
-   "specSource": "RPM record",
+   "specs": [],
    "inStock": [
     "26-044"
    ],
@@ -1616,11 +1394,7 @@
    "name": "AGT AGT-12EX-HYMZJII",
    "maker": "",
    "subtitle": "Hydraulic thumb",
-   "specs": [
-    "Manufacturer lists compatible 1-ton excavators",
-    "specific mount dimensions verify"
-   ],
-   "specSource": "Manufacturer collection",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1635,11 +1409,7 @@
    "name": "AGT 12EX-WD08",
    "maker": "",
    "subtitle": "8-in toothed trench bucket",
-   "specs": [
-    "8-in bucket",
-    "marketed for compatible 1–2 ton AGT excavators"
-   ],
-   "specSource": "Manufacturer collection",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1654,11 +1424,7 @@
    "name": "AGT AGT-12EX-HK",
    "maker": "",
    "subtitle": "25mm quick coupler",
-   "specs": [
-    "25 mm pin",
-    "compatible AGT 1-ton and 12EX attachments"
-   ],
-   "specSource": "Manufacturer storefront",
+   "specs": [],
    "inStock": [],
    "photos": [],
    "price": null,
@@ -1673,13 +1439,7 @@
    "name": "IR MAT-42X94-15",
    "maker": "",
    "subtitle": "15-mat bundle",
-   "specs": [
-    "15 mats per bundle",
-    "42\" × 94\" × 0.5\"",
-    "240 PSI rating",
-    "Unused"
-   ],
-   "specSource": "RPM record",
+   "specs": [],
    "inStock": [
     "26-069",
     "26-070"
@@ -1706,7 +1466,6 @@
    "maker": "",
    "subtitle": "",
    "specs": [],
-   "specSource": "RPM record",
    "inStock": [
     "25-034"
    ],
@@ -1731,7 +1490,6 @@
    "maker": "",
    "subtitle": "",
    "specs": [],
-   "specSource": "RPM record",
    "inStock": [
     "25-052"
    ],

@@ -314,7 +314,7 @@ const wasOf=g=>{ const w=g.main.was, p=g.main.price; return typeof w==="number"&
 function card(g){ const w=wasOf(g); const lbl=w&&(g.inStock||g.pending)?'<span class="lbl sale">SALE'+(g.inStock>1?' · '+g.inStock+' in stock':'')+'</span>':g.inStock?'<span class="lbl in">'+(g.inStock>1?g.inStock+' in stock':'In stock')+'</span>':g.pending?'<span class="lbl pend">Sale pending</span>':'';
   return '<a class="card" href="#item/'+esc(g.main.item)+'"><div class="ph">'+pic(g.main,g.title)+lbl+'</div><div class="cb"><h3>'+esc(g.title)+'</h3><span class="cat2">'+esc(g.cat)+'</span>'+
     '<div class="row"><span class="price">'+money(g.main.price)+(w?'<s class="was">'+money(w)+'</s>':'')+(/mat/i.test(g.title)?' <span class="muted">/ bundle of 15</span>':'')+'</span>'+(g.inStock&&g.pending?'<span class="muted">+ '+g.pending+' pending</span>':'')+'</div></div></a>'; }
-/* Snow pushers to order (C-0163, Rob Dec 12): all steel cutting edges. "Price quoted" until Rob approves a supplier and price – then a card
+/* Snow pushers to order (C-0163, Rob Dec 12): all steel cutting edges. "Price quoted" until Rob approves a price – then a card
    can carry a fixed price/lead time. Card wording can be replaced by ChatGPT's copy; no stock or delivery promises. */
 const ORDER=[{id:"sp-mini",cat:"Snow Pushers",name:"Snow pusher for mini skid steers",sub:"Steel cutting edge · mini-skid mount",body:"Sized for stand-on and compact mini skid steers. Tell us your machine and the width you want."},
  {id:"sp-skid",cat:"Snow Pushers",name:"Snow pusher for skid steers",sub:"Steel cutting edge · universal quick-attach",body:"Common widths 6, 7, 8 and 10 ft. Tell us your machine so we can match the width and mount."},

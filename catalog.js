@@ -2,9 +2,9 @@
    Reads feed.catalog when RPM sends it; until then derives models from feed.inventory + feed.sourcing.
    Four owner-defined availability states (Rob, Dec 14 17:06):
      available_now     – confirmed physical inventory
-     arriving          – secured (won lot / confirmed supplier order); date shown only if ownerApproved
-     special_order     – verified supplier availability + estimated lead time
-     upcoming_sourcing – seen at an upcoming auction, NOT secured: interest only, no deposit, no date promise
+     arriving          – secured (confirmed); date shown only if ownerApproved
+     special_order     – confirmed availability + estimated lead time
+     upcoming_sourcing – can be sourced, NOT secured: interest only, no deposit, no date promise
    plus 'notify' when nothing is current. Requests are nonbinding and sent by the customer (text/email).
    Paid reservations / pre-orders / Buy Now stay OFF until Rob approves live payments. */
 (function(){
@@ -76,7 +76,7 @@ function derive(d){
     const show=FAM_SHOW[f.family]; if(!show) return;
     let av;
     if(typeof f.specialOrderPrice==="number") av={state:"special_order",leadText:f.specialOrderLeadText||null};
-    else if(f.available) av={state:"upcoming_sourcing"};   // public feed carries no unit counts (Rob Dec 19: auction data private)
+    else if(f.available) av={state:"upcoming_sourcing"};   // public feed carries no unit counts (Rob Dec 19: sourcing data private)
     else av={state:"notify"};
     m=byKey[f.family]={modelId:"M-"+f.family.toUpperCase(),family:f.family,category:cat,name:show.name,keySpec:show.keySpec,
       fullName:f.name,maker:"",series:SERIES_DECIDED[f.family]||null,fuel:f.fuel||"",specs:[],photos:[],
@@ -124,7 +124,7 @@ function avText(m){ const a=m.availability||{}, s=a.state;
   if(s==="available_now") return "Available now · Florence, Montana";
   if(s==="arriving") return (a.ownerApproved&&a.date)?"Arriving about "+fmtDate(a.date):"Arriving soon · date to be confirmed";
   if(s==="special_order") return "Special order"+(a.leadText?" · estimated "+a.leadText:"");
-  if(s==="upcoming_sourcing") return "Available to source · we see this model at auctions regularly; not secured until we confirm with you – no delivery date promised";
+  if(s==="upcoming_sourcing") return "Available to source · we can source this model; not secured until we confirm with you – no delivery date promised";
   return m.unavailable?(m.unavailLabel||"Not currently available"):"Not currently available – request availability"; }
 /* quantity: grouped TEST listings carry availability.quantity (Listed units) + incoming (awaiting pickup) – E01 C-0313/0314 */
 function qtyHtml(m){ const a=m.availability||{}, q=typeof a.quantity==="number"?a.quantity:null, inc=a.incoming>0?a.incoming:0;
@@ -271,8 +271,8 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
   const a=m.availability, st=STATES[a.state]||STATES.notify;
   const units=m.inStock.length?'<div class="cunits"><h2>In stock in Florence</h2><ul>'+m.inStock.map(n=>'<li><a href="#item/'+E(n)+'">Item '+E(n)+'</a></li>').join("")+'</ul></div>':'';
   const note=m.incomingOnly?"Already purchased and on its way to Florence. Ask to be notified when it arrives – no commitment and no deposit.":{available_now:"Ready now at our Florence, Montana location.",arriving:"This equipment is secured and on its way. Request a reservation and we'll confirm the details with you personally.",
-    special_order:"Ordered for you from our supplier. Before anything is ordered we confirm with you the exact model, engine, options and delivered price; the lead time is an estimate until the supplier confirms it. Nothing is charged online.",
-    upcoming_sourcing:"We source this model through auctions and suppliers. It is not secured yet: asking is free and nonbinding – no deposit and no delivery date. We confirm availability, price and timing with you before anything is bought.",
+    special_order:"Ordered for you. Before anything is ordered we confirm with you the exact model, engine, options and delivered price; the lead time is an estimate until it is confirmed. Nothing is charged online.",
+    upcoming_sourcing:"We can source this model for you. It is not secured yet: asking is free and nonbinding – no deposit and no delivery date. We confirm availability, price and timing with you before anything is bought.",
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
   const fin={sold:"This product has been sold. Ask us about similar equipment.",discontinued:"This product is discontinued and no longer offered. Ask us about alternatives.",parts_only:"Parts and service support only – this product is no longer offered for sale."}[m.finalState];
   box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a><span aria-hidden="true">/</span><a href="#cat/'+E(m.category)+'">'+E(CATNAME[m.category]||"")+'</a></p>'+

@@ -65,7 +65,7 @@ with sync_playwright() as p:
         ok(tag+"special order: request-to-order panel, nothing charged","Request to order" in t and "Nothing is charged" in t)
         pg.fill("#cat-order [name=on]","TEST"); pg.fill("#cat-order [name=oc]","t@x.com"); pg.check("#cat-order [name=ook]"); pg.click("#cat-order [data-ogo]"); pg.wait_for_selector("#cat-order .done")
         r=[v for k,v in pg.evaluate("window.__db").items() if k.startswith("requests_test/S-")]
-        ok(tag+"special order record S- with supplier next step",len(r)==1 and "supplier" in r[0]["nextStep"].lower() and r[0]["kind"]=="Special order request")
+        ok(tag+"special order record S- with supplier next step",len(r)==1 and "confirm availability" in r[0]["nextStep"].lower() and r[0]["kind"]=="Special order request")
         # trucks: no Buy
         pg.goto(B+"#model/U-25-052"); pg.wait_for_selector("#cat-model h1"); ok(tag+"trucks: quote only, no order panel",pg.locator("#cat-order .order").count()==0 and pg.locator("#cat-model [data-act=order]").count()==0)
         pg.goto(B+"#model/SCE-002"); pg.wait_for_selector("#cat-model h1"); ok(tag+"product page has no embedded checkout",pg.locator("#cat-order").count()==0 and pg.locator("#cat-model [data-act=order]").count()>=1)

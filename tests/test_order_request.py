@@ -54,15 +54,15 @@ with sync_playwright() as pw:
             t(f"[{W}] home SL-1050K card opens its full product page", "#model/SCE-007" in pg.url and "How ordering works" in pg.inner_text("#cat-model"))
         # 2) SL-1050K full page
         pg.goto(B + "#model/SCE-007"); pg.wait_for_timeout(800); mp = pg.inner_text("#cat-model")
-        t(f"[{W}] 1050K: confirmed price + lead + demo + how ordering works", all(k in mp for k in ("$13,500", "2–3 weeks", "How ordering works", "Confirmed details", "demonstration machine")))
+        t(f"[{W}] 1050K (Rob Dec 19): $15,000, Available to source, demo by appointment, no lead time", all(k in mp for k in ("$15,000", "Available to source", "Schedule a demo")) and not any(k in mp for k in ("2–3 weeks", "weeks", "Kubota")))
         t(f"[{W}] 1050K: brand image labeled as illustration, not passed off as the machine", "Illustration – not the exact machine" in mp)
         t(f"[{W}] 1050K: no unverified specs", not any(w in mp for w in ("advertised", "disputed", "D1105")))
         # 3) add to request cart, submit, no payment
         pg.evaluate("localStorage.clear()"); pg.goto(B + "#model/SCE-007"); pg.wait_for_timeout(500)
         pg.click("#cat-model .macts [data-act=rqadd]"); pg.wait_for_selector(".rqform")
-        t(f"[{W}] cart line: 1050K × 1, $13,500, estimated total", pg.locator(".rqlist li").count() == 1 and "$13,500" in pg.inner_text(".rqlist") and "Estimated total: $13,500" in pg.inner_text("#cat-model"))
+        t(f"[{W}] cart line: 1050K × 1, $15,000, estimated total", pg.locator(".rqlist li").count() == 1 and "$15,000" in pg.inner_text(".rqlist") and "Estimated total: $15,000" in pg.inner_text("#cat-model"))
         pg.click(".rqlist [data-rq='+']"); pg.wait_for_timeout(200)
-        t(f"[{W}] quantity + updates total", "$27,000" in pg.inner_text("#cat-model"))
+        t(f"[{W}] quantity + updates total", "$30,000" in pg.inner_text("#cat-model"))
         pg.click(".rqlist [data-rq='-']"); pg.wait_for_timeout(200)
         pg.click(".rqform button[type=submit]"); pg.wait_for_timeout(200)
         t(f"[{W}] validation: name/contact/consent required", pg.is_visible(".rqform .cerr"))

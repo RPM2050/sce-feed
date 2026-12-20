@@ -31,7 +31,7 @@ or ownership without Rob's approval.
 3. Needs Me shows only records that need Rob:
    - `new`
    - `freightMode=quote` (a freight cost is needed)
-   - special orders waiting on a supplier
+   - special orders waiting on confirmation
    - anything past its due time
 
    Each Needs Me row shows the next step and a **Copy reply** button (the reply draft). Send stays Rob's action.

@@ -18,7 +18,7 @@ URL: `https://rpm2050.github.io/sce-feed/feed.json` (GitHub Pages; CORS-enabled 
 ```
 - `item` is RPM's permanent item number (e.g. `26-042`) – use it as the product ID.
 - An item disappears from `inventory` when it sells or is taken off the website in RPM.
-- `sourcing` = units we can source at auction in the next 14 days. No auction names, lots or bids are published – by design.
+- `sourcing` = models we can source on request: name, type, fuel, available yes/no only. No sources, quantities, dates or terms are published – by design.
 - No warranty wording is published until the owner approves written terms.
 
 ## Product photos stopgap (Eng 02, Dec 13 2026)

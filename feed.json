@@ -621,7 +621,7 @@
   {
    "item": "26-069",
    "title": "Ground Protection Mats – Bundle of 15, Unused",
-   "price": 1500,
+   "price": 1400,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
@@ -703,224 +703,160 @@
    "name": "6-seat electric golf cart (GC42S)",
    "kind": "cart",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "cart-gc22s",
    "name": "4-seat electric golf cart (GC22S)",
    "kind": "cart",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 3,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "cart-sdlanch6",
    "name": "SDLanch 6-seat golf cart (HQ100 / HQ80)",
    "kind": "cart",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "cart-ir-mini",
    "name": "IR mini golf cart (IRGC40)",
    "kind": "cart",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "cart-3wheel",
    "name": "3-wheel electric cart / trike",
    "kind": "cart",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "skid-ssl60",
    "name": "Gas tracked mini skid (SSL60 / SDLL60)",
    "kind": "mini-skid",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": true,
-   "units": 4,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "skid-ll1200",
    "name": "Diesel tracked mini skid (LL1200)",
    "kind": "mini-skid",
    "fuel": "diesel",
-   "engineNote": "engine per unit",
    "newest": false,
-   "available": true,
-   "units": 2,
-   "windowDays": 14
+   "available": true
   },
   {
    "family": "skid-ssl1200",
    "name": "SDLANCH SSL1200 / SSL1500 diesel mini skid",
    "kind": "mini-skid",
    "fuel": "diesel",
-   "engineNote": "Kubota or Yanmar per unit",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "skid-sl1050k",
    "name": "SDLOOL SL-1050K / SL-V1000 diesel mini skid",
    "kind": "mini-skid",
    "fuel": "diesel",
-   "engineNote": "engine per unit",
    "newest": true,
-   "available": false,
-   "units": 0,
-   "windowDays": 14,
-   "specialOrderPrice": 13500,
-   "specialOrderLeadDays": 21,
-   "specialOrderLeadMinDays": 14,
-   "specialOrderLeadText": "2–3 weeks"
+   "available": false
   },
   {
    "family": "skid-ft323tz",
    "name": "Wheeled gas mini skid (FT-323TZ)",
    "kind": "mini-skid",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "skid-ysrt14",
    "name": "AGT YSRT14 gas mini skid",
    "kind": "mini-skid",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "skid-mrt14",
    "name": "AGT MX-MRT14 mini skid",
    "kind": "mini-skid",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "skid-crt23",
    "name": "AGT MX-CRT23 23 hp mini skid",
    "kind": "mini-skid",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "skid-drxd14",
    "name": "DRX-D14 mini skid",
    "kind": "mini-skid",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "skid-t460",
    "name": "Budget gas mini skid (T460 class)",
    "kind": "mini-skid",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "dumper-cdw25",
    "name": "Crawler dumper (CDW25 / CD25)",
    "kind": "dumper",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "mx-mx20r",
    "name": "CFG MX20R 1.2 t mini excavator",
    "kind": "mini-ex",
    "fuel": "gas",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "mx-nt20",
    "name": "CFG NT20R / NT20Z mini excavator",
    "kind": "mini-ex",
-   "fuel": "gas",
-   "engineNote": "",
+   "fuel": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "mx-sdee22",
    "name": "SDEE22 mini excavator",
    "kind": "mini-ex",
    "fuel": "",
-   "engineNote": "engine per unit",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   },
   {
    "family": "snow-pusher",
    "name": "Steel-edge snow pusher (skid steer / mini skid)",
    "kind": "attachment",
    "fuel": "",
-   "engineNote": "",
    "newest": false,
-   "available": false,
-   "units": 0,
-   "windowDays": 14
+   "available": false
   }
  ],
  "passportModels": {
@@ -934,6 +870,6 @@
   }
  },
  "passports": [],
- "generated": "2026-12-18T20:18:10.583Z",
- "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress. Sourcing counts = units we can source at auction in the next 14 days."
+ "generated": "2026-12-19T22:16:52.127Z",
+ "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress."
 }

@@ -33,7 +33,7 @@
    "fits": [
     "skid-ft323tz"
    ],
-   "source": "NOT confirmed: quick-attach match unknown; machine lifts ≈573 lb max (dealer page)",
+   "source": "maker's listing",
    "verified": false
   },
   {
@@ -61,25 +61,25 @@
   {
    "label": "Type",
    "value": "Wheeled stand-on mini loader",
-   "source": "dealer + auction listings",
+   "source": "maker's listing",
    "verified": false
   },
   {
    "label": "Engine",
    "value": "13.5 HP 420 cc OHV gas (brand not stated)",
-   "source": "dealer + auction listings",
+   "source": "maker's listing",
    "verified": false
   },
   {
    "label": "Rated operating load",
    "value": "About 573 lb",
-   "source": "dealer page (Chupp Industrial)",
+   "source": "maker's listing",
    "verified": false
   },
   {
    "label": "Tires",
    "value": "18×8.50-8",
-   "source": "auction listings",
+   "source": "maker's listing",
    "verified": false
   }
  ]

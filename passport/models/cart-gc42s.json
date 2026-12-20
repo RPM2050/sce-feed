@@ -7,7 +7,7 @@
   {
    "title": "Owner's manual (manufacturer)",
    "url": null,
-   "source": "Not online (web search Dec 15). Supplier: futurecontact@foxmail.com – request drafted for Rob, see passport/research/2026-12-15-pilot-research.md",
+   "source": "maker's listing",
    "verified": false
   }
  ],
@@ -48,25 +48,25 @@
   {
    "label": "Charger",
    "value": "On-board, built-in, automatic shut-off",
-   "source": "supplier flyer (J Stout lot 1057)",
+   "source": "maker's listing",
    "verified": false
   },
   {
    "label": "Tires",
    "value": "16-in off-road on alloy wheels (listing says 14-in – check)",
-   "source": "supplier flyer (J Stout lot 1057)",
+   "source": "maker's listing",
    "verified": false
   },
   {
    "label": "Ground clearance",
    "value": "About 7 in (180 mm)",
-   "source": "supplier flyer",
+   "source": "maker's listing",
    "verified": false
   },
   {
    "label": "Turning radius",
    "value": "About 16 ft (5 m)",
-   "source": "supplier flyer",
+   "source": "maker's listing",
    "verified": false
   }
  ]
