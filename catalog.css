@@ -240,3 +240,19 @@
 /* Rob Dec 20: 1050K – single prominent engine line + demo line */
 #cat-model .msub{font-weight:700;font-size:1.15em;color:inherit;margin:4px 0 2px}
 #cat-model .mtagl{margin:8px 0 4px;font-size:1.25em;font-weight:700;color:#e8660c;letter-spacing:.005em}
+
+/* Reusable product page side column (Rob Dec 20): desktop uses the space under the main photo */
+.mleft{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mcap{margin:-6px 0 0;font-size:13px;color:#5b6670}
+.mside{display:flex;flex-direction:column;gap:18px}
+.mside h2{font-size:17px;margin:0 0 8px}
+.mgal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mgal figure{margin:0}.mgal img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;display:block}
+.mgal figcaption{font-size:11.5px;color:#5b6670;margin-top:3px}
+.mvid video{width:100%;border-radius:10px;background:#000}
+.minc,.mfeat{background:#f5f7f6;border-radius:12px;padding:14px 16px}
+.minc ul,.mfeat ul{margin:6px 0 0;padding-left:20px}.minc li,.mfeat li{margin:3px 0}
+.minc p{margin:6px 0 0}.minc-h{font-weight:700;margin-top:10px!important}
+@media (max-width:860px){ .mleft{display:contents} .mside{order:3} .mgrid>.minfo{order:2} .mgal{grid-template-columns:repeat(3,minmax(0,1fr))} }
+/* Rob Dec 20 #6: the phone tab bar never covers buttons the browser scrolls to (focus, links, scrollIntoView) */
+@media (max-width:860px){ html{scroll-padding-bottom:84px;scroll-padding-top:70px} .macts .cact,.cact,button,a{scroll-margin-bottom:84px} }
