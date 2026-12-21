@@ -70,6 +70,11 @@ with sync_playwright() as p:
         t(f"[{W}] available to order: Request a quote", "Request a quote" in x)
         pg.goto(f"http://127.0.0.1:{port}/index.html#showroom"); pg.wait_for_timeout(1200)
         t(f"[{W}] card label Available to order", "Available to order" in pg.inner_text("body"))
+        t(f"[{W}] showroom ends with Equipment inquiry", pg.locator("#cat-grid .cinq button[data-act=find]").count() == 1)
+        pg.locator("#cat-grid .cinq button[data-act=find]").click(); pg.wait_for_timeout(400)
+        dl = pg.inner_text("#cat-dlg")
+        t(f"[{W}] Equipment inquiry opens the find-a-machine request", pg.evaluate("document.getElementById('cat-dlg').open") and "What are you looking for" in dl)
+        pg.locator("#cat-dlg .cdlgx").click(); pg.wait_for_timeout(300)
         if OUT and W < 500:
             pg.goto(f"http://127.0.0.1:{port}/index.html#model/sdlool-gc42s"); pg.wait_for_timeout(1200); pg.screenshot(path=os.path.join(OUT, "SSL60 template iphone available-to-order.png"))
         t(f"[{W}] no page errors", not errs); pg.close()

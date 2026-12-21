@@ -228,7 +228,9 @@ function drawShow(){ const box=$("cat-grid"); if(!box) return;
   const thin=m=>m.availability.state==="notify"&&!(m.photos&&m.photos[0]&&m.photos[0].url)&&!(m.specs&&m.specs.length);
   const all=MODELS.filter(m=>pass(m)).sort(sortFn), hidden=all.filter(thin).length;
   const list=(showThin||f.state==="notify")?all:all.filter(m=>!thin(m)), act=["cat","series","state","fuel","max"].filter(k=>f[k]!=="all").length;
-  box.innerHTML=list.length?list.map(cardHtml).join(""):'<p class="cempty">Nothing matches these filters yet. <button type="button" class="cact" data-act="notify" data-m="">Tell us what you need</button></p>';
+  // Equipment inquiry (Rob Dec 20 15:04/17:55): every showroom view ends with a way to ask for equipment we don't list – same Find-a-machine request as the home page
+  const inq='<div class="cinq"><div><b>Looking for different equipment?</b><span>Tell us the machine, attachment or job. We reply personally with a straight answer – no obligation.</span></div><button type="button" class="cact prim" data-act="find" data-m="">Equipment inquiry</button></div>';
+  box.innerHTML=list.length?list.map(cardHtml).join("")+inq:'<p class="cempty">Nothing matches these filters yet.</p>'+inq;
   $("cat-n").innerHTML=list.length+(list.length===1?" product":" products")+(hidden?' · <button type="button" class="lnk" data-thin="1">'+(showThin?'Hide':'Show')+' '+hidden+' more we can look for</button>':'')+(act?' · <button type="button" class="lnk" data-reset="1">Clear filters</button>':'');
   const gen=window.sceFeed&&window.sceFeed.generated, gd=gen?new Date(gen):null;   // inventory freshness – straight from RPM's last published feed
   if(gd&&!isNaN(gd)) $("cat-n").insertAdjacentHTML("beforeend",'<span class="csync"> · Stock updated '+E(gd.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+gd.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}))+'</span>');
