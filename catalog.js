@@ -106,6 +106,7 @@ function photoTag(m){ const p=m.photos&&m.photos[0];
   if(p&&p.url&&p.kind==="illustration") return "Illustration – not the exact machine";
   if(p&&p.url&&p.kind==="representative") return "Representative image – not the exact machine";   // Catalog Workshop photo kinds (Rob Dec 17)
   if(p&&p.url&&p.kind==="actual") return "Actual machine";
+  if(p&&p.url&&p.kind==="demo") return "Our demonstration machine";
   if(p&&p.url&&p.example) return "Example photo";
   if(p&&p.url){ const u=m.inStock[0]; return (typeof REP!=="undefined"&&u&&REP[u])?"Same-model photo":"Actual unit"; }
   if(m.family&&typeof FAM_PH!=="undefined"&&FAM_PH[m.family]) return "Example photo";
@@ -115,15 +116,31 @@ function cmpSave(){ try{ sessionStorage.setItem(CMPKEY,JSON.stringify(cmp)); }ca
 
 /* ---------- state ---------- */
 let MODELS=[], ready=false, showThin=!!window.sceTestMode, fOpen=false, f={series:"all",cat:"all",state:"all",fuel:"all",max:"all",sort:"rec"}, cmp=cmpLoad();
+/* Reusable product-page side column (Rob Dec 20 16:15 #7/#9): more photos, demo videos, what's included vs optional, verified features.
+   Every block appears only when the product record has that data; nothing is invented. */
+function offerText(m){ const p=m&&m.promo; return p&&p.headline?[p.headline.charAt(0)+p.headline.slice(1).toLowerCase(),p.text,p.note].filter(Boolean).join(" "):""; }
+function promoHtml(m){ const p=m.promo; return p&&p.headline?'<div class="mpro" role="note"><b>'+E(p.headline)+'</b>'+(p.text?'<span>'+E(p.text)+'</span>':'')+(p.note?'<small>'+E(p.note)+'</small>':'')+'</div>':''; }
+function mediaSide(m){ const o=[], ph=(m.photos||[]).slice(1).filter(p=>p&&p.url), vd=(m.videos||[]).filter(v=>v&&v.url);
+  if(ph.length) o.push('<div class="mgal">'+ph.slice(0,8).map(p=>'<figure><img '+(typeof SMI==="function"?SMI(p.url):'src="'+E(p.url)+'"')+' alt="'+E(p.caption||m.name)+'" loading="lazy" decoding="async">'+(p.caption?'<figcaption>'+E(p.caption)+'</figcaption>':'')+'</figure>').join("")+'</div>');
+  if(vd.length) o.push('<div class="mvid"><h2>Videos</h2>'+vd.slice(0,4).map(v=>'<figure><video controls preload="none" playsinline'+(v.poster?' poster="'+E(v.poster)+'"':'')+' src="'+E(v.url)+'"></video>'+(v.caption?'<figcaption>'+E(v.caption)+'</figcaption>':'')+'</figure>').join("")+'</div>');
+  if((m.included&&m.included.length)||(m.optional&&m.optional.length)||m.includedNote) o.push('<div class="minc"><h2>What’s included</h2>'+(m.included&&m.included.length?'<ul class="minc-y">'+m.included.map(x=>'<li>'+E(x)+'</li>').join("")+'</ul>':'')+(m.includedNote?'<p>'+E(m.includedNote)+'</p>':'')+(m.optional&&m.optional.length?'<p class="minc-h">Optional – not included in the price</p><ul class="minc-n">'+m.optional.map(x=>'<li>'+E(x)+'</li>').join("")+'</ul>':'')+'</div>');
+  if(m.uses&&m.uses.length) o.push('<div class="muse"><h2>What you can do with it</h2><ul>'+m.uses.map(x=>'<li>'+E(x)+'</li>').join("")+'</ul></div>');
+  if(m.upgrades&&m.upgrades.length) o.push('<div class="mupg"><h2>Available upgrades</h2><ul>'+m.upgrades.map(x=>'<li>'+E(x)+'</li>').join("")+'</ul><p>Ask us – upgrades are confirmed in your written quote.</p></div>');
+  if(m.manuals&&m.manuals.length) o.push('<div class="mman"><h2>Manuals &amp; documents</h2><ul>'+m.manuals.map(x=>'<li><a href="'+E(x.url)+'" target="_blank" rel="noopener">'+E(x.title||"Manual")+'</a></li>').join("")+'</ul></div>');
+  if(m.features&&m.features.length) o.push('<div class="mfeat"><h2>Features</h2><ul>'+m.features.map(x=>'<li>'+E(x)+'</li>').join("")+'</ul></div>');
+  return o.length?'<div class="mside">'+o.join("")+'</div>':''; }
 function modelPic(m,big){
   const p=m.photos&&m.photos[0];
   if(p&&p.url) return '<img '+(typeof SMI==="function"?SMI(p.url):'src="'+E(p.url)+'"')+' alt="'+E(m.name)+'" loading="lazy" decoding="async">';
   if(m.family&&typeof FAM_PH!=="undefined"&&FAM_PH[m.family]) return '<img src="'+E(FAM_PH[m.family][0])+'" alt="'+E(m.name)+' – example photo" loading="lazy" decoding="async"><span class="xmp">Example photo</span>';
   return '<div class="noph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17h13l2-5h3v5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Photo coming</span></div>'; }
+/* Rob Dec 20 07:12 (Chupp-style): in stock = ready for pickup; "ready to ship" only where Rob marked the product shippable (RPM fulfillment) */
+function readyText(m){ const f=m.fulfillment||{}; return "Ready for pickup in Florence, Montana"+(f.readyToShip===true?" · Ready to ship":""); }
+function shortLab(m){ const a=m.availability||{}; return a.label||(STATES[a.state]||STATES.notify).lab; }
 function avText(m){ const a=m.availability||{}, s=a.state;
-  if(s==="available_now") return "Available now · Florence, Montana";
+  if(s==="available_now") return "In stock · "+readyText(m);
   if(s==="arriving") return (a.ownerApproved&&a.date)?"Arriving about "+fmtDate(a.date):"Arriving soon · date to be confirmed";
-  if(s==="special_order") return "Special order"+(a.leadText?" · estimated "+a.leadText:"");
+  if(s==="special_order") return (a.label||"Special order")+(a.leadText?" · estimated "+a.leadText:"");
   if(s==="upcoming_sourcing") return "Available to source · we can source this model; not secured until we confirm with you – no delivery date promised";
   return m.unavailable?(m.unavailLabel||"Not currently available"):"Not currently available – request availability"; }
 /* quantity: grouped TEST listings carry availability.quantity (Listed units) + incoming (awaiting pickup) – E01 C-0313/0314 */
@@ -153,6 +170,9 @@ function primary(m){ const s=m.availability.state;
 function actions(m){ const s=m.availability.state, a=[], mach=MACHINE.has(m.category), [pk,pl]=primary(m);
   const btn=(k,l,prim)=>'<button type="button" class="cact'+(prim?' prim':'')+'" data-act="'+k+'" data-m="'+E(m.modelId)+'">'+l+'</button>';
   const off=(l,why)=>'<button type="button" class="cact off" disabled aria-disabled="true">'+l+'<small>'+E(why)+'</small></button>';
+  if(m.demo&&s==="special_order"){   // Rob Dec 20 17:44: two primary actions, the rest as small links
+    const lk=(k,l)=>'<button type="button" class="lnk" data-act="'+k+'" data-m="'+E(m.modelId)+'">'+l+'</button>';
+    return btn("demo","Schedule a demo",1)+btn(pk==="rqadd"?"rqadd":pk,"Request a quote")+'<p class="msec">'+lk("ask","Ask a question")+(mach&&!m.finalState?'<span aria-hidden="true"> · </span>'+lk("freight","Freight quote"):"")+'</p><p class="msec mappt">Demonstrations by appointment in Florence, Montana.</p>'; }
   a.push(btn(pk,pl,1));
   if(s==="available_now"&&m.inStock.length===1) a.push('<a class="cact" href="#item/'+E(m.inStock[0])+'">See this '+(mach?'machine':'item')+'</a>');
   if(s==="available_now"&&pk==="order") a.push(btn("ask","Ask a question"));
@@ -160,7 +180,7 @@ function actions(m){ const s=m.availability.state, a=[], mach=MACHINE.has(m.cate
   if(m.incomingOnly) a.push(btn("ask","Ask a question"));
   if(s==="special_order") a.push(btn("ask","Ask a question"));
   if(s==="upcoming_sourcing"&&!(m.order&&m.order.mode==="quote")) a.push(btn("rqadd","Add to request"));   // quote mode already shows "Request a quote"
-  if(m.demo) a.push(btn("demo","Schedule a demo"));
+  if(m.demo&&s!=="special_order") a.push(btn("demo","Schedule a demo"));
   if(mach&&pk!=="order"&&!m.finalState) a.push(btn("freight","Freight quote"));
   return a.join(""); }
 
@@ -174,7 +194,7 @@ function cardHtml(m){ const st=STATES[m.availability.state]||STATES.notify, on=c
   const qty=qtyHtml(m);
   const price=typeof m.price==="number"?'<span class="cpr">'+(qty&&m.maxPrice>m.price?"From ":"")+$$(m.price)+'</span>'+(m.retail?'<span class="cmu">Retail '+$$(m.retail)+'</span>':''):'<span class="cmu">Price on request</span>';
   return '<article class="ccard'+(on?' sel':'')+'"><a class="cph" href="#model/'+E(m.modelId)+'" tabindex="-1" aria-hidden="true">'+modelPic(m).replace('<span class="xmp">Example photo</span>','')+(tag?'<span class="ptag">'+E(tag)+'</span>':'')+'</a>'+
-   '<div class="cbd"><div class="ctop"><span class="cst '+st.cls+'">'+E(m.unavailable?(m.unavailLabel||'Not currently available'):st.lab)+'</span>'+qty+(m.draft?'<span class="cdraft">Draft</span>':'')+'</div>'+(m.series&&SERIES[m.series]?'<p class="cser ser-'+m.series+'">'+STARS(m.series)+' '+E(SERIES[m.series][0].replace(" Series",""))+'</p>':'')+
+   '<div class="cbd">'+(m.promo&&m.promo.badge?'<p class="cpro">'+E(m.promo.badge)+'</p>':'')+'<div class="ctop"><span class="cst '+st.cls+'">'+E(m.unavailable?(m.unavailLabel||'Not currently available'):(m.availability.label||st.lab))+'</span>'+qty+(m.draft?'<span class="cdraft">Draft</span>':'')+'</div>'+(m.series&&SERIES[m.series]?'<p class="cser ser-'+m.series+'">'+STARS(m.series)+' '+E(SERIES[m.series][0].replace(" Series",""))+'</p>':'')+
    '<h3><a href="#model/'+E(m.modelId)+'">'+E(shortTitle(m))+'</a></h3>'+(ks&&ks.trim()?'<p class="cks">'+E(ks)+'</p>':'')+(m.specsPending?'<p class="cks miss">Specs being verified</p>':(ks&&ks.trim()?'':'<p class="cks miss">Specs coming</p>'))+
    '<div class="crow">'+price+'</div><button type="button" class="cact prim cbtn" data-act="'+pk+'" data-m="'+E(m.modelId)+'">'+pl+'</button>'+
    '<p class="clinks"><a href="#model/'+E(m.modelId)+'">View specs</a><span aria-hidden="true">·</span><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+on+'"'+(cmp.length>=3&&!on?' disabled':'')+'>'+(on?'Comparing ✓':'Compare')+'</button></p></div></article>'; }
@@ -208,7 +228,9 @@ function drawShow(){ const box=$("cat-grid"); if(!box) return;
   const thin=m=>m.availability.state==="notify"&&!(m.photos&&m.photos[0]&&m.photos[0].url)&&!(m.specs&&m.specs.length);
   const all=MODELS.filter(m=>pass(m)).sort(sortFn), hidden=all.filter(thin).length;
   const list=(showThin||f.state==="notify")?all:all.filter(m=>!thin(m)), act=["cat","series","state","fuel","max"].filter(k=>f[k]!=="all").length;
-  box.innerHTML=list.length?list.map(cardHtml).join(""):'<p class="cempty">Nothing matches these filters yet. <button type="button" class="cact" data-act="notify" data-m="">Tell us what you need</button></p>';
+  // Equipment inquiry (Rob Dec 20 15:04/17:55): every showroom view ends with a way to ask for equipment we don't list – same Find-a-machine request as the home page
+  const inq='<div class="cinq"><div><b>Looking for different equipment?</b><span>Tell us the machine, attachment or job. We reply personally with a straight answer – no obligation.</span></div><button type="button" class="cact prim" data-act="find" data-m="">Equipment inquiry</button></div>';
+  box.innerHTML=list.length?list.map(cardHtml).join("")+inq:'<p class="cempty">Nothing matches these filters yet.</p>'+inq;
   $("cat-n").innerHTML=list.length+(list.length===1?" product":" products")+(hidden?' · <button type="button" class="lnk" data-thin="1">'+(showThin?'Hide':'Show')+' '+hidden+' more we can look for</button>':'')+(act?' · <button type="button" class="lnk" data-reset="1">Clear filters</button>':'');
   const gen=window.sceFeed&&window.sceFeed.generated, gd=gen?new Date(gen):null;   // inventory freshness – straight from RPM's last published feed
   if(gd&&!isNaN(gd)) $("cat-n").insertAdjacentHTML("beforeend",'<span class="csync"> · Stock updated '+E(gd.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+gd.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}))+'</span>');
@@ -238,7 +260,7 @@ function fitPartners(m){ const ids=new Set((m.attachments||[]).concat(m.compatib
   ids.delete(m.modelId); return [...ids].map(id=>MODELS.find(y=>y.modelId===id)).filter(x=>x&&isAtt(x)!==isAtt(m)); }
 function fitRow(x,owner){ const st=STATES[x.availability.state]||STATES.notify, inC=CART.some(l=>l.id===x.modelId), can=["available_now","special_order","upcoming_sourcing"].includes(x.availability.state)&&!(x.availability.state==="available_now"&&x.availability.quantity===0);
   return '<li class="fitr"><a class="fitph" href="#model/'+E(x.modelId)+'">'+modelPic(x).replace(/<span class="xmp">[^<]*<\/span>/,'')+'</a><div class="fitb"><a href="#model/'+E(x.modelId)+'"><b>'+E(shortTitle(x))+'</b></a>'+
-   '<span class="fitm"><span class="cst '+st.cls+'">'+E(x.unavailable?(x.unavailLabel||'Not currently available'):st.lab)+'</span> '+(typeof x.price==="number"?'<span class="cpx">'+$$(x.price)+'</span>':'<span class="cmu">Price on request</span>')+'</span></div>'+
+   '<span class="fitm"><span class="cst '+st.cls+'">'+E(x.unavailable?(x.unavailLabel||'Not currently available'):(x.availability.label||st.lab))+'</span> '+(typeof x.price==="number"?'<span class="cpx">'+$$(x.price)+'</span>':'<span class="cmu">Price on request</span>')+'</span></div>'+
    (owner?'':can?'<button type="button" class="fitadd'+(inC?' done':'')+'" data-act="fitadd" data-m="'+E(x.modelId)+'"'+(inC?' aria-pressed="true"':'')+'>'+(inC?'Added ✓':'Add<span class="fitlong"> to request</span>')+'</button>':'<a class="fitadd alt" href="#model/'+E(x.modelId)+'">Ask</a>')+'</li>'; }
 function fitsHtml(m){ const have=fitPartners(m), att=!isAtt(m);
   let h=have.length?'<section class="mfits" aria-label="'+(att?'Attachments for this machine':'Machines this fits')+'"><h2>'+(att?'Attachments for this machine':'Fits these machines')+'</h2>'+
@@ -265,25 +287,25 @@ function quoteSteps(m){ const a=m.availability||{};
    '<li><b>We confirm your quote</b>: exact model, engine, options, delivered price and timing'+(a.leadText?' (estimated '+E(a.leadText)+')':'')+'.</li>'+
    (depText(m.order.deposit)?'<li><b>Accept the quote and pay '+E(depText(m.order.deposit))+'</b> – only after you accept, never online here.</li>':'<li><b>Accept the quote.</b> Deposit confirmed in your quote – only after you accept, never online here.</li>')+
    '<li><b>We source it and deliver</b> – free local pickup in Florence, Montana; delivery and freight available by individual quote.</li></ol>'+
-   (m.demo?'<p class="cfine">Want to try one first? Our demonstration machine is in Florence, Montana – <button type="button" class="lnk" data-act="demo" data-m="'+E(m.modelId)+'">schedule a demo</button>.</p>':''); }
+''; }
 function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model");
   if(!m){ box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a></p><h1>Product not found</h1><p>It may have been removed. <a href="#showroom">Browse the showroom</a>.</p>'; return; }
   const a=m.availability, st=STATES[a.state]||STATES.notify;
   const units=m.inStock.length?'<div class="cunits"><h2>In stock in Florence</h2><ul>'+m.inStock.map(n=>'<li><a href="#item/'+E(n)+'">Item '+E(n)+'</a></li>').join("")+'</ul></div>':'';
-  const note=m.incomingOnly?"Already purchased and on its way to Florence. Ask to be notified when it arrives – no commitment and no deposit.":{available_now:"Ready now at our Florence, Montana location.",arriving:"This equipment is secured and on its way. Request a reservation and we'll confirm the details with you personally.",
-    special_order:"Ordered for you. Before anything is ordered we confirm with you the exact model, engine, options and delivered price"+(a.leadText||m.leadText?"; the lead time is an estimate until it is confirmed":"")+". Nothing is charged online.",
+  const note=m.incomingOnly?"Already purchased and on its way to Florence. Ask to be notified when it arrives – no commitment and no deposit.":{available_now:readyText(m)+". Delivery and freight available by individual quote.",arriving:"This equipment is secured and on its way. Request a reservation and we'll confirm the details with you personally.",
+    special_order:(a.toOrder?"Sold out in Florence right now – we can order one for you. ":"")+"Ordered for you. Before anything is ordered we confirm with you the exact model, engine, options and delivered price"+(a.leadText||m.leadText?"; the lead time is an estimate until it is confirmed":"")+". Nothing is charged online.",
     upcoming_sourcing:"We can source this model for you. It is not secured yet: asking is free and nonbinding – no deposit and no delivery date. We confirm availability, price and timing with you before anything is bought.",
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];
   const fin={sold:"This product has been sold. Ask us about similar equipment.",discontinued:"This product is discontinued and no longer offered. Ask us about alternatives.",parts_only:"Parts and service support only – this product is no longer offered for sale."}[m.finalState];
   box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a><span aria-hidden="true">/</span><a href="#cat/'+E(m.category)+'">'+E(CATNAME[m.category]||"")+'</a></p>'+
-   '<div class="mgrid"><div class="mph">'+modelPic(m,1).replace('<span class="xmp">Example photo</span>','')+(photoTag(m)?'<span class="ptag">'+E(photoTag(m))+'</span>':'')+'</div><div class="minfo">'+(m.draft?'<p class="cdraft big">Draft – Catalog Workshop TEST data, not live'+(m.categoryPending?' · category not set yet':'')+'</p>':'')+seriesBadge(m)+'<h1>'+E(m.name)+'</h1>'+(m.maker?'<p class="ccat">'+E(m.maker)+'</p>':'')+(m.subtitle?'<p class="ccat">'+E(m.subtitle)+'</p>':'')+(keySpec(m)?'<p class="cks big">'+E(keySpec(m))+'</p>':'')+
-   '<div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(fin||note)+'</p></div>'+(m.finalState?'':'<div class="crow big">'+priceHtml(m)+qtyHtml(m)+'</div>')+'<div class="macts">'+actions(m)+'</div>'+
+   '<div class="mgrid"><div class="mleft"><div class="mph">'+modelPic(m,1).replace('<span class="xmp">Example photo</span>','')+(photoTag(m)?'<span class="ptag">'+E(photoTag(m))+'</span>':'')+(m.promo&&m.promo.badge?'<span class="mrib">'+E(m.promo.badge)+'</span>':'')+'</div>'+(m.photos&&m.photos[0]&&m.photos[0].caption?'<p class="mcap">'+E(m.photos[0].caption)+'</p>':'')+mediaSide(m)+'</div><div class="minfo">'+(m.draft?'<p class="cdraft big">Draft – Catalog Workshop TEST data, not live'+(m.categoryPending?' · category not set yet':'')+'</p>':'')+seriesBadge(m)+'<h1>'+E(m.name)+'</h1>'+(m.maker?'<p class="ccat">'+E(m.maker)+'</p>':'')+(m.subtitle?'<p class="cks big msub">'+E(m.subtitle)+'</p>':(keySpec(m)?'<p class="cks big">'+E(keySpec(m))+'</p>':''))+(m.tagline?'<p class="mtagl">'+E(m.tagline)+'</p>':'')+
+   '<div class="mdeal"><div class="mav '+st.cls+'"><b>'+E(avText(m))+'</b><p>'+E(fin||note)+'</p></div>'+promoHtml(m)+(m.finalState?'':'<div class="crow big">'+priceHtml(m)+'<span class="mstag '+st.cls+'">'+E(shortLab(m))+'</span>'+qtyHtml(m)+'</div>')+'<div class="macts">'+actions(m)+'</div></div>'+
    '<p class="clinks"><button type="button" class="lnk" data-tcmp="'+E(m.modelId)+'" aria-pressed="'+cmp.includes(m.modelId)+'"'+(cmp.length>=3&&!cmp.includes(m.modelId)?' disabled':'')+'>'+(cmp.includes(m.modelId)?'Comparing ✓ (tap to remove)':'Add to compare')+'</button></p>'+
    (m.specs&&m.specs.length?'<h2>Key specifications</h2><ul class="mspec">'+m.specs.slice(0,12).map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>'+(m.specSource&&!/RPM/.test(m.specSource)?'<p class="cfine">Specifications as stated by the '+E(m.specSource.toLowerCase())+'; we confirm each machine before sale.</p>':''):'<h2>Key specifications</h2><p class="cmu">Full specifications are being verified. <button type="button" class="lnk" data-act="quote" data-m="'+E(m.modelId)+'">Ask us for the spec sheet</button></p>')+
    (m.description&&m.description.length?'<h2>About this machine</h2>'+(Array.isArray(m.description)?m.description:String(m.description).split(/\n\s*\n/)).map((x,i)=>i===0&&m.demo?'<p class="mlead">'+E(x)+'</p>':'<p>'+E(x)+'</p>').join(""):"")+
    (m.facts&&m.facts.length?'<h2>Confirmed details</h2><dl class="mfacts">'+m.facts.map(([k,v])=>'<dt>'+E(k)+'</dt><dd>'+E(v)+'</dd>').join("")+'</dl>':"")+
    (m.order&&m.order.mode==="quote"&&a.state!=="available_now"&&a.state!=="arriving"&&!m.finalState?quoteSteps(m):a.state==="special_order"?'<h2>How ordering works</h2><ol class="msteps"><li><b>Add it to your order request</b> – no payment, no obligation.</li><li><b>We confirm with you</b> the exact model, engine, options, delivered price and timing.</li><li><b>You decide.</b> Only then do we order it'+(a.leadText?' – estimated '+E(a.leadText):'')+'.</li><li><b>Free local pickup in Florence, Montana.</b> Delivery and freight available by individual quote.</li></ol>'+(m.demo?'<p class="cfine">Want to try one first? Our demonstration machine is in Florence, Montana – <button type="button" class="lnk" data-act="demo" data-m="'+E(m.modelId)+'">schedule a demo</button>.</p>':''):"")+
-   units+(typeof window.SCE_EDIT==="function"?window.SCE_EDIT(m):"")+fitsHtml(m)+moreCapableHtml(moreCapable(m.category,m.series,[m.modelId]))+(capCompare(m)?'<details class="cjob"><summary>Compare by job</summary>'+capCompare(m).replace(/^<h2>Compare by job<\/h2>/,'')+'</details>':'')+'</div></div>';
+   units+(m.finalState?'':'<p class="mship"><b>Pickup, delivery &amp; shipping:</b> free local pickup in Florence, Montana, by appointment. Delivery and freight available by individual quote. <a href="./#shipping">See your options</a> · <button type="button" class="lnk" data-act="freight" data-m="'+E(m.modelId)+'">Ask about delivery to your ZIP</button></p>')+(typeof window.SCE_EDIT==="function"?window.SCE_EDIT(m):"")+fitsHtml(m)+moreCapableHtml(moreCapable(m.category,m.series,[m.modelId]))+(capCompare(m)?'<details class="cjob"><summary>Compare by job</summary>'+capCompare(m).replace(/^<h2>Compare by job<\/h2>/,'')+'</details>':'')+'</div></div>';
   try{ document.title=m.name+" – Sweeney Creek Equipment"; }catch(e){} }
 
 /* ---------- buy screen (Rob Dec 15 23:10: purchasing separate from the product page, minimal scrolling) ---------- */
@@ -318,8 +340,8 @@ function cartPage(){ const box=$("cat-model"), L=cartLines();
   const priced=L.filter(x=>typeof x.m.price==="number"), est=priced.reduce((a,x)=>a+x.m.price*x.l.q,0), allPriced=priced.length===L.length;
   box.innerHTML='<p class="crumb"><a href="#showroom">← Keep browsing</a></p><h1>Your order request</h1>'+
    '<p class="cmu">No payment is taken. We confirm the exact model, options, delivered price and timing with you personally before anything is ordered.</p>'+
-   '<ul class="rqlist">'+L.map(({l,m})=>'<li><a href="#model/'+E(m.modelId)+'">'+E(shortTitle(m))+'</a><span class="cst '+(STATES[m.availability.state]||STATES.notify).cls+'">'+E((STATES[m.availability.state]||STATES.notify).lab)+'</span>'+
-     '<span class="rqp">'+(typeof m.price==="number"?$$(m.price)+(l.q>1?' × '+l.q:''):'Price confirmed with you')+'</span>'+(m.availability.leadText?'<span class="rql">Estimated '+E(m.availability.leadText)+'</span>':'')+
+   '<ul class="rqlist">'+L.map(({l,m})=>'<li><a href="#model/'+E(m.modelId)+'">'+E(shortTitle(m))+'</a><span class="cst '+(STATES[m.availability.state]||STATES.notify).cls+'">'+E(shortLab(m))+'</span>'+
+     '<span class="rqp">'+(typeof m.price==="number"?$$(m.price)+(l.q>1?' × '+l.q:''):'Price confirmed with you')+'</span>'+(m.availability.leadText?'<span class="rql">Estimated '+E(m.availability.leadText)+'</span>':'')+(offerText(m)?'<span class="rqo">'+E(offerText(m))+'</span>':'')+
      '<span class="rqq"><button type="button" class="lnk" data-rq="-" data-m="'+E(m.modelId)+'" aria-label="One less">−</button> '+l.q+' <button type="button" class="lnk" data-rq="+" data-m="'+E(m.modelId)+'" aria-label="One more">+</button> <button type="button" class="lnk" data-rq="x" data-m="'+E(m.modelId)+'">Remove</button></span></li>').join("")+'</ul>'+
    (priced.length?'<p class="rqt"><b>'+(allPriced?'Estimated total':'Estimated total of priced items')+': '+$$(est)+'</b> + delivery if you want it · no sales tax in Montana</p>':'')+
    '<form class="cform rqform" novalidate><fieldset class="cful"><legend>Pickup or delivery</legend><label class="cchk"><input type="radio" name="ful" value="Pickup in Florence, MT" checked> Free pickup in Florence, Montana</label>'+
@@ -336,7 +358,7 @@ function cartPage(){ const box=$("cat-model"), L=cartLines();
     const btn=fm.querySelector("button[type=submit]"); btn.disabled=true; btn.textContent="Sending…";
     const ref=fm.dataset.ref||(fm.dataset.ref=refCode()), lines=cartLines().map(({l,m})=>({modelId:m.modelId,name:m.name,qty:l.q,state:m.availability.state,price:typeof m.price==="number"?m.price:null}));
     const rec={requestId:ref,receivedAt:new Date().toISOString(),env:"preview-test",kind:"Order request (no payment)",catalogId:lines.map(x=>x.modelId).join(" "),productName:lines.map(x=>x.name+(x.qty>1?" ×"+x.qty:"")).join("; "),
-      availabilityState:lines.map(x=>x.state).join(" "),rpmItemIds:"",customerName:v("n"),customerContact:v("c"),zip:v("z"),notes:v("t"),consent:"yes",source:"SCE406 order request (test site)",fulfillment:ful,
+      availabilityState:lines.map(x=>x.state).join(" "),rpmItemIds:"",customerName:v("n"),customerContact:v("c"),zip:v("z"),notes:(()=>{ const o=cartLines().map(({m})=>offerText(m)).filter(Boolean); return (o.length?"Offer shown: "+o.join(" / ")+(v("t")?" | ":""):"")+v("t"); })(),consent:"yes",source:"SCE406 order request (test site)",fulfillment:ful,
       quantity:lines.reduce((a,x)=>a+x.qty,0),subtotal:priced.length?est:"",total:"",status:"new",paymentMethod:"none – request only",lines:JSON.stringify(lines)};
     const r=await saveRecord(rec).catch(()=>({ok:false}));
     const body="Order request "+ref+" (no payment)\n"+lines.map(x=>"- "+x.name+" × "+x.qty+(x.price!=null?" @ $"+x.price.toLocaleString("en-US"):"")).join("\n")+"\nHow: "+ful+(v("z")?"\nZIP: "+v("z"):"")+"\nName: "+v("n")+"\nContact: "+v("c")+(v("t")?"\nNotes: "+v("t"):"");
@@ -352,7 +374,12 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest("[data-rq]"); 
 /* ---------- nonbinding request form ---------- */
 const KIND={availability:["Request availability","Availability request"],quote:["Request a quote","Quote request"],reserve:["Request a reservation","Reservation request (nonbinding)"],interest:["Request this machine","Interest – sourcing request (nonbinding)"],
   notify:["Notify me","Notify-me request"],find:["Find a machine","Find-a-machine request"],freight:["Freight quote","Freight quote request"],demo:["Schedule a demo","Demo request"],ask:["Ask a question","Quote request"]};
-window.sceFind=()=>openForm("find","","");   // Rob Dec 18: was titled "Notify me" – it is a sourcing request
+window.sceFind=()=>openForm("find","","");
+// Pickup, Delivery & Shipping section (Rob Dec 20 08:19): expandable options + ZIP-based inquiry through the existing freight-quote request (no rates, no commitment)
+window.sceShip=()=>openForm("freight","","");
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("#ship-open,#ship-ask"); if(!b) return;
+  if(b.id==="ship-ask"){ window.sceShip(); return; }
+  const p=document.getElementById("ship-more"), open=p.hidden; p.hidden=!open; b.setAttribute("aria-expanded",String(open)); if(open) p.querySelector("summary").focus(); });   // Rob Dec 18: was titled "Notify me" – it is a sourcing request
 window.sceFamilyModel=fam=>{ const m=MODELS.find(x=>x.family===fam); return m?{id:m.modelId,name:m.name}:null; };   // home sourcing cards open the full product page   // home "Find a machine": structured request (model/options, qty, timing, budget, ZIP)
 window.sceRequest=(kind,item,title)=>{ const m=MODELS.find(x=>(x.inStock||[]).includes(item));
   if(kind==="order"&&m){ window.__sceOrderUnit=item; location.hash="#buy/"+m.modelId; return; } openForm(kind,m?m.modelId:"",m?null:(title+" (item "+item+")")); };
@@ -368,7 +395,7 @@ function openForm(kind,id,label){ const m=MODELS.find(x=>x.modelId===id), k=KIND
   const extra=kind==="interest"?'<p class="cfine">Free and nonbinding. This model is not secured yet – no deposit, price lock or delivery date is promised. We contact you only if we secure one.</p>'
    :kind==="reserve"?'<p class="cfine">Nonbinding. No payment is taken online. We confirm availability, price and timing with you personally.</p>'
    :kind==="freight"?'<p class="cfine">We reply with a freight estimate for your ZIP code. Pickup in Florence, Montana is always welcome.</p>':'';
-  d.innerHTML='<form method="dialog" class="cform" novalidate><h2>'+E(k[0])+'</h2>'+(what?'<p class="cfor">'+E(what)+'</p>':'')+extra+
+  d.innerHTML='<form method="dialog" class="cform" novalidate><h2>'+E(k[0])+'</h2>'+(what?'<p class="cfor">'+E(what)+'</p>':'')+(offerText(m)?'<p class="coffer">'+E(offerText(m))+'</p>':'')+extra+
    '<label>Your name<input name="n" autocomplete="name" required></label><label>Phone or email<input name="c" autocomplete="email" required></label>'+
    (kind==="ask"?'':'<fieldset class="cful"><legend>How would you like it?</legend><label class="cchk"><input type="radio" name="ful" value="Pickup in Florence, MT"'+(kind==="freight"?'':' checked')+'> Pick up in Florence, Montana</label><label class="cchk"><input type="radio" name="ful" value="Delivery – freight quote"'+(kind==="freight"?' checked':'')+'> Deliver it – send me a freight quote</label></fieldset>'+
    '<label>ZIP code<input name="z" inputmode="numeric" autocomplete="postal-code" maxlength="10"></label>'+(what?'':'<label>What are you looking for?<input name="w" required></label>')+
@@ -422,7 +449,7 @@ window.sceSaveRecord=saveRecord;
 async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('button[value="rpm"]'), st=fm.querySelector(".cerr");
   b.disabled=true; b.textContent="Saving…"; st.hidden=true;
   const rec={requestId:ref,receivedAt:new Date().toISOString(),env:"preview-test",kind:k[1],catalogId:m?m.modelId:"",productName:what||v("w"),
-    availabilityState:m?m.availability.state:"",rpmItemIds:m?(m.inStock||[]).join(" "):"",customerName:v("n"),customerContact:v("c"),zip:v("z"),notes:v("t"),consent:"yes",source:"SCE406 Showroom preview",fulfillment:fm.dataset.ful||""};
+    availabilityState:m?m.availability.state:"",rpmItemIds:m?(m.inStock||[]).join(" "):"",customerName:v("n"),customerContact:v("c"),zip:v("z"),notes:(offerText(m)?"Offer shown: "+offerText(m)+(v("t")?" | ":""):"")+v("t"),consent:"yes",source:"SCE406 Showroom preview",fulfillment:fm.dataset.ful||""};
   let dbOk=false, sheetOk=false, codes=[];
   if(INTAKE.db){ try{ const doc=INTAKE.db.doc("requests_test/"+ref); const snap=await doc.get(); if(!snap.exists) await doc.set(rec); dbOk=true; }catch(e){ codes.push("db:"+((e&&e.code)||"error")); } }
   if(INTAKE.mcp){ try{ const got=await INTAKE.mcp.callTool("Google Sheets","get_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A:A"},{cache:false});
@@ -491,6 +518,9 @@ Promise.all([fetch(src,{cache:"no-store"}).then(r=>r.json()),liveSold]).then(([d
     .filter(m=>m.availability&&STATES[m.availability.state]&&CATNAME[m.category]);
   // Accuracy gate (Rob Dec 17 #3, ChatGPT row 758): only RPM-verified specs reach customers. Models with no unit in stock and no
   // RPM/owner spec source keep their research notes internally (m.researchNotes) but show "being verified" instead of seller claims.
+  // Rob Dec 20 16:10: 1050K demo button, line and our own machine photo. Workshop fields win once Eng 01 adds them.
+  const MODEL_EXTRA={"sdlool-1050k-skid":{name:"SDLOOL SL-1050K Mini Skid Steer",demo:true,tagline:"Try it here. Order yours today.",photos:[{url:"photos/model-sl1050k-demo-1.jpg",kind:"demo",caption:"Our demonstration machine in Florence, shown with the pallet forks included free with purchase."}],promo:{badge:"Free pallet forks",headline:"FREE PALLET FORKS",text:"with purchase of the SL-1050K.",note:"Standard bucket included."},included:["Standard bucket","Pallet forks – free with purchase"],includedNote:"Everything included is listed in your written quote.",uses:["Move and level dirt, gravel and mulch with the standard bucket","Lift and carry pallets, firewood and building materials with the included pallet forks","Landscaping and property maintenance","Material handling around the yard, farm or job site","More jobs with other attachments – ask us what fits"],dropDescription:/^Available by special order\./}};
+  MODELS.forEach(m=>{ const x=MODEL_EXTRA[m.modelId]; if(!x) return; if(m.demo==null) m.demo=x.demo; if(x.name&&!/SL-1050K/.test(m.name||"")){ const old=m.name; m.name=x.name; if(Array.isArray(m.description)) m.description=m.description.map(p=>p.replace(/SDLOOL 1050K\b/g,"SDLOOL SL-1050K")); } if(x.dropDescription&&Array.isArray(m.description)) m.description=m.description.filter(p=>!x.dropDescription.test(p)); ['includedNote','optional','features','included','promo','uses'].forEach(k=>{ if(m[k]==null&&x[k]!=null) m[k]=x[k]; }); if(!m.tagline) m.tagline=x.tagline; if(!(m.photos&&m.photos.length)) m.photos=x.photos; });
   MODELS.forEach(m=>{ const verified=m.inStock.length>0||m.specsVerified===true;   // specsVerified: set by RPM (Eng 01) only after owner/manufacturer check
     if(!verified){ const rn=(m.specs||[]).join(" ")+" "+(m.name||""); if(!m.fuel){ const dz=/diesel|kubota|yanmar|perkins/i.test(rn), gz=/\bgas\b|\d{3}cc|rato|loncin|zongshen|b&s/i.test(rn); if(dz!==gz) m.fuel=dz?"diesel":"gas"; }
       m.researchNotes=m.specs; m.specs=[]; const fu=m.fuel&&!new RegExp(m.fuel,"i").test(m.subtitle||"")?m.fuel[0].toUpperCase()+m.fuel.slice(1):""; m.keySpec=[m.subtitle||"",fu].filter(Boolean).join(" · ")||" "; m.specsPending=true; } });

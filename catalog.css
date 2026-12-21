@@ -236,3 +236,56 @@
 #cat-dlg .cform h2{padding-right:48px}
 /* request-form button row shares the class name with the filter pill – keep the form row plain (Rob Dec 20 screenshot) */
 #cat-dlg .cform .cfbtn{display:flex;flex-wrap:wrap;gap:8px;border:0;border-radius:0;padding:0;margin:12px 0 0;background:none;min-height:0}
+
+/* Rob Dec 20: 1050K – single prominent engine line + demo line */
+#cat-model .msub{font-weight:700;font-size:1.15em;color:inherit;margin:4px 0 2px}
+#cat-model .mtagl{margin:8px 0 4px;font-size:1.25em;font-weight:700;color:#e8660c;letter-spacing:.005em}
+
+/* Reusable product page side column (Rob Dec 20): desktop uses the space under the main photo */
+.mleft{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mcap{margin:-6px 0 0;font-size:13px;color:#5b6670}
+.mside{display:flex;flex-direction:column;gap:18px}
+.mside h2{font-size:17px;margin:0 0 8px}
+.mgal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mgal figure{margin:0}.mgal img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;display:block}
+.mgal figcaption{font-size:11.5px;color:#5b6670;margin-top:3px}
+.mvid video{width:100%;border-radius:10px;background:#000}
+.minc,.mfeat{background:#f5f7f6;border-radius:12px;padding:14px 16px}
+.minc ul,.mfeat ul{margin:6px 0 0;padding-left:20px}.minc li,.mfeat li{margin:3px 0}
+.minc p{margin:6px 0 0}.minc-h{font-weight:700;margin-top:10px!important}
+@media (max-width:860px){ .mleft{display:contents} .mside{order:3} .mgrid>.minfo{order:2} .mgal{grid-template-columns:repeat(3,minmax(0,1fr))} }
+/* Rob Dec 20 #6: the phone tab bar never covers buttons the browser scrolls to (focus, links, scrollIntoView) */
+@media (max-width:860px){ html{scroll-padding-bottom:84px;scroll-padding-top:70px} .macts .cact,.cact,button,a{scroll-margin-bottom:84px} }
+
+/* promotional offer (Rob Dec 20 16:43) – editable per product from RPM (promo field) */
+.mpro{margin:12px 0 6px;padding:12px 14px;border-radius:12px;background:#fff4ea;border:2px solid #e8660c;display:flex;flex-direction:column;gap:2px}
+.mpro b{font-size:1.25em;letter-spacing:.04em;color:#c4520a}.mpro span{font-weight:700}.mpro small{font-size:.95em;color:#3b4148}
+.mrib{position:absolute;right:12px;top:12px;background:#e8660c;color:#fff;font-weight:800;font-size:13.5px;letter-spacing:.03em;padding:7px 11px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.cpro{margin:0 0 6px;display:inline-block;background:#e8660c;color:#fff;font-weight:800;font-size:12px;letter-spacing:.03em;padding:4px 8px;border-radius:6px}
+.coffer{margin:4px 0 8px;padding:8px 10px;border-radius:8px;background:#fff4ea;border:1px solid #e8660c;font-weight:700;font-size:14px}
+
+/* Rob Dec 20 17:44: secondary actions as links; uses section; phone shows offer, price and actions before the status note */
+.msec{grid-column:1/-1;text-align:center;margin:4px 0 0;font-size:14.5px}.msec .lnk{font-size:14.5px}
+.muse{background:#f5f7f6;border-radius:12px;padding:14px 16px}.muse ul{margin:6px 0 0;padding-left:20px}.muse li{margin:3px 0}
+.mdeal{display:flex;flex-direction:column}
+@media (max-width:860px){
+ .mdeal .mav{order:5;margin-top:12px}
+ #cat-model .mph{aspect-ratio:16/10}
+ #cat-model .mcap{display:none}
+ #cat-model .mpro{margin-top:8px;padding:10px 12px}
+ #cat-model h1{margin:2px 0}
+}
+@media (max-width:860px) and (max-height:720px){ #cat-model .mph{aspect-ratio:2/1} }
+.rqo{display:block;flex-basis:100%;margin-top:4px;font-weight:700;color:#c4520a;font-size:14px}
+.macts .mappt{margin-top:-4px;font-size:13px;opacity:.8}
+/* Rob Dec 20 17:55: availability tag beside the price, phone only (desktop shows the full availability box above) */
+.mstag{display:none}
+@media(max-width:860px){ #cat-model .crow.big{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+ #cat-model .mstag{display:inline-block;font:700 12.5px/1 "RPM Text",Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:6px 9px;border-radius:999px;border:1.5px solid currentColor;color:#5c6863}
+ #cat-model .mstag.so{color:#6b3fa0}#cat-model .mstag.now{color:#1d6b3f}#cat-model .mstag.arr{color:#0b5394}#cat-model .mstag.up{color:#8a5a00} }
+.mupg,.mman{background:#f5f7f6;border-radius:12px;padding:14px 16px}.mupg ul,.mman ul{margin:6px 0 0;padding-left:20px}.mupg p{margin:6px 0 0;font-size:14px;color:#3a4741}
+.cinq{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;border:1.5px dashed #b9c4bf;border-radius:14px;padding:16px 18px;background:#f6f8f7;margin-top:6px}.cinq b{display:block;font-size:17px}.cinq span{display:block;font-size:14.5px;color:#3a4741;margin-top:3px}.cinq .cact{flex:0 0 auto}
+@media(max-width:560px){.cinq .cact{width:100%}}
+.mship{margin:18px 0 0;padding:12px 14px;border-radius:10px;background:#f6f8f7;font-size:14.5px;line-height:1.55}
+.ainq{padding-top:0}
+@media (min-width:861px){ html{scroll-padding-top:76px} }   /* Rob Dec 20 18:23: sticky header never covers what the page scrolls to (desktop) */

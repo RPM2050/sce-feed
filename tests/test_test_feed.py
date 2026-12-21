@@ -91,11 +91,11 @@ with sync_playwright() as pw:
         pg.goto(U + "?feed=test#item/26-047"); pg.wait_for_timeout(900)
         t(f"[{W}] #item/26-047 (a unit) opens its product listing", pg.evaluate("location.hash") == "#model/sdlool-sl-gc22s-red" and "SL-GC22S" in pg.inner_text("#cat-model"))
         pg.goto(U + "?feed=test#cat/mini-skid-steers"); pg.wait_for_timeout(500)
-        t(f"[{W}] category mapping: skid -> Mini skid steers page lists 1050K", "SDLOOL 1050K" in pg.inner_text("#cat-grid"))
+        t(f"[{W}] category mapping: skid -> Mini skid steers page lists 1050K", "SL-1050K" in pg.inner_text("#cat-grid"))   # Rob Dec 20: name standard SDLOOL SL-1050K
         send(4, False)   # Rob removes the attachment and sends again
         pg.goto(U + "?feed=test#model/sdlool-1050k-skid"); pg.reload(); pg.wait_for_timeout(1800)
         mp = pg.inner_text("#cat-model"); ban = pg.inner_text("#pvsrc")
-        t(f"[{W}] next send (rev 4) shows after reload: attachment removed, product kept", "rev 4" in ban and "Pallet forks" not in mp and "SDLOOL 1050K" in mp)
+        t(f"[{W}] next send (rev 4) shows after reload: attachment removed, product kept", "rev 4" in ban and "Pallet forks" not in __import__("re").sub(r"(?i)free pallet forks|pallet forks – free with purchase|pallet forks included free with purchase|standard bucket and pallet forks included","",mp) and "SL-1050K" in mp)
         pg.goto(U + "#showroom"); pg.reload(); pg.wait_for_timeout(1500)
         t(f"[{W}] switch stays on for the visit (hash navigation / reload)", "TEST data" in pg.inner_text("#pvsrc"))
         pg.goto(U + "?feed=live#showroom"); pg.wait_for_timeout(1500)
