@@ -21,6 +21,8 @@
       if (m.availability.leadText && !m.availability.lead) m.availability.lead = m.availability.leadText;
       // grouped listing (E01 C-0312/0313/0314): one product per configuration; only RPM 'Listed' units (sale_ready) are stock
       var a = m.availability;
+      // Rob Dec 20 07:12: "Available to order" = an approved product that is sold out here but can be ordered; it orders exactly like a special order
+      if (a.state === "available_to_order") { a.state = "special_order"; a.label = "Available to order"; a.toOrder = true; }
       if (Array.isArray(m.units)) m.inStock = m.units.filter(function (u) { return u && (u.state ? u.state === "sale_ready" : u.available === true); }).map(function (u) { return String(u.unit); });
       if (a.state === "available_now" && m.inStock && !m.inStock.length && !(a.quantity > 0)) m.availability = a = { state: "notify" };
       if (a.state === "available_now" && Array.isArray(m.units)) a.quantity = m.inStock.length;   // never more than the Listed units we can link

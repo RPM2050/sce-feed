@@ -19,10 +19,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHEET, TAB = "1LOVoO4w71L2DGJ0xly3-MYo7CQDzy6oiMWcUyhSLbOs", "TEST catalog"
 PRIVATE = re.compile(r"(drive|docs|photos)\.google\.|googleusercontent\.|claude\.ai|dropbox|icloud|/_blob/|^data:|^blob:", re.I)
 PRODUCT_KEYS = {"modelId", "name", "status", "category", "series", "subtitle", "description", "availability", "price", "priceFrom", "units",
-                "config", "specs", "specsVerified", "photos", "attachments", "attachmentNames", "compatibleWith", "order", "item", "hidden"}
+                "config", "specs", "specsVerified", "photos", "attachments", "attachmentNames", "compatibleWith", "order", "item", "hidden",
+                # standard product-page template (Rob Dec 20 17:55, v4 approved) – all owner-editable in RPM (docs/PRODUCT-TEMPLATE.md)
+                "tagline", "demo", "promo", "included", "optional", "includedNote", "uses", "features", "videos", "upgrades", "manuals",
+                "fulfillment"}
+TEXT_LISTS = ("included", "optional", "uses", "features")
+PROMO_KEYS = {"badge", "headline", "text", "note"}
+FULFIL_KEYS = {"pickup", "delivery", "freight", "parcel", "readyToShip"}
 AVAIL_KEYS = {"state", "quantity", "incoming", "leadText", "lead", "priceApproved"}
+LEAD_OK = {"special_order", "available_to_order"}   # owner-set estimate allowed only where Rob confirmed ordering
 STRIP = {"source"}   # internal sourcing note on attachment library entries – never published
-STATES = {"available_now", "special_order", "upcoming_sourcing", "notify", "unavailable", "sold", "discontinued", "parts_only", "pending",
+STATES = {"available_now", "special_order", "available_to_order", "upcoming_sourcing", "notify", "unavailable", "sold", "discontinued", "parts_only", "pending",
           "not_for_sale", "kept", "missing"}
 
 class Refuse(Exception): pass
@@ -59,7 +66,7 @@ def clean(d, expect_rev, only=None):
         if a.get("state") not in STATES: raise Refuse(f"{m['modelId']}: unknown availability '{a.get('state')}'")
         m["availability"] = {k: v for k, v in a.items() if k in AVAIL_KEYS}
         # Rob Dec 18 21:24: a lead time is promised only for a confirmed special order (verified supplier + lead time)
-        if m["availability"]["state"] != "special_order" and not (m["availability"].get("incoming") or 0) > 0:
+        if m["availability"]["state"] not in LEAD_OK and not (m["availability"].get("incoming") or 0) > 0:
             for k in ("leadText", "lead"): m["availability"].pop(k, None)
             m.pop("leadText", None)
         # Rob approved this product (with its price) in the Workshop -> owner-approved price (row 576 guard), e.g. 1050K $13,500 'Available to source'
@@ -76,13 +83,39 @@ def clean(d, expect_rev, only=None):
         for p in m.get("photos") or []:
             url = (p or {}).get("url", "")
             if not str(url).startswith("https://") or PRIVATE.search(str(url)): raise Refuse(f"{m['modelId']}: private or non-https photo link")
-            ph.append({k: p[k] for k in ("url", "kind", "unit") if k in p})
+            ph.append({k: p[k] for k in ("url", "kind", "unit", "caption") if k in p})
         m["photos"] = ph
+        tidy_template(m)
         m.pop("hidden", None)
         if "attachments" in m: m["attachments"] = [x for x in m["attachments"] if x in pub or any(l["modelId"] == x for l in libs)]
         out.append(m)
     return {"format": "sce-feed/1", "test": False, "source": "catalog-workshop", "rev": rev, "at": d.get("at"),
             "published": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "catalog": out}, dropped
+
+def _link(m, url, what):
+    if not str(url).startswith("https://") or PRIVATE.search(str(url)): raise Refuse(f"{m['modelId']}: private or non-https {what} link")
+    return url
+
+def tidy_template(m):
+    """Template fields: plain text only, public https links only, no dollar value inside offers or included items (Rob Dec 20 16:43)."""
+    for k in TEXT_LISTS:
+        if k in m:
+            if not isinstance(m[k], list): raise Refuse(f"{m['modelId']}: {k} must be a list")
+            m[k] = [str(x).strip() for x in m[k] if str(x).strip()]
+    if "promo" in m:
+        p = m["promo"]
+        if not isinstance(p, dict): raise Refuse(f"{m['modelId']}: promo must be an object")
+        m["promo"] = {k: str(v).strip() for k, v in p.items() if k in PROMO_KEYS and str(v).strip()}
+        if not m["promo"]: m.pop("promo")
+    for txt in [*(m.get("included") or []), *(m.get("promo") or {}).values()]:
+        if "$" in txt: raise Refuse(f"{m['modelId']}: dollar amount in an offer/included item ('{txt}') – needs Rob's confirmation, not published")
+    for k in ("tagline", "includedNote"):
+        if k in m: m[k] = str(m[k]).strip()
+    if "demo" in m: m["demo"] = m["demo"] is True
+    for k in ("videos", "manuals"):
+        if k in m: m[k] = [{**{x: v[x] for x in ("title", "caption", "kind") if x in v}, "url": _link(m, v.get("url", ""), k[:-1])} for v in m[k] if isinstance(v, dict)]
+    if "upgrades" in m: m["upgrades"] = [str(x.get("name") if isinstance(x, dict) else x).strip() for x in m["upgrades"] if x]   # names only – no prices until Rob sets them
+    if "fulfillment" in m: m["fulfillment"] = {k: v for k, v in (m["fulfillment"] or {}).items() if k in FULFIL_KEYS}
 
 def write(live):
     os.makedirs(os.path.join(ROOT, "catalog-history"), exist_ok=True)
