@@ -34,13 +34,6 @@
    "sold": true,
    "sold_at": "2026-12-14T15:42:38Z"
   },
-  "26-069": {
-   "id": "VHL4PRLCAXBGTFQJ",
-   "url": "https://sandbox.square.link/u/FHYLKzlK",
-   "order_id": "ZGAACzJb4iwoJ0uckPZafsKKSqVZY",
-   "price": 1400,
-   "created": "2026-12-19T23:02:58Z"
-  },
   "26-070": {
    "id": "SIMZWBJUTPBY7ADO",
    "url": "https://sandbox.square.link/u/ZHhbv4rw",
@@ -50,10 +43,10 @@
   }
  },
  "rev": {
-  "26-069": 2,
+  "26-069": 3,
   "26-070": 2
  },
  "location_id": "LBBGF161HBXW6",
  "env": "sandbox",
- "generated": "2026-12-20T15:16:34Z"
+ "generated": "2026-12-21T16:22:59Z"
 }
