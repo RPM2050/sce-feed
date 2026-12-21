@@ -517,7 +517,13 @@ Promise.all([fetch(src,{cache:"no-store"}).then(r=>r.json()),liveSold]).then(([d
   if(st&&(st.sold||st.holds)){ const gone=new Set(Object.keys(st.sold||{}).concat(Object.keys(st.holds||{})));
     (d.inventory||[]).forEach(i=>{ if(gone.has(i.item)) i.availability="sold"; });
     (d.catalog||[]).forEach(m=>{ if(!m.inStock) return; m.inStock=m.inStock.filter(x=>!gone.has(x)); if(m.availability&&m.availability.state==="available_now"&&!m.inStock.length) m.availability={state:"sold_out"}; }); }
-  MODELS=(Array.isArray(d.catalog)&&d.catalog.length?d.catalog.map(m=>Object.assign({inStock:[],specs:[],photos:[]},m)):derive(d))
+  // A published Workshop revision may cover only some products (Rob Dec 20: 1050K alone). Everything it does not cover keeps showing
+  // exactly as before: in-stock RPM units not claimed by a catalog product, and sourcing pages for models the catalog does not name.
+  const catM=Array.isArray(d.catalog)&&d.catalog.length?d.catalog.map(m=>Object.assign({inStock:[],specs:[],photos:[]},m)):null;
+  const code=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,""), catUnits=new Set((catM||[]).flatMap(m=>m.inStock||[])), catNames=(catM||[]).map(m=>code(m.name));
+  const CAT_FAM={"sdlool-1050k-skid":"skid-sl1050k"}, famCov=new Set((catM||[]).map(m=>CAT_FAM[m.modelId]).filter(Boolean));   // catalog product <-> RPM sourcing family
+  const covered=x=>(x.family&&famCov.has(x.family))||(x.inStock.length?x.inStock.every(u=>catUnits.has(u)):catNames.some(n=>{ const k=code((FAM_SHOW[x.family]||{}).name||x.name).replace(/^(SDLOOL|SDLANCH|AGT|CFG)/,""); return k.length>=4&&n.includes(k); }));
+  MODELS=(catM?catM.concat(derive(d).filter(x=>!covered(x))):derive(d))
     .filter(m=>m.availability&&STATES[m.availability.state]&&CATNAME[m.category]);
   // Accuracy gate (Rob Dec 17 #3, ChatGPT row 758): only RPM-verified specs reach customers. Models with no unit in stock and no
   // RPM/owner spec source keep their research notes internally (m.researchNotes) but show "being verified" instead of seller claims.
