@@ -31,7 +31,8 @@ with sync_playwright() as p:
             for how in ("start", "end"):
                 res = clear(pg, sel, how)
                 if res is not None: t(f"[{W}] {sel} clear of bars when at screen {how}", res[0], res[1])
-        pages = ["#model/sdlool-1050k-skid"] + [f"#item/{u}" for u in ("25-052", "26-041", "26-042", "26-027", "26-033", "26-011")]
+        pg.goto(B + "#showroom"); pg.wait_for_timeout(1500)
+        pages = pg.evaluate("[...new Set([...document.querySelectorAll('#cat-grid a[href^=\"#model/\"]')].map(a=>a.getAttribute('href')))]") + [f"#item/{u}" for u in ("25-052", "26-041", "26-042", "26-027", "26-033", "26-011")]
         for h in pages:
             pg.goto(B + h); pg.wait_for_timeout(1300)
             for sel in ("#cat-model h1", "#cat-model .mpro", "#cat-model .crow.big", "#cat-model .macts .cact", "#cat-model .msec",

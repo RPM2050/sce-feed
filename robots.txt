@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sce406.com/sitemap.xml
