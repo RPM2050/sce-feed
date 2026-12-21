@@ -278,3 +278,8 @@
 @media (max-width:860px) and (max-height:720px){ #cat-model .mph{aspect-ratio:2/1} }
 .rqo{display:block;flex-basis:100%;margin-top:4px;font-weight:700;color:#c4520a;font-size:14px}
 .macts .mappt{margin-top:-4px;font-size:13px;opacity:.8}
+/* Rob Dec 20 17:55: availability tag beside the price, phone only (desktop shows the full availability box above) */
+.mstag{display:none}
+@media(max-width:860px){ #cat-model .crow.big{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+ #cat-model .mstag{display:inline-block;font:700 12.5px/1 "RPM Text",Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:6px 9px;border-radius:999px;border:1.5px solid currentColor;color:#5c6863}
+ #cat-model .mstag.so{color:#6b3fa0}#cat-model .mstag.now{color:#1d6b3f}#cat-model .mstag.arr{color:#0b5394}#cat-model .mstag.up{color:#8a5a00} }

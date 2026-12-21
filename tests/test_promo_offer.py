@@ -47,6 +47,8 @@ with sync_playwright() as p:
         pg.goto(B+"#model/sdlool-1050k-skid"); pg.wait_for_timeout(1000)
         t(f"[{W}] 'What you can do with it' section", "What you can do with it" in pg.inner_text("#cat-model"))
         t(f"[{W}] description not repeated", "Available by special order." not in pg.inner_text("#cat-model"))
+        tag=pg.locator("#cat-model .crow.big .mstag")
+        t(f"[{W}] Special order tag beside price on phone only", (tag.is_visible() and tag.inner_text().strip().lower()=="special order") if W<500 else not tag.is_visible())
         t(f"[{W}] no page errors", not errs)
         pg.close()
     b.close()
