@@ -305,7 +305,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
    (m.description&&m.description.length?'<h2>About this machine</h2>'+(Array.isArray(m.description)?m.description:String(m.description).split(/\n\s*\n/)).map((x,i)=>i===0&&m.demo?'<p class="mlead">'+E(x)+'</p>':'<p>'+E(x)+'</p>').join(""):"")+
    (m.facts&&m.facts.length?'<h2>Confirmed details</h2><dl class="mfacts">'+m.facts.map(([k,v])=>'<dt>'+E(k)+'</dt><dd>'+E(v)+'</dd>').join("")+'</dl>':"")+
    (m.order&&m.order.mode==="quote"&&a.state!=="available_now"&&a.state!=="arriving"&&!m.finalState?quoteSteps(m):a.state==="special_order"?'<h2>How ordering works</h2><ol class="msteps"><li><b>Add it to your order request</b> – no payment, no obligation.</li><li><b>We confirm with you</b> the exact model, engine, options, delivered price and timing.</li><li><b>You decide.</b> Only then do we order it'+(a.leadText?' – estimated '+E(a.leadText):'')+'.</li><li><b>Free local pickup in Florence, Montana.</b> Delivery and freight available by individual quote.</li></ol>'+(m.demo?'<p class="cfine">Want to try one first? Our demonstration machine is in Florence, Montana – <button type="button" class="lnk" data-act="demo" data-m="'+E(m.modelId)+'">schedule a demo</button>.</p>':''):"")+
-   units+(typeof window.SCE_EDIT==="function"?window.SCE_EDIT(m):"")+fitsHtml(m)+moreCapableHtml(moreCapable(m.category,m.series,[m.modelId]))+(capCompare(m)?'<details class="cjob"><summary>Compare by job</summary>'+capCompare(m).replace(/^<h2>Compare by job<\/h2>/,'')+'</details>':'')+'</div></div>';
+   units+(m.finalState?'':'<p class="mship"><b>Pickup, delivery &amp; shipping:</b> free local pickup in Florence, Montana, by appointment. Delivery and freight available by individual quote. <a href="./#shipping">See your options</a> · <button type="button" class="lnk" data-act="freight" data-m="'+E(m.modelId)+'">Ask about delivery to your ZIP</button></p>')+(typeof window.SCE_EDIT==="function"?window.SCE_EDIT(m):"")+fitsHtml(m)+moreCapableHtml(moreCapable(m.category,m.series,[m.modelId]))+(capCompare(m)?'<details class="cjob"><summary>Compare by job</summary>'+capCompare(m).replace(/^<h2>Compare by job<\/h2>/,'')+'</details>':'')+'</div></div>';
   try{ document.title=m.name+" – Sweeney Creek Equipment"; }catch(e){} }
 
 /* ---------- buy screen (Rob Dec 15 23:10: purchasing separate from the product page, minimal scrolling) ---------- */
@@ -374,7 +374,12 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest("[data-rq]"); 
 /* ---------- nonbinding request form ---------- */
 const KIND={availability:["Request availability","Availability request"],quote:["Request a quote","Quote request"],reserve:["Request a reservation","Reservation request (nonbinding)"],interest:["Request this machine","Interest – sourcing request (nonbinding)"],
   notify:["Notify me","Notify-me request"],find:["Find a machine","Find-a-machine request"],freight:["Freight quote","Freight quote request"],demo:["Schedule a demo","Demo request"],ask:["Ask a question","Quote request"]};
-window.sceFind=()=>openForm("find","","");   // Rob Dec 18: was titled "Notify me" – it is a sourcing request
+window.sceFind=()=>openForm("find","","");
+// Pickup, Delivery & Shipping section (Rob Dec 20 08:19): expandable options + ZIP-based inquiry through the existing freight-quote request (no rates, no commitment)
+window.sceShip=()=>openForm("freight","","");
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("#ship-open,#ship-ask"); if(!b) return;
+  if(b.id==="ship-ask"){ window.sceShip(); return; }
+  const p=document.getElementById("ship-more"), open=p.hidden; p.hidden=!open; b.setAttribute("aria-expanded",String(open)); if(open) p.querySelector("summary").focus(); });   // Rob Dec 18: was titled "Notify me" – it is a sourcing request
 window.sceFamilyModel=fam=>{ const m=MODELS.find(x=>x.family===fam); return m?{id:m.modelId,name:m.name}:null; };   // home sourcing cards open the full product page   // home "Find a machine": structured request (model/options, qty, timing, budget, ZIP)
 window.sceRequest=(kind,item,title)=>{ const m=MODELS.find(x=>(x.inStock||[]).includes(item));
   if(kind==="order"&&m){ window.__sceOrderUnit=item; location.hash="#buy/"+m.modelId; return; } openForm(kind,m?m.modelId:"",m?null:(title+" (item "+item+")")); };
