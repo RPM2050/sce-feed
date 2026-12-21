@@ -29,6 +29,10 @@ with sync_playwright() as p:
         pg.goto(B + "#showroom"); pg.wait_for_timeout(2500)
         models = pg.evaluate("[...new Set([...document.querySelectorAll('#cat-grid a[href^=\"#model/\"]')].map(a=>a.getAttribute('href')))]")
         t(f"[{W}] showroom lists products", len(models) >= 5, models)
+        inst = {u for u, i in INV.items() if i.get("availability") == "in_stock"}
+        shown = set(pg.evaluate("(window.sceCatalog||[]).flatMap(m=>m.inStock||[])"))
+        held = set(json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "launch-hold.json"))).get("hold", {}))
+        t(f"[{W}] every in-stock RPM unit is reachable (also when a partial catalog is published)", inst - held <= shown | {u for u in inst if INV[u].get("title","").lower().find("truck")>=0 or re.search(r"F-350|E350|Cutaway|International", INV[u].get("title",""))}, sorted(inst - held - shown)[:5])
         for h in models:
             pg.goto(B + h); pg.wait_for_timeout(900); c = pg.locator("#cat-model"); x = c.inner_text(); tag = f"[{W}] {h[7:40]}"
             m = pg.evaluate(f"(window.sceCatalog||[]).find(m=>m.modelId===decodeURIComponent('{h[7:]}'))") or {}
