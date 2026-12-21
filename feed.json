@@ -416,7 +416,7 @@
    "title": "2026 Future FT-323TZ Stand-On Mini Skid Steer – Unused",
    "price": 3800,
    "currency": "USD",
-   "availability": "in_stock",
+   "availability": "pending",
    "category": "Mini skid",
    "family": "skid-ft323tz",
    "description": "Unused 2026 Future FT-323TZ stand-on mini skid steer. 420cc gas engine with hydrostatic drive, auxiliary hydraulics for attachments, 40\" general-purpose bucket, work light and tool box. 18×8.50-8 tires. 0 hours. A compact machine for landscaping, material moving and tight spaces.",
@@ -563,7 +563,7 @@
    "title": "Ground Protection Mats – Bundle of 15, Unused",
    "price": 1400,
    "currency": "USD",
-   "availability": "in_stock",
+   "availability": "pending",
    "category": "",
    "family": null,
    "description": "Bundle of 15 unused ground protection mats, 42\" × 94\" × 0.5\", rated 240 PSI. Protects lawns, turf and soft ground from equipment and vehicle traffic. Sold as a complete bundle of 15.",
@@ -810,6 +810,6 @@
   }
  },
  "passports": [],
- "generated": "2026-12-21T02:32:27.752Z",
+ "generated": "2026-12-21T15:47:13.390Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress."
 }
