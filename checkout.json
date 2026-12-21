@@ -35,25 +35,25 @@
    "sold_at": "2026-12-14T15:42:38Z"
   },
   "26-069": {
-   "id": "OBTA7GOL5X4VVA4A",
-   "url": "https://sandbox.square.link/u/Z2coOSqL",
-   "order_id": "vxsA7lzJG3rnsNmrMGjSgL86k9AZY",
-   "price": 1500,
-   "created": "2026-12-16T02:28:44Z"
+   "id": "VHL4PRLCAXBGTFQJ",
+   "url": "https://sandbox.square.link/u/FHYLKzlK",
+   "order_id": "ZGAACzJb4iwoJ0uckPZafsKKSqVZY",
+   "price": 1400,
+   "created": "2026-12-19T23:02:58Z"
   },
   "26-070": {
-   "id": "IV3QLMTYFPMFANWU",
-   "url": "https://sandbox.square.link/u/5hT9EceV",
-   "order_id": "hWwVuvgTgUZpVJKelbOZKBCtMqNZY",
-   "price": 1500,
-   "created": "2026-12-16T02:28:44Z"
+   "id": "SIMZWBJUTPBY7ADO",
+   "url": "https://sandbox.square.link/u/ZHhbv4rw",
+   "order_id": "Riiv5x7FivBgdk4etkZxNva916KZY",
+   "price": 1400,
+   "created": "2026-12-20T15:16:34Z"
   }
  },
  "rev": {
-  "26-069": 1,
-  "26-070": 1
+  "26-069": 2,
+  "26-070": 2
  },
  "location_id": "LBBGF161HBXW6",
  "env": "sandbox",
- "generated": "2026-12-16T02:28:44Z"
+ "generated": "2026-12-20T15:16:34Z"
 }
