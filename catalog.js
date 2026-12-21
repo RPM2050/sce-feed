@@ -17,6 +17,11 @@ const PAY_ON=false;
 const CHECKOUT_URL="";   // Cloudflare checkout worker (sandbox) – filled only when Rob approves Buy Now   // live payments: Rob's approval required (Dec 10 rule). Never switch on here.
 const INTAKE_URL="";   // request inbox; empty = same service as CHECKOUT_URL. Test site: live RPM inbox only after Rob's approval (Dec 18) + Eng 01 TEST handling
 const TEST_SITE=false;   // true only in the sandbox build: refs R-TEST…/O-TEST…, source marked TEST
+/* Lead source (Rob Dec 21): first visit of a session remembers ?src=… (qr, fb, mp, sms, card…) or the referring site; every request sent to RPM starts its notes with it */
+const LEAD=(()=>{ try{ const k="sce_src", q=(new URLSearchParams(location.search).get("src")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24);
+  if(q) sessionStorage.setItem(k,q); let s=sessionStorage.getItem(k);
+  if(!s){ const r=document.referrer&&new URL(document.referrer).hostname.replace(/^www\./,""); s=r&&!/sce406\.com$/.test(r)?r.slice(0,40):"direct"; sessionStorage.setItem(k,s); } return s; }catch(e){ return "unknown"; } })();
+const tagLead=rec=>{ if(rec&&!/^Lead source:/.test(rec.notes||"")) rec.notes="Lead source: "+LEAD+". "+(rec.notes||""); };
 const intakeBase=rec=>(rec&&rec.viaCheckout)?CHECKOUT_URL:(INTAKE_URL||CHECKOUT_URL);   // sandbox-payment records never leave the sandbox
 window.SCE_TEST_SITE=TEST_SITE;
 
@@ -446,7 +451,7 @@ async function saveRecord(rec){ let dbOk=false, sheetOk=false; const codes=[];
         await INTAKE.mcp.callTool("Google Sheets","append_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A1",values:[COLS.map(k=>T(rec[k]))]},{cache:false});
       sheetOk=true; }catch(e){ codes.push("sheet:"+((e&&e.code)||"error")); } }
   let wOk=false;
-  if(!INTAKE.db&&!INTAKE.mcp&&intakeBase(rec)){ try{ if(TEST_SITE&&!rec.viaCheckout) rec.source=String(rec.source||"SCE406")+" – TEST"; const r=await fetch(intakeBase(rec)+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); wOk=(await r.json()).ok===true; }catch(e){ codes.push("intake"); } }   // public site → RPM via the checkout service
+  tagLead(rec); if(!INTAKE.db&&!INTAKE.mcp&&intakeBase(rec)){ try{ if(TEST_SITE&&!rec.viaCheckout) rec.source=String(rec.source||"SCE406")+" – TEST"; const r=await fetch(intakeBase(rec)+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); wOk=(await r.json()).ok===true; }catch(e){ codes.push("intake"); } }   // public site → RPM via the checkout service
   return {ok:dbOk||sheetOk||wOk,dbOk,sheetOk,wOk,codes}; }
 window.sceSaveRecord=saveRecord;
 async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('button[value="rpm"]'), st=fm.querySelector(".cerr");
@@ -459,7 +464,7 @@ async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('butt
       if(JSON.stringify(got.payload||got.content||"").indexOf(ref)<0)
         await INTAKE.mcp.callTool("Google Sheets","append_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A1",values:[Object.values(rec).map(T)]},{cache:false});
       sheetOk=true; }catch(e){ codes.push("sheet:"+((e&&e.code)||"error")); } }
-  if(!INTAKE.db&&!INTAKE.mcp&&intakeBase(rec)){ try{ if(TEST_SITE&&!rec.viaCheckout) rec.source=String(rec.source||"SCE406")+" – TEST"; const r=await fetch(intakeBase(rec)+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); if((await r.json()).ok){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,worker:true};
+  tagLead(rec); if(!INTAKE.db&&!INTAKE.mcp&&intakeBase(rec)){ try{ if(TEST_SITE&&!rec.viaCheckout) rec.source=String(rec.source||"SCE406")+" – TEST"; const r=await fetch(intakeBase(rec)+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); if((await r.json()).ok){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,worker:true};
       d.innerHTML='<div class="cform"><h2>Request received</h2><p>Reference <b>'+E(ref)+'</b>. We reply personally, usually within one business day. Nothing was charged.</p><div class="cfbtn"><button type="button" class="cact prim" data-x="1">Close</button></div></div>';
       d.querySelector("[data-x]").onclick=()=>d.close(); return; } }catch(e){ codes.push("intake"); } }
   if(dbOk||sheetOk){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,dbOk,sheetOk};

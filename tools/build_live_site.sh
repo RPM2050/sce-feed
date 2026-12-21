@@ -5,7 +5,7 @@
 set -euo pipefail
 OUT="${1:?out dir}"; ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 rm -rf "$OUT"; mkdir -p "$OUT"
-cp -r index.html theme.json img media photos promo fonts vin catalog.js catalog.css order.js order.css freight.json zip3.json zip5-local.json payments.json robots.txt sitemap.xml "$OUT"/ 2>/dev/null || true
+cp -r index.html theme.json img media photos promo fonts vin catalog.js catalog.css order.js order.css freight.json zip3.json zip5-local.json payments.json robots.txt sitemap.xml p "$OUT"/ 2>/dev/null || true
 # cache-bust (Rob Dec 20: phones kept the old script for up to 4 h): stamp each script/style link with its content hash
 for f in catalog.js catalog.css order.js order.css; do h=$(md5sum "$OUT/$f" | cut -c1-10); sed -i "s#\(src\|href\)=\"$f\"#\1=\"$f?v=$h\"#" "$OUT/index.html"; done
 # launch hold list is REQUIRED (fail closed): missing or malformed -> no deploy
