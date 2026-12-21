@@ -1,0 +1,33 @@
+{
+ "format": "rpm-launch-readiness/1",
+ "area": "Websites (Engineering 02)",
+ "asOf": "2026-12-21T07:45:00-07:00",
+ "statusKey": {
+  "operational": "live and verified in live use",
+  "tested": "built and passing tests, not live",
+  "incomplete": "work or owner input still missing",
+  "approval": "ready; waits for Rob's explicit approval"
+ },
+ "items": [
+  {"id": "W-01", "title": "sce406.com showroom", "status": "operational", "detail": "Request-only showroom. 10 listings cover 12 of the 14 in-stock RPM units; the other 2 (25-034, 25-052) have their own item pages. Verified live Dec 20.", "evidence": "Hub C-0367-E02"},
+  {"id": "W-02", "title": "SL-1050K page", "status": "operational", "detail": "$15,000, free pallet forks, standard bucket, plate-verified specs, demo by appointment. Verified live Dec 20 21:30.", "evidence": "Hub C-0369-E02"},
+  {"id": "W-03", "title": "Request forms → RPM", "status": "operational", "detail": "Demo, quote, question, freight, find-a-machine and order requests reach RPM. Nothing is charged online.", "evidence": "test_live_intake_test 29/29, test_notify_intake 18/18"},
+  {"id": "W-04", "title": "Pickup, Delivery & Shipping", "status": "operational", "detail": "Live without photo placeholders. Rob's photos are still to come.", "evidence": "Hub C-0365-E02"},
+  {"id": "W-05", "title": "Equipment inquiry", "status": "operational", "detail": "Shown at the end of the showroom and after About.", "evidence": "Hub C-0365-E02"},
+  {"id": "W-06", "title": "Search & sharing", "status": "operational", "detail": "All 3 sites can be indexed and have share tags. Whether Google has listed them is unverified; that needs Search Console.", "evidence": "Hub C-0366-E02"},
+  {"id": "W-07", "title": "Timber406.com", "status": "operational", "detail": "Craftsmanship, Log to Legacy, contact preferences. Verified live Dec 20.", "evidence": "Hub C-0365-E02"},
+  {"id": "W-08", "title": "RPM2050.com", "status": "operational", "detail": "Missions, founder letter, Corporate Login kept. The RPM app opens for its owner only.", "evidence": "Hub C-0367-E02"},
+  {"id": "W-09", "title": "Payments & checkout", "status": "approval", "detail": "OFF by design. Square is read-only and the site has no payment code paths turned on. Activating needs the 7-point activation brief and Rob's approval.", "evidence": "build refuses payment links"},
+  {"id": "W-10", "title": "Financing", "status": "incomplete", "detail": "Research only. Nothing applied for and nothing shown on the site.", "evidence": "Hub C-0350-E02"},
+  {"id": "W-11", "title": "SL-1050K share link", "status": "approval", "detail": "Share link /p/sl-1050k/ with a photo preview. Tested; not live.", "evidence": "test_marketing 11/11"},
+  {"id": "W-12", "title": "Lead-source tracking", "status": "approval", "detail": "Writes ?src or the referring site at the start of each request's notes. Tested; not live.", "evidence": "test_marketing 11/11"},
+  {"id": "W-13", "title": "Page-view counting", "status": "approval", "detail": "Cloudflare Web Analytics: free, no cookies, switched on once in the dashboard.", "evidence": "–"},
+  {"id": "W-14", "title": "SL-1050K marketing package", "status": "approval", "detail": "Marketplace listing, Facebook post, text intro, sales sheet and QR code drafted. Nothing posted, sent or printed.", "evidence": "Hub C-0370-E02"},
+  {"id": "W-15", "title": "SSL60 page", "status": "incomplete", "detail": "Template ready. Needs Rob's price and photos, and verified specs from Engineering 03.", "evidence": "test_product_template 31/31"},
+  {"id": "W-16", "title": "13 draft products", "status": "incomplete", "detail": "Unpublished. Each needs a price, photos, spec checks and individual approval.", "evidence": "promote_catalog refuses unverified engine claims"},
+  {"id": "W-17", "title": "Product editing from RPM", "status": "incomplete", "detail": "Engineering 01 work, queued after Auctions. The template fields are documented in docs/PRODUCT-TEMPLATE.md.", "evidence": "Hub C-0364-E02"},
+  {"id": "W-18", "title": "Written quote with offer", "status": "incomplete", "detail": "Engineering 01, after Auctions: the bucket and free forks listed, with no $ on the forks.", "evidence": "Hub C-0370-E02"},
+  {"id": "W-19", "title": "Website photos", "status": "incomplete", "detail": "Rob: the SL-1050K shot list, SSL60, shipping and Timber406 photos.", "evidence": "Hub C-0370-E02"},
+  {"id": "W-20", "title": "Rollback & monitoring", "status": "operational", "detail": "Every publish has a recorded rollback commit. The deploy refuses payment, warranty, supplier and held-item content.", "evidence": "tools/build_live_site.sh guards"}
+ ]
+}
