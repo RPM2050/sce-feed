@@ -35,8 +35,11 @@ function render(){ if(!S) return; const b=S.brand;
   const A=S.archive; if($("arch")) $("arch").hidden=!(A&&A.public); if(A&&A.public&&$("arch")){ const ai=A.items.concat(P.items.filter(i=>i.place==="archive"&&i.label!=="draft").map(i=>({src:i.url,cap:i.caption})));
     $("ah").textContent=A.title; $("atext").textContent=A.text; $("acap").textContent=A.caption;
     $("agrid").innerHTML=ai.map(g=>g.src?'<figure><img src="'+E(SAFE(g.src))+'" alt="'+E(g.cap||"Spring 1997 catalog")+'" loading="lazy"><figcaption>'+E(g.cap||"")+'</figcaption></figure>':'<figure class="aslot"><div>Catalog scan to come</div><figcaption>'+E(g.cap||"")+'</figcaption></figure>').join(""); }
+  if($("craftnote")) $("craftnote").textContent=S.historyNote||"";
+  if(S.legacy&&$("lsteps")){ $("lh").textContent=S.legacy.title; $("llead").textContent=S.legacy.lead||""; $("lsteps").innerHTML=S.legacy.steps.map((s,i)=>'<li><span class="ln">'+(i+1)+'</span><h3>'+E(s.h)+'</h3><p>'+E(s.p)+'</p></li>').join(""); }
+  if(S.contact&&$("ctext")){ $("ctext").textContent=S.contact.text; $("cvm").textContent=S.contact.voicemail; $("cvisit").textContent=S.contact.visits; }
   const hist=S.history.concat(P.items.filter(i=>i.place==="history"&&i.label!=="draft").map(i=>({src:i.url,alt:i.caption,cap:i.caption})));
-  $("hist").innerHTML=hist.map(g=>'<figure><img src="'+E(SAFE(g.src))+'" alt="'+E(g.alt||"")+'" loading="lazy"><figcaption>'+E(g.cap||"")+'</figcaption></figure>').join("");
+  $("hist").innerHTML=hist.map(g=>'<figure><img src="'+E(SAFE(g.src))+'" alt="'+E(g.alt||"")+'" loading="lazy"><figcaption><span class="lab inl history">Earlier work</span> '+E(g.cap||"")+'</figcaption></figure>').join("");
   if($("iphone")){ $("iphone").textContent=S.brand.phone; $("iphone").href="tel:+1"+S.brand.phone.replace(/\D/g,""); }
   const q=$("qcat"); if(q){ const cur=q.value; q.innerHTML=(S.inquiryTypes||S.collections.map(c=>[c.id,c.name])).map(([id,nm])=>'<option value="'+E(id)+'">'+E(nm)+'</option>').join("")+'<option value="other">Something else</option>'; if(cur) q.value=cur; }
   $("fphone").textContent=b.phone; $("fphone").href="tel:"+b.phone.replace(/\D/g,""); $("femail").textContent=b.email; $("femail").href="mailto:"+b.email;
@@ -115,7 +118,7 @@ function studio(){ const box=$("studio"); box.hidden=false; const pl=Object.from
     await persist(); render(); }; }
 
 /* ---------- boot ---------- */
-fetch("content/site.json?v=d9832ee03f",{cache:"no-store"}).then(r=>r.json()).then(d=>{ S=d; render(); window.timberReady=true; }).catch(()=>{ window.timberReady=true; });
+fetch("content/site.json?v=f063954a04",{cache:"no-store"}).then(r=>r.json()).then(d=>{ S=d; render(); window.timberReady=true; }).catch(()=>{ window.timberReady=true; });
 try{ if(window.claude&&window.claude.use){ const u=n=>window.claude.use(n).catch(()=>null);
   const dbP=u("db").then(async d=>{ if(!d) return; C.db=d; try{ const s=await d.doc("content/photos").get(); if(s.exists){ const v=s.data(); if(v&&Array.isArray(v.items)) P=v; render(); } }catch(e){} });
   u("mcp").then(m=>{ C.mcp=m; }); u("dictation").then(x=>{ C.dict=x; micWire(); });

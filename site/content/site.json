@@ -105,12 +105,12 @@
   {
    "src": "img/history/log-bed.jpg",
    "alt": "Log bed with matching nightstands",
-   "cap": "Log bed"
+   "cap": "Log bed – Montana Log Outfitters"
   },
   {
    "src": "img/history/log-dresser.jpg",
    "alt": "Six-drawer pine log dresser",
-   "cap": "Log dresser"
+   "cap": "Log dresser – Montana Log Outfitters"
   },
   {
    "src": "img/history/deck-railing.jpg",
@@ -335,5 +335,37 @@
   "public": false
  },
  "mission": "From the logs we mill in Florence to the table your family gathers around, we build pieces that bring people together and give the next generation something to keep.",
- "storyClose": "Good craftsmanship never goes out of style."
+ "storyClose": "Good craftsmanship never goes out of style.",
+ "historyNote": "Real work from my earlier years, including log furniture built during my twenty years at Montana Log Outfitters. Shown for history – not current products.",
+ "legacy": {
+  "title": "From Log to Legacy",
+  "lead": "Every piece starts as a standing tree and ends as something your family keeps.",
+  "steps": [
+   {
+    "h": "Select the log",
+    "p": "We choose each log for size, grain and character."
+   },
+   {
+    "h": "Mill it ourselves",
+    "p": "Logs are milled on our own sawmill in Florence, Montana, so we control every cut."
+   },
+   {
+    "h": "Design it with you",
+    "p": "Your space, your dimensions, your style – agreed in a written quote before we build."
+   },
+   {
+    "h": "Build it by hand",
+    "p": "Shaped, joined and finished by hand in our shop."
+   },
+   {
+    "h": "Made to be handed down",
+    "p": "Solid timber, built to last for the next generation."
+   }
+  ]
+ },
+ "contact": {
+  "text": "Texting is the best way to reach us",
+  "voicemail": "If you call and we're in the shop, leave a voicemail and we'll call you back.",
+  "visits": "Shop visits by appointment only – we share directions when we confirm your visit."
+ }
 }

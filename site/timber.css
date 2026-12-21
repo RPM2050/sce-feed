@@ -119,3 +119,18 @@ input[type=file]{padding:10px;background:#faf7f2}
 .story .smis b{display:block;font-size:.66em;letter-spacing:.16em;text-transform:uppercase;opacity:.75;margin-bottom:4px}
 .story .sclose{margin:26px 0 14px;font-family:var(--serif,Georgia,serif);font-style:italic;font-size:clamp(26px,3.4vw,36px);line-height:1.2;letter-spacing:-.005em;text-wrap:balance}
 .arch[hidden]{display:none!important}
+/* Rob Dec 20 07:53: real work higher on the page; From Log to Legacy; contact preferences */
+#craft .hgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+#craft .hgrid img{filter:none;border-radius:6px}
+#craft .hgrid figcaption{font-size:14px;color:var(--ink,#2a241e);margin-top:6px}
+.lab.inl.history{font-size:11px;padding:2px 6px;margin-right:4px;vertical-align:1px}
+.legacy{background:#f3ede3;padding:64px 0}
+.legacy h2{margin:0 0 6px}.llead{margin:0 0 26px;color:var(--muted);font-size:17px}
+.lsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.lsteps li{border-top:2px solid var(--gold);padding-top:14px}
+.lsteps .ln{display:block;font:400 28px/1 var(--disp);color:var(--gold);margin-bottom:8px}
+.lsteps h3{font:500 20px/1.2 var(--disp);margin:0 0 6px}.lsteps p{margin:0;font-size:15px;color:var(--muted)}
+.ictc{line-height:1.6}
+@media (max-width:860px){.lsteps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.lsteps{grid-template-columns:1fr}.legacy{padding:44px 0}#craft .hgrid{grid-template-columns:1fr 1fr;gap:10px}}
+#craft .hgrid figcaption .lab{display:block;width:max-content;margin:0 0 4px}
