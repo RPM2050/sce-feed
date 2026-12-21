@@ -251,7 +251,6 @@ footer .sce img{display:inline-block;height:80px;width:auto}
 /* Pickup, Delivery & Shipping (Rob Dec 20 08:19) */
 .ship .lead{max-width:780px}.shipg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0 8px}
 .shipc{background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:14px;padding:18px}.shipc h3{margin:0 0 6px;font-size:17px;text-transform:uppercase;letter-spacing:.03em}.shipc p{margin:0;color:#4a4640;font-size:15.5px}
-.shipph{aspect-ratio:4/3;border-radius:10px;background:#eee center/cover;margin:-4px -4px 14px}
 .shipbtn{margin:18px 0 0}.ship-more{margin-top:18px}.shipzip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:18px 0 0}.shipzip span{font-size:14.5px;color:#4a4640}
 @media(max-width:980px){.shipg{grid-template-columns:1fr 1fr}}@media(max-width:560px){.shipg{grid-template-columns:1fr}.shipbtn .cta,.shipzip .cta{width:100%;text-align:center}}
 </style>
@@ -757,16 +756,16 @@ html body #prod button.cta.req:hover,html body #prod-in button.cta.req:hover{bac
 <section class="v3s alt" aria-labelledby="ct-h"><div class="wrap"><div class="v3hd"><h2 id="ct-h">Shop by category</h2></div><div class="cats" id="cats"></div></div></section>
 <section class="v3s" id="order-blk" aria-labelledby="sr-h"><div class="wrap"><p class="kick">Equipment &amp; attachment sourcing</p><div class="v3hd"><h2 id="sr-h">More equipment. More options.</h2><a class="more" href="#find">Request one<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div><p class="lead">Looking for something specific? We can source equipment for you. We’ll confirm the exact model, condition, price and estimated availability before you commit.</p><div class="feat" id="ordg"></div><div id="ordx"></div>
 <div class="findbox" id="find"><div><p class="kick">Find a machine</p><h3>Can't find it here? Ask us.</h3><p>Tell us the machine, attachment or budget you're after. We'll look, give you a straight answer and a delivered price before anything is purchased.</p></div><div class="contact" id="find-contact"></div><button type="button" class="findreq" onclick="window.sceFind&amp;&amp;window.sceFind()">Send a request – what you need, when, budget</button></div></div></section>
-<!-- Rob Dec 20 08:19: Pickup, Delivery & Shipping (copy verbatim). Photo slots are empty until Rob supplies real photos – no stock photography. Nothing here commits to a delivery or a rate. -->
+<!-- Rob Dec 20 08:19: Pickup, Delivery & Shipping (copy verbatim). Rob 18:23: published without photo placeholders; real photos are added when Rob supplies them (no stock photography). Nothing here commits to a delivery or a rate. -->
 <section class="v3s ship" id="shipping" aria-labelledby="sh-h"><div class="wrap">
  <p class="kick">Pickup, Delivery &amp; Shipping</p><h2 id="sh-h">Getting your equipment home shouldn't be the hard part.</h2>
  <p class="lead">Whether you're just down the road or several states away, we'll help you explore the best way to get your purchase to you.</p>
  <p class="lead">We're equipped with trucks, tilt-deck trailers, forklifts and the ability to package, palletize and crate equipment for shipping.</p>
  <div class="shipg">
-  <article class="shipc"><div class="shipph" data-photo="pickup" hidden></div><h3>Free local pickup</h3><p>Pick up your purchase at our Florence, Montana location by appointment. We're happy to help you load and get you on your way.</p></article>
-  <article class="shipc"><div class="shipph" data-photo="delivery" hidden></div><h3>Equipment delivery</h3><p>We offer delivery on select equipment and golf carts throughout Montana and surrounding states. Delivery is quoted individually based on distance, equipment and scheduling.</p></article>
-  <article class="shipc"><div class="shipph" data-photo="freight" hidden></div><h3>Freight &amp; shipping</h3><p>From small replacement parts to larger attachments and equipment, we can arrange packaging, crating and freight shipping where practical.</p></article>
-  <article class="shipc"><div class="shipph" data-photo="coordinated" hidden></div><h3>Coordinated deliveries</h3><p>Flexible on timing? We may be able to combine your delivery with another trip and help reduce transportation costs.</p></article>
+  <article class="shipc"><h3>Free local pickup</h3><p>Pick up your purchase at our Florence, Montana location by appointment. We're happy to help you load and get you on your way.</p></article>
+  <article class="shipc"><h3>Equipment delivery</h3><p>We offer delivery on select equipment and golf carts throughout Montana and surrounding states. Delivery is quoted individually based on distance, equipment and scheduling.</p></article>
+  <article class="shipc"><h3>Freight &amp; shipping</h3><p>From small replacement parts to larger attachments and equipment, we can arrange packaging, crating and freight shipping where practical.</p></article>
+  <article class="shipc"><h3>Coordinated deliveries</h3><p>Flexible on timing? We may be able to combine your delivery with another trip and help reduce transportation costs.</p></article>
  </div>
  <p class="shipbtn"><button type="button" class="cta" id="ship-open" aria-expanded="false" aria-controls="ship-more">Explore Delivery &amp; Shipping Options</button></p>
  <div class="ship-more faq" id="ship-more" hidden>
@@ -790,6 +789,8 @@ html body #prod button.cta.req:hover,html body #prod-in button.cta.req:hover{bac
    <li><b>Personal service</b><span>Text or call and talk with us directly.</span></li>
    <li><b>Pickup &amp; demos</b><span>See it run in Florence, by appointment.</span></li>
   </ul></div></section>
+<!-- Rob Dec 20 18:23: equipment inquiry right after About -->
+<section class="v3s ainq" id="about-inquiry" aria-label="Equipment inquiry"><div class="wrap"><div class="cinq"><div><b>Looking for specific equipment?</b><span>Tell us the machine, attachment or job. We reply personally with a straight answer – no obligation.</span></div><button type="button" class="cact prim" onclick="window.sceFind&amp;&amp;window.sceFind()">Equipment inquiry</button></div></div></section>
 <section class="v3s alt" id="visit" aria-labelledby="vi-h"><div class="wrap two"><div><p class="kick">Visit Sweeney Creek</p><h2 id="vi-h">Highway 93 at Sweeney Creek Loop</h2><p class="lead">Florence, Montana.</p><p class="vtxt">Visits, demos and pickups are by appointment. Texting is preferred. If you call and we miss you, please leave a voicemail with your name, number and the equipment you’re interested in.</p></div><div class="box"><b>Contact</b><p class="vph"><a href="tel:+14066466225">406-646-6225</a> · text preferred</p><div class="contact vbtn" id="contact"></div><p class="note">Text buttons open your messages app with a note filled in – press Send there to reach us.</p></div></div></section>
 <section class="v3s faq" id="faq"><div class="wrap">
   <p class="kick">FAQ</p><h2>Good to know</h2>

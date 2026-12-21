@@ -15,7 +15,7 @@ BASE = {"format": "sce-feed/1", "test": True, "source": "catalog-workshop", "rev
    "tagline": "Template test tagline", "included": ["Standard bucket"], "uses": ["Template use line"], "upgrades": [{"name": "Template upgrade"}],
    "manuals": [{"title": "Operator manual (test)", "url": "https://example.com/m.pdf"}], "fulfillment": {"pickup": True, "readyToShip": True, "secret": 1},
    "promo": {"badge": "Template offer", "headline": "TEMPLATE OFFER", "text": "with purchase.", "internal": "x"}},
-  {"modelId": "sdlool-gc42s", "name": "SDLOOL GC42S", "status": "approved", "category": "skid", "availability": {"state": "available_to_order", "leadText": "4–6 weeks"}, "order": {"mode": "quote"}}]}
+  {"modelId": "sdlool-gc42s", "name": "SDLOOL GC42S", "status": "approved", "category": "cart", "availability": {"state": "available_to_order", "leadText": "4–6 weeks"}, "order": {"mode": "quote"}}]}
 
 def clean(d, only): return P.clean(d, 9, only=only)[0]["catalog"]
 c = clean(copy.deepcopy(BASE), ["sdlanch-ssl60", "sdlool-gc42s"]); s = {m["modelId"]: m for m in c}
@@ -68,6 +68,7 @@ with sync_playwright() as p:
         pg.goto(f"http://127.0.0.1:{port}/index.html#model/sdlool-gc42s"); pg.wait_for_timeout(1500); x = pg.inner_text("#cat-model")
         t(f"[{W}] available to order: label + owner estimate", "Available to order · estimated 4–6 weeks" in x and "Sold out in Florence right now" in x)
         t(f"[{W}] available to order: Request a quote", "Request a quote" in x)
+        t(f"[{W}] golf cart breadcrumb = Golf carts (not Mini skid steers)", "Mini skid" not in pg.inner_text("#cat-model .crumb") and pg.locator("#cat-model .crumb a[href='#cat/carts']").count() == 1)
         pg.goto(f"http://127.0.0.1:{port}/index.html#showroom"); pg.wait_for_timeout(1200)
         t(f"[{W}] card label Available to order", "Available to order" in pg.inner_text("body"))
         t(f"[{W}] showroom ends with Equipment inquiry", pg.locator("#cat-grid .cinq button[data-act=find]").count() == 1)
@@ -79,5 +80,24 @@ with sync_playwright() as p:
             pg.goto(f"http://127.0.0.1:{port}/index.html#model/sdlool-gc42s"); pg.wait_for_timeout(1200); pg.screenshot(path=os.path.join(OUT, "SSL60 template iphone available-to-order.png"))
         t(f"[{W}] no page errors", not errs); pg.close()
     b.close()
+# category navigation across every Workshop product (Rob 18:23): breadcrumb + category page follow the Workshop category
+REV = "/tmp/rev1.json"
+if os.path.exists(REV):
+    allc = [m for m in json.load(open(REV))["catalog"] if m.get("status") == "approved"]   # nav check only (test site); publishing still goes through promote_catalog
+    json.dump({**live, "catalog": allc}, open(lp, "w"))
+    subprocess.run(["node", os.path.join(ROOT, "tools/build_live_feed.mjs"), os.path.join(ROOT, "feed.json"), lp, os.path.join(site, "feed.json"), os.path.join(ROOT, "launch-hold.json")], check=True, capture_output=True)
+    WANT = {"skid": "mini-skid-steers", "excavator": "mini-excavators", "cart": "carts"}
+    with sync_playwright() as p:
+        b = p.chromium.launch(); pg = b.new_page(viewport={"width": 390, "height": 844}, is_mobile=True)
+        pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{port}") else r.abort())
+        bad = []
+        for m in allc:
+            pg.goto(f"http://127.0.0.1:{port}/index.html#model/{m['modelId']}"); pg.wait_for_timeout(700)
+            href = pg.locator("#cat-model .crumb a").nth(1).get_attribute("href")
+            if href != "#cat/" + WANT[m["category"]]: bad.append((m["modelId"], m["category"], href))
+            pg.goto(f"http://127.0.0.1:{port}/index.html#cat/{WANT[m['category']]}"); pg.wait_for_timeout(500)
+            if pg.locator(f"#cat-grid a[href='#model/{m['modelId']}']").count() == 0 and pg.locator(f"[data-m='{m['modelId']}']").count() == 0: bad.append((m["modelId"], "missing from its category page"))
+        b.close()
+    t(f"category navigation correct for all {len(allc)} Workshop products", not bad); print(bad[:5])
 shutil.rmtree(tmp)
 print(f"{sum(R)} / {len(R)}"); sys.exit(0 if all(R) else 1)
