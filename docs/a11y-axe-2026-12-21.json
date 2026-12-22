@@ -1,0 +1,166 @@
+{
+ "sce406 1440 index.html": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "n": 2,
+   "ex": [
+    ".abmis > b ::   Element has insufficient color contrast of 3.31 (foreground color: #e8660c, background color: #ffffff, font size: 9.4pt (12.544px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "#upd ::   Element has insufficient color contrast of 4.4 (foreground color: #8f8a80, background color: #0e2b22, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "sce406 1440 index.html#showroom": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "n": 2,
+   "ex": [
+    ".cpro ::   Element has insufficient color contrast of 3.31 (foreground color: #ffffff, background color: #e8660c, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "#upd ::   Element has insufficient color contrast of 4.4 (foreground color: #8f8a80, background color: #0e2b22, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "sce406 1440 index.html#model/sdlool-1050k-skid": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "n": 2,
+   "ex": [
+    ".mrib ::   Element has insufficient color contrast of 3.31 (foreground color: #ffffff, background color: #e8660c, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "#upd ::   Element has insufficient color contrast of 4.4 (foreground color: #8f8a80, background color: #0e2b22, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "sce406 1440 index.html#model/M-CART-GC22S": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "n": 1,
+   "ex": [
+    "#upd ::   Element has insufficient color contrast of 4.4 (foreground color: #8f8a80, background color: #0e2b22, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "sce406 1440 index.html#request": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "n": 1,
+   "ex": [
+    "#upd ::   Element has insufficient color contrast of 4.4 (foreground color: #8f8a80, background color: #0e2b22, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "sce406 1440 index.html#item/25-052": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "n": 1,
+   "ex": [
+    "#upd ::   Element has insufficient color contrast of 4.4 (foreground color: #8f8a80, background color: #0e2b22, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "sce406 390 index.html": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "n": 2,
+   "ex": [
+    ".abmis > b ::   Element has insufficient color contrast of 3.31 (foreground color: #e8660c, background color: #ffffff, font size: 9.4pt (12.544px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "#upd ::   Element has insufficient color contrast of 4.4 (foreground color: #8f8a80, background color: #0e2b22, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "sce406 390 index.html#showroom": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "n": 2,
+   "ex": [
+    ".cpro ::   Element has insufficient color contrast of 3.31 (foreground color: #ffffff, background color: #e8660c, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "#upd ::   Element has insufficient color contrast of 4.4 (foreground color: #8f8a80, background color: #0e2b22, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "sce406 390 index.html#model/sdlool-1050k-skid": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "n": 2,
+   "ex": [
+    ".mrib ::   Element has insufficient color contrast of 3.31 (foreground color: #ffffff, background color: #e8660c, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "#upd ::   Element has insufficient color contrast of 4.4 (foreground color: #8f8a80, background color: #0e2b22, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "sce406 390 index.html#model/M-CART-GC22S": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "n": 1,
+   "ex": [
+    "#upd ::   Element has insufficient color contrast of 4.4 (foreground color: #8f8a80, background color: #0e2b22, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "sce406 390 index.html#request": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "n": 1,
+   "ex": [
+    "#upd ::   Element has insufficient color contrast of 4.4 (foreground color: #8f8a80, background color: #0e2b22, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "sce406 390 index.html#item/25-052": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "n": 1,
+   "ex": [
+    "#upd ::   Element has insufficient color contrast of 4.4 (foreground color: #8f8a80, background color: #0e2b22, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "timber406 1440 index.html": [],
+ "timber406 390 index.html": [],
+ "rpm2050 1440 index.html": [
+  {
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "n": 2,
+   "ex": [
+    "#hd > .wrap > div > .brand[aria-label=\"RPM 2050 \u2013 home\"][href$=\"#top\"] ::   Text inside the element is not included in the accessible name",
+    "footer > .wrap > div:nth-child(1) > .brand[aria-label=\"RPM 2050 \u2013 home\"][href$=\"#top\"] ::   Text inside the element is not included in the accessible name"
+   ]
+  }
+ ],
+ "rpm2050 390 index.html": [
+  {
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "n": 2,
+   "ex": [
+    "#hd > .wrap > div > .brand[aria-label=\"RPM 2050 \u2013 home\"][href$=\"#top\"] ::   Text inside the element is not included in the accessible name",
+    "footer > .wrap > div:nth-child(1) > .brand[aria-label=\"RPM 2050 \u2013 home\"][href$=\"#top\"] ::   Text inside the element is not included in the accessible name"
+   ]
+  }
+ ]
+}
