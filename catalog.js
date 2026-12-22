@@ -564,11 +564,26 @@ document.addEventListener("click",ev=>{ const t=ev.target.closest("#cat-fbtn,[da
 document.addEventListener("change",ev=>{ const c=ev.target.closest("[data-f]"); if(!c||!$("catv")||$("catv").hidden) return; f[c.dataset.f]=c.value;
   if(c.dataset.f==="cat"){ history.replaceState(null,"",c.value==="all"?"#showroom":"#cat/"+c.value); const hh=document.querySelector("#cat-show h1"); if(hh) hh.textContent=c.value!=="all"?CATNAME[c.value]:"Find the right machine"; } drawShow(); });
 
+/* ---------- Coming soon (C-0405-E02, design preview) ----------
+   Shows RPM inbound units only when RPM sends the master switch comingSoonOn===true AND Rob opted each unit in (webComingSoon).
+   Public fields only (whitelisted again in tools/build_live_feed.mjs); controlled availability wording; no price promise, no buy. */
+const CS_TEXT={"arriving_soon":"Arriving soon","arriving_january":"Arriving in January","arriving_february":"Arriving in February","arriving_spring":"Arriving this spring"};
+function renderComingSoon(d){ const sec=document.getElementById("coming"), g=document.getElementById("csg"); if(!sec||!g) return;
+  const L=(d.comingSoonOn===true&&Array.isArray(d.comingSoon))?d.comingSoon.filter(u=>u&&u.itemNo&&u.title&&CS_TEXT[u.availability]):[];
+  if(!L.length){ sec.hidden=true; g.innerHTML=""; return; }
+  g.innerHTML=L.slice(0,12).map(u=>'<article class="csc">'+(u.photos&&u.photos[0]?'<img src="'+E(u.photos[0])+'" alt="'+E(u.title)+'" loading="lazy" onerror="this.remove()">':'')+
+    '<div class="csb"><span class="cst">'+E(CS_TEXT[u.availability])+'</span><h3>'+E(u.title)+'</h3>'+(u.description?'<p>'+E(u.description)+'</p>':'')+
+    '<p class="csp">'+(typeof u.price==="number"&&u.price>0?"$"+u.price.toLocaleString("en-US"):"Price coming soon")+'</p>'+
+    '<button type="button" class="cact" data-cs="'+E(u.itemNo)+'">Tell me when it arrives</button></div></article>').join("");
+  sec.hidden=false; }
+document.addEventListener("click",ev=>{ const t=ev.target.closest&&ev.target.closest("#coming [data-cs]"); if(!t) return; const c=t.closest(".csc");
+  openForm("notify","",(c&&c.querySelector("h3")?c.querySelector("h3").textContent:"")+" (coming soon, RPM "+t.dataset.cs+")"); });
 /* ---------- data ---------- */
 const q=new URLSearchParams(location.search), src=q.get("catalog")==="mock"?"tests/catalog-mock.json":"feed.json";
 // Units the checkout service has sold, or is holding for a buyer, disappear from stock straight away (no waiting for the RPM feed refresh).
 const liveSold=CHECKOUT_URL?fetch(CHECKOUT_URL+"/status",{cache:"no-store"}).then(r=>r.json()).catch(()=>null):Promise.resolve(null);
 Promise.all([fetch(src,{cache:"no-store"}).then(r=>r.json()),liveSold]).then(([d,st])=>{
+  try{ renderComingSoon(d); }catch(e){}
   if(st&&(st.sold||st.holds)){ const gone=new Set(Object.keys(st.sold||{}).concat(Object.keys(st.holds||{})));
     (d.inventory||[]).forEach(i=>{ if(gone.has(i.item)) i.availability="sold"; });
     (d.catalog||[]).forEach(m=>{ if(!m.inStock) return; m.inStock=m.inStock.filter(x=>!gone.has(x)); if(m.availability&&m.availability.state==="available_now"&&!m.inStock.length) m.availability={state:"sold_out"}; }); }

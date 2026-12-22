@@ -319,3 +319,8 @@
 .msec a,.msec .lnk,.mship .lnk,.mship a,.cfine .lnk,#cat-model .clinks .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;vertical-align:middle}
 .ccmpbar .cact,.ccmpbar a{min-height:44px}
 @media (max-width:600px){.ccmpbar .cact{min-height:44px}}
+/* Coming soon (C-0405-E02 preview) */
+#coming .cslead{margin:-6px 0 16px;color:#4a4640}.csg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.csc{background:#fff;border:1px dashed #b9c4bf;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.csc img{width:100%;aspect-ratio:4/3;object-fit:cover;filter:saturate(.9)}
+.csb{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}.cst{align-self:flex-start;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:#0b5394;border:1.5px solid currentColor;border-radius:999px;padding:4px 9px}
+.csb h3{margin:2px 0 0;font-size:17px}.csb p{margin:0;font-size:14.5px;color:#3a4741}.csb .csp{font-weight:700;color:#1d2a33}.csb .cact{margin-top:auto}

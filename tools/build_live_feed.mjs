@@ -49,6 +49,11 @@ export function mergeWebsite(live, web, feed) {
 }
 export function build(feed, live, hold, content, web) {
   { const w = mergeWebsite(live, web, feed); live = w.live; content = { ...(content || {}), content: { ...((content && content.content) || {}), ...w.content } }; }
+  // C-0405-E02: public Coming soon list – whitelisted fields only, controlled wording, master switch passes through only when RPM sends true.
+  { const CS_KEYS = ["itemNo", "title", "category", "price", "photos", "description", "availability"], CS_TEXT = ["arriving_soon", "arriving_january", "arriving_february", "arriving_spring"];
+    const cs = Array.isArray(feed.comingSoon) ? feed.comingSoon.filter(u => u && u.itemNo && u.title && CS_TEXT.includes(u.availability))
+      .map(u => Object.fromEntries(CS_KEYS.filter(k => k in u).map(k => [k, k === "photos" ? (u.photos || []).filter(p => /^https:\/\/sce406\.com\/photos\//.test(String(p))).slice(0, 3) : k === "price" ? (Number(u.price) > 0 ? Number(u.price) : null) : String(u[k]).slice(0, 400)]))) : [];
+    feed = { ...feed, comingSoon: cs, comingSoonOn: feed.comingSoonOn === true && cs.length > 0 }; }
   const H = new Set(Object.keys((hold && hold.hold) || {}));
   for (const [it, pr] of Object.entries((hold && hold.price) || {})) {   // Rob-approved price must match RPM, else fail closed
     const row = (feed.inventory || []).find(i => String(i.item) === it);
