@@ -32,6 +32,7 @@ python3 - "$OUT/index.html" <<'PY'
 import sys, re
 p = sys.argv[1]; s = open(p, encoding="utf-8").read()
 s = s.replace("<head>", '<head><meta name="robots" content="noindex,nofollow">', 1)
+s = re.sub(r"(</title>)", r'\1<meta name="claude:search" content="Owner-review preview of the Sweeney Creek Equipment showroom. Browse and search mini skid steers, attachments and carts, compare models and open product pages with sourced specifications. Request forms send nothing in this preview.">', s, count=1)
 s = re.sub(r"(<body[^>]*>)", r'\1<div class="prevbar" role="note">PREVIEW for owner review – not the live site. Forms send nothing.</div>', s, count=1)
 open(p, "w", encoding="utf-8").write(s)
 PY
