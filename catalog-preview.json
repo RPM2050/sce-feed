@@ -1,0 +1,411 @@
+{
+ "format": "sce-feed/1",
+ "test": false,
+ "source": "eng02-showroom-preview",
+ "rev": 1,
+ "at": "2026-12-24T19:40:00-07:00",
+ "published": "PREVIEW ONLY – not published",
+ "_note": "Eng 02 preview data (rows 1381/1382). Facts come only from RPM Model Catalog EQ-001 / EQ-002 / EQ-133 fields marked plate (phys) or Rob (owner), plus Rob-approved offer terms (C-0369, C-0394). Unverified fields are left out, not guessed. Eng 01 owns the real product data source; this file only shows the shape.",
+ "catalog": [
+  {
+   "modelId": "sdlool-1050k-skid",
+   "name": "SDLOOL 1050K mini skid steer",
+   "status": "approved",
+   "category": "skid",
+   "series": "Professional",
+   "subtitle": "Kubota D1105 diesel · 24.4 HP",
+   "description": "A professional-series mini track loader for property maintenance, landscaping and material handling, powered by a Kubota D1105 3-cylinder diesel rated 24.4 HP (18.2 kW).\n\nOur demonstration machine is in Florence, Montana. Come and run it before you order – by appointment. We confirm each unit's engine and configuration with you before anything is ordered.",
+   "availability": {
+    "state": "special_order",
+    "priceApproved": true
+   },
+   "price": 15000,
+   "specs": [
+    {
+     "name": "Engine",
+     "value": "Kubota D1105 diesel"
+    },
+    {
+     "name": "Engine power",
+     "value": "24.4 HP (18.2 kW)"
+    },
+    {
+     "name": "Max lift height",
+     "value": "112",
+     "unit": "in"
+    },
+    {
+     "name": "Bucket width",
+     "value": "39",
+     "unit": "in"
+    },
+    {
+     "name": "Bucket capacity",
+     "value": "0.26 yd³ (0.2 m³)"
+    },
+    {
+     "name": "Hydraulic working pressure",
+     "value": "2,611 psi (18 MPa)"
+    }
+   ],
+   "specsVerified": true,
+   "photos": [],
+   "order": {
+    "mode": "quote",
+    "deposit": null
+   },
+   "content": {
+    "searchTerms": [
+     "track loader",
+     "diesel",
+     "kubota",
+     "pallet forks",
+     "landscaping",
+     "professional"
+    ],
+    "benefits": [
+     {
+      "t": "Kubota diesel power",
+      "d": "Kubota D1105 3-cylinder diesel, 24.4 HP (18.2 kW), made in Japan.",
+      "src": "plate"
+     },
+     {
+      "t": "Lifts high",
+      "d": "112 in maximum lift height.",
+      "src": "plate"
+     },
+     {
+      "t": "Bucket and forks included",
+      "d": "Standard 39 in bucket, plus pallet forks free with purchase.",
+      "src": "offer"
+     },
+     {
+      "t": "Try it before you order",
+      "d": "Our demonstration machine is in Florence, Montana, by appointment.",
+      "src": "offer"
+     }
+    ],
+    "specGroups": [
+     {
+      "t": "Engine & power",
+      "rows": [
+       {
+        "n": "Engine",
+        "v": "Kubota D1105 3-cylinder diesel, made in Japan",
+        "src": "plate"
+       },
+       {
+        "n": "Rated power",
+        "v": "24.4 HP (18.2 kW)",
+        "src": "plate"
+       },
+       {
+        "n": "Fuel",
+        "v": "Diesel",
+        "src": "plate"
+       }
+      ]
+     },
+     {
+      "t": "Loader & bucket",
+      "rows": [
+       {
+        "n": "Max lift height",
+        "v": "112 in",
+        "src": "plate"
+       },
+       {
+        "n": "Bucket width",
+        "v": "39 in",
+        "src": "plate"
+       },
+       {
+        "n": "Bucket capacity",
+        "v": "0.26 yd³ (0.2 m³)",
+        "src": "plate"
+       }
+      ]
+     },
+     {
+      "t": "Hydraulics",
+      "rows": [
+       {
+        "n": "Working pressure",
+        "v": "2,611 psi (18 MPa)",
+        "src": "plate"
+       }
+      ]
+     },
+     {
+      "t": "Machine",
+      "rows": [
+       {
+        "n": "Model on plate",
+        "v": "SL-1050K",
+        "src": "plate"
+       },
+       {
+        "n": "Our demonstration unit built",
+        "v": "July 2026",
+        "src": "plate"
+       }
+      ]
+     }
+    ],
+    "notShown": "operating weight, rated operating capacity, hydraulic flow, travel speed, track size and overall dimensions.",
+    "fit": [
+     {
+      "name": "LandHonor 38 in pallet forks",
+      "src": "owner",
+      "note": "Mounted and used on our SL-1050K. The same forks come free with this machine."
+     },
+     {
+      "name": "Wolverine mini buckets",
+      "src": "owner",
+      "note": "Mounted and used on our SL-1050K."
+     }
+    ],
+    "related": [
+     {
+      "id": "arteer-qb480-skid",
+      "why": "Gas V-twin track loader – ask about availability."
+     },
+     {
+      "id": "future-ft323tz-skid",
+      "why": "Wheeled gas stand-on loader – sold; ask for a similar one."
+     }
+    ],
+    "resources": [
+     {
+      "t": "Try it first",
+      "d": "Run our demonstration machine in Florence, Montana, before you decide – by appointment."
+     },
+     {
+      "t": "Engine parts and service",
+      "d": "Kubota D1105 3-cylinder diesel. Ask us for filter and part numbers – we read them from your machine before quoting parts."
+     },
+     {
+      "t": "Questions after you buy",
+      "d": "Call or text 406-646-6225, or email sales@sce406.com."
+     }
+    ],
+    "terms": [
+     "Nothing is charged online. You pay only after we confirm the exact machine, price and timing with you.",
+     "Your written quote lists everything included – for the SL-1050K, the standard bucket and the free pallet forks.",
+     "Special order: before anything is ordered we confirm the model, engine, options, delivered price and timing with you.",
+     "Free local pickup in Florence, Montana, by appointment. Delivery and freight by individual quote.",
+     "Return, cancellation and support terms are written into your quote."
+    ]
+   }
+  },
+  {
+   "modelId": "arteer-qb480-skid",
+   "name": "Arteer QB-480 mini track loader",
+   "status": "approved",
+   "category": "skid",
+   "subtitle": "Gas V-twin · 24 hp",
+   "description": "A compact, gas-powered mini track loader. We own and use QB-480s ourselves, so the details below come from the plates on our own machines.\n\nNone is listed for sale right now and we have no confirmed source. Ask, and we'll tell you honestly whether we can find one – no price or date is promised.",
+   "availability": {
+    "state": "notify"
+   },
+   "specsVerified": true,
+   "photos": [],
+   "content": {
+    "searchTerms": [
+     "track loader",
+     "gas",
+     "rato",
+     "loncin",
+     "v-twin",
+     "pallet forks"
+    ],
+    "benefits": [
+     {
+      "t": "Two engine builds, both checked",
+      "d": "Rato R740 739 cc or Loncin 764 cc gas V-twin – 24 hp on both plates. We tell you which build a machine has.",
+      "src": "plate"
+     },
+     {
+      "t": "An honest lift figure",
+      "d": "The plate states 826 lb maximum lift force. That is not a rated operating capacity, and we never present it as one.",
+      "src": "plate"
+     },
+     {
+      "t": "Same forks and buckets",
+      "d": "LandHonor pallet forks and Wolverine mini buckets mounted and worked on our QB-480s.",
+      "src": "owner"
+     }
+    ],
+    "specGroups": [
+     {
+      "t": "Engine & power",
+      "rows": [
+       {
+        "n": "Engine",
+        "v": "Gas V-twin: Rato R740 739 cc or Loncin 764 cc, depending on build",
+        "src": "plate"
+       },
+       {
+        "n": "Rated power",
+        "v": "24 hp",
+        "src": "plate"
+       }
+      ]
+     },
+     {
+      "t": "Loader",
+      "rows": [
+       {
+        "n": "Maximum lift force",
+        "v": "826 lb",
+        "note": "Plate figure. Not a rated operating capacity.",
+        "src": "plate"
+       }
+      ]
+     }
+    ],
+    "notShown": "operating weight, rated operating capacity, hydraulic flow, width, track size and dimensions.",
+    "fit": [
+     {
+      "name": "LandHonor 38 in pallet forks",
+      "src": "owner",
+      "note": "Mounted and used on our QB-480s."
+     },
+     {
+      "name": "Wolverine mini buckets",
+      "src": "owner",
+      "note": "Mounted and used on our QB-480s."
+     }
+    ],
+    "related": [
+     {
+      "id": "sdlool-1050k-skid",
+      "why": "Kubota diesel, Professional series – special order, demo machine in Florence."
+     },
+     {
+      "id": "future-ft323tz-skid",
+      "why": "Wheeled instead of tracked – sold; ask for a similar one."
+     }
+    ],
+    "terms": [
+     "Request availability is a free, nonbinding question – no price, date or availability is promised.",
+     "If we find one, we confirm the exact machine, engine build, price and timing with you before anything is bought."
+    ]
+   },
+   "keySpec": "Gas V-twin · 24 hp · tracked"
+  },
+  {
+   "modelId": "future-ft323tz-skid",
+   "name": "Future FT-323TZ 4WD wheeled stand-on mini skid steer",
+   "status": "approved",
+   "category": "skid",
+   "subtitle": "Rato 420 cc gas · 13.5 HP · wheeled",
+   "description": "Wheeled, not tracked: a four-wheel-drive stand-on mini skid steer with a 420 cc Rato gas engine. We sold our unit in December 2026; its plate details stay here for reference.\n\nLooking for one like it? Tell us the job and we'll look for a similar machine.",
+   "availability": {
+    "state": "sold"
+   },
+   "specsVerified": true,
+   "photos": [
+    {
+     "url": "https://sce406.com/photos/26-042-11-3b5bafe9.jpg",
+     "kind": "actual",
+     "caption": "The FT-323TZ we sold, photographed in Florence, Montana."
+    },
+    {
+     "url": "https://sce406.com/photos/26-042-01-b35d28fc.jpg",
+     "kind": "actual"
+    },
+    {
+     "url": "https://sce406.com/photos/26-042-03-ec8b3d28.jpg",
+     "kind": "actual"
+    }
+   ],
+   "content": {
+    "searchTerms": [
+     "wheeled",
+     "stand-on",
+     "gas",
+     "rato",
+     "4wd",
+     "skid steer"
+    ],
+    "benefits": [
+     {
+      "t": "Four-wheel drive, on tires",
+      "d": "Wheeled and 4WD, operated standing on the rear platform.",
+      "src": "owner"
+     },
+     {
+      "t": "Simple gas power",
+      "d": "Rato R420 420 cc single-cylinder gas engine, 13.5 HP.",
+      "src": "plate"
+     }
+    ],
+    "specGroups": [
+     {
+      "t": "Engine & drive",
+      "rows": [
+       {
+        "n": "Engine",
+        "v": "Rato R420, 420 cc single-cylinder gas",
+        "src": "plate"
+       },
+       {
+        "n": "Rated power",
+        "v": "13.5 HP",
+        "src": "plate"
+       },
+       {
+        "n": "Drive",
+        "v": "4WD wheeled, stand-on",
+        "src": "owner"
+       }
+      ]
+     },
+     {
+      "t": "Loader",
+      "rows": [
+       {
+        "n": "Operating load",
+        "v": "573 lb (260 kg)",
+        "note": "Plate figure.",
+        "src": "plate"
+       },
+       {
+        "n": "Bucket capacity",
+        "v": "0.10 yd³ (0.08 m³)",
+        "src": "plate"
+       }
+      ]
+     },
+     {
+      "t": "Hydraulics & travel",
+      "rows": [
+       {
+        "n": "Working pressure",
+        "v": "2,466 psi (17 MPa)",
+        "src": "plate"
+       },
+       {
+        "n": "Travel speed",
+        "v": "0–3.7 mph (0–6 km/h)",
+        "src": "plate"
+       }
+      ]
+     }
+    ],
+    "related": [
+     {
+      "id": "sdlool-1050k-skid",
+      "why": "Tracked Kubota diesel – special order, demo machine in Florence."
+     },
+     {
+      "id": "arteer-qb480-skid",
+      "why": "Tracked gas V-twin – ask about availability."
+     }
+    ]
+   },
+   "keySpec": "Rato 420 cc gas · 13.5 HP · 4WD wheeled"
+  }
+ ]
+}
