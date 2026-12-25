@@ -34,7 +34,7 @@ srv = ThreadingHTTPServer(("127.0.0.1", 8799), H); threading.Thread(target=srv.s
 B = "http://127.0.0.1:8799/"
 with sync_playwright() as pw:
     br = pw.chromium.launch()
-    for W in (390, 1440):
+    for W in (320, 390, 1440):
         ctx = br.new_context(viewport={"width": W, "height": 900}, is_mobile=W < 500, has_touch=W < 500)
         pg = ctx.new_page(); errs = []; reqs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -54,6 +54,19 @@ with sync_playwright() as pw:
         t(f"[{W}] 1050K: no video section, no warranty wording", "Videos" not in mp and "warrant" not in mp.lower())
         t(f"[{W}] 1050K: no sideways scroll", wide())
         pg.screenshot(path=f"{SHOTS}/1050k-{W}.png", full_page=True)
+        small = pg.evaluate("""()=>[...document.querySelectorAll('#cat-model .msec a,#cat-model .msec .lnk,#cat-model .mship .lnk,#cat-model .cfine .lnk')].filter(e=>e.offsetParent).map(e=>[e.textContent.trim(),Math.round(e.getBoundingClientRect().height)]).filter(x=>x[1]<44)""")
+        t(f"[{W}] E05 (3): Ask a question / Freight quote / Ask what we know / delivery-to-ZIP links are 44 px", not small); print("   small:", small)
+        # E05 (1)(2): the quote/order-request path in preview says nothing was sent and asks about use
+        pg.click('#cat-model .macts [data-act="rqadd"] >> nth=0'); pg.wait_for_timeout(600)
+        if pg.locator('.rqform').count() == 0: pg.goto(B + "#request"); pg.wait_for_timeout(600)
+        t(f"[{W}] quote opens the order request with 'What will you use it for?'", pg.locator('.rqform input[name="u"]').count() == 1)
+        pg.fill('.rqform input[name="n"]', "Preview Tester"); pg.fill('.rqform input[name="c"]', "preview@example.com"); pg.fill('.rqform input[name="u"]', "clearing brush")
+        pg.check('.rqform input[name="ok"]'); pg.click('.rqform button[type="submit"]'); pg.wait_for_timeout(500)
+        body = pg.inner_text("body"); lr = pg.evaluate("window.sceLastRequest")
+        t(f"[{W}] E05 (1): order request in preview says 'nothing was sent', never 'Order request sent'", "Preview – nothing was sent" in body and "Order request sent" not in body and lr and lr.get("saved") is False and lr.get("preview") is True)
+        t(f"[{W}] order-request summary carries the use", "Use: clearing brush" in body)
+        pg.goto(B + "#model/sdlool-1050k-skid"); pg.wait_for_timeout(900)
+
         pg.click('.mrel a[href="#model/arteer-qb480-skid"] >> nth=0'); pg.wait_for_timeout(700); qp = pg.inner_text("#cat-model")
         t(f"[{W}] QB-480: Request availability, no price, no buy/deposit", "Request availability" in qp and "$" not in qp.split("Key specifications")[0] and "Buy" not in qp and "deposit" not in qp.lower().replace("no deposit", ""))
         t(f"[{W}] QB-480: lift force labelled 'not a rated operating capacity'", "826 lb" in qp and qp.lower().count("not a rated operating capacity") >= 2)
@@ -84,6 +97,12 @@ with sync_playwright() as pw:
         listed = {i["item"] for i in feed["inventory"] if i.get("availability") == "in_stock"} - {"25-034", "25-052"}   # trucks list on the home page, not as showroom models (same as live)
         t(f"[{W}] every Listed non-truck unit still reachable from the showroom ({len(listed)})", units == listed)
         pg.screenshot(path=f"{SHOTS}/showroom-{W}.png", full_page=False)
+        for mid in ("sdlool-1050k-skid", "arteer-qb480-skid"):
+            pg.goto(B + "#model/" + mid); pg.wait_for_timeout(500)
+            if pg.locator('#cat-model [data-tcmp]').count(): pg.click('#cat-model [data-tcmp] >> nth=0'); pg.wait_for_timeout(200)
+        pg.goto(B + "#showroom"); pg.wait_for_timeout(600)
+        bar = pg.evaluate("(()=>{const a=document.querySelector('#cat-cmpbar a.cact'); return a&&a.offsetParent?Math.round(a.getBoundingClientRect().height):null})()")
+        t(f"[{W}] E05 (4): compare bar 'Compare 2' is at least 44 px", bar is not None and bar >= 44); print("   bar:", bar)
         pg.goto(B + "#compare/sdlool-1050k-skid,arteer-qb480-skid,future-ft323tz-skid"); pg.wait_for_timeout(700); cp = pg.inner_text("#cat-model")
         t(f"[{W}] compare page: 3 models, verified specs, Sold shown", "Compare" in cp and "Rated power" in cp and "Sold" in cp)
         t(f"[{W}] compare: no sideways page scroll", wide())

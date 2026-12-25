@@ -315,3 +315,7 @@
 .msph{font-size:1rem;margin:12px 0 2px}
 .mown-l .vsrc{flex:0 0 auto}.msph .vsrc{margin-left:6px;vertical-align:middle}
 .mside .mres,.mside .mterms{margin-top:14px}
+/* E05 C-E05-0026 (3)(4): 44 px touch targets for in-page text links and the compare bar */
+.msec a,.msec .lnk,.mship .lnk,.mship a,.cfine .lnk,#cat-model .clinks .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;vertical-align:middle}
+.ccmpbar .cact,.ccmpbar a{min-height:44px}
+@media (max-width:600px){.ccmpbar .cact{min-height:44px}}
