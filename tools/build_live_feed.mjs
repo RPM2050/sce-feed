@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 const { normCatalog } = createRequire(import.meta.url)("../catalog-norm.js");
 // Content-first page sections (catalog-content.json, Eng 02 Dec 25): attached only to models in the published catalog (others ignored); malformed entries fail closed.
-const C_KEYS = new Set(["benefits", "specGroups", "notShown", "fit", "related", "resources", "terms", "searchTerms"]), C_SRC = new Set(["plate", "owner", "offer", "rpm"]);
+const C_KEYS = new Set(["benefits", "specGroups", "notShown", "fit", "related", "resources", "terms", "searchTerms", "applications", "fitLimits", "notFor"]), C_SRC = new Set(["plate", "owner", "offer", "rpm", "listing"]);
 export function applyContent(cat, content) {
   const ids = new Set(cat.map(m => m.modelId)), C = (content && content.content) || {};
   const bad = (why) => { throw new Error("REFUSED: catalog-content " + why); };
@@ -21,11 +21,34 @@ export function applyContent(cat, content) {
     for (const f of c.fit || []) { txt(f.name, id + " fit"); if (f.note) txt(f.note, id + " fit"); if (!C_SRC.has(f.src)) bad(id + " fit without source"); }
     for (const r of c.resources || []) { txt(r.t, id + " resource"); txt(r.d, id + " resource"); }
     for (const t of c.terms || []) txt(t, id + " term");
+    for (const a of c.applications || []) { txt(a.t, id + " application"); if (a.note) txt(a.note, id + " application"); if (!C_SRC.has(a.src)) bad(id + " application without source"); }
+    for (const f of (c.fitLimits || []).concat(c.notFor || [])) { txt(f.t || f.name, id + " limit"); if (f.d || f.note) txt(f.d || f.note, id + " limit"); if (!C_SRC.has(f.src)) bad(id + " limit without source"); }
     if (c.notShown) txt(c.notShown, id + " notShown");
   }
   return cat.map(m => C[m.modelId] ? { ...m, content: { ...C[m.modelId], related: (C[m.modelId].related || []).filter(r => ids.has(r.id)) } } : m);
 }
-export function build(feed, live, hold, content) {
+// Website-owned products (catalog-website.json, Eng 02 Dec 26 – Rob approved the product pages; released only on Rob's go).
+// Workshop products win on the same modelId; prices are never taken from this file – in-stock prices come from RPM's listing.
+export function mergeWebsite(live, web, feed) {
+  if (!web || !Array.isArray(web.catalog) || !web.catalog.length || web.test !== false) return { live, content: {} };
+  const have = new Set(((live && live.catalog) || []).map(m => m.modelId)), inv = new Map((feed.inventory || []).map(i => [String(i.item), i]));
+  const content = {}, add = [];
+  for (const m0 of web.catalog) {
+    if (have.has(m0.modelId)) continue;
+    if ("price" in m0) throw new Error("REFUSED: catalog-website " + m0.modelId + " carries a price – prices come from RPM");
+    const st = m0.availability && m0.availability.state;
+    if (!["available_now", "notify"].includes(st)) throw new Error("REFUSED: catalog-website " + m0.modelId + " state " + st + " is not released in this group");
+    const m = JSON.parse(JSON.stringify(m0)); if (m.content) { content[m.modelId] = m.content; delete m.content; }
+    if (st === "available_now") {
+      const ps = [...new Set((m.units || []).map(u => inv.get(String(u.unit || u))).filter(i => i && i.availability === "in_stock").map(i => Number(i.price)))];
+      if (ps.length === 1 && ps[0] > 0) { m.price = ps[0]; m.availability.priceApproved = true; }
+    }
+    add.push(m);
+  }
+  return { live: { ...(live || { test: false, rev: 0 }), test: false, catalog: [...((live && live.catalog) || []), ...add] }, content };
+}
+export function build(feed, live, hold, content, web) {
+  { const w = mergeWebsite(live, web, feed); live = w.live; content = { ...(content || {}), content: { ...((content && content.content) || {}), ...w.content } }; }
   const H = new Set(Object.keys((hold && hold.hold) || {}));
   for (const [it, pr] of Object.entries((hold && hold.price) || {})) {   // Rob-approved price must match RPM, else fail closed
     const row = (feed.inventory || []).find(i => String(i.item) === it);
@@ -50,13 +73,14 @@ export function build(feed, live, hold, content) {
   return { out, note: `catalog rev ${live.rev}: ${cat.length} products` + (lost.length ? `; no Listed unit in RPM feed now: ${lost.join(", ")}` : "") };
 }
 if (process.argv[1] && process.argv[1].endsWith("build_live_feed.mjs")) {
-  const [, , fp, cp, op, hp, ccp] = process.argv;
+  const [, , fp, cp, op, hp, ccp, wcp] = process.argv;
   const feed = JSON.parse(readFileSync(fp, "utf8")), live = existsSync(cp) ? JSON.parse(readFileSync(cp, "utf8")) : null;
   if (!hp || !existsSync(hp)) { console.error("REFUSED: launch hold file missing"); process.exit(1); }
   const hold = JSON.parse(readFileSync(hp, "utf8"));
   if (!hold || typeof hold.hold !== "object") { console.error("REFUSED: launch hold file invalid"); process.exit(1); }
   const content = ccp && existsSync(ccp) ? JSON.parse(readFileSync(ccp, "utf8")) : null;
-  let r; try { r = build(feed, live, hold, content); } catch (e) { console.error(String(e.message || e)); process.exit(1); }
+  const web = wcp && existsSync(wcp) ? JSON.parse(readFileSync(wcp, "utf8")) : null;
+  let r; try { r = build(feed, live, hold, content, web); } catch (e) { console.error(String(e.message || e)); process.exit(1); }
   const { out, note } = r;
   writeFileSync(op, JSON.stringify(out)); console.log(note);
 }

@@ -127,7 +127,9 @@ with sync_playwright() as pw:
 rc, out = promote("--from-history", "4"); t("undo restores a published revision", rc == 0 and "restored rev 4" in out)
 rc, out = promote("--from-history", "2"); t("undo refuses a revision never published", rc == 2)
 # ---- no catalog published: site works as today ----
-os.remove(os.path.join(WORK, "catalog-live.json")); b = subprocess.run(["bash", "tools/build_live_site.sh", SITE + "0"], cwd=WORK, capture_output=True, text=True)
+os.remove(os.path.join(WORK, "catalog-live.json"))
+if os.path.exists(os.path.join(WORK, "catalog-website.json")): os.remove(os.path.join(WORK, "catalog-website.json"))   # Dec 26: website-owned products are their own file
+b = subprocess.run(["bash", "tools/build_live_site.sh", SITE + "0"], cwd=WORK, capture_output=True, text=True)
 t("no published catalog -> build OK, held items reported", b.returncode == 0 and "no published catalog" in b.stdout and "held off: 21-003" in b.stdout)
 hp = os.path.join(WORK, "launch-hold.json"); keep = open(hp).read()
 os.remove(hp); b = subprocess.run(["bash", "tools/build_live_site.sh", SITE + "1"], cwd=WORK, capture_output=True, text=True)

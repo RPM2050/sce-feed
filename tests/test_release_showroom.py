@@ -15,7 +15,8 @@ js = open(os.path.join(OUT, "catalog.js")).read()
 t("production: PREVIEW_ONLY=false, live inbox, payments off", "const PREVIEW_ONLY=false;" in js and 'const INTAKE_URL="https://rpm-intake.rob-e21.workers.dev";' in js and "const PAY_ON=false;" in js)
 t("no preview bar / noindex in production", "prevbar" not in open(os.path.join(OUT, "index.html")).read() and 'content="noindex' not in open(os.path.join(OUT, "index.html")).read())
 feed = json.load(open(os.path.join(OUT, "feed.json"))); ids = [m["modelId"] for m in feed["catalog"]]
-t("only the published product carries content; QB-480 / FT-323TZ / SSL drafts not shipped", ids == ["sdlool-1050k-skid"] and feed["catalog"][0].get("content"))
+web = [m["modelId"] for m in json.load(open(os.path.join(ROOT, "catalog-website.json")))["catalog"]] if os.path.exists(os.path.join(ROOT, "catalog-website.json")) else []
+t("catalog = SL-1050K (with content) + reviewed website products only; FT-323TZ / arriving drafts not shipped", ids == ["sdlool-1050k-skid"] + web and feed["catalog"][0].get("content") and "future-ft323tz-skid" not in ids)
 t("catalog-preview.json and preview build script not deployed", not os.path.exists(os.path.join(OUT, "catalog-preview.json")) and not os.path.exists(os.path.join(OUT, "tools")))
 class H(SimpleHTTPRequestHandler):
     def __init__(s, *a, **k): super().__init__(*a, directory=OUT, **k)
@@ -31,7 +32,7 @@ with sync_playwright() as pw:
         pg.goto(B + "#model/sdlool-1050k-skid"); pg.wait_for_timeout(1500); mp = pg.inner_text("#cat-model")
         t(f"[{W}] 1050K: price, demo + quote, benefit cards, grouped specs, sources", "$15,000" in mp and "Schedule a demo" in mp and pg.locator(".mben li").count() == 4 and pg.locator(".mspg").count() >= 1 and "plate-verified" in mp.lower())
         t(f"[{W}] 1050K: 'Not shown yet', tested attachments, owning + terms, no video, no warranty", "Not shown yet" in mp and "Tested attachments" in mp and "Owning one" in mp and "Sale & support terms" in mp and "Videos" not in mp and "warrant" not in mp.lower())
-        t(f"[{W}] no 'Compare with' links to unpublished drafts", pg.locator(".mrel").count() == 0)
+        t(f"[{W}] 'Compare with' links only to published products", all(h.split("/")[-1] in ids for h in pg.eval_on_selector_all(".mrel a[href^='#model/']", "a=>a.map(x=>x.getAttribute('href'))")))
         t(f"[{W}] no preview wording anywhere", "Preview" not in pg.inner_text("body") and "nothing was sent" not in pg.inner_text("body").lower())
         small = pg.evaluate("""()=>[...document.querySelectorAll('#cat-model .msec a,#cat-model .msec .lnk,#cat-model .mship .lnk,#cat-model .cfine .lnk')].filter(e=>e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().height)).filter(h=>h<44)""")
         t(f"[{W}] in-page links are 44 px", not small)
