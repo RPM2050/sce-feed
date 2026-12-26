@@ -5,7 +5,7 @@
  "rev": 2,
  "at": "2026-12-24T19:40:00-07:00",
  "published": "PREVIEW ONLY – not published",
- "_note": "Eng 02 preview data (rows 1381/1382). Facts come only from RPM Model Catalog EQ-001 / EQ-002 / EQ-133 fields marked plate (phys) or Rob (owner), plus Rob-approved offer terms (C-0369, C-0394). Unverified fields are left out, not guessed. Eng 01 owns the real product data source; this file only shows the shape. Dec 25 (row 1437): + 9 Eng 03 entries C-E03-0059 (Drive 1sGM9…, sha 64e41170; units limited to RPM-Listed, prices = current RPM listing price, arriving units not shown as stock; GY-K302 left out – not Listed) + QB-480 EQ-001 plate facts (6 gal/min, 1,652 lb) + SSL1200/1300/1500 request-availability drafts keyed to EQ-003/004/005 (identity only – no EQ field is plate- or owner-verified).",
+ "_note": "Eng 02 preview data (rows 1381/1382). Facts come only from RPM Model Catalog EQ-001 / EQ-002 / EQ-133 fields marked plate (phys) or Rob (owner), plus Rob-approved offer terms (C-0369, C-0394). Unverified fields are left out, not guessed. Eng 01 owns the real product data source; this file only shows the shape. Dec 25 (row 1437): + 9 Eng 03 entries C-E03-0059 (Drive 1sGM9…, sha 64e41170; units limited to RPM-Listed, prices = current RPM listing price, arriving units not shown as stock; GY-K302 left out – not Listed) + QB-480 EQ-001 plate facts (6 gal/min, 1,652 lb) + SSL1200/1300/1500 request-availability drafts keyed to EQ-003/004/005 (identity only – no EQ field is plate- or owner-verified). + Eng 03 C-E03-0061 (Drive 1C6eb8…, sha ab657ce2): QB-480 content (6 plate rows, owner applications, fit limit); SSL1200 owner statement (Yanmar or Kubota diesel, confirmed from plate). 'Diesel' wording for SSL1300/1500 NOT used – fuel there is from dealer or sale listings only.",
  "catalog": [
   {
    "modelId": "sdlool-1050k-skid",
@@ -213,11 +213,13 @@
    "content": {
     "searchTerms": [
      "track loader",
+     "mini skid",
      "gas",
      "rato",
      "loncin",
      "v-twin",
-     "pallet forks"
+     "pallet forks",
+     "compact"
     ],
     "benefits": [
      {
@@ -226,8 +228,8 @@
       "src": "plate"
      },
      {
-      "t": "An honest lift figure",
-      "d": "The plate states 826 lb maximum lift force. That is not a rated operating capacity, and we never present it as one.",
+      "t": "Honest figures",
+      "d": "The plate states 826 lb maximum lift force and 6 gal/min auxiliary flow. Lift force is not a rated operating capacity, and we never present it as one.",
       "src": "plate"
      },
      {
@@ -242,7 +244,7 @@
       "rows": [
        {
         "n": "Engine",
-        "v": "Gas V-twin: Rato R740 739 cc or Loncin 764 cc, depending on build",
+        "v": "Gas V-twin: Rato R740 739 cc (2025 builds) or Loncin 764 cc (2026 build we handled)",
         "src": "plate"
        },
        {
@@ -253,7 +255,7 @@
       ]
      },
      {
-      "t": "Loader",
+      "t": "Loader & hydraulics",
       "rows": [
        {
         "n": "Maximum lift force",
@@ -280,10 +282,29 @@
       ]
      }
     ],
-    "notShown": "rated operating capacity, width, track size and dimensions.",
+    "applications": [
+     {
+      "t": "Moving pallets and materials around a property",
+      "src": "owner",
+      "note": "With the LandHonor forks we've used on it."
+     },
+     {
+      "t": "Light bucket work",
+      "src": "owner",
+      "note": "With Wolverine mini buckets we've used on it."
+     }
+    ],
+    "fitLimits": [
+     {
+      "t": "High-flow attachments",
+      "d": "Attachments needing more than 6 gal/min – for example the GIYI ML45 mulcher (40 L/min minimum) – are not a match.",
+      "src": "plate"
+     }
+    ],
+    "notShown": "rated operating capacity, tipping load, operating weight, width, track size, dimensions and pump/control type (listings disagree).",
     "fit": [
      {
-      "name": "LandHonor 38 in pallet forks",
+      "name": "LandHonor MPF-11-2000G pallet forks",
       "src": "owner",
       "note": "Mounted and used on our QB-480s."
      },
@@ -291,11 +312,6 @@
       "name": "Wolverine mini buckets",
       "src": "owner",
       "note": "Mounted and used on our QB-480s."
-     },
-     {
-      "name": "GIYI ML45 mulcher – not a match",
-      "src": "plate",
-      "note": "The mulcher needs at least 10.6 gal/min; the QB-480 plate states 6 gal/min auxiliary flow."
      }
     ],
     "related": [
@@ -314,7 +330,7 @@
     ],
     "terms": [
      "Request availability is a free, nonbinding question – no price, date or availability is promised.",
-     "If we find one, we confirm the exact machine, engine build, price and timing with you before anything is bought."
+     "If we find one, we confirm the exact machine, its engine build and every figure from its own plate before anything is bought."
     ]
    },
    "keySpec": "Gas V-twin · 24 hp · tracked"
@@ -925,7 +941,7 @@
    "category": "skid",
    "subtitle": "Mini track loader",
    "keySpec": "Specifications not yet verified",
-   "description": "The SDLANCH SSL1200 is a compact mini track loader. We haven't yet checked an SSL1200 in person, so we don't list its engine, power, capacity or other figures here.\n\nAsk and we'll tell you honestly whether we can find one and what we can confirm about it – no price, date or availability is promised.",
+   "description": "The SDLANCH SSL1200 is a compact mini track loader. Builds differ: it is sold with either a Yanmar or a Kubota diesel, so we confirm the exact engine and every figure from the machine's own plate before quoting.\n\nAsk and we'll tell you honestly whether we can find one – no price, date or availability is promised.",
    "availability": {
     "state": "notify"
    },
@@ -938,7 +954,13 @@
      "track loader",
      "mini skid"
     ],
-    "benefits": [],
+    "benefits": [
+     {
+      "t": "Engine confirmed before quoting",
+      "d": "Sold with either a Yanmar or a Kubota diesel – we tell you which one a machine has from its own plate.",
+      "src": "owner"
+     }
+    ],
     "specGroups": [
      {
       "t": "Identity",
@@ -951,7 +973,7 @@
       ]
      }
     ],
-    "notShown": "engine, power, weight, rated operating capacity, hydraulic flow and dimensions – not yet checked on a machine.",
+    "notShown": "engine model and power, lift and capacity, weight, hydraulic figures, track size and controls – none checked on a machine of our own yet.",
     "related": [
      {
       "id": "sdlanch-ssl1300-skid",
@@ -1005,7 +1027,7 @@
       ]
      }
     ],
-    "notShown": "engine, power, weight, rated operating capacity, hydraulic flow and dimensions – not yet checked on a machine.",
+    "notShown": "engine, power, lift and capacity, weight, hydraulics, controls, track size and dimensions – not yet checked on a machine of our own.",
     "related": [
      {
       "id": "sdlanch-ssl1200-skid",
@@ -1059,7 +1081,7 @@
       ]
      }
     ],
-    "notShown": "engine, power, weight, rated operating capacity, hydraulic flow and dimensions – not yet checked on a machine.",
+    "notShown": "engine (varies by machine), power, lift and capacity, weight, hydraulics, controls and track size – not yet checked on a machine of our own.",
     "related": [
      {
       "id": "sdlanch-ssl1200-skid",

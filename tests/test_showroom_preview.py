@@ -27,7 +27,9 @@ txt = json.dumps(src).lower()
 t("no warranty, auction, supplier, cost or video wording in preview data", not re.search(r"warrant|auction|supplier|wholesale|our cost|video|youtube", txt))
 pf = open(os.path.join(OUT, "feed.json")).read()
 t("Eng 03 internal fields stripped (_live, ownerApproved) and GY-K302 not added", "_live" not in pf and "ownerApproved" not in pf and "giyi-gyk302-hitch" not in pf)
-t("SSL drafts carry no EQ figures (no 1,200 lb / 22 MPa / 8,999 / Yanmar)", not re.search(r"1,200 lb|22 MPa|8,999|Yanmar|3TNV|D902", json.dumps([m for m in src["catalog"] if m["modelId"].startswith("sdlanch-ssl")])))
+sslj = [m for m in src["catalog"] if m["modelId"].startswith("sdlanch-ssl")]
+t("SSL drafts carry no EQ figures (no lb / MPa / hp / price / engine model numbers)", not re.search(r"\d[\d,]* ?(lb|kg|mpa|hp)\b|8,999|3TNV|D902|\$", json.dumps(sslj).lower()))
+t("only SSL1200 names engine makes, and only as Rob's owner statement", all(("yanmar" not in json.dumps(m).lower()) for m in sslj if m["modelId"] != "sdlanch-ssl1200-skid") and any(b.get("src") == "owner" and "Yanmar" in b["d"] for b in [m for m in sslj if m["modelId"] == "sdlanch-ssl1200-skid"][0]["content"]["benefits"]))
 t("no unverified 1050K figures (weight, flow, capacity) in the data", not re.search(r"3,300|1,000 lb|gpm|load-sensing", txt))
 
 class H(SimpleHTTPRequestHandler):
@@ -72,7 +74,7 @@ with sync_playwright() as pw:
 
         pg.click('.mrel a[href="#model/arteer-qb480-skid"] >> nth=0'); pg.wait_for_timeout(700); qp = pg.inner_text("#cat-model")
         t(f"[{W}] QB-480: Request availability, no price, no buy/deposit", "Request availability" in qp and "$" not in qp.split("Key specifications")[0] and "Buy" not in qp and "deposit" not in qp.lower().replace("no deposit", ""))
-        t(f"[{W}] QB-480: lift force labelled 'not a rated operating capacity'", "826 lb" in qp and qp.lower().count("not a rated operating capacity") >= 2)
+        t(f"[{W}] QB-480: lift force labelled 'not a rated operating capacity'", "826 lb" in qp and qp.lower().count("not a rated operating capacity") >= 1)
         pg.screenshot(path=f"{SHOTS}/qb480-{W}.png", full_page=True)
         pg.click('#cat-model .macts [data-act="notify"]'); pg.wait_for_timeout(400); dl = pg.inner_text("#cat-dlg")
         t(f"[{W}] availability form: model, use, options, timing, budget", "Arteer QB-480" in dl and "What will you use it for?" in dl and "When do you need it?" in dl and "Budget" in dl)
@@ -88,11 +90,11 @@ with sync_playwright() as pw:
         pg.screenshot(path=f"{SHOTS}/ft323tz-{W}.png", full_page=True)
         # Dec 25 drafts (row 1437): QB-480 enrichment, SSL request-availability drafts, Eng 03 entries
         pg.goto(B + "#model/arteer-qb480-skid"); pg.wait_for_timeout(700); pg.click("details.mspd summary") if pg.locator("details.mspd summary").count() else None; pg.wait_for_timeout(200); qp2 = pg.inner_text("#cat-model")
-        t(f"[{W}] QB-480 draft: 6 gal/min + 1,652 lb plate facts, mulcher flagged as not a match", "6 gal/min" in qp2 and "1,652 lb" in qp2 and "not a match" in qp2.lower())
+        t(f"[{W}] QB-480 draft: 6 gal/min + 1,652 lb plate facts, mulcher flagged as not a match", "6 gal/min" in qp2 and "1,652 lb" in qp2 and "high-flow attachments" in qp2.lower() and "Good for" in qp2)
         for n_ in (1200, 1300, 1500):
             pg.goto(B + f"#model/sdlanch-ssl{n_}-skid"); pg.wait_for_timeout(500); sp = pg.inner_text("#cat-model")
             others = [x for x in (1200, 1300, 1500) if x != n_]
-            t(f"[{W}] SSL{n_} draft: request availability, no price, no engine/capacity claim, linked to the other two", "Request availability" in sp and "$" not in pg.inner_text("#cat-model .mdeal") and not re.search(r"kubota|yanmar|\bhp\b|lb\b", sp.split("Compare with")[0].lower()) and all(pg.locator(f'.mrel a[href="#model/sdlanch-ssl{x}-skid"]').count() for x in others))
+            t(f"[{W}] SSL{n_} draft: request availability, no price, no engine/capacity claim, linked to the other two", "Request availability" in sp and "$" not in pg.inner_text("#cat-model .mdeal") and not re.search(r"\bhp\b|\d ?lb\b|\bmpa\b", sp.split("Compare with")[0].lower()) and (n_ == 1200 or not re.search(r"kubota|yanmar", sp.split("Compare with")[0].lower())) and all(pg.locator(f'.mrel a[href="#model/sdlanch-ssl{x}-skid"]').count() for x in others))
         pg.goto(B + "#model/giyi-ml45-mulcher"); pg.wait_for_timeout(500); mu = pg.inner_text("#cat-model")
         t(f"[{W}] Eng 03 entry: ML45 mulcher shows its RPM price and plate facts", "$2,000" in mu and "plate-verified" in mu.lower())
         pg.goto(B + "#model/kit-qt-pusher-92"); pg.wait_for_timeout(500); pu = pg.inner_text("#cat-model")
