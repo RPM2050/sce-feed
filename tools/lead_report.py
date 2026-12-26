@@ -13,7 +13,7 @@ def is_test(r):
     return r.get("env")!="live" or bool(re.search(r"\bTEST\b|E2E|probe", blob, re.I))
 def source(r):
     m=re.search(r"Lead source:\s*([a-z0-9.\-]+)", r.get("notes","")+" "+r.get("source",""), re.I)
-    return m.group(1).lower() if m else "–"
+    return m.group(1).lower().rstrip(".") if m else "–"
 def week(r):
     s=r.get("receivedAt","") or ""
     m=re.search(r"sent (\d{4}-\d{2}-\d{2})", r.get("notified","")) if not s else None
