@@ -12,8 +12,8 @@ t("production build passes every live safety check", b.returncode == 0 and "live
 feed = json.load(open(os.path.join(OUT, "feed.json"))); C = {m["modelId"]: m for m in feed["catalog"]}
 inv = {i["item"]: i for i in feed["inventory"]}
 NEW = ["arteer-qb480-skid", "giyi-ml45-mulcher", "landhonor-mpf-forks", "sdlool-slgc22s-cart", "future-ftgc42s-cart", "concrete-hopper-mini", "sdlanch-mini-ex-auger", "sdlanch-ssl1200-skid", "sdlanch-ssl1300-skid", "sdlanch-ssl1500-skid"]
-t("all 10 group-1 products in the production catalog, plus the SL-1050K", all(k in C for k in NEW) and "sdlool-1050k-skid" in C and len(C) == 11)
-t("held / arriving / sold entries NOT shipped (FT-323TZ, SL-GC42S, pushers, GY-K302)", not any(k in C for k in ("future-ft323tz-skid", "sdlool-slgc42s-cart", "kit-mss-pusher-48", "kit-qt-pusher-92", "giyi-gyk302-hitch")))
+t("all 10 group-1 products in the production catalog, plus the SL-1050K", all(k in C for k in NEW) and "sdlool-1050k-skid" in C and len(C) in (11, 14))
+t("held / sold entries NOT shipped (FT-323TZ, GY-K302)", not any(k in C for k in ("future-ft323tz-skid", "giyi-gyk302-hitch")))
 pr = [(k, C[k].get("price"), {inv[u]["price"] for u in C[k]["inStock"]}) for k in NEW if C[k]["availability"]["state"] == "available_now"]
 t("every in-stock price equals RPM's listing price for its units", pr and all(p is not None and s == {p} for _, p, s in pr)); print("   ", pr)
 t("request-availability products carry no price", all(C[k].get("price") is None for k in NEW if C[k]["availability"]["state"] == "notify"))

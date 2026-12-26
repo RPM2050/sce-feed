@@ -667,6 +667,110 @@
      "If we find one, we confirm the exact machine, engine, price and timing with you before anything is bought."
     ]
    }
+  },
+  {
+   "modelId": "sdlool-slgc42s-cart",
+   "name": "SDLOOL SL-GC42S electric off-road cart",
+   "category": "carts",
+   "units": [],
+   "availability": {
+    "state": "arriving",
+    "incoming": 2
+   },
+   "subtitle": "Electric · arriving",
+   "description": "Two unused SDLOOL SL-GC42S electric carts are on their way to Florence. We'll publish the details once we've checked each cart's plate in person.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "golf cart",
+     "electric",
+     "off-road",
+     "sdlool"
+    ],
+    "benefits": [],
+    "specGroups": [],
+    "notShown": "all specifications until our pickup inspection.",
+    "fit": [],
+    "related": [
+     {
+      "id": "future-ftgc42s-cart",
+      "why": "Six-seat cart in stock now."
+     }
+    ],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "Electric · arriving"
+  },
+  {
+   "modelId": "kit-mss-pusher-48",
+   "name": "Kit Containers MSS-SPE-4-23 48 in mini snow pusher",
+   "category": "skid-attachments",
+   "units": [],
+   "availability": {
+    "state": "arriving",
+    "incoming": 1
+   },
+   "subtitle": "48 in · mini skid steer",
+   "description": "A 48 in snow pusher for mini skid steers, arriving with our next pickup. Mount details confirmed at pickup.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "snow pusher",
+     "snow",
+     "mini skid"
+    ],
+    "benefits": [],
+    "specGroups": [],
+    "notShown": "weight and mount details until our pickup inspection.",
+    "fit": [],
+    "related": [],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "48 in · mini skid"
+  },
+  {
+   "modelId": "kit-qt-pusher-92",
+   "name": "Kit Containers QT-SP-8-23-RB 92.5 in snow pusher (full-size skid steer)",
+   "category": "skid-attachments",
+   "units": [],
+   "availability": {
+    "state": "arriving",
+    "incoming": 1
+   },
+   "subtitle": "92.5 in · full-size skid steer",
+   "description": "A 92.5 in snow pusher for full-size skid steers - not for mini skid steers. Arriving with our next pickup.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "snow pusher",
+     "snow",
+     "skid steer",
+     "full size"
+    ],
+    "benefits": [],
+    "specGroups": [],
+    "notShown": "weight and mount details until our pickup inspection.",
+    "fit": [],
+    "notFor": [
+     {
+      "name": "All mini skid steers we sell",
+      "src": "listing",
+      "note": "Listed for full-size skid steers (92.5 in); class confirmed at pickup."
+     }
+    ],
+    "related": [],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "92.5 in · full-size skid"
   }
  ]
 }

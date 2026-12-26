@@ -37,8 +37,11 @@ export function mergeWebsite(live, web, feed) {
     if (have.has(m0.modelId)) continue;
     if ("price" in m0) throw new Error("REFUSED: catalog-website " + m0.modelId + " carries a price – prices come from RPM");
     const st = m0.availability && m0.availability.state;
-    if (!["available_now", "notify"].includes(st)) throw new Error("REFUSED: catalog-website " + m0.modelId + " state " + st + " is not released in this group");
+    if (!["available_now", "notify", "arriving"].includes(st)) throw new Error("REFUSED: catalog-website " + m0.modelId + " state " + st + " is not released");
     const m = JSON.parse(JSON.stringify(m0)); if (m.content) { content[m.modelId] = m.content; delete m.content; }
+    // G3 (Rob Dec 26): coming-soon products = already bought, on the way. Notify-only: no price, no reservation, no deposit, no date.
+    if (st === "arriving") { if ((m.units || []).length) throw new Error("REFUSED: catalog-website " + m.modelId + " arriving must not list in-stock units");
+      m.incomingOnly = true; delete m.order; delete m.availability.date; delete m.availability.ownerApproved; }
     if (st === "available_now") {
       const ps = [...new Set((m.units || []).map(u => inv.get(String(u.unit || u))).filter(i => i && i.availability === "in_stock").map(i => Number(i.price)))];
       if (ps.length === 1 && ps[0] > 0) { m.price = ps[0]; m.availability.priceApproved = true; }
