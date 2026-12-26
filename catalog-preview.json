@@ -2,10 +2,10 @@
  "format": "sce-feed/1",
  "test": false,
  "source": "eng02-showroom-preview",
- "rev": 1,
+ "rev": 2,
  "at": "2026-12-24T19:40:00-07:00",
  "published": "PREVIEW ONLY – not published",
- "_note": "Eng 02 preview data (rows 1381/1382). Facts come only from RPM Model Catalog EQ-001 / EQ-002 / EQ-133 fields marked plate (phys) or Rob (owner), plus Rob-approved offer terms (C-0369, C-0394). Unverified fields are left out, not guessed. Eng 01 owns the real product data source; this file only shows the shape.",
+ "_note": "Eng 02 preview data (rows 1381/1382). Facts come only from RPM Model Catalog EQ-001 / EQ-002 / EQ-133 fields marked plate (phys) or Rob (owner), plus Rob-approved offer terms (C-0369, C-0394). Unverified fields are left out, not guessed. Eng 01 owns the real product data source; this file only shows the shape. Dec 25 (row 1437): + 9 Eng 03 entries C-E03-0059 (Drive 1sGM9…, sha 64e41170; units limited to RPM-Listed, prices = current RPM listing price, arriving units not shown as stock; GY-K302 left out – not Listed) + QB-480 EQ-001 plate facts (6 gal/min, 1,652 lb) + SSL1200/1300/1500 request-availability drafts keyed to EQ-003/004/005 (identity only – no EQ field is plate- or owner-verified).",
  "catalog": [
   {
    "modelId": "sdlool-1050k-skid",
@@ -260,11 +260,27 @@
         "v": "826 lb",
         "note": "Plate figure. Not a rated operating capacity.",
         "src": "plate"
+       },
+       {
+        "n": "Auxiliary hydraulic flow",
+        "v": "6 gal/min",
+        "src": "plate"
+       }
+      ]
+     },
+     {
+      "t": "Machine",
+      "rows": [
+       {
+        "n": "Plate weight",
+        "v": "1,652 lb",
+        "note": "Plate figure; the plate does not say operating or shipping weight.",
+        "src": "plate"
        }
       ]
      }
     ],
-    "notShown": "operating weight, rated operating capacity, hydraulic flow, width, track size and dimensions.",
+    "notShown": "rated operating capacity, width, track size and dimensions.",
     "fit": [
      {
       "name": "LandHonor 38 in pallet forks",
@@ -275,6 +291,11 @@
       "name": "Wolverine mini buckets",
       "src": "owner",
       "note": "Mounted and used on our QB-480s."
+     },
+     {
+      "name": "GIYI ML45 mulcher – not a match",
+      "src": "plate",
+      "note": "The mulcher needs at least 10.6 gal/min; the QB-480 plate states 6 gal/min auxiliary flow."
      }
     ],
     "related": [
@@ -285,6 +306,10 @@
      {
       "id": "future-ft323tz-skid",
       "why": "Wheeled instead of tracked – sold; ask for a similar one."
+     },
+     {
+      "id": "giyi-ml45-mulcher",
+      "why": "Needs more hydraulic flow than the QB-480 has – check before you buy."
      }
     ],
     "terms": [
@@ -406,6 +431,654 @@
     ]
    },
    "keySpec": "Rato 420 cc gas · 13.5 HP · 4WD wheeled"
+  },
+  {
+   "modelId": "giyi-ml45-mulcher",
+   "name": "GIYI ML45 32 in mini skid steer mulcher",
+   "category": "skid-attachments",
+   "units": [
+    {
+     "unit": "26-027",
+     "state": "sale_ready"
+    }
+   ],
+   "availability": {
+    "state": "available_now",
+    "priceApproved": true,
+    "quantity": 1
+   },
+   "subtitle": "32 in cut · hydraulic · mini skid steer",
+   "description": "A 32 in hydraulic forestry mulcher built for mini skid steers. Every figure below is read off this unit's own data plate.\n\nBefore you buy, check your machine's auxiliary hydraulic flow: this mulcher needs at least 40 L/min (about 10.6 gal/min).",
+   "specsVerified": true,
+   "content": {
+    "searchTerms": [
+     "mulcher",
+     "forestry",
+     "brush",
+     "mini skid",
+     "attachment",
+     "hydraulic"
+    ],
+    "benefits": [
+     {
+      "t": "Plate-verified specs",
+      "d": "Width, torque, speed, flow and pressure all come from the attachment's own data plate.",
+      "src": "plate"
+     },
+     {
+      "t": "Know your flow first",
+      "d": "Needs 40-130 L/min (about 10.6-34 gal/min) at 10-30 MPa. Many small gas mini skids supply less.",
+      "src": "plate"
+     }
+    ],
+    "specGroups": [
+     {
+      "t": "Cutting",
+      "rows": [
+       {
+        "n": "Working width",
+        "v": "32 in",
+        "src": "plate"
+       },
+       {
+        "n": "Rotor speed",
+        "v": "2,200-3,000 rpm",
+        "src": "plate"
+       },
+       {
+        "n": "Maximum torque",
+        "v": "156 N·m",
+        "src": "plate"
+       }
+      ]
+     },
+     {
+      "t": "Hydraulic requirement",
+      "rows": [
+       {
+        "n": "Flow",
+        "v": "40-130 L/min (about 10.6-34.3 gal/min)",
+        "src": "plate"
+       },
+       {
+        "n": "Working pressure",
+        "v": "10-30 MPa (about 1,450-4,350 psi)",
+        "src": "plate"
+       },
+       {
+        "n": "Built",
+        "v": "July 2026",
+        "src": "plate"
+       },
+       {
+        "n": "Intended carrier",
+        "v": "Mini skid steer loader",
+        "src": "plate"
+       }
+      ]
+     }
+    ],
+    "notShown": "weight, mounting-plate dimensions and hose/coupler sizes.",
+    "fit": [],
+    "notFor": [
+     {
+      "name": "Arteer QB-480",
+      "src": "plate",
+      "note": "QB-480 plate states 6 gal/min auxiliary flow - below this mulcher's 40 L/min minimum."
+     }
+    ],
+    "related": [
+     {
+      "id": "sdlool-1050k-skid",
+      "why": "Diesel Professional-series loader; ask us about its hydraulic flow before pairing."
+     }
+    ],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "32 in · 40-130 L/min · 10-30 MPa",
+   "status": "approved",
+   "price": 2000
+  },
+  {
+   "modelId": "landhonor-mpf-forks",
+   "name": "LandHonor MPF-11-2000G pallet forks and frame",
+   "category": "skid-attachments",
+   "units": [
+    {
+     "unit": "26-033",
+     "state": "sale_ready"
+    },
+    {
+     "unit": "26-034",
+     "state": "sale_ready"
+    },
+    {
+     "unit": "26-035",
+     "state": "sale_ready"
+    }
+   ],
+   "availability": {
+    "state": "available_now",
+    "quantity": 3,
+    "priceApproved": true
+   },
+   "subtitle": "Pallet forks for mini skid steers",
+   "description": "Pallet forks with frame for mini skid steers. We've mounted and worked these on our own Arteer QB-480s and our SDLOOL SL-1050K.\n\nOther brands: check that your machine has the standard mini skid steer quick-attach plate.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "pallet forks",
+     "forks",
+     "mini skid",
+     "attachment"
+    ],
+    "benefits": [
+     {
+      "t": "Tested on our machines",
+      "d": "Mounted and used on Arteer QB-480s and the SDLOOL SL-1050K.",
+      "src": "owner"
+     }
+    ],
+    "specGroups": [],
+    "notShown": "fork capacity, fork length and frame width (not verified - we don't quote the model number as a capacity).",
+    "fit": [
+     {
+      "name": "Arteer QB-480",
+      "src": "owner",
+      "note": "Mounted and used by us."
+     },
+     {
+      "name": "SDLOOL SL-1050K",
+      "src": "owner",
+      "note": "Mounted and used by us."
+     }
+    ],
+    "related": [
+     {
+      "id": "arteer-qb480-skid",
+      "why": "Tested together."
+     },
+     {
+      "id": "sdlool-1050k-skid",
+      "why": "Tested together; forks included free with the 1050K."
+     }
+    ],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "Tested on QB-480 and SL-1050K",
+   "status": "approved",
+   "price": 400
+  },
+  {
+   "modelId": "sdlool-slgc22s-cart",
+   "name": "SDLOOL SL-GC22S electric off-road cart (4-seat)",
+   "category": "carts",
+   "units": [
+    {
+     "unit": "26-047",
+     "state": "sale_ready"
+    }
+   ],
+   "availability": {
+    "state": "available_now",
+    "quantity": 1,
+    "incoming": 1,
+    "priceApproved": true
+   },
+   "subtitle": "Electric · 4 seats",
+   "description": "A four-seat electric off-road cart. The model name is read from the unit's own plate.\n\nWe confirm motor, battery and charger details with you from the actual cart before any sale.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "golf cart",
+     "electric",
+     "utility cart",
+     "4 seat",
+     "off-road"
+    ],
+    "benefits": [
+     {
+      "t": "Four seats",
+      "d": "Seats four.",
+      "src": "owner"
+     }
+    ],
+    "specGroups": [
+     {
+      "t": "Identity",
+      "rows": [
+       {
+        "n": "Model",
+        "v": "SDLOOL SL-GC22S",
+        "src": "plate"
+       }
+      ]
+     }
+    ],
+    "notShown": "motor, battery, charger, range and top speed (motor label not yet photographed).",
+    "fit": [],
+    "related": [
+     {
+      "id": "future-ftgc42s-cart",
+      "why": "Six-seat electric cart, in stock."
+     },
+     {
+      "id": "sdlool-slgc42s-cart",
+      "why": "Six-seat SDLOOL cart - arriving."
+     }
+    ],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "Electric · 4 seats",
+   "status": "approved",
+   "price": 5000
+  },
+  {
+   "modelId": "future-ftgc42s-cart",
+   "name": "Future FT-GC42S electric off-road cart (6-seat)",
+   "category": "carts",
+   "units": [
+    {
+     "unit": "26-041",
+     "state": "sale_ready"
+    }
+   ],
+   "availability": {
+    "state": "available_now",
+    "quantity": 1,
+    "priceApproved": true
+   },
+   "subtitle": "Electric · 6 seats",
+   "description": "A six-seat electric off-road cart.\n\nWe confirm motor, battery and charger details with you from the actual cart before any sale.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "golf cart",
+     "electric",
+     "6 seat",
+     "off-road"
+    ],
+    "benefits": [
+     {
+      "t": "Six seats",
+      "d": "Seats six.",
+      "src": "owner"
+     }
+    ],
+    "specGroups": [],
+    "notShown": "motor, battery, charger, range, top speed (plate not yet photographed - V-025).",
+    "fit": [],
+    "related": [
+     {
+      "id": "sdlool-slgc22s-cart",
+      "why": "Four-seat electric cart."
+     }
+    ],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "Electric · 6 seats",
+   "status": "approved",
+   "price": 6000
+  },
+  {
+   "modelId": "sdlool-slgc42s-cart",
+   "name": "SDLOOL SL-GC42S electric off-road cart",
+   "category": "carts",
+   "units": [],
+   "availability": {
+    "state": "arriving",
+    "incoming": 2
+   },
+   "subtitle": "Electric · arriving",
+   "description": "Two unused SDLOOL SL-GC42S electric carts are on their way to Florence. We'll publish the details once we've checked each cart's plate in person.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "golf cart",
+     "electric",
+     "off-road",
+     "sdlool"
+    ],
+    "benefits": [],
+    "specGroups": [],
+    "notShown": "all specifications until our pickup inspection.",
+    "fit": [],
+    "related": [
+     {
+      "id": "future-ftgc42s-cart",
+      "why": "Six-seat cart in stock now."
+     }
+    ],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "Electric · arriving",
+   "status": "approved"
+  },
+  {
+   "modelId": "concrete-hopper-mini",
+   "name": "Concrete placement hopper for mini skid steers",
+   "category": "skid-attachments",
+   "units": [
+    {
+     "unit": "26-037",
+     "state": "sale_ready"
+    }
+   ],
+   "availability": {
+    "state": "available_now",
+    "quantity": 1,
+    "priceApproved": true
+   },
+   "subtitle": "Concrete chute / hopper",
+   "description": "A concrete placement hopper for mini skid steers.\n\nAsk us to measure capacity and the mounting plate before you decide.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "concrete",
+     "hopper",
+     "chute",
+     "bucket",
+     "mini skid"
+    ],
+    "benefits": [],
+    "specGroups": [],
+    "notShown": "capacity, dimensions and mount type (not yet measured).",
+    "fit": [],
+    "related": [],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "Mini skid attachment",
+   "status": "approved",
+   "price": 300
+  },
+  {
+   "modelId": "sdlanch-mini-ex-auger",
+   "name": "SDLanch mini excavator auger with two bits",
+   "category": "ex-attachments",
+   "units": [
+    {
+     "unit": "26-044",
+     "state": "sale_ready"
+    }
+   ],
+   "availability": {
+    "state": "available_now",
+    "quantity": 1,
+    "priceApproved": true
+   },
+   "subtitle": "Auger drive + 2 bits",
+   "description": "An unused hydraulic auger for mini excavators, with two bits.\n\nTell us your excavator model and we'll measure pins and bits against it.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "auger",
+     "post hole",
+     "mini excavator",
+     "attachment"
+    ],
+    "benefits": [],
+    "specGroups": [],
+    "notShown": "bit diameters, pin size and spacing, hydraulic flow range (not yet measured).",
+    "fit": [],
+    "related": [],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "Auger + 2 bits",
+   "status": "approved",
+   "price": 600
+  },
+  {
+   "modelId": "kit-mss-pusher-48",
+   "name": "Kit Containers MSS-SPE-4-23 48 in mini snow pusher",
+   "category": "skid-attachments",
+   "units": [],
+   "availability": {
+    "state": "arriving",
+    "incoming": 1
+   },
+   "subtitle": "48 in · mini skid steer",
+   "description": "A 48 in snow pusher for mini skid steers, arriving with our next pickup. Mount details confirmed at pickup.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "snow pusher",
+     "snow",
+     "mini skid"
+    ],
+    "benefits": [],
+    "specGroups": [],
+    "notShown": "weight and mount details until our pickup inspection.",
+    "fit": [],
+    "related": [],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "48 in · mini skid",
+   "status": "approved"
+  },
+  {
+   "modelId": "kit-qt-pusher-92",
+   "name": "Kit Containers QT-SP-8-23-RB 92.5 in snow pusher (full-size skid steer)",
+   "category": "skid-attachments",
+   "units": [],
+   "availability": {
+    "state": "arriving",
+    "incoming": 1
+   },
+   "subtitle": "92.5 in · full-size skid steer",
+   "description": "A 92.5 in snow pusher for full-size skid steers - not for mini skid steers. Arriving with our next pickup.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "snow pusher",
+     "snow",
+     "skid steer",
+     "full size"
+    ],
+    "benefits": [],
+    "specGroups": [],
+    "notShown": "weight and mount details until our pickup inspection.",
+    "fit": [],
+    "notFor": [
+     {
+      "name": "All mini skid steers we sell",
+      "src": "listing",
+      "note": "Listed for full-size skid steers (92.5 in); class confirmed at pickup."
+     }
+    ],
+    "related": [],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "92.5 in · full-size skid",
+   "status": "approved"
+  },
+  {
+   "modelId": "sdlanch-ssl1200-skid",
+   "name": "SDLANCH SSL1200 mini track loader",
+   "status": "approved",
+   "category": "skid",
+   "subtitle": "Mini track loader",
+   "keySpec": "Specifications not yet verified",
+   "description": "The SDLANCH SSL1200 is a compact mini track loader. We haven't yet checked an SSL1200 in person, so we don't list its engine, power, capacity or other figures here.\n\nAsk and we'll tell you honestly whether we can find one and what we can confirm about it – no price, date or availability is promised.",
+   "availability": {
+    "state": "notify"
+   },
+   "specsVerified": true,
+   "photos": [],
+   "content": {
+    "searchTerms": [
+     "sdlanch",
+     "ssl1200",
+     "track loader",
+     "mini skid"
+    ],
+    "benefits": [],
+    "specGroups": [
+     {
+      "t": "Identity",
+      "rows": [
+       {
+        "n": "Make and model",
+        "v": "SDLANCH SSL1200",
+        "src": "rpm"
+       }
+      ]
+     }
+    ],
+    "notShown": "engine, power, weight, rated operating capacity, hydraulic flow and dimensions – not yet checked on a machine.",
+    "related": [
+     {
+      "id": "sdlanch-ssl1300-skid",
+      "why": "SDLANCH SSL1300 – also request availability."
+     },
+     {
+      "id": "sdlanch-ssl1500-skid",
+      "why": "SDLANCH SSL1500 – also request availability."
+     },
+     {
+      "id": "sdlool-1050k-skid",
+      "why": "Verified Kubota diesel loader – special order, demo in Florence."
+     }
+    ],
+    "terms": [
+     "Request availability is a free, nonbinding question – no price, date or availability is promised.",
+     "If we find one, we confirm the exact machine, engine, price and timing with you before anything is bought."
+    ]
+   }
+  },
+  {
+   "modelId": "sdlanch-ssl1300-skid",
+   "name": "SDLANCH SSL1300 mini track loader",
+   "status": "approved",
+   "category": "skid",
+   "subtitle": "Mini track loader",
+   "keySpec": "Specifications not yet verified",
+   "description": "The SDLANCH SSL1300 is a compact mini track loader. We haven't yet checked an SSL1300 in person, so we don't list its engine, power, capacity or other figures here.\n\nAsk and we'll tell you honestly whether we can find one and what we can confirm about it – no price, date or availability is promised.",
+   "availability": {
+    "state": "notify"
+   },
+   "specsVerified": true,
+   "photos": [],
+   "content": {
+    "searchTerms": [
+     "sdlanch",
+     "ssl1300",
+     "track loader",
+     "mini skid"
+    ],
+    "benefits": [],
+    "specGroups": [
+     {
+      "t": "Identity",
+      "rows": [
+       {
+        "n": "Make and model",
+        "v": "SDLANCH SSL1300",
+        "src": "rpm"
+       }
+      ]
+     }
+    ],
+    "notShown": "engine, power, weight, rated operating capacity, hydraulic flow and dimensions – not yet checked on a machine.",
+    "related": [
+     {
+      "id": "sdlanch-ssl1200-skid",
+      "why": "SDLANCH SSL1200 – also request availability."
+     },
+     {
+      "id": "sdlanch-ssl1500-skid",
+      "why": "SDLANCH SSL1500 – also request availability."
+     },
+     {
+      "id": "sdlool-1050k-skid",
+      "why": "Verified Kubota diesel loader – special order, demo in Florence."
+     }
+    ],
+    "terms": [
+     "Request availability is a free, nonbinding question – no price, date or availability is promised.",
+     "If we find one, we confirm the exact machine, engine, price and timing with you before anything is bought."
+    ]
+   }
+  },
+  {
+   "modelId": "sdlanch-ssl1500-skid",
+   "name": "SDLANCH SSL1500 mini track loader",
+   "status": "approved",
+   "category": "skid",
+   "subtitle": "Mini track loader",
+   "keySpec": "Specifications not yet verified",
+   "description": "The SDLANCH SSL1500 is a compact mini track loader. We haven't yet checked an SSL1500 in person, so we don't list its engine, power, capacity or other figures here.\n\nAsk and we'll tell you honestly whether we can find one and what we can confirm about it – no price, date or availability is promised.",
+   "availability": {
+    "state": "notify"
+   },
+   "specsVerified": true,
+   "photos": [],
+   "content": {
+    "searchTerms": [
+     "sdlanch",
+     "ssl1500",
+     "track loader",
+     "mini skid"
+    ],
+    "benefits": [],
+    "specGroups": [
+     {
+      "t": "Identity",
+      "rows": [
+       {
+        "n": "Make and model",
+        "v": "SDLANCH SSL1500",
+        "src": "rpm"
+       }
+      ]
+     }
+    ],
+    "notShown": "engine, power, weight, rated operating capacity, hydraulic flow and dimensions – not yet checked on a machine.",
+    "related": [
+     {
+      "id": "sdlanch-ssl1200-skid",
+      "why": "SDLANCH SSL1200 – also request availability."
+     },
+     {
+      "id": "sdlanch-ssl1300-skid",
+      "why": "SDLANCH SSL1300 – also request availability."
+     },
+     {
+      "id": "sdlool-1050k-skid",
+      "why": "Verified Kubota diesel loader – special order, demo in Florence."
+     }
+    ],
+    "terms": [
+     "Request availability is a free, nonbinding question – no price, date or availability is promised.",
+     "If we find one, we confirm the exact machine, engine, price and timing with you before anything is bought."
+    ]
+   }
   }
  ]
 }

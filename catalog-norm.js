@@ -3,12 +3,14 @@
 (function (root) {
   "use strict";
   var CATMAP = { skid: "mini-skid-steers", excavator: "mini-excavators", cart: "carts" };
+  var DIRECT = ["mini-skid-steers", "mini-excavators", "carts", "skid-attachments", "ex-attachments", "ground-protection"];
   function normCatalog(d) {
     var cat = (d.catalog || []).filter(function (m) { return m && m.modelId && !m.hidden; });
     var byId = {}; cat.forEach(function (m) { byId[m.modelId] = m; });
     return cat.map(function (m0) {
       var m = JSON.parse(JSON.stringify(m0)), c = String(m.category || "").toLowerCase();
       if (CATMAP[c]) m.category = CATMAP[c];
+      else if (DIRECT.indexOf(c) >= 0) m.category = c;   // Eng 03 content entries already use the showroom category id
       else if (c === "attachment") {   // skid or excavator attachment, from the machines it is approved for
         var ex = (m.compatibleWith || []).some(function (x) { return byId[x] && /excavator/.test(String(byId[x].category)); });
         m.category = ex ? "ex-attachments" : "skid-attachments";
