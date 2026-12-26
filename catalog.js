@@ -18,6 +18,13 @@ const CHECKOUT_URL="";   // Cloudflare checkout worker (sandbox) – filled only
 const INTAKE_URL="";   // request inbox; empty = same service as CHECKOUT_URL. Test site: live RPM inbox only after Rob's approval (Dec 18) + Eng 01 TEST handling
 const TEST_SITE=false;   // true only in the sandbox build: refs R-TEST…/O-TEST…, source marked TEST
 const PREVIEW_ONLY=false;   // true only in the owner-review preview build (tools/build_showroom_preview.sh): no text/email/inbox sending
+/* Lead source (Rob Dec 21 + Dec 26 release group 2): the first page of a visit remembers ?src=… (qr, fb, mp, sms, card…) or the referring site's
+   name only (e.g. google.com) for this browser tab (sessionStorage, no cookie, no outside service); every request sent to RPM starts its notes with it. */
+const LEAD=(()=>{ try{ const k="sce_src", q=(new URLSearchParams(location.search).get("src")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24);
+  if(q) sessionStorage.setItem(k,q); let s=sessionStorage.getItem(k);
+  if(!s){ const r=document.referrer&&new URL(document.referrer).hostname.replace(/^www\./,""); s=r&&!/(^|\.)sce406\.com$/.test(r)?r.slice(0,40):"direct"; sessionStorage.setItem(k,s); } return s; }catch(e){ return "unknown"; } })();
+const tagLead=rec=>{ if(rec&&!/^Lead source:/.test(rec.notes||"")) rec.notes="Lead source: "+LEAD+". "+(rec.notes||""); };
+window.sceLead=()=>LEAD;
 const intakeBase=rec=>(rec&&rec.viaCheckout)?CHECKOUT_URL:(INTAKE_URL||CHECKOUT_URL);   // sandbox-payment records never leave the sandbox
 window.SCE_TEST_SITE=TEST_SITE;
 
@@ -405,7 +412,7 @@ function cartPage(){ const box=$("cat-model"), L=cartLines();
     if(PREVIEW_ONLY){ window.sceLastRequest={ref,kind:"order-request",preview:true,saved:false};   // E05 C-E05-0026 (1): a preview never says "sent"
       box.innerHTML='<h1>Preview – nothing was sent</h1><p>On the live site this order request would go to Sweeney Creek Equipment with reference <b>'+E(ref)+'</b>. In this preview nothing is sent, saved or charged, and your list is kept.</p><pre class="creq">'+E("Order request "+ref+" (no payment)\n"+lines.map(x=>"- "+x.name+" × "+x.qty).join("\n")+"\nHow: "+ful+(v("u")?"\nUse: "+v("u"):"")+(v("t")?"\nNotes: "+v("t"):""))+'</pre><p><a class="cact prim" href="#showroom">Back to the showroom</a></p>'; return; }
     const r=await saveRecord(rec).catch(()=>({ok:false}));
-    const body="Order request "+ref+" (no payment)\n"+lines.map(x=>"- "+x.name+" × "+x.qty+(x.price!=null?" @ $"+x.price.toLocaleString("en-US"):"")).join("\n")+"\nHow: "+ful+(v("u")?"\nUse: "+v("u"):"")+(v("z")?"\nZIP: "+v("z"):"")+"\nName: "+v("n")+"\nContact: "+v("c")+(v("t")?"\nNotes: "+v("t"):"");
+    const body=("Order request "+ref+" (no payment)\n"+lines.map(x=>"- "+x.name+" × "+x.qty+(x.price!=null?" @ $"+x.price.toLocaleString("en-US"):"")).join("\n")+"\nHow: "+ful+(v("u")?"\nUse: "+v("u"):"")+(v("z")?"\nZIP: "+v("z"):"")+"\nName: "+v("n")+"\nContact: "+v("c")+(v("t")?"\nNotes: "+v("t"):""))+"\nLead source: "+LEAD;
     window.sceLastRequest={ref,kind:"order-request",lines,saved:!!r.ok};
     if(r.ok){ CART=[]; cartSave(); box.innerHTML='<h1>Order request sent</h1><p>Reference <b>'+E(ref)+'</b>. We reply personally, usually within one business day, to confirm the exact model, options, delivered price and timing. <b>Nothing was charged.</b></p><pre class="creq">'+E(body)+'</pre><p><a class="cact prim" href="#showroom">Back to the showroom</a></p>'; return; }
     btn.disabled=false; btn.textContent="Send order request – no payment";
@@ -463,7 +470,7 @@ function openForm(kind,id,label){ const m=MODELS.find(x=>x.modelId===id), d=$("c
       d.innerHTML='<div class="cform"><h2>Preview – nothing was sent</h2><p>On the live site this request would go to Sweeney Creek Equipment with reference <b>'+E(ref)+'</b>. In this preview nothing is sent, saved or charged.</p><pre class="creq">'+E(sum)+'</pre><div class="cfbtn"><button type="button" class="cact prim" data-x="1">Close</button></div></div>';
       d.querySelector("[data-x]").onclick=()=>d.close(); return; }
     if(how==="rpm"){ saveToIntake(fm,d,k,m,what,ref,v); return; }
-    const body=k[1]+" "+ref+"\n"+(what?"Product: "+what+(m?" ("+m.modelId+")":"")+"\n":"Looking for: "+v("w")+"\n")+"How: "+(fm.dataset.ful||"")+"\nName: "+v("n")+"\nContact: "+v("c")+(v("z")?"\nZIP: "+v("z"):"")+(v("t")?"\nNotes: "+v("t"):"");
+    const body=(k[1]+" "+ref+"\n"+(what?"Product: "+what+(m?" ("+m.modelId+")":"")+"\n":"Looking for: "+v("w")+"\n")+"How: "+(fm.dataset.ful||"")+"\nName: "+v("n")+"\nContact: "+v("c")+(v("z")?"\nZIP: "+v("z"):"")+(v("t")?"\nNotes: "+v("t"):""))+"\nLead source: "+LEAD;
     const url=how==="email"?"mailto:"+CT.email+"?subject="+encodeURIComponent(k[1]+" "+ref+(what?" – "+what:""))+"&body="+encodeURIComponent(body):"sms:"+CT.text+"?&body="+encodeURIComponent(body);
     // Inside the Claude app a page can't open Messages/Mail by itself (Rob Dec 15): show a real link the customer taps, plus copy + our number/email.
     const app=how==="email"?"Email":"Messages", alt=how==="email"?"sms:"+CT.text+"?&body="+encodeURIComponent(body):"mailto:"+CT.email+"?subject="+encodeURIComponent(k[1]+" "+ref)+"&body="+encodeURIComponent(body);
@@ -494,7 +501,7 @@ async function saveRecord(rec){ if(PREVIEW_ONLY) return {ok:true,preview:true,db
         await INTAKE.mcp.callTool("Google Sheets","append_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A1",values:[COLS.map(k=>T(rec[k]))]},{cache:false});
       sheetOk=true; }catch(e){ codes.push("sheet:"+((e&&e.code)||"error")); } }
   let wOk=false;
-  if(!INTAKE.db&&!INTAKE.mcp&&intakeBase(rec)){ try{ if(TEST_SITE&&!rec.viaCheckout) rec.source=String(rec.source||"SCE406")+" – TEST"; const r=await fetch(intakeBase(rec)+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); wOk=(await r.json()).ok===true; }catch(e){ codes.push("intake"); } }   // public site → RPM via the checkout service
+  tagLead(rec); if(!INTAKE.db&&!INTAKE.mcp&&intakeBase(rec)){ try{ if(TEST_SITE&&!rec.viaCheckout) rec.source=String(rec.source||"SCE406")+" – TEST"; const r=await fetch(intakeBase(rec)+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); wOk=(await r.json()).ok===true; }catch(e){ codes.push("intake"); } }   // public site → RPM via the checkout service
   return {ok:dbOk||sheetOk||wOk,dbOk,sheetOk,wOk,codes}; }
 window.sceSaveRecord=saveRecord;
 async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('button[value="rpm"]'), st=fm.querySelector(".cerr");
@@ -507,14 +514,14 @@ async function saveToIntake(fm,d,k,m,what,ref,v){ const b=fm.querySelector('butt
       if(JSON.stringify(got.payload||got.content||"").indexOf(ref)<0)
         await INTAKE.mcp.callTool("Google Sheets","append_values",{spreadsheetId:INTAKE.id,range:"Sheet1!A1",values:[Object.values(rec).map(T)]},{cache:false});
       sheetOk=true; }catch(e){ codes.push("sheet:"+((e&&e.code)||"error")); } }
-  if(!INTAKE.db&&!INTAKE.mcp&&intakeBase(rec)){ try{ if(TEST_SITE&&!rec.viaCheckout) rec.source=String(rec.source||"SCE406")+" – TEST"; const r=await fetch(intakeBase(rec)+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); if((await r.json()).ok){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,worker:true};
+  tagLead(rec); if(!INTAKE.db&&!INTAKE.mcp&&intakeBase(rec)){ try{ if(TEST_SITE&&!rec.viaCheckout) rec.source=String(rec.source||"SCE406")+" – TEST"; const r=await fetch(intakeBase(rec)+"/intake",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rec})}); if((await r.json()).ok){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,worker:true};
       d.innerHTML='<div class="cform"><h2>Request received</h2><p>Reference <b>'+E(ref)+'</b>. We reply personally, usually within one business day. Nothing was charged.</p><div class="cfbtn"><button type="button" class="cact prim" data-x="1">Close</button></div></div>';
       d.querySelector("[data-x]").onclick=()=>d.close(); return; } }catch(e){ codes.push("intake"); } }
   if(dbOk||sheetOk){ window.sceLastRequest={ref,kind:k[1],modelId:m?m.modelId:null,saved:true,dbOk,sheetOk};
     d.innerHTML='<div class="cform"><h2>Test request saved</h2><p>Reference <b>'+E(ref)+'</b> was saved for RPM'+(sheetOk?' (test sheet)':' (preview record – Claude copies it to the test sheet)')+'. Nothing was sent to anyone and nothing was charged.</p><div class="cfbtn"><button type="button" class="cact prim" data-x="1">Close</button></div></div>';
     d.querySelector("[data-x]").onclick=()=>d.close(); return; }
   b.disabled=false; b.textContent=INTAKE.ok?"Send test request to RPM":"Send request"; st.hidden=false;
-  st.textContent="Not saved – tell Claude this code: "+(codes.join(", ")||"no-store")+". Nothing was sent or charged."; }
+  st.textContent="We couldn’t send this online just now. Tap “Send by text” or “Send by email” below – your details are already filled in. Nothing was charged."; st.dataset.code=(codes.join(", ")||"no-store"); }   // Dec 26: customer-facing wording; the code stays on the element for diagnosis
 
 /* ---------- routing (runs after the page's own router) ---------- */
 const OLDCAT={"mini-skid-steers":"mini-skid-steers","mini-excavators":"mini-excavators","attachments":"attachments","property-carts":"carts","trucks":"trucks","site-supplies":"ground-protection","snow-pushers":"snow-pushers","parts-upgrades":"tracks"};
