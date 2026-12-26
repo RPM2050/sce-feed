@@ -12,6 +12,14 @@ b = subprocess.run(["bash", "tools/build_live_site.sh", OUT], cwd=ROOT, capture_
 t("production build passes every live safety check", b.returncode == 0 and "live site checks OK" in b.stdout, b.stderr[-300:])
 js = open(os.path.join(OUT, "catalog.js")).read()
 t("lead source uses sessionStorage only – no cookie, no outside service", "sessionStorage.setItem(k" in js and "document.cookie" not in js and not re.search(r"googletagmanager|google-analytics|gtag\(|fbq\(|cloudflareinsights|plausible|matomo", js))
+# products to test with: Release Group 1 pages when present, else what the live catalog has (solo G2 build on main)
+CAT = {m["modelId"]: m for m in json.load(open(os.path.join(OUT, "feed.json")))["catalog"]}
+P1 = "arteer-qb480-skid" if "arteer-qb480-skid" in CAT else "sdlool-1050k-skid"
+P2 = "giyi-ml45-mulcher" if "giyi-ml45-mulcher" in CAT else next(k for k in CAT if k != P1 and k != "sdlool-1050k-skid") if len(CAT) > 1 else P1
+N1 = "QB-480" if P1.startswith("arteer") else "SL-1050K"; N2 = "ML45" if P2.startswith("giyi") else N1 if P2 == P1 else CAT[P2]["name"].split()[-1]
+def ask(pg):
+    for sel in ('#cat-model .macts [data-act="notify"]', '#cat-model .macts [data-act="ask"]', '#cat-model [data-act="ask"] >> nth=0'):
+        if pg.locator(sel).count(): pg.click(sel); return
 class H(SimpleHTTPRequestHandler):
     def __init__(s, *a, **k): super().__init__(*a, directory=OUT, **k)
     def log_message(s, *a): pass
@@ -34,17 +42,17 @@ with sync_playwright() as pw:
     for W in (390, 1440):
         ctx = br.new_context(viewport={"width": W, "height": 900}, is_mobile=W < 500, has_touch=W < 500); pg = ctx.new_page(); pg.route("**/*", route); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(B + "?src=qr#model/arteer-qb480-skid"); pg.wait_for_timeout(1500)
-        pg.click('#cat-model .macts [data-act="notify"]'); pg.wait_for_timeout(400); fill(pg)
+        pg.goto(B + "?src=qr#model/" + P1); pg.wait_for_timeout(1500)
+        ask(pg); pg.wait_for_timeout(400); fill(pg)
         pg.locator('#cat-dlg button[value=rpm]').first.click(); pg.wait_for_timeout(1200)
         rec = (sent[-1].get("rec") if sent else {}) or {}
         t(f"[{W}] QR visit → request notes start 'Lead source: qr.'", str(rec.get("notes", "")).startswith("Lead source: qr. "), rec.get("notes"))
-        t(f"[{W}] request still names the product", "QB-480" in json.dumps(rec), json.dumps(rec)[:200])
-        pg.goto(B + "#model/giyi-ml45-mulcher"); pg.wait_for_timeout(900)   # same tab, later page: source kept
-        pg.click('#cat-model .macts [data-act="ask"]') if pg.locator('#cat-model .macts [data-act="ask"]').count() else pg.click('#cat-model [data-act="ask"] >> nth=0')
+        t(f"[{W}] request still names the product", N1 in json.dumps(rec), json.dumps(rec)[:200])
+        pg.goto(B + "#model/" + P2); pg.wait_for_timeout(900)   # same tab, later page: source kept
+        ask(pg)
         pg.wait_for_timeout(400); fill(pg); pg.locator('#cat-dlg button[value=rpm]').first.click(); pg.wait_for_timeout(1200)
         rec2 = (sent[-1].get("rec") if sent else {}) or {}
-        t(f"[{W}] later request in the same visit keeps the source", len(sent) >= 2 and str(rec2.get("notes", "")).startswith("Lead source: qr. ") and "ML45" in json.dumps(rec2), (len(sent), json.dumps(rec2)[:300]))
+        t(f"[{W}] later request in the same visit keeps the source", len(sent) >= 2 and str(rec2.get("notes", "")).startswith("Lead source: qr. ") and N2 in json.dumps(rec2), (len(sent), json.dumps(rec2)[:300]))
         t(f"[{W}] no cookie set", not ctx.cookies())
         t(f"[{W}] no page errors", not errs, errs[:2]); ctx.close()
     # search-engine visit: referring site's name only
@@ -62,8 +70,8 @@ with sync_playwright() as pw:
     # inbox down → text/email fallback still carries the source
     FAIL["on"] = True
     ctx = br.new_context(); pg = ctx.new_page(); pg.route("**/*", route)
-    pg.goto(B + "?src=fb#model/arteer-qb480-skid"); pg.wait_for_timeout(1200)
-    pg.click('#cat-model .macts [data-act="notify"]'); pg.wait_for_timeout(400); fill(pg)
+    pg.goto(B + "?src=fb#model/" + P1); pg.wait_for_timeout(1200)
+    ask(pg); pg.wait_for_timeout(400); fill(pg)
     pg.locator('#cat-dlg button[value=rpm]').first.click(); pg.wait_for_timeout(1500)
     msg = pg.inner_text("#cat-dlg .cerr")
     t("inbox down → customer sees plain wording (no 'tell Claude' code)", "couldn’t send this online" in msg and "Claude" not in msg and pg.get_attribute("#cat-dlg .cerr", "data-code") == "intake", msg)
