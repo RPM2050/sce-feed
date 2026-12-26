@@ -12,8 +12,11 @@ b = subprocess.run(["bash", "tools/build_live_site.sh", OUT], cwd=ROOT, capture_
 t("production build passes every live safety check", b.returncode == 0 and "live site checks OK" in b.stdout, b.stdout[-300:] + b.stderr[-300:])
 feed = json.load(open(os.path.join(OUT, "feed.json"))); C = {m["modelId"]: m for m in feed["catalog"]}
 ARR = ["sdlool-slgc42s-cart", "kit-mss-pusher-48", "kit-qt-pusher-92"]
-t("3 coming-soon products published (SL-GC42S, 48 in and 92.5 in pushers)", all(k in C and C[k]["availability"]["state"] == "arriving" for k in ARR))
-t("coming-soon: notify only – no price, no units, no date, no order mode", all(C[k].get("price") is None and not C[k].get("inStock") and C[k].get("incomingOnly") and "date" not in C[k]["availability"] and not C[k].get("order") for k in ARR))
+HAS_CS = any(k in C for k in ARR); HAS_G2 = "window.sceLead" in open(os.path.join(OUT, "catalog.js")).read()   # solo G3 build on main: no coming-soon, no lead tag
+PS = "kit-mss-pusher-48" if HAS_CS else "sdlool-1050k-skid"; PS2 = "giyi-ml45-mulcher" if "giyi-ml45-mulcher" in C else "sdlool-1050k-skid"
+print("   build:", "stacked G1+G2+G3" if HAS_CS else "solo G3 on main", "| lead tag:", HAS_G2)
+if HAS_CS: t("3 coming-soon products published (SL-GC42S, 48 in and 92.5 in pushers)", all(k in C and C[k]["availability"]["state"] == "arriving" for k in ARR))
+if HAS_CS: t("coming-soon: notify only – no price, no units, no date, no order mode", all(C[k].get("price") is None and not C[k].get("inStock") and C[k].get("incomingOnly") and "date" not in C[k]["availability"] and not C[k].get("order") for k in ARR))
 pages = sorted(glob.glob(os.path.join(OUT, "p", "*", "index.html")))
 t("one share page per published product", len(pages) == len(C) and {os.path.basename(os.path.dirname(p)) for p in pages} == set(C))
 allp = "".join(open(p).read() for p in pages)
@@ -39,37 +42,39 @@ with sync_playwright() as p:
     for W in (390, 1440):
         ctx = br.new_context(viewport={"width": W, "height": 844}); pg = ctx.new_page(); pg.route("**/*", route); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(B + "/p/kit-mss-pusher-48/?src=fbm"); pg.wait_for_timeout(2500)
-        t(f"[{W}] share link opens the product page", "#model/kit-mss-pusher-48" in pg.url and "pusher" in pg.inner_text("#cat-model h1").lower(), pg.url)
-        t(f"[{W}] share link keeps ?src as the lead source", pg.evaluate("window.sceLead&&window.sceLead()") == "fbm")
-        body = pg.inner_text("#cat-model")
-        t(f"[{W}] coming-soon page: 'Notify me when it arrives', no Reserve, no price", "Notify me when it arrives" in body and "Reserve" not in body and not re.search(r"\$\d", body))
-        pg.locator('#cat-model [data-act="notify"]').first.click(); pg.wait_for_timeout(500)
-        d = pg.locator("#cat-dlg")
-        for sel, val in (("[name=n]", "Test Person"), ("[name=c]", "test@example.com"), ("[name=z]", "59833")):
-            if d.locator(sel).count(): d.locator(sel).first.fill(val)
-        if d.locator("[name=ok]").count(): d.locator("[name=ok]").check()
-        d.locator("button[value=rpm]").first.click(); pg.wait_for_timeout(1500)
-        rec = (sent[-1].get("rec") if sent else {}) or {}
-        t(f"[{W}] notify request reaches intake with product + 'Lead source: fbm'", "pusher" in str(rec.get("productName", "")).lower() and str(rec.get("notes", "")).startswith("Lead source: fbm"), rec)
+        pg.goto(B + "/p/" + PS + "/?src=fbm"); pg.wait_for_timeout(2500)
+        t(f"[{W}] share link opens the product page", "#model/" + PS in pg.url and C[PS]["name"].split()[1].lower() in pg.inner_text("#cat-model h1").lower(), pg.url)
+        t(f"[{W}] share link keeps ?src in the address", "src=fbm" in pg.url)
+        if HAS_G2: t(f"[{W}] share link keeps ?src as the lead source", pg.evaluate("window.sceLead&&window.sceLead()") == "fbm")
+        if HAS_CS:
+            body = pg.inner_text("#cat-model")
+            t(f"[{W}] coming-soon page: 'Notify me when it arrives', no Reserve, no price", "Notify me when it arrives" in body and "Reserve" not in body and not re.search(r"\$\d", body))
+            pg.locator('#cat-model [data-act="notify"]').first.click(); pg.wait_for_timeout(500)
+            d = pg.locator("#cat-dlg")
+            for sel, val in (("[name=n]", "Test Person"), ("[name=c]", "test@example.com"), ("[name=z]", "59833")):
+                if d.locator(sel).count(): d.locator(sel).first.fill(val)
+            if d.locator("[name=ok]").count(): d.locator("[name=ok]").check()
+            d.locator("button[value=rpm]").first.click(); pg.wait_for_timeout(1500)
+            rec = (sent[-1].get("rec") if sent else {}) or {}
+            t(f"[{W}] notify request reaches intake with product + 'Lead source: fbm'", "pusher" in str(rec.get("productName", "")).lower() and str(rec.get("notes", "")).startswith("Lead source: fbm"), rec)
         t(f"[{W}] Share this button on the product page", pg.locator("#cat-model [data-share]").count() == 1 and pg.locator("#cat-model [data-share]").bounding_box()["height"] >= 44)
         t(f"[{W}] no sideways scroll", pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
         t(f"[{W}] no script errors", not errs, errs)
         ctx.close()
     # referrer with no ?src: share page passes the referring site on
     ctx = br.new_context(); pg = ctx.new_page(); pg.route("**/*", route)
-    pg.goto(B + "/p/giyi-ml45-mulcher/", referer="https://m.facebook.com/"); pg.wait_for_timeout(2000)
-    t("share link with no src: referring site becomes the source", pg.evaluate("window.sceLead()") == "m-facebook-com", pg.evaluate("window.sceLead()"))
-    pg.goto(B + "/p/giyi-ml45-mulcher/"); pg.wait_for_timeout(2000)
+    pg.goto(B + "/p/" + PS2 + "/", referer="https://m.facebook.com/"); pg.wait_for_timeout(2000)
+    t("share link with no src: referring site becomes the source", "src=m-facebook-com" in pg.url, pg.url)
+    pg.goto(B + "/p/" + PS2 + "/"); pg.wait_for_timeout(2000)
     t("share link opened directly (text message): source 'link'", "src=link" in pg.url)
     ctx.close()
     # share button: copies the short link (no navigator.share in desktop Chromium)
     ctx = br.new_context(permissions=["clipboard-read", "clipboard-write"]); pg = ctx.new_page(); pg.route("**/*", route)
-    pg.goto(B + "/index.html#model/giyi-ml45-mulcher"); pg.wait_for_timeout(2000)
+    pg.goto(B + "/index.html#model/" + PS2); pg.wait_for_timeout(2000)
     pg.evaluate("Object.defineProperty(location,'x',{})") if False else None
     pg.locator("#cat-model [data-share]").click(); pg.wait_for_timeout(500)
     cl = pg.evaluate("navigator.clipboard.readText()")
-    t("Share this copies a link to the product (local host → product page link)", cl.endswith("#model/giyi-ml45-mulcher") and "Link copied" in pg.inner_text("#cat-model [data-share]"), cl)
+    t("Share this copies a link to the product (local host → product page link)", cl.endswith("#model/" + PS2) and "Link copied" in pg.inner_text("#cat-model [data-share]"), cl)
     if AXE:
         res = {}
         for path in ("/index.html#top", "/index.html#model/sdlool-1050k-skid", "/index.html#model/giyi-ml45-mulcher", "/index.html#showroom"):
