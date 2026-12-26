@@ -10,7 +10,7 @@ cp -r index.html theme.json img media photos promo fonts vin catalog.js catalog.
 for f in catalog.js catalog.css order.js order.css; do h=$(md5sum "$OUT/$f" | cut -c1-10); sed -i "s#\(src\|href\)=\"$f\"#\1=\"$f?v=$h\"#" "$OUT/index.html"; done
 # launch hold list is REQUIRED (fail closed): missing or malformed -> no deploy
 python3 -c "import json,sys; d=json.load(open('launch-hold.json')); h=d.get('hold'); sys.exit(0 if isinstance(h,dict) and all(isinstance(k,str) and k and isinstance(v,str) for k,v in h.items()) else 1)" 2>/dev/null || { echo "REFUSED: launch-hold.json missing or invalid"; exit 1; }
-node tools/build_live_feed.mjs feed.json catalog-live.json "$OUT/feed.json" launch-hold.json
+node tools/build_live_feed.mjs feed.json catalog-live.json "$OUT/feed.json" launch-hold.json catalog-content.json
 # requests (quote / order request / notify / find) -> the live RPM inbox (rpm-intake: Sheet -> RPM Today + owner email). Nothing else.
 sed -i 's|^const INTAKE_URL="";|const INTAKE_URL="https://rpm-intake.rob-e21.workers.dev";   // LIVE: requests only|' "$OUT/catalog.js"
 # My Garage is owner-test only (not launched) -> no link on the live site
@@ -35,6 +35,7 @@ fail(){ echo "REFUSED: $*"; exit 1; }
 grep -q '^const PAY_ON=false;' "$OUT/catalog.js"                        || fail "payments switched on"
 grep -q '^const CHECKOUT_URL="";' "$OUT/catalog.js"                     || fail "checkout service set"
 grep -q '^const TEST_SITE=false;' "$OUT/catalog.js"                     || fail "test-site mode on"
+grep -q '^const PREVIEW_ONLY=false;' "$OUT/catalog.js"                  || fail "preview-only mode on (preview text must never reach the live site)"
 grep -q '^const INTAKE_URL="https://rpm-intake.rob-e21.workers.dev";' "$OUT/catalog.js" || fail "request inbox not the live RPM inbox"
 ! grep -q "CHECKOUT_ON=true" "$OUT/index.html"                          || fail "old checkout switch on"
 ! grep -rqiE "checkout-sandbox|squareup\.com" "$OUT/catalog.js" "$OUT/order.js" "$OUT/index.html" || fail "sandbox or Square reference"

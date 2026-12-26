@@ -1,0 +1,149 @@
+{
+ "format": "sce-content/1",
+ "_note": "Content-first product page sections (Eng 02). Copied unchanged from the reviewed preview data (E05 C-E05-0029, E04 C-E04-0088). Rob approved release 2026-12-25 (Hub G-SCE-1225-SHOWROOM-FT323-RELEASE-APPROVAL). Only models already published in catalog-live.json receive content; build_live_feed.mjs validates every entry.",
+ "content": {
+  "sdlool-1050k-skid": {
+   "searchTerms": [
+    "track loader",
+    "diesel",
+    "kubota",
+    "pallet forks",
+    "landscaping",
+    "professional"
+   ],
+   "benefits": [
+    {
+     "t": "Kubota diesel power",
+     "d": "Kubota D1105 3-cylinder diesel, 24.4 HP (18.2 kW), made in Japan.",
+     "src": "plate"
+    },
+    {
+     "t": "Lifts high",
+     "d": "112 in maximum lift height.",
+     "src": "plate"
+    },
+    {
+     "t": "Bucket and forks included",
+     "d": "Standard 39 in bucket, plus pallet forks free with purchase.",
+     "src": "offer"
+    },
+    {
+     "t": "Try it before you order",
+     "d": "Our demonstration machine is in Florence, Montana, by appointment.",
+     "src": "offer"
+    }
+   ],
+   "specGroups": [
+    {
+     "t": "Engine & power",
+     "rows": [
+      {
+       "n": "Engine",
+       "v": "Kubota D1105 3-cylinder diesel, made in Japan",
+       "src": "plate"
+      },
+      {
+       "n": "Rated power",
+       "v": "24.4 HP (18.2 kW)",
+       "src": "plate"
+      },
+      {
+       "n": "Fuel",
+       "v": "Diesel",
+       "src": "plate"
+      }
+     ]
+    },
+    {
+     "t": "Loader & bucket",
+     "rows": [
+      {
+       "n": "Max lift height",
+       "v": "112 in",
+       "src": "plate"
+      },
+      {
+       "n": "Bucket width",
+       "v": "39 in",
+       "src": "plate"
+      },
+      {
+       "n": "Bucket capacity",
+       "v": "0.26 yd³ (0.2 m³)",
+       "src": "plate"
+      }
+     ]
+    },
+    {
+     "t": "Hydraulics",
+     "rows": [
+      {
+       "n": "Working pressure",
+       "v": "2,611 psi (18 MPa)",
+       "src": "plate"
+      }
+     ]
+    },
+    {
+     "t": "Machine",
+     "rows": [
+      {
+       "n": "Model on plate",
+       "v": "SL-1050K",
+       "src": "plate"
+      },
+      {
+       "n": "Our demonstration unit built",
+       "v": "July 2026",
+       "src": "plate"
+      }
+     ]
+    }
+   ],
+   "notShown": "operating weight, rated operating capacity, hydraulic flow, travel speed, track size and overall dimensions.",
+   "fit": [
+    {
+     "name": "LandHonor 38 in pallet forks",
+     "src": "owner",
+     "note": "Mounted and used on our SL-1050K. The same forks come free with this machine."
+    },
+    {
+     "name": "Wolverine mini buckets",
+     "src": "owner",
+     "note": "Mounted and used on our SL-1050K."
+    }
+   ],
+   "related": [
+    {
+     "id": "arteer-qb480-skid",
+     "why": "Gas V-twin track loader – ask about availability."
+    },
+    {
+     "id": "future-ft323tz-skid",
+     "why": "Wheeled gas stand-on loader – sold; ask for a similar one."
+    }
+   ],
+   "resources": [
+    {
+     "t": "Try it first",
+     "d": "Run our demonstration machine in Florence, Montana, before you decide – by appointment."
+    },
+    {
+     "t": "Engine parts and service",
+     "d": "Kubota D1105 3-cylinder diesel. Ask us for filter and part numbers – we read them from your machine before quoting parts."
+    },
+    {
+     "t": "Questions after you buy",
+     "d": "Call or text 406-646-6225, or email sales@sce406.com."
+    }
+   ],
+   "terms": [
+    "Nothing is charged online. You pay only after we confirm the exact machine, price and timing with you.",
+    "Your written quote lists everything included – for the SL-1050K, the standard bucket and the free pallet forks.",
+    "Special order: before anything is ordered we confirm the model, engine, options, delivered price and timing with you.",
+    "Free local pickup in Florence, Montana, by appointment. Delivery and freight by individual quote.",
+    "Return, cancellation and support terms are written into your quote."
+   ]
+  }
+ }
+}

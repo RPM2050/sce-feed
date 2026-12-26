@@ -9,6 +9,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = "/tmp/live_site_work"; shutil.rmtree(WORK, ignore_errors=True)
 subprocess.run(["git", "worktree", "remove", "--force", WORK], cwd=ROOT, capture_output=True)
 shutil.copytree(ROOT, WORK, ignore=shutil.ignore_patterns(".git", "tests", "passport", "preview", "catalog-history", "catalog-live.json"))
+# Test fixture (Eng 02, Dec 23): the browser checks use unit 26-042 as the in-stock FT-323TZ. That real unit was sold Dec 21,
+# so the copied real feed no longer lists it. Give the TEST copy a synthetic in-stock 26-042 so the checks stay deterministic.
+# Test-only: the repo's real feed.json is never changed by this test.
+_fp = os.path.join(WORK, "feed.json"); _fd = json.load(open(_fp))
+_fd["inventory"] = [i for i in _fd.get("inventory", []) if i.get("item") != "26-042"] + [{"item": "26-042", "title": "2026 Future FT-323TZ Stand-On Mini Skid Steer – Unused (TEST FIXTURE)", "price": 3800, "currency": "USD", "availability": "in_stock", "category": "Mini skid", "family": "skid-ft323tz", "description": "Test fixture unit.", "specs": {}, "photos": []}]
+open(_fp, "w").write(json.dumps(_fd))
 ok = n = 0
 def t(name, c):
     global ok, n; n += 1; ok += bool(c); print(("PASS " if c else "FAIL ") + name)
