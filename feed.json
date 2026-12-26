@@ -412,58 +412,6 @@
    ]
   },
   {
-   "item": "26-042",
-   "title": "2026 Future FT-323TZ Stand-On Mini Skid Steer – Unused",
-   "price": 3800,
-   "currency": "USD",
-   "availability": "pending",
-   "category": "Mini skid",
-   "family": "skid-ft323tz",
-   "description": "Unused 2026 Future FT-323TZ stand-on mini skid steer. 420cc gas engine with hydrostatic drive, auxiliary hydraulics for attachments, 40\" general-purpose bucket, work light and tool box. 18×8.50-8 tires. 0 hours. A compact machine for landscaping, material moving and tight spaces.",
-   "specs": {},
-   "specList": [
-    "420cc gas engine",
-    "Hydrostatic drive",
-    "Auxiliary hydraulics",
-    "40\" GP bucket included",
-    "Stand-on platform",
-    "18×8.50-8 tires",
-    "0 hours"
-   ],
-   "photos": [
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-042-11-3b5bafe9.jpg",
-     "w": 1229,
-     "h": 1600
-    },
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-042-12-f5ad4c89.jpg",
-     "w": 1213,
-     "h": 1600
-    },
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-042-13-ad033abb.jpg",
-     "w": 904,
-     "h": 1600
-    },
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-042-01-b35d28fc.jpg",
-     "w": 1200,
-     "h": 1600
-    },
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-042-02-e3e26ccd.jpg",
-     "w": 1200,
-     "h": 1600
-    },
-    {
-     "url": "https://rpm2050.github.io/sce-feed/photos/26-042-03-ec8b3d28.jpg",
-     "w": 1200,
-     "h": 1600
-    }
-   ]
-  },
-  {
    "item": "26-044",
    "title": "SDLanch Mini Excavator Auger with 2 Bits – Unused",
    "price": 600,
@@ -771,6 +719,6 @@
   }
  },
  "passports": [],
- "generated": "2026-12-22T04:41:34.462Z",
+ "generated": "2026-12-26T13:58:11.000Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress."
 }
