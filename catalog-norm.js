@@ -3,7 +3,7 @@
 (function (root) {
   "use strict";
   var CATMAP = { skid: "mini-skid-steers", excavator: "mini-excavators", cart: "carts" };
-  var DIRECT = ["mini-skid-steers", "mini-excavators", "carts", "skid-attachments", "ex-attachments", "ground-protection"];
+  var DIRECT = ["mini-skid-steers", "mini-excavators", "carts", "skid-attachments", "ex-attachments", "ground-protection", "snow-pushers", "trucks"];
   function normCatalog(d) {
     var cat = (d.catalog || []).filter(function (m) { return m && m.modelId && !m.hidden; });
     var byId = {}; cat.forEach(function (m) { byId[m.modelId] = m; });

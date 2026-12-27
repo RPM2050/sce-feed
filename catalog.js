@@ -31,7 +31,7 @@ window.SCE_TEST_SITE=TEST_SITE;
 const CATS=[
  ["mini-skid-steers","Mini skid steers"],["mini-excavators","Mini excavators"],["compact-loaders","Compact loaders"],
  ["crawler-dumpers","Crawler dumpers"],["carts","Golf & property carts"],["skid-attachments","Skid steer attachments"],
- ["ex-attachments","Excavator attachments"],["ground-protection","Ground protection"],["tracks","Rubber tracks"],["filter-kits","Maintenance & filter kits"],["trucks","Work trucks"],["other","Other equipment"]];
+ ["ex-attachments","Excavator attachments"],["snow-pushers","Snow pushers"],["ground-protection","Ground protection"],["tracks","Rubber tracks"],["filter-kits","Maintenance & filter kits"],["trucks","Work trucks"],["other","Other equipment"]];
 const CATNAME=Object.fromEntries(CATS);
 // Capability by JOB, not quality (Rob Dec 16, Hub 731/733): one distinct, equal-weight symbol per series – no stars, no counts.
 const SERIES={homestead:["Homestead Series","Residential and occasional use","home"],landowner:["Landowner Series","Acreage, farms, ranches and frequent use","land"],professional:["Professional Series","Commercial and contractor use","pro"]};
@@ -124,7 +124,7 @@ const CMPKEY="sce-cmp"; function cmpLoad(){ try{ const v=JSON.parse(sessionStora
 function cmpSave(){ try{ sessionStorage.setItem(CMPKEY,JSON.stringify(cmp)); }catch(e){} }
 
 /* ---------- state ---------- */
-let MODELS=[], ready=false, showThin=!!window.sceTestMode, fOpen=false, f={series:"all",cat:"all",state:"all",fuel:"all",max:"all",sort:"rec",q:""}, cmp=cmpLoad();
+let MODELS=[], ready=false, showThin=true,   /* launch (Rob Dec 27): every approved product is listed – no "show more" reveal */ fOpen=false, f={series:"all",cat:"all",state:"all",fuel:"all",max:"all",sort:"rec",q:""}, cmp=cmpLoad();
 /* Reusable product-page side column (Rob Dec 20 16:15 #7/#9): more photos, demo videos, what's included vs optional, verified features.
    Every block appears only when the product record has that data; nothing is invented. */
 function offerText(m){ const p=m&&m.promo; return p&&p.headline?[p.headline.charAt(0)+p.headline.slice(1).toLowerCase(),p.text,p.note].filter(Boolean).join(" "):""; }
@@ -250,7 +250,7 @@ function drawShow(){ const box=$("cat-grid"); if(!box) return;
   // Equipment inquiry (Rob Dec 20 15:04/17:55): every showroom view ends with a way to ask for equipment we don't list – same Find-a-machine request as the home page
   const inq='<div class="cinq"><div><b>Looking for different equipment?</b><span>Tell us the machine, attachment or job. We reply personally with a straight answer – no obligation.</span></div><button type="button" class="cact prim" data-act="find" data-m="">Equipment inquiry</button></div>';
   box.innerHTML=list.length?list.map(cardHtml).join("")+inq:'<p class="cempty">Nothing matches these filters yet.</p>'+inq;
-  $("cat-n").innerHTML=list.length+(list.length===1?" product":" products")+(hidden?' · <button type="button" class="lnk" data-thin="1">'+(showThin?'Hide':'Show')+' '+hidden+' more we can look for</button>':'')+(act?' · <button type="button" class="lnk" data-reset="1">Clear filters</button>':'');
+  $("cat-n").innerHTML=list.length+(list.length===1?" product":" products")+''+(act?' · <button type="button" class="lnk" data-reset="1">Clear filters</button>':'');
   const gen=window.sceFeed&&window.sceFeed.generated, gd=gen?new Date(gen):null;   // inventory freshness – straight from RPM's last published feed
   if(gd&&!isNaN(gd)) $("cat-n").insertAdjacentHTML("beforeend",'<span class="csync"> · Stock updated '+E(gd.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+gd.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}))+'</span>');
   drawCmpBar(); }
@@ -339,7 +339,7 @@ function modelPage(id){ const m=MODELS.find(x=>x.modelId===id), box=$("cat-model
   if(!m){ box.innerHTML='<p class="crumb"><a href="#showroom">← Showroom</a></p><h1>Product not found</h1><p>It may have been removed. <a href="#showroom">Browse the showroom</a>.</p>'; return; }
   const a=m.availability, st=STATES[a.state]||STATES.notify;
   const units=m.inStock.length?'<div class="cunits"><h2>In stock in Florence</h2><ul>'+m.inStock.map(n=>'<li><a href="#item/'+E(n)+'">Item '+E(n)+'</a></li>').join("")+'</ul></div>':'';
-  const note=m.incomingOnly?"Already purchased and on its way to Florence. Ask to be notified when it arrives – no commitment and no deposit.":{available_now:"Delivery and freight available by individual quote.",arriving:"This equipment is secured and on its way. Request a reservation and we'll confirm the details with you personally.",
+  const note=m.incomingOnly?"Already purchased and coming to Florence soon. Ask to be notified when it arrives – no commitment and no deposit.":{available_now:"Delivery and freight available by individual quote.",arriving:"This equipment is secured and on its way. Request a reservation and we'll confirm the details with you personally.",
     special_order:(a.toOrder?"Sold out in Florence right now – we can order one for you. ":"")+"Ordered for you. Before anything is ordered we confirm with you the exact model, engine, options and delivered price"+(a.leadText||m.leadText?"; the lead time is an estimate until it is confirmed":"")+". Nothing is charged online.",
     upcoming_sourcing:"We can source this model for you. It is not secured yet: asking is free and nonbinding – no deposit and no delivery date. We confirm availability, price and timing with you before anything is bought.",
     notify:"Not available right now. Leave your details and we'll tell you when one is."}[a.state];

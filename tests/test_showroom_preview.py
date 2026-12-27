@@ -110,7 +110,7 @@ with sync_playwright() as pw:
         t(f"[{W}] Request availability filter shows QB-480, not the sold unit", "QB-480" in g2 and "FT-323TZ" not in g2)
         pg.select_option('select[data-f="state"]', "all"); pg.wait_for_timeout(300)
         units = set(pg.evaluate("(window.sceCatalog||[]).flatMap(m=>m.inStock||[])"))
-        listed = {i["item"] for i in feed["inventory"] if i.get("availability") == "in_stock"} - {"25-034", "25-052"}   # trucks list on the home page, not as showroom models (same as live)
+        listed = {i["item"] for i in feed["inventory"] if i.get("availability") == "in_stock"} - (set() if any(m.get("category") == "trucks" for m in feed.get("catalog") or []) else {"25-034", "25-052"})   # launch Dec 27: trucks are showroom models
         t(f"[{W}] every Listed non-truck unit still reachable from the showroom ({len(listed)})", units == listed)
         pg.screenshot(path=f"{SHOTS}/showroom-{W}.png", full_page=False)
         for mid in ("sdlool-1050k-skid", "arteer-qb480-skid"):

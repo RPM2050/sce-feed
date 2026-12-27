@@ -41,8 +41,12 @@ export function mergeWebsite(live, web, feed) {
     const m = JSON.parse(JSON.stringify(m0)); if (m.content) { content[m.modelId] = m.content; delete m.content; }
     // G3 (Rob Dec 26): coming-soon products = already bought, on the way. Notify-only: no price, no reservation, no deposit, no date.
     if (st === "arriving") { if ((m.units || []).length) throw new Error("REFUSED: catalog-website " + m.modelId + " arriving must not list in-stock units");
-      m.incomingOnly = true; delete m.order; delete m.availability.date; delete m.availability.ownerApproved; }
-    if (st === "available_now") {
+      // Launch (Rob Dec 27): arrivingUnits = RPM item numbers already bought. As soon as RPM lists one in stock, the product shows In stock at RPM's price.
+      const got = (m.arrivingUnits || []).map(String).filter(u => { const i = inv.get(u); return i && i.availability === "in_stock"; });
+      if (got.length) { m.units = got.map(u => ({ unit: u, state: "sale_ready" })); m.availability = { state: "available_now" }; }
+      else { m.incomingOnly = true; delete m.order; delete m.availability.date; delete m.availability.ownerApproved; }
+      delete m.arrivingUnits; }
+    if (m.availability.state === "available_now") {
       const ps = [...new Set((m.units || []).map(u => inv.get(String(u.unit || u))).filter(i => i && i.availability === "in_stock").map(i => Number(i.price)))];
       if (ps.length === 1 && ps[0] > 0) { m.price = ps[0]; m.availability.priceApproved = true; }
     }
@@ -58,6 +62,8 @@ export function build(feed, live, hold, content, web) {
     if (row && Number(row.price) !== Number(pr)) H.add(it);
   }
   if (H.size) feed = { ...feed, inventory: (feed.inventory || []).filter(i => !H.has(String(i.item))) };   // fail closed: unresolved items stay off
+  // Launch (Rob Dec 27): seasonal promo labels (Christmas / holiday) come off the public site; the RPM price itself is kept unchanged
+  feed = { ...feed, inventory: (feed.inventory || []).map(i => (/christmas|holiday|xmas/i.test(String(i.promo || "") + " " + String(i.promoType || ""))) ? Object.fromEntries(Object.entries(i).filter(([k]) => !["promo", "promoType", "promoStart"].includes(k))) : i) };
   // Rob Dec 18 21:24: no special-order / lead-time promise unless a confirmed supplier exists -> RPM sourcing lines carry none on the live site
   const PUB = ["family", "name", "kind", "fuel", "newest", "available"];   // Rob Dec 19: auction/supplier data private – also guards an old feed.json
   feed = { ...feed, sourcing: (feed.sourcing || []).map(f => Object.fromEntries(Object.entries(f).filter(([k]) => PUB.includes(k)))),

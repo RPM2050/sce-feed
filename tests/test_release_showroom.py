@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         pg.goto(B + "#showroom"); pg.wait_for_timeout(800); pg.fill("#cat-q", "kubota"); pg.wait_for_timeout(300)
         t(f"[{W}] search 'kubota' finds the SL-1050K", "SL-1050K" in pg.inner_text("#cat-grid"))
         pg.fill("#cat-q", ""); pg.wait_for_timeout(200)
-        units = set(pg.evaluate("(window.sceCatalog||[]).flatMap(m=>m.inStock||[])")); listed = {i["item"] for i in feed["inventory"] if i.get("availability") == "in_stock"} - {"25-034", "25-052"}
+        units = set(pg.evaluate("(window.sceCatalog||[]).flatMap(m=>m.inStock||[])")); listed = {i["item"] for i in feed["inventory"] if i.get("availability") == "in_stock"} - (set() if any(m.get("category") == "trucks" for m in feed.get("catalog") or []) else {"25-034", "25-052"})   # launch Dec 27: trucks are in the showroom
         t(f"[{W}] every Listed showroom unit still reachable ({len(listed)})", units == listed)
         t(f"[{W}] no page errors; nothing sent on load (no inbox or other outside call)", not errs and not out); print("   ", errs[:2], out[:2])
         ctx.close()

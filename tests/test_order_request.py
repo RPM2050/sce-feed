@@ -41,7 +41,7 @@ with sync_playwright() as pw:
         pg.goto(B); pg.wait_for_timeout(1500)
         a = pg.locator('#home a[href="#cat/property-carts"]:visible').first; a.scroll_into_view_if_needed(); a.click(); pg.wait_for_timeout(900)
         names = pg.locator("#cat-grid .ccard h3").all_inner_texts()
-        t(f"[{W}] 'Shop the carts' opens carts only", pg.inner_text("#cat-show h1") == "Golf & property carts" and names and all("Creekside" in x for x in names))
+        t(f"[{W}] 'Shop the carts' opens carts only", pg.inner_text("#cat-show h1") == "Golf & property carts" and names and all("Creekside" in x or "cart" in x.lower() for x in names))   # launch Dec 27: coming-soon SL-GC42S carts also listed
         pg.goto(B + "#cat/attachments"); pg.wait_for_timeout(700)
         cats = set(pg.evaluate("[...document.querySelectorAll('#cat-grid .ccard')].length") and pg.locator("#cat-grid .ccard h3").all_inner_texts())
         t(f"[{W}] home 'Attachments' shows skid AND excavator attachments", pg.inner_text("#cat-show h1") == "Attachments" and any("GY-K302" in x for x in cats) and any("GY-ML45" in x for x in cats))

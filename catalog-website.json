@@ -325,6 +325,10 @@
     {
      "unit": "26-047",
      "state": "sale_ready"
+    },
+    {
+     "unit": "26-168",
+     "state": "sale_ready"
     }
    ],
    "availability": {
@@ -667,6 +671,189 @@
      "If we find one, we confirm the exact machine, engine, price and timing with you before anything is bought."
     ]
    }
+  },
+  {
+   "modelId": "sdlool-slgc42s-cart",
+   "name": "SDLOOL SL-GC42S electric off-road cart",
+   "category": "carts",
+   "units": [],
+   "availability": {
+    "state": "arriving"
+   },
+   "subtitle": "Electric · arriving",
+   "description": "Two unused SDLOOL SL-GC42S electric carts are on their way to Florence. We'll publish the details once we've checked each cart's plate in person.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "golf cart",
+     "electric",
+     "off-road",
+     "sdlool"
+    ],
+    "benefits": [],
+    "specGroups": [],
+    "notShown": "all specifications until our pickup inspection.",
+    "fit": [],
+    "related": [
+     {
+      "id": "future-ftgc42s-cart",
+      "why": "Six-seat cart in stock now."
+     }
+    ],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "Electric · arriving",
+   "arrivingUnits": [
+    "26-166",
+    "26-167"
+   ]
+  },
+  {
+   "modelId": "kit-mss-pusher-48",
+   "name": "Kit Containers MSS-SPE-4-23 48 in mini snow pusher",
+   "category": "snow-pushers",
+   "units": [],
+   "availability": {
+    "state": "arriving"
+   },
+   "subtitle": "48 in · mini skid steer",
+   "description": "A 48 in snow pusher for mini skid steers, arriving with our next pickup. Mount details confirmed at pickup.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "snow pusher",
+     "snow",
+     "mini skid"
+    ],
+    "benefits": [],
+    "specGroups": [],
+    "notShown": "weight and mount details until our pickup inspection.",
+    "fit": [],
+    "related": [],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "48 in · mini skid",
+   "arrivingUnits": [
+    "26-170"
+   ]
+  },
+  {
+   "modelId": "kit-qt-pusher-92",
+   "name": "Kit Containers QT-SP-8-23-RB 92.5 in snow pusher (full-size skid steer)",
+   "category": "snow-pushers",
+   "units": [],
+   "availability": {
+    "state": "arriving"
+   },
+   "subtitle": "92.5 in · full-size skid steer",
+   "description": "A 92.5 in snow pusher for full-size skid steers - not for mini skid steers. Arriving with our next pickup.",
+   "specsVerified": false,
+   "content": {
+    "searchTerms": [
+     "snow pusher",
+     "snow",
+     "skid steer",
+     "full size"
+    ],
+    "benefits": [],
+    "specGroups": [],
+    "notShown": "weight and mount details until our pickup inspection.",
+    "fit": [],
+    "notFor": [
+     {
+      "name": "All mini skid steers we sell",
+      "src": "listing",
+      "note": "Listed for full-size skid steers (92.5 in); class confirmed at pickup."
+     }
+    ],
+    "related": [],
+    "terms": [
+     "Request is a free, nonbinding question - nothing is reserved or charged.",
+     "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
+    ]
+   },
+   "keySpec": "92.5 in · full-size skid",
+   "arrivingUnits": [
+    "26-169"
+   ]
+  },
+  {
+   "modelId": "snow-pusher-mini",
+   "name": "Snow pusher for mini skid steers",
+   "category": "snow-pushers",
+   "units": [],
+   "availability": {
+    "state": "notify"
+   },
+   "subtitle": "Steel cutting edge · mini skid steer mount",
+   "description": "Sized for stand-on and compact mini skid steers. Tell us your machine and the width you want, and we'll find one that fits.\n\nAll our snow pushers have steel cutting edges. Price and timing are quoted for your machine – nothing is charged until you agree.",
+   "specsVerified": false
+  },
+  {
+   "modelId": "snow-pusher-skid",
+   "name": "Snow pusher for skid steers",
+   "category": "snow-pushers",
+   "units": [],
+   "availability": {
+    "state": "notify"
+   },
+   "subtitle": "Steel cutting edge · universal quick-attach",
+   "description": "Common widths 6, 7, 8 and 10 ft. Tell us your machine so we can match the width and mount.\n\nAll our snow pushers have steel cutting edges. Price and timing are quoted for your machine – nothing is charged until you agree.",
+   "specsVerified": false
+  },
+  {
+   "modelId": "snow-pusher-pullback",
+   "name": "Pull-back snow pusher",
+   "category": "snow-pushers",
+   "units": [],
+   "availability": {
+    "state": "notify"
+   },
+   "subtitle": "Steel cutting edge · back-drag edge",
+   "description": "A steel back edge lets you pull snow away from doors, walls and garage fronts before pushing it.\n\nAll our snow pushers have steel cutting edges. Price and timing are quoted for your machine – nothing is charged until you agree.",
+   "specsVerified": false
+  },
+  {
+   "modelId": "ford-e350-cutaway-2010",
+   "name": "2010 Ford E-350 cutaway cab & chassis",
+   "category": "trucks",
+   "units": [
+    {
+     "unit": "25-034",
+     "state": "sale_ready"
+    }
+   ],
+   "availability": {
+    "state": "available_now"
+   },
+   "subtitle": "5.4L V8 gas · automatic · no box",
+   "keySpec": "124,293 miles · GVWR 9,600 lb · Montana title",
+   "description": "Cab and chassis only – the box has been removed, so it's ready for a flatbed, dump, service body or custom build. Full details, service history and photos are on the truck's own page.",
+   "specsVerified": false
+  },
+  {
+   "modelId": "ford-f350-dually-2015",
+   "name": "2015 Ford F-350 regular cab dually flatbed",
+   "category": "trucks",
+   "units": [
+    {
+     "unit": "25-052",
+     "state": "sale_ready"
+    }
+   ],
+   "availability": {
+    "state": "available_now"
+   },
+   "subtitle": "6.2L V8 gas · automatic · 2WD · 10 x 8 ft steel flatbed",
+   "keySpec": "155,637 miles · Montana title",
+   "description": "A dependable work truck with a Cross Diamond steel flatbed, headache rack, toolbox and receiver hitch. Full details, service history and photos are on the truck's own page.",
+   "specsVerified": false
   }
  ]
 }

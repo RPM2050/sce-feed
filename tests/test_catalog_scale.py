@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     for W in (1440, 390):
         pg = b.new_page(viewport={"width": W, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto("http://127.0.0.1:8785/#showroom"); pg.wait_for_timeout(1500)
-        t(f"[{W}] default view: no empty 'Not available now' cards without photo/specs", pg.locator("#cat-grid .ccard:has(.cst.nt):has(.noph)").count() == 0)
+        t(f"[{W}] default view: every approved product listed – no 'show more' reveal (Rob Dec 27 launch)", pg.locator("[data-thin]").count() == 0)
         thin = pg.locator("[data-thin]")
         if thin.count():
             before = pg.locator("#cat-grid .ccard").count(); thin.click(); pg.wait_for_timeout(300)
@@ -58,7 +58,7 @@ with sync_playwright() as pw:
         t(f"[{W}] Clear filters resets fuel + price too", pg.locator("#cat-grid .ccard").count() == total)
         t(f"[{W}] unverified seller claims never shown on cards", not any(w in pg.inner_text("#cat-grid") for w in ("seller", "advertised", "disputed", "conflicting", "variants", "claimed")))
         labels = set(pg.locator("#cat-grid .cst").all_inner_texts())
-        t(f"[{W}] statuses only In stock / Special order / Available to source / Coming soon", labels <= {"In stock", "Special order", "Available to source", "Coming soon", "Not available now"})
+        t(f"[{W}] statuses only In stock / Special order / Available to source / Coming soon", labels <= {"In stock", "Special order", "Available to source", "Coming soon", "Not available now", "Request availability"})
         t(f"[{W}] no stars anywhere, capability symbols present", "★" not in pg.inner_text("#catv") and pg.locator("#catv .capi").count() >= 3)
         src = pg.locator("#cat-grid .ccard:has(.cst.up) .cbtn")
         if src.count():

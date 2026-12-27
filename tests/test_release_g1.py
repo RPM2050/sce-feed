@@ -12,7 +12,7 @@ t("production build passes every live safety check", b.returncode == 0 and "live
 feed = json.load(open(os.path.join(OUT, "feed.json"))); C = {m["modelId"]: m for m in feed["catalog"]}
 inv = {i["item"]: i for i in feed["inventory"]}
 NEW = ["arteer-qb480-skid", "giyi-ml45-mulcher", "landhonor-mpf-forks", "sdlool-slgc22s-cart", "future-ftgc42s-cart", "concrete-hopper-mini", "sdlanch-mini-ex-auger", "sdlanch-ssl1200-skid", "sdlanch-ssl1300-skid", "sdlanch-ssl1500-skid"]
-t("all 10 group-1 products in the production catalog, plus the SL-1050K", all(k in C for k in NEW) and "sdlool-1050k-skid" in C and len(C) in (11, 14))
+t("all 10 group-1 products in the production catalog, plus the SL-1050K", all(k in C for k in NEW) and "sdlool-1050k-skid" in C and len(C) in (11, 14, 19))   # 19 = launch build (trucks, snow pushers, coming soon)
 t("held / sold entries NOT shipped (FT-323TZ, GY-K302)", not any(k in C for k in ("future-ft323tz-skid", "giyi-gyk302-hitch")))
 pr = [(k, C[k].get("price"), {inv[u]["price"] for u in C[k]["inStock"]}) for k in NEW if C[k]["availability"]["state"] == "available_now"]
 t("every in-stock price equals RPM's listing price for its units", pr and all(p is not None and s == {p} for _, p, s in pr)); print("   ", pr)
@@ -53,7 +53,7 @@ with sync_playwright() as pw:
         pg.fill("#cat-q", "ssl"); pg.wait_for_timeout(300); g = pg.inner_text("#cat-grid")
         t(f"[{W}] search 'ssl' finds the three SDLANCH loaders", all(x in g for x in ("SSL1200", "SSL1300", "SSL1500")))
         pg.fill("#cat-q", ""); pg.wait_for_timeout(200)
-        got = set(pg.evaluate("(window.sceCatalog||[]).flatMap(m=>m.inStock||[])")); listed = {i["item"] for i in feed["inventory"] if i.get("availability") == "in_stock"} - {"25-034", "25-052"}
+        got = set(pg.evaluate("(window.sceCatalog||[]).flatMap(m=>m.inStock||[])")); listed = {i["item"] for i in feed["inventory"] if i.get("availability") == "in_stock"} - (set() if any(m.get("category") == "trucks" for m in feed.get("catalog") or []) else {"25-034", "25-052"})   # launch Dec 27: trucks are in the showroom
         t(f"[{W}] every Listed showroom unit reachable ({len(listed)})", got == listed)
         pg.goto(B + "#model/sdlool-1050k-skid"); pg.wait_for_timeout(700)
         t(f"[{W}] SL-1050K page now links to the QB-480 (Compare with)", pg.locator('.mrel a[href="#model/arteer-qb480-skid"]').count() >= 1)
