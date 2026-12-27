@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 tar -C "$ROOT" --exclude=.git --exclude=tests --exclude=node_modules -cf - . | tar -C "$WORK" -xf -
-cp "$WORK/catalog-preview.json" "$WORK/catalog-live.json"
+[ "${KEEP_LIVE_CATALOG:-0}" = 1 ] || cp "$WORK/catalog-preview.json" "$WORK/catalog-live.json"   # launch preview (Dec 27) keeps the production catalog
 python3 - "$WORK/feed.json" <<'PY'
 import json, sys
 p = sys.argv[1]; d = json.load(open(p))
