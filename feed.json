@@ -152,7 +152,7 @@
   {
    "item": "26-011",
    "title": "2026 GIYI GY-K302 Excavator Quick Hitch – Unused",
-   "price": 200,
+   "price": 250,
    "currency": "USD",
    "availability": "in_stock",
    "category": "",
@@ -199,7 +199,7 @@
   {
    "item": "26-027",
    "title": "2026 GIYI GY-ML45 32\" Mini Skid Steer Forestry Mulcher – Unused",
-   "price": 2000,
+   "price": 2280,
    "currency": "USD",
    "availability": "in_stock",
    "category": "Attachment",
@@ -346,11 +346,9 @@
   {
    "item": "26-041",
    "title": "2026 Future FT-GC42S 6-Seat Off-Road Electric Golf Cart – Unused",
-   "price": 6000,
+   "price": 7500,
    "currency": "USD",
    "availability": "in_stock",
-   "retail": 7500,
-   "promo": "Christmas Sale",
    "category": "Cart / trike",
    "family": "cart-gc42s",
    "description": "Unused 2026 Future FT-GC42S electric off-road cart with 4+2 seating, in white. Brush guard, windshield, canopy and storage rack. 3.5 kW AC motor on a 60V 100Ah maintenance-free battery pack, rear-wheel drive, hydraulic 4-wheel disc brakes, MacPherson front suspension and 14\" off-road tires on alloy wheels. 9\" multimedia screen with backup camera, headlights, turn signals and horn. 0 hours.",
@@ -447,11 +445,9 @@
   {
    "item": "26-047",
    "title": "2026 SDLOOL SL-GC22S Off-Road Golf Cart – Unused, Red",
-   "price": 5000,
+   "price": 6500,
    "currency": "USD",
    "availability": "in_stock",
-   "retail": 6500,
-   "promo": "Christmas Sale",
    "category": "",
    "family": "cart-gc22s",
    "description": "Unused 2026 SDLOOL SL-GC22S electric off-road golf cart in red, fully assembled. Four seats.",
@@ -719,6 +715,6 @@
   }
  },
  "passports": [],
- "generated": "2026-12-26T13:58:11.000Z",
+ "generated": "2026-12-27T22:18:41.950Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress."
 }
