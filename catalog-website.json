@@ -321,21 +321,12 @@
    "modelId": "sdlool-slgc22s-cart",
    "name": "SDLOOL SL-GC22S electric off-road cart (4-seat)",
    "category": "carts",
-   "units": [
-    {
-     "unit": "26-047",
-     "state": "sale_ready"
-    },
-    {
-     "unit": "26-168",
-     "state": "sale_ready"
-    }
-   ],
+   "units": [],
    "availability": {
-    "state": "available_now"
+    "state": "arriving"
    },
-   "subtitle": "Electric · 4 seats",
-   "description": "A four-seat electric off-road cart. The model name is read from the unit's own plate.\n\nWe confirm motor, battery and charger details with you from the actual cart before any sale.",
+   "subtitle": "Electric · 4 seats · arriving",
+   "description": "One more unused four-seat SDLOOL SL-GC22S electric cart is coming to Florence soon. We'll publish the details once we've checked the cart's plate in person.",
    "specsVerified": false,
    "content": {
     "searchTerms": [
@@ -381,8 +372,11 @@
      "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
     ]
    },
-   "keySpec": "Electric · 4 seats",
-   "status": "approved"
+   "keySpec": "Electric · arriving",
+   "status": "approved",
+   "arrivingUnits": [
+    "26-168"
+   ]
   },
   {
    "modelId": "future-ftgc42s-cart",
@@ -680,8 +674,8 @@
    "availability": {
     "state": "arriving"
    },
-   "subtitle": "Electric · arriving",
-   "description": "Two unused SDLOOL SL-GC42S electric carts are coming to Florence soon. We'll publish the details once we've checked each cart's plate in person.",
+   "subtitle": "Electric · 6 seats · arriving",
+   "description": "Two unused red six-seat SDLOOL SL-GC42S electric carts are coming to Florence soon. We'll publish the details once we've checked each cart's plate in person.",
    "specsVerified": false,
    "content": {
     "searchTerms": [
