@@ -73,6 +73,11 @@ export function build(feed, live, hold, content, web) {
   const cat = normCatalog(live).map(m => {
     if (!m.inStock.length) return m;
     m.inStock = m.inStock.filter(u => listed.has(u));
+    // An in-stock product without its own photos shows the photos of its Listed units (same public photos as the item pages)
+    if (!(m.photos || []).some(p => p && p.url)) for (const u of m.inStock) {
+      const ph = ((feed.inventory || []).find(i => String(i.item) === u) || {}).photos || [];
+      if (ph.length) { m.photos = ph.map(p => ({ url: p.url, w: p.w, h: p.h })); break; }
+    }
     const a = m.availability;
     if (a.state === "available_now") { a.quantity = m.inStock.length; if (!m.inStock.length) { m.availability = { state: "notify" }; m.price = null; delete m.order; } }
     return m;
