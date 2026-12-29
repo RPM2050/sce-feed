@@ -6,6 +6,8 @@ set -euo pipefail
 OUT="${1:?out dir}"; ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 rm -rf "$OUT"; mkdir -p "$OUT"
 cp -r index.html theme.json img media photos promo fonts vin catalog.js catalog.css order.js order.css freight.json zip3.json zip5-local.json payments.json robots.txt sitemap.xml google4a14ca266a39582d.html "$OUT"/ 2>/dev/null || true
+# Cloudflare Pages 308-redirects *.html to the extensionless address; serve the verification file at its exact address with a 200 instead (Search Console must not see a redirect)
+printf '/google4a14ca266a39582d.html /google4a14ca266a39582d 200\n' > "$OUT/_redirects"
 [ "$(cat "$OUT/google4a14ca266a39582d.html" 2>/dev/null)" = "google-site-verification: google4a14ca266a39582d.html" ] || { echo "REFUSED: Search Console verification file missing or changed"; exit 1; }   # Rob Dec 28 21:02
 # cache-bust (Rob Dec 20: phones kept the old script for up to 4 h): stamp each script/style link with its content hash
 for f in catalog.js catalog.css order.js order.css; do h=$(md5sum "$OUT/$f" | cut -c1-10); sed -i "s#\(src\|href\)=\"$f\"#\1=\"$f?v=$h\"#" "$OUT/index.html"; done
