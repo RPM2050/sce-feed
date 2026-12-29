@@ -23,7 +23,7 @@ const PREVIEW_ONLY=false;   // true only in the owner-review preview build (tool
 const LEAD=(()=>{ try{ const k="sce_src", q=(new URLSearchParams(location.search).get("src")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24);
   if(q) sessionStorage.setItem(k,q); let s=sessionStorage.getItem(k);
   if(!s){ const r=document.referrer&&new URL(document.referrer).hostname.replace(/^www\./,""); s=r&&!/(^|\.)sce406\.com$/.test(r)?r.slice(0,40):"direct"; sessionStorage.setItem(k,s); } return s; }catch(e){ return "unknown"; } })();
-const tagLead=rec=>{ if(rec&&!/^Lead source:/.test(rec.notes||"")) rec.notes="Lead source: "+LEAD+". "+(rec.notes||""); };
+const tagLead=rec=>{ if(rec&&!/^Lead source:/.test(rec.notes||"")) rec.notes="Lead source: "+LEAD+". "+(rec.notes||""); try{ window.rpmA&&window.rpmA("inquiry",LEAD); }catch(e){} };  /* analytics count only – no-op until the counter script is on the page */
 window.sceLead=()=>LEAD;
 const intakeBase=rec=>(rec&&rec.viaCheckout)?CHECKOUT_URL:(INTAKE_URL||CHECKOUT_URL);   // sandbox-payment records never leave the sandbox
 window.SCE_TEST_SITE=TEST_SITE;

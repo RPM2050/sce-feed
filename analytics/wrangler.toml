@@ -1,0 +1,13 @@
+# RPM 2050 Digital Analytics counter – PREVIEW config. Not deployed.
+# Deploy only after Rob's go for that release (Phase 2). Free tier: Workers + D1.
+name = "rpm-analytics"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rpm-analytics"
+database_id = "SET_AT_DEPLOY"   # created with: wrangler d1 create rpm-analytics
+
+# Secret (never in this repo): wrangler secret put STATS_TOKEN
