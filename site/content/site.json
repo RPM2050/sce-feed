@@ -95,9 +95,8 @@
   }
  ],
  "story": [
-  "My journey in woodworking began in 1995 with a trip to Montana looking for logs for my parents' cabin. What started as a simple project grew into a lifelong passion for designing, building and creating with wood.",
-  "Over the past three decades, I've had the opportunity to work alongside talented craftsmen, architects, designers and builders throughout the American West, creating thousands of pieces of handcrafted furniture and architectural woodwork.",
-  "Today, that experience comes together at Sweeney Creek Timber, nestled in Montana's Bitterroot Valley.",
+  "My journey in woodworking began with a trip to Montana looking for logs for my parents' cabin. What started as a simple project grew into a lifelong passion for designing, building and creating with wood.",
+  "Along the way, I've had the opportunity to work alongside talented craftsmen, architects, designers and builders – and to learn from every one of them.",
   "From selecting and milling logs on our own sawmill to designing custom staircases, architectural timbers, railings and one-of-a-kind furniture, we're bringing together traditional craftsmanship, modern design and the natural beauty of Montana timber.",
   "I still love taking an idea, seeing what it could become and figuring out how to make it happen."
  ],
@@ -126,11 +125,6 @@
    "src": "img/history/log-home.jpg",
    "alt": "Timber deck on a mountain home",
    "cap": "Timber deck and railing"
-  },
-  {
-   "src": "img/history/log-yard.jpg",
-   "alt": "Peeled logs and posts in the yard",
-   "cap": "Logs and posts"
   }
  ],
  "completed": [],
@@ -334,7 +328,7 @@
   ],
   "public": false
  },
- "mission": "From the logs we mill in Florence to the table your family gathers around, we build pieces that bring people together and give the next generation something to keep.",
+ "mission": "Every log we mill began as part of God's creation. We shape it with care into timber, stairways and furniture that bring people together and give the next generation something to keep.",
  "storyClose": "Good craftsmanship never goes out of style.",
  "historyNote": "Real work from my earlier years, including log furniture built during my twenty years at Montana Log Outfitters. Shown for history – not current products.",
  "legacy": {
@@ -367,5 +361,20 @@
   "text": "Texting is the best way to reach us",
   "voicemail": "If you call and we're in the shop, leave a voicemail and we'll call you back.",
   "visits": "Shop visits by appointment only – we share directions when we confirm your visit."
+ },
+ "heritage": {
+  "kicker": "A Lifetime of Craftsmanship",
+  "title": "Thirty Years of Craftsmanship. A New Chapter.",
+  "paras": [
+   "My journey with wood began in 1995. Over the years, I’ve had the privilege of creating thousands of pieces of handcrafted furniture and architectural woodwork throughout the American West.",
+   "Today, that experience comes together at Timber406 in Montana’s Bitterroot Valley, where traditional craftsmanship meets a new generation of mountain design."
+  ],
+  "close": "Good craftsmanship never goes out of style.",
+  "featured": [
+   "img/history/spiral-stair.jpg",
+   "img/history/deck-railing.jpg"
+  ],
+  "archiveTitle": "Explore Our Craftsmanship Heritage",
+  "_note": "Rob Dec 29 2026 10:49: heritage moved into Our Story. history[] keeps every original photo and caption so higher-quality versions can replace them later (same src path)."
  }
 }

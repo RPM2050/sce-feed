@@ -134,3 +134,35 @@ input[type=file]{padding:10px;background:#faf7f2}
 @media (max-width:860px){.lsteps{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.lsteps{grid-template-columns:1fr}.legacy{padding:44px 0}#craft .hgrid{grid-template-columns:1fr 1fr;gap:10px}}
 #craft .hgrid figcaption .lab{display:block;width:max-content;margin:0 0 4px}
+/* Heritage inside Our Story (Rob Dec 29 2026) – small, quiet, archival */
+.heritage{margin:56px 0 8px;padding-top:40px;border-top:1px solid rgba(0,0,0,.12)}
+.heritage .hkick{font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7;margin:0 0 8px}
+.heritage h3{font:600 clamp(24px,3vw,30px)/1.2 var(--disp,Georgia,serif);margin:0 0 18px;text-wrap:balance}
+.heritage .hbody{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+.heritage .htext p{font-size:17px;line-height:1.65;margin:0 0 14px}
+.heritage .hfeat{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.heritage .hfeat figure{margin:0}.heritage .hfeat img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;filter:saturate(.8) sepia(.08)}
+.heritage figcaption{font-size:13px;color:var(--muted,#6b6158);margin-top:6px;line-height:1.35}
+.heritage figcaption .lab{display:block;width:max-content;margin:0 0 4px}
+.heritage .sclose{margin:28px 0 22px}
+/* "Explore Our Craftsmanship Heritage" – archival scrapbook */
+.scrap{margin:6px 0 0}
+.scrap summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:10px 18px;border:1px solid rgba(0,0,0,.25);border-radius:999px;font-weight:600;font-size:15px}
+.scrap summary::-webkit-details-marker{display:none}
+.scrap summary::after{content:"+";font-size:20px;line-height:1;font-weight:400}
+.scrap[open] summary::after{content:"\2013"}
+.scrap summary small{font-weight:400;opacity:.65;font-size:13px}
+.scrap summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.sbook{margin-top:18px;padding:26px 22px 30px;border-radius:6px;background:#efe5d1 repeating-linear-gradient(0deg,rgba(120,90,50,.035) 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px rgba(90,65,35,.18),inset 0 0 40px rgba(120,90,50,.12);color:#3b2f22}
+.sbook .snote{font-style:italic;font-size:14.5px;margin:0 0 20px;max-width:46em}
+#craft .sbook .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:26px 22px;margin:0}
+#craft .sbook figure{margin:0;padding:9px 9px 12px;background:#fbf8f1;box-shadow:0 1px 3px rgba(0,0,0,.18),0 6px 14px rgba(60,40,20,.08);transform:rotate(-1.2deg);position:relative}
+#craft .sbook figure:nth-child(2n){transform:rotate(1deg)}#craft .sbook figure:nth-child(3n){transform:rotate(-.4deg)}
+#craft .sbook figure::before{content:"";position:absolute;top:-9px;left:50%;width:64px;height:18px;margin-left:-32px;background:rgba(220,205,170,.75);transform:rotate(-2deg);box-shadow:0 1px 1px rgba(0,0,0,.06)}
+#craft .sbook img{width:100%;aspect-ratio:4/3;object-fit:cover;filter:saturate(.8) sepia(.12);border-radius:0}
+#craft .sbook figcaption{font:italic 15px/1.35 var(--serif,Georgia,serif);color:#3b2f22;margin-top:8px}
+@media (max-width:760px){.heritage .hbody{grid-template-columns:1fr;gap:18px}}
+@media (max-width:520px){.heritage{margin-top:40px;padding-top:30px}#craft .sbook .hgrid{grid-template-columns:1fr 1fr;gap:18px 12px}.sbook{padding:20px 12px 22px}#craft .sbook figure{padding:6px 6px 9px}#craft .sbook figcaption{font-size:13px}}
+@media (prefers-reduced-motion:reduce){#craft .sbook figure{transform:none}}
+.scrap summary small{white-space:nowrap}
+@media (max-width:520px){.scrap summary{display:flex;width:100%;box-sizing:border-box;font-size:14.5px;gap:8px}.scrap summary span{flex:1}.scrap summary{border-radius:14px}}
