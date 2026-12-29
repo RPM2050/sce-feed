@@ -319,14 +319,14 @@
   },
   {
    "modelId": "sdlool-slgc22s-cart",
-   "name": "SDLOOL SL-GC22S electric off-road cart (4-seat)",
+   "name": "SCE Creekside 4",
    "category": "carts",
    "units": [],
    "availability": {
     "state": "arriving"
    },
    "subtitle": "Electric · 4 seats · arriving",
-   "description": "One more unused four-seat SDLOOL SL-GC22S electric cart is coming to Florence soon. We'll publish the details once we've checked the cart's plate in person.",
+   "description": "One more unused four-seat SCE Creekside 4 electric cart (GC22S) is coming to Florence soon. We'll publish the details once we've checked the cart's plate in person.",
    "specsVerified": false,
    "content": {
     "searchTerms": [
@@ -334,7 +334,11 @@
      "electric",
      "utility cart",
      "4 seat",
-     "off-road"
+     "off-road",
+     "creekside",
+     "sce creekside",
+     "4+2",
+     "gc22s"
     ],
     "benefits": [
      {
@@ -364,7 +368,7 @@
      },
      {
       "id": "sdlool-slgc42s-cart",
-      "why": "Six-seat SDLOOL cart - arriving."
+      "why": "Red Creekside 6 – coming soon."
      }
     ],
     "terms": [
@@ -380,7 +384,7 @@
   },
   {
    "modelId": "future-ftgc42s-cart",
-   "name": "Future FT-GC42S electric off-road cart (6-seat)",
+   "name": "SCE Creekside 6 – White",
    "category": "carts",
    "units": [
     {
@@ -391,15 +395,19 @@
    "availability": {
     "state": "available_now"
    },
-   "subtitle": "Electric · 6 seats",
-   "description": "A six-seat electric off-road cart.\n\nWe confirm motor, battery and charger details with you from the actual cart before any sale.",
+   "subtitle": "Electric · 6 seats (4+2) · white",
+   "description": "A six-seat (4+2) electric off-road cart in white.\n\nWe confirm motor, battery and charger details with you from the actual cart before any sale.",
    "specsVerified": false,
    "content": {
     "searchTerms": [
      "golf cart",
      "electric",
      "6 seat",
-     "off-road"
+     "off-road",
+     "creekside",
+     "sce creekside",
+     "4+2",
+     "gc42s"
     ],
     "benefits": [
      {
@@ -422,7 +430,7 @@
      "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
     ]
    },
-   "keySpec": "Electric · 6 seats",
+   "keySpec": "Electric · 6 seats (4+2) · white",
    "status": "approved"
   },
   {
@@ -668,21 +676,25 @@
   },
   {
    "modelId": "sdlool-slgc42s-cart",
-   "name": "SDLOOL SL-GC42S electric off-road cart",
+   "name": "SCE Creekside 6 – Red",
    "category": "carts",
    "units": [],
    "availability": {
     "state": "arriving"
    },
-   "subtitle": "Electric · 6 seats · arriving",
-   "description": "Two unused red six-seat SDLOOL SL-GC42S electric carts are coming to Florence soon. We'll publish the details once we've checked each cart's plate in person.",
+   "subtitle": "Electric · 6 seats (4+2) · red · 2 arriving",
+   "description": "Two unused red six-seat (4+2) SCE Creekside 6 electric carts (GC42S) are coming to Florence soon. We'll publish the details once we've checked each cart's plate in person.",
    "specsVerified": false,
    "content": {
     "searchTerms": [
      "golf cart",
      "electric",
      "off-road",
-     "sdlool"
+     "sdlool",
+     "creekside",
+     "sce creekside",
+     "4+2",
+     "gc42s"
     ],
     "benefits": [],
     "specGroups": [],
@@ -691,7 +703,7 @@
     "related": [
      {
       "id": "future-ftgc42s-cart",
-      "why": "Six-seat cart in stock now."
+      "why": "White Creekside 6 in stock now."
      }
     ],
     "terms": [
@@ -699,7 +711,7 @@
      "We confirm the exact item, condition, price and pickup/delivery with you before any sale. Sold as described at our inspection."
     ]
    },
-   "keySpec": "Electric · arriving",
+   "keySpec": "Electric · red · arriving",
    "arrivingUnits": [
     "26-166",
     "26-167"
