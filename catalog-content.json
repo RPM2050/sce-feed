@@ -144,6 +144,651 @@
     "Free local pickup in Florence, Montana, by appointment. Delivery and freight by individual quote.",
     "Return, cancellation and support terms are written into your quote."
    ]
+  },
+  "arteer-qb480-skid": {
+   "searchTerms": [
+    "track loader",
+    "mini skid",
+    "gas",
+    "rato",
+    "loncin",
+    "v-twin",
+    "pallet forks",
+    "compact"
+   ],
+   "benefits": [
+    {
+     "t": "Two engine builds, both checked",
+     "d": "Rato R740 739 cc or Loncin 764 cc gas V-twin – 24 hp on both plates. We tell you which build a machine has.",
+     "src": "plate"
+    },
+    {
+     "t": "Honest figures",
+     "d": "The plate states 826 lb maximum lift force and 6 gal/min auxiliary flow. Lift force is not a rated operating capacity, and we never present it as one.",
+     "src": "plate"
+    },
+    {
+     "t": "Same forks and buckets",
+     "d": "LandHonor pallet forks and Wolverine mini buckets mounted and worked on our QB-480s.",
+     "src": "owner"
+    }
+   ],
+   "specGroups": [
+    {
+     "t": "Engine & power",
+     "rows": [
+      {
+       "n": "Engine",
+       "v": "Gas V-twin: Rato R740 739 cc (2025 builds) or Loncin 764 cc (2026 build we handled)",
+       "src": "plate"
+      },
+      {
+       "n": "Rated power",
+       "v": "24 hp",
+       "src": "plate"
+      }
+     ]
+    },
+    {
+     "t": "Loader & hydraulics",
+     "rows": [
+      {
+       "n": "Maximum lift force",
+       "v": "826 lb",
+       "note": "Plate figure. Not a rated operating capacity.",
+       "src": "plate"
+      },
+      {
+       "n": "Auxiliary hydraulic flow",
+       "v": "6 gal/min",
+       "src": "plate"
+      }
+     ]
+    },
+    {
+     "t": "Machine",
+     "rows": [
+      {
+       "n": "Plate weight",
+       "v": "1,652 lb",
+       "note": "Plate figure; the plate does not say operating or shipping weight.",
+       "src": "plate"
+      }
+     ]
+    }
+   ],
+   "applications": [
+    {
+     "t": "Moving pallets and materials around a property",
+     "src": "owner",
+     "note": "With the LandHonor forks we've used on it."
+    },
+    {
+     "t": "Light bucket work",
+     "src": "owner",
+     "note": "With Wolverine mini buckets we've used on it."
+    }
+   ],
+   "fitLimits": [
+    {
+     "t": "High-flow attachments",
+     "d": "Attachments needing more than 6 gal/min – for example the GIYI ML45 mulcher (40 L/min minimum) – are not a match.",
+     "src": "plate"
+    }
+   ],
+   "notShown": "rated operating capacity, tipping load, operating weight, width, track size, dimensions and pump/control type (listings disagree).",
+   "fit": [
+    {
+     "name": "LandHonor MPF-11-2000G pallet forks",
+     "src": "owner",
+     "note": "Mounted and used on our QB-480s."
+    },
+    {
+     "name": "Wolverine mini buckets",
+     "src": "owner",
+     "note": "Mounted and used on our QB-480s."
+    }
+   ],
+   "related": [
+    {
+     "id": "ats-t460-skid",
+     "why": "Nearly the same machine – compare."
+    },
+    {
+     "id": "sdlanch-ssl1200-skid",
+     "why": "Yanmar diesel step up."
+    },
+    {
+     "id": "sdlool-1050k-skid",
+     "why": "Kubota diesel, Professional series – demo in Florence."
+    }
+   ],
+   "terms": [
+    "Nothing is charged online. Send an order request and we confirm the exact machine, engine, price and timing with you before you pay.",
+    "Every figure marked “From the listing” is checked on the actual machine before your order is confirmed.",
+    "Free local pickup in Florence, Montana, by appointment. Delivery and freight by individual quote.",
+    "Return, cancellation and support terms are written into your quote."
+   ]
+  },
+  "ats-t460-skid": {
+   "searchTerms": [
+    "track loader",
+    "mini skid",
+    "gas",
+    "t460",
+    "atspower",
+    "landhonor",
+    "compact"
+   ],
+   "benefits": [
+    {
+     "t": "A machine we know",
+     "d": "We have bought and sold T460 loaders ourselves, under the ATS and LandHonor names.",
+     "src": "rpm"
+    },
+    {
+     "t": "Gas power, simple to run",
+     "d": "23 hp gas engine.",
+     "src": "rpm"
+    },
+    {
+     "t": "Lower entry price",
+     "d": "Our lowest-priced mini track loader, in the same class as the QB-480.",
+     "src": "offer"
+    }
+   ],
+   "specGroups": [
+    {
+     "t": "Engine & power",
+     "rows": [
+      {
+       "n": "Rated power",
+       "v": "23 hp",
+       "src": "rpm",
+       "note": "As recorded on the T460 units we bought."
+      },
+      {
+       "n": "Fuel",
+       "v": "Gasoline",
+       "src": "rpm"
+      }
+     ]
+    },
+    {
+     "t": "Loader",
+     "rows": [
+      {
+       "n": "Lift capacity",
+       "v": "770 lb",
+       "src": "listing"
+      }
+     ]
+    }
+   ],
+   "notShown": "engine make, operating weight, hydraulic flow, dimensions and track size – confirmed from the machine's own plate before you order.",
+   "related": [
+    {
+     "id": "arteer-qb480-skid",
+     "why": "Nearly the same machine, plate-verified."
+    },
+    {
+     "id": "sdlanch-ssl1200-skid",
+     "why": "Yanmar diesel step up."
+    }
+   ],
+   "terms": [
+    "Nothing is charged online. Send an order request and we confirm the exact machine, engine, price and timing with you before you pay.",
+    "Every figure marked “From the listing” is checked on the actual machine before your order is confirmed.",
+    "Free local pickup in Florence, Montana, by appointment. Delivery and freight by individual quote.",
+    "Return, cancellation and support terms are written into your quote."
+   ]
+  },
+  "sdlanch-ssl1200-skid": {
+   "searchTerms": [
+    "sdlanch",
+    "ssl1200",
+    "sdll1200",
+    "yanmar",
+    "kubota",
+    "diesel",
+    "track loader",
+    "mini skid"
+   ],
+   "benefits": [
+    {
+     "t": "Yanmar diesel",
+     "d": "Yanmar 3TNV74F 3-cylinder diesel.",
+     "src": "listing"
+    },
+    {
+     "t": "Triple hydraulic pump",
+     "d": "Front auxiliary couplers fed by a triple pump for attachments.",
+     "src": "listing"
+    },
+    {
+     "t": "Standard attachment plate",
+     "d": "Universal mini quick-attach, bucket and LED light bar included.",
+     "src": "listing"
+    },
+    {
+     "t": "Kubota option",
+     "d": "A Kubota-diesel build can be ordered at a higher price – ask for a quote.",
+     "src": "offer"
+    }
+   ],
+   "specGroups": [
+    {
+     "t": "Engine & power",
+     "rows": [
+      {
+       "n": "Engine",
+       "v": "Yanmar 3TNV74F 3-cylinder diesel",
+       "src": "listing"
+      },
+      {
+       "n": "Fuel",
+       "v": "Diesel",
+       "src": "listing"
+      }
+     ]
+    },
+    {
+     "t": "Loader & hydraulics",
+     "rows": [
+      {
+       "n": "Bucket width",
+       "v": "about 43 in",
+       "src": "listing"
+      },
+      {
+       "n": "Height to hinge pin",
+       "v": "about 88 in",
+       "src": "listing"
+      },
+      {
+       "n": "Dump height",
+       "v": "about 83 in",
+       "src": "listing"
+      },
+      {
+       "n": "Hydraulic pump",
+       "v": "Triple pump, front auxiliary couplers",
+       "src": "listing"
+      },
+      {
+       "n": "Attachment plate",
+       "v": "Universal mini quick-attach",
+       "src": "listing"
+      }
+     ]
+    },
+    {
+     "t": "Machine",
+     "rows": [
+      {
+       "n": "Operating weight",
+       "v": "about 2,100 lb",
+       "src": "listing"
+      },
+      {
+       "n": "Size (L × W × H)",
+       "v": "about 83 × 37 × 53 in",
+       "src": "listing"
+      },
+      {
+       "n": "Travel speed",
+       "v": "up to about 2.5 mph",
+       "src": "listing"
+      },
+      {
+       "n": "Included",
+       "v": "Bucket and front LED light bar",
+       "src": "listing"
+      }
+     ]
+    }
+   ],
+   "notShown": "engine horsepower (listings disagree), rated operating capacity, hydraulic flow and track width – confirmed on the actual machine before you order.",
+   "related": [
+    {
+     "id": "sdlool-1050k-skid",
+     "why": "Kubota diesel, Professional series – demo in Florence."
+    },
+    {
+     "id": "arteer-qb480-skid",
+     "why": "Gas, lower price."
+    }
+   ],
+   "terms": [
+    "Nothing is charged online. Send an order request and we confirm the exact machine, engine, price and timing with you before you pay.",
+    "Every figure marked “From the listing” is checked on the actual machine before your order is confirmed.",
+    "Free local pickup in Florence, Montana, by appointment. Delivery and freight by individual quote.",
+    "Return, cancellation and support terms are written into your quote."
+   ]
+  },
+  "cfg-mx20r-ex": {
+   "searchTerms": [
+    "mini excavator",
+    "mini ex",
+    "gas",
+    "rato",
+    "mx20r",
+    "thumb",
+    "swing boom"
+   ],
+   "benefits": [
+    {
+     "t": "Thumb and swing boom",
+     "d": "Hydraulic thumb and side-swing boom for digging along walls and picking rock.",
+     "src": "listing"
+    },
+    {
+     "t": "Pilot joysticks",
+     "d": "Pilot joystick controls with lockout.",
+     "src": "listing"
+    },
+    {
+     "t": "Gas V-twin",
+     "d": "Rato R740D 740 cc gas V-twin, 23 HP.",
+     "src": "listing"
+    }
+   ],
+   "specGroups": [
+    {
+     "t": "Engine & power",
+     "rows": [
+      {
+       "n": "Engine",
+       "v": "Rato R740D 740 cc gas V-twin",
+       "src": "listing"
+      },
+      {
+       "n": "Rated power",
+       "v": "23 HP (17 kW)",
+       "src": "listing"
+      }
+     ]
+    },
+    {
+     "t": "Digging",
+     "rows": [
+      {
+       "n": "Max digging depth",
+       "v": "about 89 in",
+       "src": "listing"
+      },
+      {
+       "n": "Max reach at ground",
+       "v": "about 130 in",
+       "src": "listing"
+      },
+      {
+       "n": "Max dump height",
+       "v": "about 77 in",
+       "src": "listing"
+      },
+      {
+       "n": "Bucket",
+       "v": "17 in digging bucket",
+       "src": "listing"
+      }
+     ]
+    },
+    {
+     "t": "Machine",
+     "rows": [
+      {
+       "n": "Operating weight",
+       "v": "2,400 lb (1.2 ton)",
+       "src": "listing"
+      },
+      {
+       "n": "Overall width",
+       "v": "about 42.5 in",
+       "src": "listing"
+      },
+      {
+       "n": "Blade",
+       "v": "43.5 in backfill blade",
+       "src": "listing"
+      },
+      {
+       "n": "Boom",
+       "v": "Side-swing",
+       "src": "listing"
+      },
+      {
+       "n": "Thumb",
+       "v": "Hydraulic",
+       "src": "listing"
+      },
+      {
+       "n": "Auxiliary hydraulics",
+       "v": "Yes, with select valve",
+       "src": "listing"
+      },
+      {
+       "n": "Tracks",
+       "v": "Rubber, hydrostatic drive",
+       "src": "listing"
+      }
+     ]
+    }
+   ],
+   "notShown": "hydraulic flow and pressure, and whether the tracks expand – confirmed on the actual machine before you order.",
+   "related": [
+    {
+     "id": "sdline-sdee22-ex",
+     "why": "Yanmar diesel step up."
+    },
+    {
+     "id": "sdlanch-mini-ex-auger",
+     "why": "Auger with two bits – ask about fit."
+    }
+   ],
+   "terms": [
+    "Nothing is charged online. Send an order request and we confirm the exact machine, engine, price and timing with you before you pay.",
+    "Every figure marked “From the listing” is checked on the actual machine before your order is confirmed.",
+    "Free local pickup in Florence, Montana, by appointment. Delivery and freight by individual quote.",
+    "Return, cancellation and support terms are written into your quote."
+   ]
+  },
+  "sdline-sdee22-ex": {
+   "searchTerms": [
+    "mini excavator",
+    "mini ex",
+    "diesel",
+    "yanmar",
+    "sdee22",
+    "sdline"
+   ],
+   "benefits": [
+    {
+     "t": "Yanmar diesel",
+     "d": "Plate reads Yanmar diesel engine excavator.",
+     "src": "plate"
+    },
+    {
+     "t": "A machine we know",
+     "d": "We have owned and sold an SDEE22 – figures come from its plate, not a listing.",
+     "src": "rpm"
+    }
+   ],
+   "specGroups": [
+    {
+     "t": "Engine & power",
+     "rows": [
+      {
+       "n": "Engine",
+       "v": "Yanmar diesel",
+       "src": "plate"
+      },
+      {
+       "n": "Fuel",
+       "v": "Diesel",
+       "src": "plate"
+      }
+     ]
+    },
+    {
+     "t": "Machine",
+     "rows": [
+      {
+       "n": "Model on plate",
+       "v": "SDEE22",
+       "src": "plate"
+      },
+      {
+       "n": "Plate weight",
+       "v": "1,100 kg (about 2,425 lb)",
+       "src": "plate"
+      },
+      {
+       "n": "Size on plate (L × W × H)",
+       "v": "3,213 × 1,078 × 2,184 mm (about 126 × 42 × 86 in)",
+       "src": "plate"
+      }
+     ]
+    }
+   ],
+   "notShown": "engine model and horsepower, digging depth, reach, thumb and swing-boom options and hydraulic flow – the plate does not list them; we confirm them on the actual machine before you order.",
+   "related": [
+    {
+     "id": "cfg-mx20r-ex",
+     "why": "Gas, lower price."
+    },
+    {
+     "id": "sdlanch-mini-ex-auger",
+     "why": "Auger with two bits – ask about fit."
+    }
+   ],
+   "terms": [
+    "Nothing is charged online. Send an order request and we confirm the exact machine, engine, price and timing with you before you pay.",
+    "Every figure marked “From the listing” is checked on the actual machine before your order is confirmed.",
+    "Free local pickup in Florence, Montana, by appointment. Delivery and freight by individual quote.",
+    "Return, cancellation and support terms are written into your quote."
+   ]
+  },
+  "sdlanch-sdld25-dumper": {
+   "searchTerms": [
+    "crawler dumper",
+    "track dumper",
+    "mini dumper",
+    "power wheelbarrow",
+    "gas",
+    "sdld25"
+   ],
+   "benefits": [
+    {
+     "t": "Hauls 3,300 lb",
+     "d": "Hydraulic dump bed rated 3,300 lb maximum load.",
+     "src": "listing"
+    },
+    {
+     "t": "Goes where a truck can't",
+     "d": "Rubber tracks for soft, muddy or uneven ground.",
+     "src": "listing"
+    },
+    {
+     "t": "Electric start",
+     "d": "Key start with recoil backup, 3 forward gears and reverse.",
+     "src": "listing"
+    },
+    {
+     "t": "Same class we've run",
+     "d": "Same load rating and bed size as the SDLOOL J1500 crawler dumper we owned and sold.",
+     "src": "rpm"
+    }
+   ],
+   "specGroups": [
+    {
+     "t": "Engine & power",
+     "rows": [
+      {
+       "n": "Engine",
+       "v": "420 cc single-cylinder gasoline",
+       "src": "listing"
+      },
+      {
+       "n": "Rated power",
+       "v": "9.7 kW (about 13 HP)",
+       "src": "listing"
+      },
+      {
+       "n": "Starting",
+       "v": "Electric key start, recoil backup",
+       "src": "listing"
+      }
+     ]
+    },
+    {
+     "t": "Bed & load",
+     "rows": [
+      {
+       "n": "Max load",
+       "v": "3,300 lb",
+       "src": "listing"
+      },
+      {
+       "n": "Bed size",
+       "v": "about 51 × 37.5 × 20 in",
+       "src": "listing"
+      },
+      {
+       "n": "Dump",
+       "v": "Hydraulic",
+       "src": "listing"
+      }
+     ]
+    },
+    {
+     "t": "Machine",
+     "rows": [
+      {
+       "n": "Overall size",
+       "v": "about 89.5 × 43.5 × 47.3 in",
+       "src": "listing"
+      },
+      {
+       "n": "Weight",
+       "v": "about 1,100 lb",
+       "src": "listing"
+      },
+      {
+       "n": "Top speed",
+       "v": "about 9.3 mph",
+       "src": "listing"
+      },
+      {
+       "n": "Gears",
+       "v": "3 forward, 1 reverse",
+       "src": "listing"
+      },
+      {
+       "n": "Tracks",
+       "v": "Rubber, about 9 in wide",
+       "src": "listing"
+      }
+     ]
+    }
+   ],
+   "notShown": "engine make – confirmed on the actual machine before you order.",
+   "related": [
+    {
+     "id": "cfg-mx20r-ex",
+     "why": "Dig and haul – pair with a mini excavator."
+    },
+    {
+     "id": "arteer-qb480-skid",
+     "why": "Load it with a mini track loader."
+    }
+   ],
+   "terms": [
+    "Nothing is charged online. Send an order request and we confirm the exact machine, engine, price and timing with you before you pay.",
+    "Every figure marked “From the listing” is checked on the actual machine before your order is confirmed.",
+    "Free local pickup in Florence, Montana, by appointment. Delivery and freight by individual quote.",
+    "Return, cancellation and support terms are written into your quote."
+   ]
   }
  }
 }
