@@ -2,9 +2,9 @@
  "format": "sce-feed/1",
  "test": false,
  "source": "catalog-workshop",
- "rev": 1,
- "at": "2026-12-20T18:25:28.882Z",
- "published": "2026-12-21T00:45:16Z",
+ "rev": 2,
+ "at": "2026-12-30T05:47:43Z",
+ "published": "",
  "catalog": [
   {
    "modelId": "sdlool-1050k-skid",
@@ -18,7 +18,7 @@
     "state": "special_order",
     "priceApproved": true
    },
-   "price": 15000,
+   "price": 13500,
    "specs": [
     {
      "name": "Engine",
@@ -53,6 +53,188 @@
     "mode": "quote",
     "deposit": null
    }
+  },
+  {
+   "modelId": "arteer-qb480-skid",
+   "name": "Arteer QB-480 mini track loader",
+   "status": "approved",
+   "category": "skid",
+   "series": "Compact",
+   "subtitle": "Gas V-twin · 24 hp · tracked",
+   "keySpec": "Gas V-twin · 24 hp · tracked",
+   "description": "A compact gas-powered mini track loader for property work, pallets and light bucket work. We own and run QB-480s ourselves, so the figures below come from the plates on our own machines.\n\nAvailable to order. Send an order request and we confirm the machine, its engine build and delivery or pickup with you before you pay.",
+   "availability": {
+    "state": "available_to_order",
+    "priceApproved": true
+   },
+   "price": 5250,
+   "specs": [
+    {
+     "name": "Engine",
+     "value": "Gas V-twin, 24 hp"
+    },
+    {
+     "name": "Max lift force",
+     "value": "826 lb (plate)"
+    },
+    {
+     "name": "Auxiliary flow",
+     "value": "6 gal/min"
+    }
+   ],
+   "specsVerified": true,
+   "photos": []
+  },
+  {
+   "modelId": "ats-t460-skid",
+   "name": "ATS T460 mini track loader",
+   "status": "approved",
+   "category": "skid",
+   "series": "Compact",
+   "subtitle": "Gas · 23 hp · tracked",
+   "keySpec": "Gas · 23 hp · tracked",
+   "description": "A compact gas mini track loader in the same class as the QB-480. We have bought and sold T460 loaders before, sold under the ATS and LandHonor names.\n\nAvailable to order. Send an order request and we confirm the exact machine, engine and timing with you before you pay.",
+   "availability": {
+    "state": "available_to_order",
+    "priceApproved": true
+   },
+   "price": 4995,
+   "specs": [
+    {
+     "name": "Engine",
+     "value": "Gas, 23 hp"
+    },
+    {
+     "name": "Lift capacity",
+     "value": "770 lb (seller listing)"
+    }
+   ],
+   "specsVerified": false,
+   "photos": []
+  },
+  {
+   "modelId": "sdlanch-ssl1200-skid",
+   "name": "SDLANCH SSL1200 mini track loader – Yanmar diesel",
+   "status": "approved",
+   "category": "skid",
+   "series": "Diesel",
+   "subtitle": "Yanmar 3TNV74F diesel · tracked",
+   "keySpec": "Yanmar 3-cyl diesel · triple pump",
+   "description": "A diesel mini track loader with a Yanmar 3-cylinder engine, triple hydraulic pump, universal mini quick-attach and an LED light bar. Sold under the SSL1200 and SDLL1200 model names.\n\nA Kubota-diesel build is also available on request for about $1,000 more.\n\nAvailable to order. Send an order request and we confirm the exact machine, engine and timing with you before you pay.",
+   "availability": {
+    "state": "available_to_order",
+    "priceApproved": true
+   },
+   "price": 6999,
+   "specs": [
+    {
+     "name": "Engine",
+     "value": "Yanmar 3TNV74F 3-cyl diesel"
+    },
+    {
+     "name": "Bucket width",
+     "value": "43",
+     "unit": "in"
+    },
+    {
+     "name": "Weight",
+     "value": "about 2,100 lb"
+    }
+   ],
+   "specsVerified": false,
+   "photos": []
+  },
+  {
+   "modelId": "cfg-mx20r-ex",
+   "name": "CFG Industrial MX20R mini excavator",
+   "status": "approved",
+   "category": "excavator",
+   "series": "Compact",
+   "subtitle": "Rato R740D gas V-twin · 23 HP · 1.2 ton",
+   "keySpec": "Gas V-twin · 23 HP · thumb · swing boom",
+   "description": "A 1.2-ton gas mini excavator with a side-swing boom, hydraulic thumb, backfill blade and pilot joystick controls – about 7 ft 5 in of digging depth.\n\nAvailable to order. Send an order request and we confirm the exact machine and timing with you before you pay.",
+   "availability": {
+    "state": "available_to_order",
+    "priceApproved": true
+   },
+   "price": 5290,
+   "specs": [
+    {
+     "name": "Engine",
+     "value": "Rato R740D gas V-twin, 23 HP"
+    },
+    {
+     "name": "Operating weight",
+     "value": "2,400",
+     "unit": "lb"
+    },
+    {
+     "name": "Dig depth",
+     "value": "about 89",
+     "unit": "in"
+    }
+   ],
+   "specsVerified": false,
+   "photos": []
+  },
+  {
+   "modelId": "sdline-sdee22-ex",
+   "name": "SDLine SDEE22 mini excavator – Yanmar diesel",
+   "status": "approved",
+   "category": "excavator",
+   "series": "Diesel",
+   "subtitle": "Yanmar diesel · about 2,425 lb",
+   "keySpec": "Yanmar diesel · 1,100 kg",
+   "description": "A Yanmar-diesel mini excavator. We have owned and sold an SDEE22, so the figures below come from that machine's own plate.\n\nAvailable to order. Send an order request and we confirm the exact machine and timing with you before you pay.",
+   "availability": {
+    "state": "available_to_order",
+    "priceApproved": true
+   },
+   "price": 8500,
+   "specs": [
+    {
+     "name": "Engine",
+     "value": "Yanmar diesel"
+    },
+    {
+     "name": "Plate weight",
+     "value": "1,100 kg (about 2,425 lb)"
+    }
+   ],
+   "specsVerified": true,
+   "photos": []
+  },
+  {
+   "modelId": "sdlanch-sdld25-dumper",
+   "name": "SDLANCH SDLD25 mini crawler dumper",
+   "status": "approved",
+   "category": "crawler-dumpers",
+   "series": "Compact",
+   "subtitle": "420 cc gas · 3,300 lb load · hydraulic dump",
+   "keySpec": "420 cc gas · 3,300 lb · hydraulic dump",
+   "description": "A tracked mini dumper with a hydraulic dump bed and a seat, for hauling gravel, dirt, firewood and materials across soft or rough ground.\n\nAvailable to order. Send an order request and we confirm the exact machine and timing with you before you pay.",
+   "availability": {
+    "state": "available_to_order",
+    "priceApproved": true
+   },
+   "price": 2950,
+   "specs": [
+    {
+     "name": "Engine",
+     "value": "420 cc gas, about 13 HP"
+    },
+    {
+     "name": "Max load",
+     "value": "3,300",
+     "unit": "lb"
+    },
+    {
+     "name": "Bed",
+     "value": "about 51 × 37.5 × 20 in"
+    }
+   ],
+   "specsVerified": false,
+   "photos": []
   }
  ]
 }
