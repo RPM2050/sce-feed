@@ -28,7 +28,7 @@ with sync_playwright() as p:
         t(f"[{W}] no 'optional'/'not included' wording", not re.search(r"optional|not included",t_,re.I))
         t(f"[{W}] included list: bucket + free forks", "Standard bucket" in t_ and "Pallet forks – free with purchase" in t_)
         t(f"[{W}] no dollar value on forks", not re.search(r"forks[^.\n]{0,40}\$\d|\$\d[^.\n]{0,40}forks",t_,re.I))
-        t(f"[{W}] $15,000 / Special order / demo / quote delivery", "$15,000" in t_ and "Special order" in t_ and "by appointment" in t_.lower() and "individual quote" in t_)
+        t(f"[{W}] $13,500 / Special order / demo / quote delivery", "$13,500" in t_ and "Special order" in t_ and "by appointment" in t_.lower() and "individual quote" in t_)
         if W==1440 or W==390: pass
         pg.goto(B+"#cat/mini-skid-steers"); pg.wait_for_timeout(900)
         t(f"[{W}] listing card shows offer", "Free pallet forks" in pg.inner_text("#cat-grid"))
