@@ -122,10 +122,17 @@ function studio(){ const box=$("studio"); box.hidden=false; const pl=Object.from
     await persist(); render(); }; }
 
 /* ---------- boot ---------- */
-fetch("content/site.json?v=595fb2f550",{cache:"no-store"}).then(r=>r.json()).then(d=>{ S=d; render(); window.timberReady=true; }).catch(()=>{ window.timberReady=true; });
+fetch("content/site.json?v=00415e6b7e",{cache:"no-store"}).then(r=>r.json()).then(d=>{ S=d; render(); window.timberReady=true; }).catch(()=>{ window.timberReady=true; });
 try{ if(window.claude&&window.claude.use){ const u=n=>window.claude.use(n).catch(()=>null);
   const dbP=u("db").then(async d=>{ if(!d) return; C.db=d; try{ const s=await d.doc("content/photos").get(); if(s.exists){ const v=s.data(); if(v&&Array.isArray(v.items)) P=v; render(); } }catch(e){} });
   u("mcp").then(m=>{ C.mcp=m; }); u("dictation").then(x=>{ C.dict=x; micWire(); });
   Promise.all([u("user"),u("assets"),dbP]).then(async([us,as])=>{ C.assets=as; let own=false; try{ own=!!(us&&await us.isOwner()); }catch(e){} C.owner=own&&!!as&&!!C.db; if(C.owner&&location.hash==="#studio") render(); });
 } }catch(e){}
 })();
+
+// Rob Dec 30: the logo always returns to the top of the home page (it used to link to #main, which did nothing once that hash was set)
+(function(){ var m=document.querySelector("a.mark"); if(!m) return;
+  m.addEventListener("click",function(e){ e.preventDefault();
+    var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+    if(location.hash) history.replaceState(null,"",location.pathname+location.search); }); })();
