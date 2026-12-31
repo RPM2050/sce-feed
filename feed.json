@@ -489,7 +489,7 @@
    "kind": "cart",
    "fuel": "",
    "newest": false,
-   "available": true
+   "available": false
   },
   {
    "family": "cart-gc22s",
@@ -497,7 +497,7 @@
    "kind": "cart",
    "fuel": "",
    "newest": false,
-   "available": true
+   "available": false
   },
   {
    "family": "cart-sdlanch6",
@@ -505,7 +505,7 @@
    "kind": "cart",
    "fuel": "",
    "newest": false,
-   "available": true
+   "available": false
   },
   {
    "family": "cart-ir-mini",
@@ -521,7 +521,7 @@
    "kind": "cart",
    "fuel": "",
    "newest": false,
-   "available": true
+   "available": false
   },
   {
    "family": "skid-ssl60",
@@ -529,7 +529,7 @@
    "kind": "mini-skid",
    "fuel": "gas",
    "newest": false,
-   "available": true
+   "available": false
   },
   {
    "family": "skid-ll1200",
@@ -537,7 +537,7 @@
    "kind": "mini-skid",
    "fuel": "diesel",
    "newest": false,
-   "available": true
+   "available": false
   },
   {
    "family": "skid-ssl1200",
@@ -561,7 +561,7 @@
    "kind": "mini-skid",
    "fuel": "gas",
    "newest": false,
-   "available": true
+   "available": false
   },
   {
    "family": "skid-ysrt14",
@@ -609,7 +609,7 @@
    "kind": "dumper",
    "fuel": "",
    "newest": false,
-   "available": true
+   "available": false
   },
   {
    "family": "mx-mx20r",
@@ -617,7 +617,7 @@
    "kind": "mini-ex",
    "fuel": "gas",
    "newest": false,
-   "available": true
+   "available": false
   },
   {
    "family": "mx-nt20",
@@ -625,7 +625,7 @@
    "kind": "mini-ex",
    "fuel": "gas",
    "newest": false,
-   "available": true
+   "available": false
   },
   {
    "family": "mx-sdee22",
@@ -633,7 +633,7 @@
    "kind": "mini-ex",
    "fuel": "",
    "newest": false,
-   "available": true
+   "available": false
   },
   {
    "family": "snow-pusher",
@@ -655,6 +655,6 @@
   }
  },
  "passports": [],
- "generated": "2026-12-29T16:56:13.954Z",
+ "generated": "2026-12-30T17:22:56.227Z",
  "notes": "Prices in USD. Built from RPM; 'pending' means a sale is in progress."
 }
