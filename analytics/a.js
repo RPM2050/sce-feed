@@ -6,8 +6,11 @@
   if (!S || !E) return;
   if (navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.doNotTrack === "1") { window.rpmA = function () {}; return; }
   var ls; try { ls = window.localStorage; ls.setItem("rpmA_t", "1"); ls.removeItem("rpmA_t"); } catch (e) { ls = null; }
-  function get(k) { try { return ls && ls.getItem(k); } catch (e) { return null; } }
-  function set(k, v) { try { ls && ls.setItem(k, v); } catch (e) {} }
+  // D1 (Eng 05): when the browser blocks storage, keep the stamps in memory for this page load only, so one person
+  // browsing several pages counts as one visitor (not one per page). Nothing is written anywhere.
+  var mem = {};
+  function get(k) { if (!ls) return mem[k] || null; try { return ls.getItem(k); } catch (e) { return mem[k] || null; } }
+  function set(k, v) { mem[k] = v; if (ls) { try { ls.setItem(k, v); } catch (e) {} } }
   function send(o) {
     o.s = S; var b = JSON.stringify(o);
     if (navigator.sendBeacon) { try { navigator.sendBeacon(E, new Blob([b], { type: "text/plain" })); return; } catch (e) {} }

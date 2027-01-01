@@ -60,6 +60,21 @@ with sync_playwright() as p:
         t(f"{flag.split('.')[1]} on: nothing sent", sent == [])
         ctx.close()
 
+    # D1 (Eng 05): storage blocked (Safari "Block All Cookies", some private modes) – one person, one visitor
+    ctx = b.new_context(); sent = []; errs = []
+    ctx.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new DOMException('blocked','SecurityError')}})")
+    ctx.route("https://collect.test/**", lambda r: (sent.append(json.loads(r.request.post_data or "{}")), r.fulfill(status=204)))
+    pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto("http://127.0.0.1:8797/#cat/carts"); pg.wait_for_timeout(500)
+    for h in ["#item/26-041", "#model/ats-t460-skid"]:
+        pg.evaluate(f"location.hash='{h}'"); pg.wait_for_timeout(300)
+    pv = [e for e in sent if e.get("t") == "pageview"]
+    t("storage blocked: 3 page views still counted", len(pv) == 3)
+    t("storage blocked: counted as ONE visitor (day/week/month/new once), not one per page",
+      sum(e.get("d", 0) for e in pv) == 1 and sum(e.get("w", 0) for e in pv) == 1 and sum(e.get("m", 0) for e in pv) == 1 and sum(e.get("f", 0) for e in pv) == 1)
+    t("storage blocked: no page errors, no cookies", not errs and ctx.cookies() == [])
+    ctx.close()
+
     # Endpoint down: page still fine
     ctx = b.new_context(); errs = []
     ctx.route("https://collect.test/**", lambda r: r.abort())

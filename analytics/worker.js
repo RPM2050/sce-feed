@@ -1,3 +1,4 @@
+import { MODEL_IDS } from "./models.js";
 // RPM 2050 Digital Analytics – privacy-first counter (Engineering 02, Rob approved build Dec 28 2026 20:42).
 // PREVIEW. Not deployed. Collects daily TOTALS only.
 // Never stored: IP address, cookies, visitor IDs, user-agent string, GPS, full URLs or query strings.
@@ -33,36 +34,60 @@ const DIGITS4 = /\d{4,}/;                                   // long digit runs (
 const SLUG = /^[a-z][a-z0-9-]{0,39}$/;                      // starts with a letter: "bass-creek", "mini-skid-steers"
 const UNIT_ID = /^\d{2}-\d{3}[a-z]?$/;                       // SCE406/Timber406 unit number: "26-041"
 const okSlug = (v) => SLUG.test(v) && !DIGITS4.test(v);
-// Per site: which hash routes may carry a second part, and what shape it must have. Routes not listed keep only their name.
+// Known catalog model IDs (generated, tools/analytics_models.py). Lets real names with digit runs through,
+// e.g. sdlool-1050k-skid or ford-e350-cutaway-2010, without loosening the location rule for anything else.
+const isModel = (v) => MODEL_IDS.has(v);
+const okModel = (v) => isModel(v) || okSlug(v);
+// SC-05-R2 item 4: only page paths a site really has are kept; anything else is stored as "/other".
+export const PATHS = {
+  sce406:    [/^\/$/, /^\/index\.html$/, /^\/passport\/?$/, /^\/passport\/\d{2}-\d{3}[a-z]?\/?$/],
+  timber406: [/^\/$/, /^\/index\.html$/],
+  rpm2050:   [/^\/$/, /^\/index\.html$/],
+  trails:    [/^\/$/, /^\/index\.html$/, /^\/test\/?$/, /^\/test\/index\.html$/],
+};
+// Hash routes. names: the route names a site uses (null = any short slug, used by the trail app whose
+// routes are trail keys such as #bass-creek). parts: routes that may carry a second part, and its shape.
 export const ROUTES = {
-  sce406:    { item: UNIT_ID, buy: UNIT_ID, model: "slug", cat: "slug", compare: "slug" },
-  timber406: { item: UNIT_ID, project: "slug" },
-  rpm2050:   {},
-  trails:    { trail: "slug", area: "slug", guide: "slug" },   // "map", "near", "location" never take a second part
+  sce406:    { names: ["showroom", "model", "item", "cat", "shop", "request", "find", "compare", "buy", "top", "visit", "contact", "shipping",
+                       "about", "faq", "parts", "track", "trip", "home", "instock", "order-blk"],
+               parts: { item: UNIT_ID, buy: "model", model: "model", cat: "slug", compare: "models" } },
+  timber406: { names: ["top", "main", "story", "work", "design", "process", "inquire", "craft", "projects", "legacy", "studio", "designs"], parts: {} },
+  rpm2050:   { names: ["top", "main", "companies", "founder", "vision", "innovation", "contact", "motion", "values"], parts: {} },
+  trails:    { names: null, parts: {} },   // single-part routes only: no trail route can carry a location
 };
 export const NO_ITEM = new Set(["near_me", "mark_car", "map_open", "map_satellite"]);  // location-type events: item always dropped
+
+function partOk(rule, part) {
+  if (rule === "slug") return okSlug(part) ? part : "";
+  if (rule === "model") return okModel(part) ? part : "";
+  if (rule === "models") {                                     // #compare/a,b,c – every model must be known
+    const list = decodeURIComponent(part).split(",");
+    return list.length >= 2 && list.length <= 4 && list.every(okModel) ? list.join(":") : "";
+  }
+  return rule.test(part) ? part : "";
+}
 
 export function safePage(raw, site) {
   let s = String(raw ?? "").split("?")[0];                   // cut any query string before anything else
   const i = s.indexOf("#");
-  const path = (i < 0 ? s : s.slice(0, i)).toLowerCase();
-  const hash = i < 0 ? "" : s.slice(i + 1).toLowerCase();
-  const segs = path.split("/").filter(Boolean);
-  const unitSite = site === "sce406" || site === "timber406";
-  const pathOk = segs.length <= 3 && segs.every(v => okSlug(v) || (unitSite && UNIT_ID.test(v)));
-  const outPath = pathOk ? "/" + segs.join("/") : "/other";
+  const path = (i < 0 ? s : s.slice(0, i)).toLowerCase() || "/";
+  let hash = i < 0 ? "" : s.slice(i + 1).toLowerCase();
+  try { hash = decodeURIComponent(hash); } catch { hash = ""; }
+  const outPath = (PATHS[site] || []).some(re => re.test(path)) ? path.replace(/\/$/, "") || "/" : "/other";
   if (!hash) return outPath;
   const [name, part, ...rest] = hash.split("/");
-  if (!okSlug(name || "")) return outPath + "#other";
-  const rule = (ROUTES[site] || {})[name];
-  if (part && rule && !rest.length && (rule === "slug" ? okSlug(part) : rule.test(part))) return outPath + "#" + name + "/" + part;
-  return outPath + "#" + name;
+  const R = ROUTES[site] || { names: [], parts: {} };
+  const nameOk = R.names ? R.names.includes(name) : okSlug(name || "");
+  if (!nameOk) return outPath + "#other";
+  const rule = R.parts[name];
+  const p = part && rule && !rest.length ? partOk(rule, part) : "";
+  return outPath + "#" + name + (p ? "/" + p : "");
 }
 
 export function safeItem(k, site, t) {
   if (NO_ITEM.has(t)) return "";
   const v = String(k ?? "").toLowerCase();
-  if (okSlug(v)) return v;
+  if (okSlug(v) || isModel(v)) return v;
   if ((site === "sce406" || site === "timber406") && UNIT_ID.test(v)) return v;
   return "";
 }

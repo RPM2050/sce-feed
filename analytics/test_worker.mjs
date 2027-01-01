@@ -2,7 +2,7 @@
 // Run: node analytics/test_worker.mjs
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
-import worker, { rowsFor, device, refHost, safePage } from "./worker.js";
+import worker, { rowsFor, device, refHost, safePage, safeItem } from "./worker.js";
 
 let pass = 0, fail = 0;
 const t = (name, ok) => { ok ? pass++ : fail++; console.log((ok ? "PASS " : "FAIL ") + name); };
@@ -98,7 +98,7 @@ t("query strings / odd characters cannot be stored", pages.every(p => /^[a-zA-Z0
   await post2({ s: "trails", t: "map_open", k: "46.5-114.1" }, T);
   await post2({ s: "sce406", t: "inquiry", k: "bob@example.com" }, S);
   // normal use still counts exactly
-  await post2({ s: "trails", t: "pageview", p: "/#trail/bass-creek", d: 0 }, T);
+  await post2({ s: "trails", t: "pageview", p: "/#bass-creek", d: 0 }, T);
   await post2({ s: "trails", t: "trail_view", k: "bass-creek" }, T);
   await post2({ s: "sce406", t: "pageview", p: "/#item/26-041", d: 0 }, S);
   await post2({ s: "sce406", t: "product_view", k: "26-041" }, S);
@@ -109,11 +109,48 @@ t("query strings / odd characters cannot be stored", pages.every(p => /^[a-zA-Z0
   t("B1: no coordinate digits stored (46.5 / 46512 / 114.0 / 11408)", !/46\.?5|114\.?0|4651|1140|114\.1/.test(dump));
   t("B1: no query text stored (email, lat, lon, lng, @, ?, =)", !/email|lat|lon|lng|@|\?|=|example/.test(dump));
   t("B1: location events never store an item", rows.every(r => r.metric !== "event_item" || !/^(near_me|mark_car|map_open|map_satellite):/.test(r.dim)));
-  t("B1: trails pages reduced to known routes", JSON.stringify(stored("trails", "page")) === JSON.stringify(["/", "/#map", "/#near", "/#trail", "/#trail/bass-creek", "/other"]));
+  t("B1: trails pages reduced to known routes", JSON.stringify(stored("trails", "page")) === JSON.stringify(["/", "/#bass-creek", "/#map", "/#near", "/#trail", "/other"]));
   t("B1: sce406 pages reduced to known routes", JSON.stringify(stored("sce406", "page")) === JSON.stringify(["/#cat/mini-skid-steers", "/#item", "/#item/26-041"]));
   t("B1: normal items still counted", JSON.stringify(stored("trails", "event_item")) === JSON.stringify(["trail_view:bass-creek"]) && JSON.stringify(stored("sce406", "event_item")) === JSON.stringify(["product_view:26-041"]));
   t("B1: events still counted even when their item is dropped", rows.find(r => r.site === "trails" && r.metric === "event" && r.dim === "near_me")?.n === 1 && rows.find(r => r.site === "sce406" && r.metric === "event" && r.dim === "inquiry")?.n === 1);
   t("B2: no trails route can carry a location (map/near take no second part)", safePage("/#map/anything-here", "trails") === "/#map" && safePage("/#near/bass-creek", "trails") === "/#near");
+}
+
+// --- SC-05-R2: every catalog model ID survives #model/, #buy/ and product_view; location block unchanged ---
+{
+  const { MODEL_IDS } = await import("./models.js");
+  const ids = new Set(MODEL_IDS);
+  for (const f of ["../catalog-live.json", "../catalog-website.json"])
+    for (const m of JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8")).catalog) ids.add(m.modelId.toLowerCase());
+  const env3 = { DB: fakeD1(), STATS_TOKEN: "x" };
+  const post3 = (body) => { const r = new Request("https://a.example/e", { method: "POST", body: JSON.stringify(body),
+    headers: { origin: "https://sce406.com", "user-agent": UA_PHONE, "content-type": "text/plain" } }); Object.defineProperty(r, "cf", { value: { country: "US", regionCode: "MT" } }); return worker.fetch(r, env3); };
+  for (const id of ids) {
+    await post3({ s: "sce406", t: "pageview", p: "/#model/" + id, d: 0 });
+    await post3({ s: "sce406", t: "pageview", p: "/#buy/" + id, d: 0 });
+    await post3({ s: "sce406", t: "product_view", k: id });
+  }
+  const got = (metric) => new Set(env3.DB.raw.prepare("SELECT dim FROM daily WHERE metric=?").all(metric).map(r => r.dim));
+  const pages = got("page"), items = got("event_item");
+  const lost = [...ids].filter(id => !pages.has("/#model/" + id) || !pages.has("/#buy/" + id) || !items.has("product_view:" + id));
+  t(`SC-05-R2: all ${ids.size} catalog model IDs kept on #model/, #buy/ and product_view` + (lost.length ? " – lost: " + lost.join(", ") : ""), lost.length === 0 && ids.size >= 23);
+  t("SC-05-R2: the six digit-run names are kept (1050k, ssl1200/1300/1500, e350-2010, f350-2015)",
+    ["sdlool-1050k-skid", "sdlanch-ssl1200-skid", "sdlanch-ssl1300-skid", "sdlanch-ssl1500-skid", "ford-e350-cutaway-2010", "ford-f350-dually-2015"].every(id => pages.has("/#model/" + id) && items.has("product_view:" + id)));
+  t("SC-05-R2: #compare/ with two or three known models is kept (a,b and %2C forms)",
+    safePage("/#compare/sdlool-1050k-skid,arteer-qb480-skid", "sce406") === "/#compare/sdlool-1050k-skid:arteer-qb480-skid" &&
+    safePage("/#compare/ats-t460-skid%2Carteer-qb480-skid%2Csdlool-1050k-skid", "sce406") === "/#compare/ats-t460-skid:arteer-qb480-skid:sdlool-1050k-skid");
+  t("SC-05-R2: #compare/ with an unknown or location-like part keeps only the route name",
+    safePage("/#compare/sdlool-1050k-skid,4651234-1140812", "sce406") === "/#compare" && safePage("/#compare/46.5-114.1", "sce406") === "/#compare");
+  t("SC-05-R2: unknown digit-run names still dropped (only known IDs pass)",
+    safePage("/#model/n4651234-w1140812", "sce406") === "/#model" && safeItem("n4651234-w1140812", "sce406", "product_view") === "");
+  t("SC-05-R2 item 4: made-up page paths stored as /other",
+    safePage("/rob-allen-gmail-com", "sce406") === "/other" && safePage("/n46-512/w114-081", "trails") === "/other" && safePage("/rob-allen-gmail-com", "rpm2050") === "/other");
+  t("SC-05-R2 item 4: made-up hash names on SCE406, RPM2050 and Timber406 stored as #other",
+    safePage("/#rob-allen-gmail-com", "sce406") === "/#other" && safePage("/#n46-512", "rpm2050") === "/#other" && safePage("/#bob-example-com", "timber406") === "/#other");
+  t("real pages still kept (paths and anchors on all four sites)",
+    safePage("/passport/26-041", "sce406") === "/passport/26-041" && safePage("/#cat/mini-skid-steers", "sce406") === "/#cat/mini-skid-steers" &&
+    safePage("/#motion", "rpm2050") === "/#motion" && safePage("/#story", "timber406") === "/#story" &&
+    safePage("/#bass-creek", "trails") === "/#bass-creek" && safePage("/test/#map", "trails") === "/test#map");
 }
 
 // --- nothing personal is stored ---
