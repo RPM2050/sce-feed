@@ -109,9 +109,9 @@ t("query strings / odd characters cannot be stored", pages.every(p => /^[a-zA-Z0
   t("B1: no coordinate digits stored (46.5 / 46512 / 114.0 / 11408)", !/46\.?5|114\.?0|4651|1140|114\.1/.test(dump));
   t("B1: no query text stored (email, lat, lon, lng, @, ?, =)", !/email|lat|lon|lng|@|\?|=|example/.test(dump));
   t("B1: location events never store an item", rows.every(r => r.metric !== "event_item" || !/^(near_me|mark_car|map_open|map_satellite):/.test(r.dim)));
-  t("B1: trails pages reduced to known routes", JSON.stringify(stored("trails", "page")) === JSON.stringify(["/", "/#bass-creek", "/#map", "/#near", "/#trail", "/other"]));
+  t("B1: trails pages reduced to known routes", JSON.stringify(stored("trails", "page")) === JSON.stringify(["/", "/#bass-creek", "/#map", "/#near", "/#other", "/other"]));
   t("B1: sce406 pages reduced to known routes", JSON.stringify(stored("sce406", "page")) === JSON.stringify(["/#cat/mini-skid-steers", "/#item", "/#item/26-041"]));
-  t("B1: normal items still counted", JSON.stringify(stored("trails", "event_item")) === JSON.stringify(["trail_view:bass-creek"]) && JSON.stringify(stored("sce406", "event_item")) === JSON.stringify(["product_view:26-041"]));
+  t("B1: normal items still counted", JSON.stringify(stored("trails", "event_item")) === JSON.stringify(["trail_view:bass-creek"]) && JSON.stringify(stored("sce406", "event_item")) === JSON.stringify(["inquiry:other", "product_view:26-041"]));
   t("B1: events still counted even when their item is dropped", rows.find(r => r.site === "trails" && r.metric === "event" && r.dim === "near_me")?.n === 1 && rows.find(r => r.site === "sce406" && r.metric === "event" && r.dim === "inquiry")?.n === 1);
   t("B2: no trails route can carry a location (map/near take no second part)", safePage("/#map/anything-here", "trails") === "/#map" && safePage("/#near/bass-creek", "trails") === "/#near");
 }
@@ -151,6 +151,48 @@ t("query strings / odd characters cannot be stored", pages.every(p => /^[a-zA-Z0
     safePage("/passport/26-041", "sce406") === "/passport/26-041" && safePage("/#cat/mini-skid-steers", "sce406") === "/#cat/mini-skid-steers" &&
     safePage("/#motion", "rpm2050") === "/#motion" && safePage("/#story", "timber406") === "/#story" &&
     safePage("/#bass-creek", "trails") === "/#bass-creek" && safePage("/test/#map", "trails") === "/test#map");
+}
+
+// --- C-E04-0106 change 5: post every free-word string Eng 04 found stored, read the table back, expect none of them ---
+{
+  const E = { sce406: "https://sce406.com", trails: "https://trails.sweeneycreek.com", timber406: "https://timber406.com", rpm2050: "https://rpm2050.com" };
+  const pv = (s, p) => post({ s, t: "pageview", p, r: "", d: 0, w: 0, m: 0, f: 0, a: 0 }, { origin: E[s] });
+  const ev = (s, t, k) => post({ s, t, k }, { origin: E[s] });
+  for (const p of ["/#model/rob-allen", "/#compare/sdlanch-ssl1200-skid,rob", "/#compare/sdlanch-ssl1200-skid%2Crob", "/#buy/john-smith-406-646",
+                   "/#cat/jane-doe", "/#rob-allen-gmail-com", "/#model/n46-512-w114-081", "/#cat/lat-46-512-lon-114-081"]) await pv("sce406", p);
+  for (const p of ["/#rob-allen-gmail-com", "/#n46-512-w114-081", "/#lat-46-512-lon-114-081", "/test/#jane-doe-phone-406", "/#map/46.512,-114.081"]) await pv("trails", p);
+  for (const p of ["/#rob-allen", "/#n46-512-w114-081"]) { await pv("timber406", p); await pv("rpm2050", p); }
+  for (const [t, k] of [["product_view", "rob-allen"], ["buy_click", "john-smith-406-646"], ["inquiry", "rob-allen"], ["inquiry", "jane-doe-406.example"],
+                        ["product_view", "n46-512-w114-081"], ["notify_signup", "rob-allen-gmail-com"]]) await ev("sce406", t, k);
+  for (const [t, k] of [["product_view", "rob-allen"], ["inquiry", "rob-allen"]]) await ev("timber406", t, k);
+  for (const [t, k] of [["trail_view", "n46-512-w114-081"], ["trail_view", "lat-46-512-lon-114-081"], ["offline_save", "jane-doe-phone-406"],
+                        ["store_click", "rob-allen"], ["trail_view", "rob-allen-gmail-com"], ["near_me", "46.512,-114.081"], ["mark_car", "n46-512"]]) await ev("trails", t, k);
+  const dims = env.DB.raw.prepare("SELECT DISTINCT dim FROM daily WHERE metric IN ('page','event_item')").all().map(r => r.dim);
+  const WORDS = ["rob", "allen", "gmail", "john", "smith", "jane", "doe", "phone", "n46", "lat-", "512", "114", "081", "406-646", "example"];
+  const leaked = dims.filter(d => WORDS.some(w => d.includes(w)));
+  t("C-E04-0106 (5): none of Eng 04's free-word strings is stored as a page or item" + (leaked.length ? " – LEAKED " + leaked.join(", ") : ""), leaked.length === 0);
+  const has = (metric, dim) => count(metric, dim) > 0;
+  t("C-E04-0106 (1): unknown #model/, #buy/ and #compare/ parts keep only the route name",
+    has("page", "/#model") && has("page", "/#buy") && has("page", "/#compare") && safePage("/#compare/sdlanch-ssl1200-skid,rob", "sce406") === "/#compare");
+  t("C-E04-0106 (2): #cat/ keeps only real SCE406 categories",
+    safePage("/#cat/jane-doe", "sce406") === "/#cat" && safePage("/#cat/crawler-dumpers", "sce406") === "/#cat/crawler-dumpers");
+  t("C-E04-0106 (4): product items are model IDs or unit numbers only; inquiry item is a fixed lead source",
+    safeItem("rob-allen", "sce406", "product_view") === "" && safeItem("sdlool-1050k-skid", "sce406", "buy_click") === "sdlool-1050k-skid" &&
+    safeItem("26-041", "timber406", "product_view") === "26-041" && has("event_item", "inquiry:other") &&
+    ["direct", "fb", "qr-trailer", "share", "link"].every(k => safeItem(k, "sce406", "inquiry") === k) &&
+    safeItem("www.google.com", "sce406", "inquiry") === "google" && safeItem("m.facebook.com", "sce406", "inquiry") === "facebook" &&
+    safeItem("notify-me", "sce406", "notify_signup") === "");
+  const { TRAIL_KEYS } = await import("./trails.js");
+  const tk = [...TRAIL_KEYS];
+  t(`C-E04-0106 (3): all ${tk.length} real trail-app keys kept as pages and as trail_view / offline_save items (SC-05-KEYS list)`,
+    tk.length === 436 && tk.every(k => safePage("/#" + k, "trails") === "/#" + k && safeItem(k, "trails", "trail_view") === k && safeItem(k, "trails", "offline_save") === k) &&
+    safePage("/#trail-sl7777-B", "trails") === "/#trail-sl7777-b" && safePage("/#place-fas-39754519", "trails") === "/#place-fas-39754519");
+  t("C-E04-0106 (3): unlisted trail-app names stored as #other (incl. near-miss keys and trail-notes, which is website only)",
+    safePage("/#bass-creek-2", "trails") === "/#other" && safePage("/#place-fas-39754520x", "trails") === "/#other" &&
+    safePage("/#trail-notes", "trails") === "/#other" && safePage("/#trail/bass-creek", "trails") === "/#other");
+  t("C-E04-0106 (3): trail items only from the app's key list; location events never carry an item",
+    safeItem("n46-512-w114-081", "trails", "trail_view") === "" && safeItem("jane-doe-phone-406", "trails", "offline_save") === "" &&
+    safeItem("bass-creek", "sce406", "trail_view") === "" && safeItem("bass-creek", "trails", "near_me") === "");
 }
 
 // --- nothing personal is stored ---

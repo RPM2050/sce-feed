@@ -1,4 +1,5 @@
 import { MODEL_IDS } from "./models.js";
+import { TRAIL_KEYS } from "./trails.js";
 // RPM 2050 Digital Analytics – privacy-first counter (Engineering 02, Rob approved build Dec 28 2026 20:42).
 // PREVIEW. Not deployed. Collects daily TOTALS only.
 // Never stored: IP address, cookies, visitor IDs, user-agent string, GPS, full URLs or query strings.
@@ -30,14 +31,23 @@ const clean = (v, n) => String(v ?? "").replace(/[^a-zA-Z0-9\-_/#.:]/g, "").slic
 
 // --- B1/B2 (Eng 04 review C-E04-0105): the worker itself enforces "never GPS, never full URLs, never query text". ---
 // Pages are reduced to a known route shape; anything else becomes "/other". Items must be a short slug.
-const DIGITS4 = /\d{4,}/;                                   // long digit runs (coordinates, phone numbers, IDs) are never kept
-const SLUG = /^[a-z][a-z0-9-]{0,39}$/;                      // starts with a letter: "bass-creek", "mini-skid-steers"
 const UNIT_ID = /^\d{2}-\d{3}[a-z]?$/;                       // SCE406/Timber406 unit number: "26-041"
-const okSlug = (v) => SLUG.test(v) && !DIGITS4.test(v);
-// Known catalog model IDs (generated, tools/analytics_models.py). Lets real names with digit runs through,
-// e.g. sdlool-1050k-skid or ford-e350-cutaway-2010, without loosening the location rule for anything else.
+// C-E04-0106: every free-text part is checked against a CLOSED list. Nothing the visitor can type is stored.
+// Known catalog model IDs (generated, tools/analytics_models.py) – the ONLY values kept after #model/, #buy/, #compare/.
 const isModel = (v) => MODEL_IDS.has(v);
-const okModel = (v) => isModel(v) || okSlug(v);
+// SCE406 category names (catalog.js CATS, main). Update when a category is added.
+export const CATS = new Set(["mini-skid-steers", "mini-excavators", "compact-loaders", "crawler-dumpers", "carts", "skid-attachments",
+  "ex-attachments", "snow-pushers", "ground-protection", "tracks", "filter-kits", "trucks", "other"]);
+// Trail app page names, trail keys and place keys (generated from the app's data, tools/analytics_trails.py).
+const isTrail = (v) => TRAIL_KEYS.has(v);
+// Inquiry lead sources: link codes Rob uses (docs/lead-to-sale-requirements-E01.md) + direct. Anything else is "other".
+export const LEADS = new Set(["direct", "google", "facebook", "share", "link", "fb", "fbm", "qr", "qr-trailer"]);
+export function leadSource(v) {
+  if (LEADS.has(v)) return v;
+  if (/^(www\.)?google\.[a-z.]+$/.test(v)) return "google";                 // referring site google.com, google.ca …
+  if (/^([a-z]+\.)?facebook\.com$|^m-facebook-com$|^fb\.me$/.test(v)) return "facebook";
+  return "other";
+}
 // SC-05-R2 item 4: only page paths a site really has are kept; anything else is stored as "/other".
 export const PATHS = {
   sce406:    [/^\/$/, /^\/index\.html$/, /^\/passport\/?$/, /^\/passport\/\d{2}-\d{3}[a-z]?\/?$/],
@@ -50,19 +60,18 @@ export const PATHS = {
 export const ROUTES = {
   sce406:    { names: ["showroom", "model", "item", "cat", "shop", "request", "find", "compare", "buy", "top", "visit", "contact", "shipping",
                        "about", "faq", "parts", "track", "trip", "home", "instock", "order-blk"],
-               parts: { item: UNIT_ID, buy: "model", model: "model", cat: "slug", compare: "models" } },
+               parts: { item: UNIT_ID, buy: "model", model: "model", cat: "cat", compare: "models" } },
   timber406: { names: ["top", "main", "story", "work", "design", "process", "inquire", "craft", "projects", "legacy", "studio", "designs"], parts: {} },
   rpm2050:   { names: ["top", "main", "companies", "founder", "vision", "innovation", "contact", "motion", "values"], parts: {} },
-  trails:    { names: null, parts: {} },   // single-part routes only: no trail route can carry a location
+  trails:    { names: "trail", parts: {} },  // the app's own page, trail and place keys only (TRAIL_KEYS); single-part routes
 };
-export const NO_ITEM = new Set(["near_me", "mark_car", "map_open", "map_satellite"]);  // location-type events: item always dropped
 
 function partOk(rule, part) {
-  if (rule === "slug") return okSlug(part) ? part : "";
-  if (rule === "model") return okModel(part) ? part : "";
-  if (rule === "models") {                                     // #compare/a,b,c – every model must be known
-    const list = decodeURIComponent(part).split(",");
-    return list.length >= 2 && list.length <= 4 && list.every(okModel) ? list.join(":") : "";
+  if (rule === "cat") return CATS.has(part) ? part : "";
+  if (rule === "model") return isModel(part) ? part : "";
+  if (rule === "models") {                                     // #compare/a,b,c – every model must be known, else "/#compare"
+    const list = part.split(",");
+    return list.length >= 2 && list.length <= 4 && list.every(isModel) ? list.join(":") : "";
   }
   return rule.test(part) ? part : "";
 }
@@ -77,18 +86,23 @@ export function safePage(raw, site) {
   if (!hash) return outPath;
   const [name, part, ...rest] = hash.split("/");
   const R = ROUTES[site] || { names: [], parts: {} };
-  const nameOk = R.names ? R.names.includes(name) : okSlug(name || "");
+  const nameOk = R.names === "trail" ? isTrail(name || "") : (R.names || []).includes(name);
   if (!nameOk) return outPath + "#other";
   const rule = R.parts[name];
   const p = part && rule && !rest.length ? partOk(rule, part) : "";
   return outPath + "#" + name + (p ? "/" + p : "");
 }
 
+// Which item each event may carry. Events not listed here never store an item.
+export const ITEM_RULE = { product_view: "product", buy_click: "product", inquiry: "lead",
+                           trail_view: "trail", offline_save: "trail", store_click: "trail" };
 export function safeItem(k, site, t) {
-  if (NO_ITEM.has(t)) return "";
+  const rule = ITEM_RULE[t];
+  if (!rule) return "";
   const v = String(k ?? "").toLowerCase();
-  if (okSlug(v) || isModel(v)) return v;
-  if ((site === "sce406" || site === "timber406") && UNIT_ID.test(v)) return v;
+  if (rule === "lead") return site === "sce406" || site === "timber406" ? leadSource(v) : "";
+  if (rule === "product") return (site === "sce406" || site === "timber406") && (isModel(v) || UNIT_ID.test(v)) ? v : "";
+  if (rule === "trail") return site === "trails" && isTrail(v) ? v : "";
   return "";
 }
 

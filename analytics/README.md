@@ -11,7 +11,19 @@ Owner: Engineering 02. Approved to build in preview by Rob, Dec 28 2026 20:42 (H
 IP address · cookies · visitor or device IDs · user-agent string · fingerprints · GPS or map positions · full URLs or query strings · form contents.
 Country and US state come from Cloudflare's network, not from the visitor's device. Global Privacy Control and Do Not Track switch the script off.
 
-The worker enforces this itself (Eng 04 B1/B2, Jan 1 2027): page addresses are cut at '?', reduced to known route shapes per site (`ROUTES` in worker.js, anything else is stored as `/other`), long digit runs are never kept, items must be a short slug or a unit number (26-041), and location events (near_me, mark_car, map_open, map_satellite) never store an item. To count a new route or page, add it to `ROUTES` / `PATHS` in worker.js. Catalog model IDs (which may contain long digit runs, e.g. sdlool-1050k-skid) are allowed only from the generated list `analytics/models.js`; refresh it after catalog changes and before deploying: `bash tools/build_live_site.sh /tmp/cs && python3 tools/analytics_models.py /tmp/cs/feed.json`. A model missing from the list is stored as the route name only (e.g. `/#model`), never dropped into the page as text. When a browser blocks storage, a.js keeps its visit stamps in memory for that page load only (Eng 05 D1).
+The worker enforces this itself (Eng 04 B1/B2 C-E04-0105, free-word fix C-E04-0106, Jan 1 2027). **Nothing a visitor types can be stored: every page part and item is checked against a closed list, and anything not on it is dropped to the route name, `#other`, `/other` or no item.**
+- Page paths: only those in `PATHS` (worker.js), else `/other`. Addresses are cut at `?` first.
+- Hash names: SCE406, Timber406 and RPM2050 – only the names in `ROUTES`, else `#other`. Trail app – only the app's own page, trail and place keys in `analytics/trails.js`, else `#other`.
+- Second parts: `#model/`, `#buy/` and every `#compare/` model – only catalog model IDs in `analytics/models.js` (else `/#model`, `/#buy`, `/#compare`); `#item/` and `/passport/` – unit number (26-041) only; `#cat/` – only the SCE406 categories in `CATS`. No other route keeps a second part.
+- Items: `product_view` / `buy_click` – model ID or unit number (SCE406, Timber406); `inquiry` – one of `LEADS` (direct, google, facebook, share, link, fb, fbm, qr, qr-trailer), else `other`; `trail_view` / `offline_save` / `store_click` – trail-app keys (`trails.js`) only. Every other event (near_me, mark_car, map_open, map_satellite, notify_signup, install) stores no item.
+- Known limit (N6, accepted by Eng 04): the `source` of a page view is the referring website's public hostname when it is not google/facebook/search.
+
+**Keep the lists current before any deploy** – a value missing from a list is counted under the route name, never as text:
+- models: `bash tools/build_live_site.sh /tmp/cs && python3 tools/analytics_models.py /tmp/cs/feed.json`
+- trail keys (436 today: 22 page names, 36 guides, 191 `trail-<id>`, 187 `place-<id>`; Hub SC-05-KEYS): download the app's `trails.json`, `more.json` and `places.json` into one folder, then `python3 -I tools/analytics_trails.py <folder>`. Matched exactly – some real IDs contain long digit runs (fl306, fas-39754519).
+- categories, route names, lead codes: edit `CATS`, `ROUTES`, `LEADS` in worker.js.
+
+When a browser blocks storage, a.js keeps its visit stamps in memory for that page load only (Eng 05 D1).
 
 
 On the visitor's device only (localStorage): `rpmA_seen`, and the current day/week/month stamps, so the counter can tell new vs returning and daily/weekly/monthly visitors without any ID.
@@ -31,7 +43,7 @@ On the visitor's device only (localStorage): `rpmA_seen`, and the current day/we
 `<script defer src="https://<worker>/a.js" data-site="<id>" data-endpoint="https://<worker>/e"></script>`
 
 ## Tests
-`node analytics/test_worker.mjs` (31 checks) · `python3 analytics/test_client.py` (24 checks, desktop 1440 + iPhone 390).
+`node analytics/test_worker.mjs` (54 checks, local SQLite stand-in for D1) · `python3 analytics/test_client.py` (27 checks, Chromium desktop 1440 + simulated iPhone 390).
 
 ## Deploy (Phase 2 – only with Rob's go for that release)
 `wrangler d1 create rpm-analytics` → put id in wrangler.toml → `wrangler d1 execute rpm-analytics --file schema.sql` → `wrangler secret put STATS_TOKEN` → `wrangler deploy` → add script tags to the sites.
