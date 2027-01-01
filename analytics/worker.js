@@ -27,6 +27,46 @@ const MAX_BODY = 1024;
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|scrapy/i;
 const clean = (v, n) => String(v ?? "").replace(/[^a-zA-Z0-9\-_/#.:]/g, "").slice(0, n);
 
+// --- B1/B2 (Eng 04 review C-E04-0105): the worker itself enforces "never GPS, never full URLs, never query text". ---
+// Pages are reduced to a known route shape; anything else becomes "/other". Items must be a short slug.
+const DIGITS4 = /\d{4,}/;                                   // long digit runs (coordinates, phone numbers, IDs) are never kept
+const SLUG = /^[a-z][a-z0-9-]{0,39}$/;                      // starts with a letter: "bass-creek", "mini-skid-steers"
+const UNIT_ID = /^\d{2}-\d{3}[a-z]?$/;                       // SCE406/Timber406 unit number: "26-041"
+const okSlug = (v) => SLUG.test(v) && !DIGITS4.test(v);
+// Per site: which hash routes may carry a second part, and what shape it must have. Routes not listed keep only their name.
+export const ROUTES = {
+  sce406:    { item: UNIT_ID, buy: UNIT_ID, model: "slug", cat: "slug", compare: "slug" },
+  timber406: { item: UNIT_ID, project: "slug" },
+  rpm2050:   {},
+  trails:    { trail: "slug", area: "slug", guide: "slug" },   // "map", "near", "location" never take a second part
+};
+export const NO_ITEM = new Set(["near_me", "mark_car", "map_open", "map_satellite"]);  // location-type events: item always dropped
+
+export function safePage(raw, site) {
+  let s = String(raw ?? "").split("?")[0];                   // cut any query string before anything else
+  const i = s.indexOf("#");
+  const path = (i < 0 ? s : s.slice(0, i)).toLowerCase();
+  const hash = i < 0 ? "" : s.slice(i + 1).toLowerCase();
+  const segs = path.split("/").filter(Boolean);
+  const unitSite = site === "sce406" || site === "timber406";
+  const pathOk = segs.length <= 3 && segs.every(v => okSlug(v) || (unitSite && UNIT_ID.test(v)));
+  const outPath = pathOk ? "/" + segs.join("/") : "/other";
+  if (!hash) return outPath;
+  const [name, part, ...rest] = hash.split("/");
+  if (!okSlug(name || "")) return outPath + "#other";
+  const rule = (ROUTES[site] || {})[name];
+  if (part && rule && !rest.length && (rule === "slug" ? okSlug(part) : rule.test(part))) return outPath + "#" + name + "/" + part;
+  return outPath + "#" + name;
+}
+
+export function safeItem(k, site, t) {
+  if (NO_ITEM.has(t)) return "";
+  const v = String(k ?? "").toLowerCase();
+  if (okSlug(v)) return v;
+  if ((site === "sce406" || site === "timber406") && UNIT_ID.test(v)) return v;
+  return "";
+}
+
 export function device(ua) {
   if (/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)) return "tablet";
   if (/Mobi|iPhone|Android/i.test(ua)) return "phone";
@@ -56,7 +96,7 @@ export function rowsFor(ev, req) {
   const add = (metric, dim = "") => rows.push([day, site, metric, clean(dim, 120)]);
   if (ev.t === "pageview") {
     add("views");
-    add("page", clean(ev.p, 120) || "/");
+    add("page", safePage(ev.p, site));
     add("source", refHost(ev.r, site));
     add("device", device(ua || ""));
     add("country", clean(country, 2) || "XX");
@@ -68,7 +108,8 @@ export function rowsFor(ev, req) {
     if (ev.d === 1 && ev.a === 1) add("standalone_users_day");
   } else {
     add("event", ev.t);
-    if (ev.k) add("event_item", ev.t + ":" + clean(ev.k, 60));  // e.g. trail_view:bass-creek, product_view:26-041
+    const item = safeItem(ev.k, site, ev.t);
+    if (item) add("event_item", ev.t + ":" + item);  // e.g. trail_view:bass-creek, product_view:26-041
   }
   return rows;
 }
